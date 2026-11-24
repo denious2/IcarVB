@@ -78,12 +78,11 @@
         "animation": { "entrance": "glitch_snap", "exit": "hard_cut", "motion": "stop_motion_jitter", "durationIn": 0.08, "durationOut": 0.1 }
       },
       "female_verse": {
-        "style": "grave_female",
         "animation": { "entrance": "drift_in", "exit": "drift_out", "motion": "micro_jitter", "durationIn": 0.22, "durationOut": 0.2 }
       },
-      "build_quiet": { "style": "grave_female" },
-      "instr_heavy": { "style": "grave_female" },
-      "outro": { "style": "grave_female" }
+      "build_quiet": {},
+      "instr_heavy": {},
+      "outro": {}
     }
   },
   "beatsConfig": {
@@ -240,10 +239,9 @@
       "layerDepth": {
         "bar-11-prlx-b1.mp4": -1
       },
-      "layerBlend": {
-        "bar-11.mp4": "screen",
-        "bar-11-prlx-b1.mp4": "screen",
-        "bar-11-prlx-b2.mp4": "screen"
+      "layerFilter": {
+        "bar-11-prlx-b1.mp4": "black_key",
+        "bar-11-prlx-b2.mp4": "black_key"
       },
       "motion": ["slow_zoom_jitter", "micro_jitter", "slow_pan_left", "cinematic_zoom_in_shake"],
       "defaultAppearance": "soft_fade"

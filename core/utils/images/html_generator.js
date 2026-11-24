@@ -19,6 +19,7 @@ export function buildLayersStack(fileObj, file, activePool, isVideo, rootDir, ex
   const prefix = `${activePool?.layerPresetBase || baseName}-prlx-b`;
   const depthMap = activePool?.layerDepth || {};
   const blendMap = activePool?.layerBlend || {};
+  const filterMap = activePool?.layerFilter || {};
   const poolPath = String(activePool?.path || "");
   const scenesPath = path.join(rootDir, poolPath);
   const prlxDir = path.join(scenesPath, "prlx");
@@ -27,6 +28,14 @@ export function buildLayersStack(fileObj, file, activePool, isVideo, rootDir, ex
     const name = path.basename(relPath).toLowerCase();
     const hit = Object.keys(blendMap).find((k) => k.toLowerCase() === name);
     return hit ? String(blendMap[hit]) : "";
+  };
+
+  // SVG-фильтр на конкретный слой: нужен для вырезки чёрного фона (black_key),
+  // когда видео потеряло альфу при экспорте.
+  const filterFor = (relPath) => {
+    const name = path.basename(relPath).toLowerCase();
+    const hit = Object.keys(filterMap).find((k) => k.toLowerCase() === name);
+    return hit ? String(filterMap[hit]) : "";
   };
 
   const scanDirs = [];
@@ -53,7 +62,7 @@ export function buildLayersStack(fileObj, file, activePool, isVideo, rootDir, ex
         : parseInt(f.slice(prefix.length, f.lastIndexOf(".")), 10);
       if (isNaN(n) || n === 0) return;
 
-      const entry = { id: `b${n}`, path: relPath, n, blend: blendFor(relPath) };
+      const entry = { id: `b${n}`, path: relPath, n, blend: blendFor(relPath), filter: filterFor(relPath) };
       if (n > 0) bgLayers.push(entry);
       else fgLayers.push(entry);
     });
@@ -66,11 +75,12 @@ export function buildLayersStack(fileObj, file, activePool, isVideo, rootDir, ex
       path: layer.path,
       zIndex: currentZIndex++,
       blend: layer.blend,
+      filter: layer.filter,
     }),
   );
 
   currentZIndex += 10;
-  layersToRender.push({ id: "fg", path: file, zIndex: currentZIndex++, blend: blendFor(file) });
+  layersToRender.push({ id: "fg", path: file, zIndex: currentZIndex++, blend: blendFor(file), filter: filterFor(file) });
 
   currentZIndex += 10;
   fgLayers.sort((a, b) => b.n - a.n);
@@ -80,6 +90,7 @@ export function buildLayersStack(fileObj, file, activePool, isVideo, rootDir, ex
       path: layer.path,
       zIndex: currentZIndex++,
       blend: layer.blend,
+      filter: layer.filter,
     }),
   );
 
@@ -148,11 +159,12 @@ export function generateGroupHTML(params) {
     const zIndexBase = clip.z * 1000;
     const finalZ = zIndexBase + layer.zIndex;
     const layerBlend = layer.blend || clip.blend;
+    const layerFilterCss = layer.filter ? `filter: url(#${layer.filter});` : "";
 
     if (layer.path.toLowerCase().endsWith(".mp4")) {
-      groupHTML += `    <video id="vid-${clip.id}-${layer.id}" src="../${layer.path}" class="video-layer clip ${depthClass}" data-in="0" data-out="${durStr}" data-start="${startStr}" data-hf-media-start-basis="global" data-duration="${durStr}" data-track-index="${finalZ}" style="z-index: ${layer.zIndex}; mix-blend-mode: ${layerBlend}; --base-opacity: ${clip.opacity}; ${opacityCss} ${animCss}" autoplay muted playsinline></video>\n`;
+      groupHTML += `    <video id="vid-${clip.id}-${layer.id}" src="../${layer.path}" class="video-layer clip ${depthClass}" data-in="0" data-out="${durStr}" data-start="${startStr}" data-hf-media-start-basis="global" data-duration="${durStr}" data-track-index="${finalZ}" style="z-index: ${layer.zIndex}; mix-blend-mode: ${layerBlend}; ${layerFilterCss} --base-opacity: ${clip.opacity}; ${opacityCss} ${animCss}" autoplay muted playsinline></video>\n`;
     } else {
-      groupHTML += `    <div id="img-${clip.id}-${layer.id}" class="image-layer clip ${depthClass}" data-in="0" data-out="${durStr}" data-start="${startStr}" data-duration="${durStr}" data-track-index="${finalZ}" style="z-index: ${layer.zIndex}; background-image: url('../${layer.path}'); mix-blend-mode: ${layerBlend}; --base-opacity: ${clip.opacity}; ${opacityCss} ${animCss}"></div>\n`;
+      groupHTML += `    <div id="img-${clip.id}-${layer.id}" class="image-layer clip ${depthClass}" data-in="0" data-out="${durStr}" data-start="${startStr}" data-duration="${durStr}" data-track-index="${finalZ}" style="z-index: ${layer.zIndex}; background-image: url('../${layer.path}'); mix-blend-mode: ${layerBlend}; ${layerFilterCss} --base-opacity: ${clip.opacity}; ${opacityCss} ${animCss}"></div>\n`;
     }
   });
 
