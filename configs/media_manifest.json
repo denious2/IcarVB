@@ -1,6 +1,6 @@
 {
   "_README": "Версия: 2.4.2. Глобальный манифест медиа-файлов проекта. Генерируется автоматически скриптом media_scanner.js. Содержит структуру пулов и умные режимы наложения SFX.",
-  "scannedAt": "2026-11-24T21:23:28.513Z",
+  "scannedAt": "2026-11-24T21:38:23.911Z",
   "audioTracks": [
     {
       "fileName": "grave-s-11.mp3",
@@ -44,24 +44,24 @@
       "path": "media/Scenes/bar-21.png",
       "layers": [
         {
-          "file": "bar-21-prlx-b-1 — копия.webm",
-          "path": "media/Scenes/prlx/bar-21-prlx-b-1 — копия.webm"
-        },
-        {
           "file": "bar-21-prlx-b-1.png",
           "path": "media/Scenes/prlx/bar-21-prlx-b-1.png"
         },
         {
-          "file": "bar-21-prlx-b-2 — копия.png",
-          "path": "media/Scenes/prlx/bar-21-prlx-b-2 — копия.png"
+          "file": "bar-21-prlx-b-1.webm",
+          "path": "media/Scenes/prlx/bar-21-prlx-b-1.webm"
         },
         {
-          "file": "bar-21-prlx-b-3 — копия.png",
-          "path": "media/Scenes/prlx/bar-21-prlx-b-3 — копия.png"
+          "file": "bar-21-prlx-b-2.png",
+          "path": "media/Scenes/prlx/bar-21-prlx-b-2.png"
         },
         {
-          "file": "bar-21-prlx-b2 — копия.mp4",
-          "path": "media/Scenes/prlx/bar-21-prlx-b2 — копия.mp4"
+          "file": "bar-21-prlx-b-3.png",
+          "path": "media/Scenes/prlx/bar-21-prlx-b-3.png"
+        },
+        {
+          "file": "bar-21-prlx-b2.mp4",
+          "path": "media/Scenes/prlx/bar-21-prlx-b2.mp4"
         }
       ]
     },
