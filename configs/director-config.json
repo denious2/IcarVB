@@ -488,7 +488,7 @@
       "path": "media/Scenes/001_Intro",
       "blendMode": "multiply",
       "baseOpacity": 1.0,
-      "allowedMovements": ["slow_pan_left", "smooth_zoom_in", "smooth_zoom_out"],
+      "allowedMovements": ["slow_zoom_jitter", "micro_jitter", "slow_pan_left"],
       "defaultAppearance": "soft_fade"
     },
     "scene_002": {
@@ -498,7 +498,7 @@
       "path": "media/Scenes",
       "blendMode": "multiply",
       "baseOpacity": 1.0,
-      "allowedMovements": ["slow_pan_right", "smooth_zoom_in", "smooth_zoom_out"],
+      "allowedMovements": ["slow_zoom_jitter", "micro_jitter", "slow_pan_right"],
       "defaultAppearance": "soft_fade"
     },
     "scene_003": {

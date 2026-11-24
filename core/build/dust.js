@@ -13,7 +13,6 @@ try {
     const isTest = config.testMode && config.testMode.enabled;
     const totalDuration = isTest ? config.testMode.duration : config.project.totalDuration;
     
-    const particlesCount = 50; 
     const compDir = path.join(rootDir, 'compositions');
 
     // Вытягиваем дизайн из библиотеки
@@ -76,18 +75,6 @@ try {
             ${colorGradingCSS}
         }
 
-        .dust {
-            position: absolute; background: #050505; border-radius: 40%; 
-            animation-name: dustFall; animation-timing-function: linear;
-            animation-iteration-count: infinite; z-index: 13;
-        }
-        
-        @keyframes dustFall {
-            0% { opacity: 0; transform: translateY(-5vh) translateX(0) rotate(0deg); }
-            10% { opacity: var(--max-opacity); }
-            90% { opacity: var(--max-opacity); }
-            100% { opacity: 0; transform: translateY(20vh) translateX(4vw) rotate(180deg); }
-        }
     </style>
 </head>
 <body>
@@ -99,16 +86,6 @@ try {
         <div class="color-grading-layer"></div>
         <div class="texture-wrapper">
 `;
-
-    for (let i = 0; i < particlesCount; i++) {
-        const size = (Math.random() * 1 + 0.5).toFixed(1); 
-        const left = (Math.random() * 100).toFixed(1); 
-        const top = (Math.random() * 100).toFixed(1); 
-        const duration = (Math.random() * 15 + 10).toFixed(2); 
-        const delay = (Math.random() * -20).toFixed(2); 
-        const maxOpacity = (Math.random() * 0.1 + 0.05).toFixed(2); 
-        html += `           <div class="dust" style="width: ${size}px; height: ${size}px; left: ${left}vw; top: ${top}vh; --max-opacity: ${maxOpacity}; animation-duration: ${duration}s; animation-delay: ${delay}s;"></div>\n`;
-    }
 
     html += `       </div></div>
     <script>

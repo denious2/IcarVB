@@ -22,7 +22,7 @@
     ],
     "quality": "draft",
     "hideDebugLogs": true,
-    "fps": 30
+    "fps": 15
   },
   "media": {
     "audioFile": "media/LifeIB.mp3",
