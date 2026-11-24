@@ -6,6 +6,7 @@
  */
 
 import path from 'path';
+import fs from 'fs';
 
 // Импорт наших модулей
 import { createLogger, loadConfigs, loadBeats, loadSubtitlesStarts } from '../config_loader.js';
@@ -103,6 +104,10 @@ const log = createLogger(rootDir);
             ...(director.frontOverlays || []).map(o => o && o.file),
             ...(director.layerStackExclude || [])
         ].filter(Boolean);
+
+        // Сюда собираются слои, которым место выше субтитров (камень, рамка).
+        // Они привязаны к окну показа конкретного клипа, поэтому у каждого кадра свой комплект.
+        const frontFromScenes = [];
         
         for (const clip of narrativeTimeline) {
             // Защита тестового режима: клипы вне окна теста отбрасываем,
@@ -121,15 +126,38 @@ const log = createLogger(rootDir);
                 poolSvgFilter = "";
             }
 
-            const layersToRender = buildLayersStack(clip.fileObj, clip.path, narrativePools[clip.poolName], clip.isVideo, rootDir, stackExcludedPaths);
+            const stack = buildLayersStack(clip.fileObj, clip.path, narrativePools[clip.poolName], clip.isVideo, rootDir, stackExcludedPaths);
             
             imagesHTML += generateGroupHTML({
                 clip, 
-                layersToRender, 
+                layersToRender: stack.layers, 
                 OVERLAP,
                 svgFilter: poolSvgFilter
             });
+
+            // Фронт-слои клипа получают ровно его окно показа (в тестовом режиме clip.start уже сдвинут)
+            (stack.front || []).forEach((frontLayer) => {
+                frontFromScenes.push({
+                    file: frontLayer.path,
+                    absStart: clip.start,
+                    absEnd: clip.start + clip.duration,
+                    z: frontLayer.z,
+                    blend: frontLayer.blend || "normal",
+                    opacity: 1,
+                    animIn: "hold_visible",
+                    animOut: "",
+                    motion: "none",
+                    preShifted: true
+                });
+            });
         }
+
+        // Передаём фронт-слои визуальному пасу через файл: он собирает общий фронт-хост
+        const compDirPath = path.join(rootDir, 'compositions');
+        if (!fs.existsSync(compDirPath)) fs.mkdirSync(compDirPath, { recursive: true });
+        const frontSidecarPath = path.join(compDirPath, 'front_from_scenes.json');
+        fs.writeFileSync(frontSidecarPath, JSON.stringify(frontFromScenes, null, 2), 'utf8');
+        log(`🪨 Фронт-слои из сцен: ${frontFromScenes.length} (камень/рамка каждого кадра)`);
 
         // 6. Финальное сохранение
         saveComposition(path.join(rootDir, 'compositions'), styleBlock, imagesHTML, 'images_scene', config.project.resolution, totalDuration, config, svgFiltersHTML);

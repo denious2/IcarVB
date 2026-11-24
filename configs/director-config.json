@@ -234,6 +234,7 @@
       "path": "media/Scenes",
       "blend": "normal",
       "baseOpacity": 1.0,
+      "frontDepthFrom": -2,
       "motion": ["slow_zoom_jitter", "micro_jitter", "slow_pan_left", "cinematic_zoom_in_shake"],
       "defaultAppearance": "fade_in_base"
     },
@@ -377,17 +378,6 @@
   },
   "frontOverlays": [
     {
-      "file": "media/Scenes/prlx/bar-11-prlx-b-2.png",
-      "absStart": 0.0,
-      "absEnd": 42.005,
-      "blend": "normal",
-      "opacity": 1.0,
-      "animIn": "hold_visible",
-      "animOut": "",
-      "motion": "parallax_soft_2",
-      "z": 10050
-    },
-    {
       "file": "media/Scenes/prlx/bar-11-prlx-b-1.png",
       "absStart": 25.5,
       "absEnd": 42.005,
@@ -400,10 +390,7 @@
     }
   ],
   "layerStackExclude": [
-    "media/Scenes/prlx/bar-21-prlx-b-1.png",
-    "media/Scenes/prlx/bar-21-prlx-b-2 — копия.png",
-    "media/Scenes/prlx/bar-11-prlx-b-3.png",
-    "media/Scenes/prlx/bar-21-prlx-b-3 — копия.png"
+    "media/Scenes/prlx/bar-21-prlx-b-1.png"
   ],
   "directorOverrides": {
     "sections": {},

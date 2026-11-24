@@ -147,7 +147,24 @@ const log = createLogger(rootDir);
         let visualFrontHTML = "";
         let visualMulOverlayHTML = "";
         let visualScreenOverlayHTML = "";
-        const frontOverlays = Array.isArray(director.frontOverlays) ? director.frontOverlays : [];
+
+        // Фронт-слои, привязанные к сценам (камень и рамка каждого кадра) — их подготовил images.js
+        // вместе с окнами показа клипов. Глобальные оверлеи из director-config добавляются сверху.
+        let sceneFrontOverlays = [];
+        const frontSidecar = path.join(rootDir, 'compositions', 'front_from_scenes.json');
+        if (fs.existsSync(frontSidecar)) {
+            try {
+                const parsed = JSON.parse(fs.readFileSync(frontSidecar, 'utf8'));
+                if (Array.isArray(parsed)) sceneFrontOverlays = parsed;
+            } catch (e) {
+                log(`⚠️ front_from_scenes.json не читается (${e.message}) — фронт-слои сцен пропущены.`);
+            }
+        }
+
+        const frontOverlays = [
+            ...sceneFrontOverlays,
+            ...(Array.isArray(director.frontOverlays) ? director.frontOverlays : [])
+        ];
 
         for (let i = 0; i < frontOverlays.length; i++) {
             const ov = frontOverlays[i] || {};
@@ -155,13 +172,23 @@ const log = createLogger(rootDir);
 
             const absStart = ov.absStart !== undefined ? parseFloat(ov.absStart) : 0;
             const absEnd = ov.absEnd !== undefined ? parseFloat(ov.absEnd) : totalDuration;
-            const absDur = Math.min(absEnd, totalDuration) - absStart;
-            if (!(absDur > 0) || absStart >= totalDuration) continue;
-            if (isTest && (absStart + absDur <= testStart || absStart >= testStart + totalDuration)) continue;
 
-            const clipStart = isTest ? Math.max(0, absStart - testStart) : absStart;
-            const clipEnd = isTest ? Math.min(totalDuration, absStart + absDur - testStart) : absStart + absDur;
-            const clipDur = clipEnd - clipStart;
+            let clipStart;
+            let clipDur;
+
+            if (ov.preShifted) {
+                // Окно уже в координатах рендера (images.js сдвинул его в тестовом режиме)
+                clipStart = absStart;
+                clipDur = Math.min(absEnd, totalDuration) - absStart;
+            } else {
+                const absDur = Math.min(absEnd, totalDuration) - absStart;
+                if (!(absDur > 0) || absStart >= totalDuration) continue;
+                if (isTest && (absStart + absDur <= testStart || absStart >= testStart + totalDuration)) continue;
+
+                clipStart = isTest ? Math.max(0, absStart - testStart) : absStart;
+                const clipEnd = isTest ? Math.min(totalDuration, absStart + absDur - testStart) : absStart + absDur;
+                clipDur = clipEnd - clipStart;
+            }
             if (!(clipDur > 0)) continue;
 
             const overlayBlend = ov.blend || "normal";
@@ -189,7 +216,7 @@ const log = createLogger(rootDir);
         saveComposition(path.join(rootDir, 'compositions'), styleBlock, visualMulHTML + visualMulOverlayHTML, 'visuals_mul_scene', config.project.resolution, totalDuration, mergedConfig);
         saveComposition(path.join(rootDir, 'compositions'), styleBlock, visualScreenHTML + visualScreenOverlayHTML, 'visuals_screen_scene', config.project.resolution, totalDuration, mergedConfig);
         saveComposition(path.join(rootDir, 'compositions'), styleBlock, visualFrontHTML, 'visuals_front_scene', config.project.resolution, totalDuration, mergedConfig);
-        log(`🪨 Фронт-оверлеи: ${frontOverlays.length} (выше субтитров — только blend: normal)`);
+        log(`🪨 Фронт-слой: ${sceneFrontOverlays.length} из сцен + ${(frontOverlays.length - sceneFrontOverlays.length)} глобальных`);
         
         log(`✅ УСПЕХ! Визуальные эффекты собраны (Semantic Roles). Клипов: ${vfxTimeline.length}`);
 

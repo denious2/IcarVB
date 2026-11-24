@@ -17,7 +17,15 @@ const isVideoPath = (p) => VIDEO_EXTENSIONS.includes(path.extname(String(p)).toL
 // и per-layer blend (layerBlend) — нужен, когда у видео потеряна альфа и чёрный фон надо «съесть» screen'ом.
 export function buildLayersStack(fileObj, file, activePool, isVideo, rootDir, excludedPaths = []) {
   const layersToRender = [];
+  const frontLayers = [];
   let currentZIndex = 1;
+
+  // Слои, которые обязаны лежать ВЫШЕ субтитров (камень, титр, рамка), поднимаются
+  // отдельным хостом #host-visuals-front. Отбор по глубине: n <= frontDepthFrom.
+  const frontDepthFrom = activePool?.frontDepthFrom !== undefined
+    ? parseInt(activePool.frontDepthFrom, 10)
+    : null;
+  const isFrontDepth = (n) => frontDepthFrom !== null && !isNaN(frontDepthFrom) && n <= frontDepthFrom;
 
   const baseName = fileObj?.baseName || path.basename(file, path.extname(file));
   const prefix = `${activePool?.layerPresetBase || baseName}-prlx-b`;
@@ -70,7 +78,8 @@ export function buildLayersStack(fileObj, file, activePool, isVideo, rootDir, ex
       if (isNaN(n) || n === 0) return;
 
       const entry = { id: `b${n}`, path: relPath, n, blend: blendFor(relPath), filter: filterFor(relPath) };
-      if (n > 0) bgLayers.push(entry);
+      if (isFrontDepth(n)) frontLayers.push(entry);
+      else if (n > 0) bgLayers.push(entry);
       else fgLayers.push(entry);
     });
   });
@@ -101,7 +110,16 @@ export function buildLayersStack(fileObj, file, activePool, isVideo, rootDir, ex
     }),
   );
 
-  return layersToRender;
+  // Фронт-слои отдаём наружу: их рендерит отдельный хост, синхронно с окном показа этого клипа
+  frontLayers.sort((a, b) => b.n - a.n);
+  const front = frontLayers.map((layer, i) => ({
+    path: layer.path,
+    n: layer.n,
+    z: 10050 + i * 20,
+    blend: layer.blend,
+  }));
+
+  return { layers: layersToRender, front };
 }
 
 // Генерация HTML для сюжетного слоя
