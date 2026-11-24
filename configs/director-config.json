@@ -427,7 +427,7 @@
         "loop": true
       },
 
-      { "pool": "wire", "absStart": 50.6, "duration": 6.8, "z": 82, "blend": "multiply", "opacity": 0.25, "animIn": "blend_in_out" },
+      { "pool": "wire", "absStart": 54.2, "duration": 6.8, "z": 82, "blend": "multiply", "opacity": 0.25, "animIn": "blend_in_out" },
       { "pool": "wire", "absStart": 66.0, "duration": 6.8, "z": 82, "blend": "multiply", "opacity": 0.25, "animIn": "blend_in_out" },
       { "pool": "wire", "absStart": 81.4, "duration": 6.8, "z": 82, "blend": "multiply", "opacity": 0.25, "animIn": "blend_in_out" },
       { "pool": "wire", "absStart": 96.8, "duration": 6.8, "z": 82, "blend": "multiply", "opacity": 0.25, "animIn": "blend_in_out" },
