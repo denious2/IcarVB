@@ -143,6 +143,8 @@ const log = createLogger(rootDir);
                     absEnd: clip.start + clip.duration,
                     z: frontLayer.z,
                     blend: frontLayer.blend || "normal",
+                    // Класс-якорь для аудио-реакторов: камень джиттерит по биту, рамка пока статична
+                    extraClass: frontLayer.n === -2 ? "stone-layer" : (frontLayer.n === -3 ? "frame-layer" : ""),
                     opacity: 1,
                     animIn: "hold_visible",
                     animOut: "",

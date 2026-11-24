@@ -198,6 +198,7 @@ const log = createLogger(rootDir);
                 path: String(ov.file).replace(/\\/g, "/"),
                 z: ov.z !== undefined ? ov.z : 10050,
                 blend: overlayBlend,
+                extraClass: ov.extraClass || "",
                 opacity: ov.opacity !== undefined ? ov.opacity : 1,
                 start: clipStart,
                 duration: clipDur,

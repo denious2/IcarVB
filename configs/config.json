@@ -14,7 +14,7 @@
     "logPasses": true
   },
   "testMode": {
-    "enabled": true,
+    "enabled": false,
     "start": 0,
     "duration": 15
   },

@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Субтитры — Dense-BQ-Grave</title>
+<style>
+    /* Шрифты проекта. Файл лежит в tools/, поэтому путь к media/ идёт на уровень выше. */
+    @font-face {
+        font-family: 'UniSansHeavy';
+        src: url('../media/fonts/Uni Sans Heavy.otf') format('opentype');
+        font-weight: 900; font-style: normal; font-display: swap;
+    }
+    @font-face {
+        font-family: 'Plank';
+        src: url('../media/fonts/gteestiprodisplay_bold.otf') format('opentype');
+        font-weight: 700; font-style: normal; font-display: swap;
+    }
+    @font-face {
+        font-family: 'OpenSansBold';
+        src: url('../media/fonts/OpenSans-Bold.ttf') format('truetype');
+        font-weight: 700; font-style: normal; font-display: swap;
+    }
+    @font-face {
+        font-family: 'SalmaPro';
+        src: url('../media/fonts/SalmaPro-Medium.otf') format('opentype');
+        font-weight: 500; font-style: normal; font-display: swap;
+    }
+    @font-face {
+        font-family: 'GALSB';
+        src: url('../media/fonts/GALSB.ttf') format('truetype');
+        font-weight: 700; font-style: normal; font-display: swap;
+    }
+
+    :root {
+        --fs: 67px; --ls: 0.01em; --lh: 1.02;
+        --fill: #c4140b; --stroke-w: 0.05em; --stroke-c: #0a0705;
+        --outline-w: 4px; --outline-c: #f29f15;
+        --bottom: 250px; --tilt: -1.6deg; --glow: 0.2em;
+        --font: 'UniSansHeavy', 'Anton', 'Alfa Slab One', sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+    body { margin: 0; background: #0a0d10; color: #cfd6dd; font: 13px/1.45 system-ui, -apple-system, Segoe UI, sans-serif; display: flex; min-height: 100vh; }
+
+    .panel { width: 350px; flex: 0 0 350px; padding: 18px 16px 40px; background: #0d1116; border-right: 1px solid #1a2128; overflow-y: auto; max-height: 100vh; }
+    .panel h1 { font-size: 14px; font-weight: 600; margin: 0 0 4px; color: #e6edf3; letter-spacing: .3px; }
+    .panel .sub { font-size: 11.5px; color: #6d7883; margin: 0 0 16px; }
+    .group { border-top: 1px solid #192027; padding: 12px 0 4px; }
+    .group:first-of-type { border-top: 0; }
+    .group h2 { font-size: 10.5px; text-transform: uppercase; letter-spacing: 1.2px; color: #5f6b76; margin: 0 0 10px; font-weight: 600; }
+    .row { display: grid; grid-template-columns: 1fr 66px; gap: 8px; align-items: center; margin-bottom: 9px; }
+    .row label { font-size: 12px; color: #9aa5b0; }
+    .row output { font-size: 11.5px; color: #d6dee6; text-align: right; font-variant-numeric: tabular-nums; }
+    input[type=range] { grid-column: 1 / -1; width: 100%; accent-color: #c4140b; height: 16px; }
+    .colors { display: flex; gap: 10px; margin-bottom: 10px; flex-wrap: wrap; }
+    .colors label { display: flex; flex-direction: column; gap: 4px; font-size: 11px; color: #8b96a1; }
+    input[type=color] { width: 62px; height: 26px; border: 1px solid #232c35; border-radius: 4px; background: #0d1116; padding: 1px; }
+    .btns { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+    button.act {
+        border: 1px solid #2a343e; background: #11171d; color: #b6c1cb; border-radius: 5px;
+        padding: 6px 10px; font-size: 11.5px; cursor: pointer;
+    }
+    button.act:hover { border-color: #c4140b; color: #f0d98a; }
+    button.act.on { border-color: #c4140b; color: #f29f15; }
+    .check { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; font-size: 12px; color: #9aa5b0; }
+    .check input { accent-color: #c4140b; }
+    select, input[type=text] { width: 100%; background: #0d1116; color: #cfd6dd; border: 1px solid #222b34; border-radius: 5px; padding: 6px 8px; font: inherit; font-size: 12px; }
+    textarea { width: 100%; height: 120px; background: #070a0d; color: #9fd3a6; border: 1px solid #1e262e; border-radius: 6px; padding: 8px; font: 11px/1.5 ui-monospace, Consolas, monospace; resize: vertical; }
+
+    .stage-wrap { flex: 1; padding: 18px; overflow: auto; }
+    .stage-holder { position: relative; width: 100%; }
+    .stage {
+        position: absolute; top: 0; left: 0; width: 1080px; height: 1920px; transform-origin: top left;
+        overflow: hidden; background:
+            radial-gradient(ellipse at 50% 18%, rgba(70, 100, 130, 0.45), transparent 60%),
+            linear-gradient(180deg, #16222e 0%, #0c131a 45%, #070a0d 100%);
+        box-shadow: 0 0 0 1px #1b2128;
+    }
+    /* Намёк на камень из кадра: подсказывает, где текст будет перекрыт в рендере. */
+    .stone {
+        position: absolute; right: -40px; bottom: -60px; width: 470px; height: 520px;
+        background: linear-gradient(155deg, #6d6752 0%, #4a4638 55%, #2a2820 100%);
+        border-radius: 46% 34% 12% 10% / 38% 40% 14% 12%;
+        box-shadow: inset -22px -18px 60px rgba(0,0,0,0.55), 0 -10px 60px rgba(0,0,0,0.5);
+        transform: rotate(-6deg); opacity: 0.8;
+    }
+    .stage::after {
+        content: ""; position: absolute; inset: 0; pointer-events: none;
+        background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+        mix-blend-mode: screen; opacity: 0.05;
+    }
+
+    .line { position: absolute; left: 0; right: 0; bottom: var(--bottom); z-index: 2; padding: 0 40px; text-align: center; }
+    .sub {
+        display: inline-block; text-align: center; text-transform: uppercase;
+        font-family: var(--font); font-weight: 900;
+        font-size: var(--fs); letter-spacing: var(--ls); line-height: var(--lh);
+        color: var(--fill);
+        -webkit-text-stroke: var(--stroke-w) var(--stroke-c);
+        paint-order: stroke fill;
+        transform: rotate(var(--tilt));
+        margin: 0;
+    }
+    .sub.blank { color: transparent; -webkit-text-stroke: 1px rgba(255,255,255,.25); text-shadow: none; }
+    .hint { font-size: 11.5px; color: #6d7883; margin-top: 10px; }
+</style>
+</head>
+<body>
+
+<aside class="panel">
+    <h1>Субтитры — Dense-BQ-Grave</h1>
+    <p class="sub">Превью 1080×1920. Стиль снят с титра <code>bar-11-prlx-b-1.png</code>: красная заливка, чёрная обводка, оранжевый внешний контур.</p>
+
+    <div class="group">
+        <h2>Шрифт</h2>
+        <select id="font"></select>
+        <p class="hint" id="fontHint"></p>
+    </div>
+
+    <div class="group">
+        <h2>Типографика</h2>
+        <div class="row"><label>Размер шрифта</label><output id="o-fs">67 px</output><input type="range" id="fs" min="30" max="140" step="1" value="67"></div>
+        <div class="row"><label>Трекинг</label><output id="o-ls">0.01 em</output><input type="range" id="ls" min="-0.02" max="0.12" step="0.005" value="0.01"></div>
+        <div class="row"><label>Интерлиньяж</label><output id="o-lh">1.02</output><input type="range" id="lh" min="0.9" max="1.6" step="0.01" value="1.02"></div>
+        <div class="check"><input type="checkbox" id="upper" checked><label for="upper">БОЛЬШИЕ БУКВЫ (капс)</label></div>
+    </div>
+
+    <div class="group">
+        <h2>Обводка и контур</h2>
+        <div class="row"><label>Толщина чёрной обводки</label><output id="o-strokew">0.050 em</output><input type="range" id="strokew" min="0" max="0.14" step="0.005" value="0.05"></div>
+        <div class="row"><label>Внешний контур</label><output id="o-outlinew">4 px</output><input type="range" id="outlinew" min="0" max="16" step="0.5" value="4"></div>
+        <div class="row"><label>Мягкая тень</label><output id="o-glow">0.20 em</output><input type="range" id="glow" min="0" max="0.5" step="0.01" value="0.2"></div>
+    </div>
+
+    <div class="group">
+        <h2>Цвет</h2>
+        <div class="btns">
+            <button class="act on" data-preset="grave">Титр проекта</button>
+            <button class="act" data-preset="blood">Тёмная кровь</button>
+            <button class="act" data-preset="steel">Сталь</button>
+        </div>
+        <div class="colors">
+            <label>Заливка<input type="color" id="c-fill" value="#c4140b"></label>
+            <label>Обводка<input type="color" id="c-stroke" value="#0a0705"></label>
+            <label>Контур<input type="color" id="c-outline" value="#f29f15"></label>
+        </div>
+    </div>
+
+    <div class="group">
+        <h2>Позиция</h2>
+        <div class="row"><label>Отступ снизу</label><output id="o-bottom">250 px</output><input type="range" id="bottom" min="0" max="700" step="2" value="250"></div>
+        <div class="row"><label>Наклон</label><output id="o-tilt">-1.6°</output><input type="range" id="tilt" min="-8" max="8" step="0.1" value="-1.6"></div>
+    </div>
+
+    <div class="group">
+        <h2>Строка</h2>
+        <select id="sample">
+            <option>We are the grave</option>
+            <option>We are the</option>
+            <option>fallen</option>
+            <option>We are the flesh</option>
+            <option>We are the end</option>
+        </select>
+        <div style="height:8px"></div>
+        <input type="text" id="custom" placeholder="или введите свою строку…">
+    </div>
+
+    <div class="group">
+        <h2>CSS для library-config</h2>
+        <textarea id="cssOut" readonly spellcheck="false"></textarea>
+        <div class="btns" style="margin-top:8px">
+            <button class="act" id="copyCss">Скопировать CSS</button>
+            <button class="act" id="copyJson">Скопировать JSON</button>
+        </div>
+    </div>
+</aside>
+
+<div class="stage-wrap">
+    <div class="stage-holder" id="holder">
+        <div class="stage" id="stage">
+            <div class="stone"></div>
+            <div class="line"><span class="sub" id="sub">We are the grave</span></div>
+        </div>
+    </div>
+</div>
+
+<script>
+(function () {
+    var PRESETS = {
+        grave: { fill: '#c4140b', stroke: '#0a0705', outline: '#f29f15' },
+        blood: { fill: '#8f0b06', stroke: '#000000', outline: '#d41c10' },
+        steel: { fill: '#7d8a93', stroke: '#05080a', outline: '#185476' }
+    };
+
+    /* Всё, что лежит в media/fonts. Новый файл — объявите @font-face выше и добавьте строку сюда. */
+    var FONTS = [
+        { id: 'unisans', label: 'Uni Sans Heavy (титр проекта)', css: "'UniSansHeavy', 'Anton', 'Alfa Slab One', sans-serif" },
+        { id: 'plank',   label: 'GT Eesti Pro Display Bold',     css: "'Plank', 'UniSansHeavy', sans-serif" },
+        { id: 'opensans',label: 'Open Sans Bold',                css: "'OpenSansBold', sans-serif" },
+        { id: 'salma',   label: 'Salma Pro Medium',              css: "'SalmaPro', sans-serif" },
+        { id: 'galsb',   label: 'GALSB',                         css: "'GALSB', sans-serif" }
+    ];
+
+    var FRAME_W = 1080;
+    var root = document.documentElement;
+    var $ = function (id) { return document.getElementById(id); };
+    var sub = $('sub'), stage = $('stage'), holder = $('holder');
+
+    var state = {
+        font: 'unisans',
+        fs: 67, ls: 0.01, lh: 1.02,
+        strokew: 0.05, outlinew: 4, glow: 0.2,
+        bottom: 250, tilt: -1.6,
+        upper: true,
+        colors: PRESETS.grave
+    };
+
+    function fontCss() {
+        for (var i = 0; i < FONTS.length; i++) if (FONTS[i].id === state.font) return FONTS[i].css;
+        return FONTS[0].css;
+    }
+    function fontLabel() {
+        for (var i = 0; i < FONTS.length; i++) if (FONTS[i].id === state.font) return FONTS[i].label;
+        return FONTS[0].label;
+    }
+
+    // Внешний контур собираем из восьми смещённых теней — так же, как в library-config.
+    function outlineShadow() {
+        if (state.outlinew <= 0) return 'none';
+        var w = state.outlinew, c = state.colors.outline;
+        var d = w;
+        var parts = [
+            d + 'px ' + d + 'px 0 ' + c,
+            '-' + d + 'px ' + d + 'px 0 ' + c,
+            d + 'px -' + d + 'px 0 ' + c,
+            '-' + d + 'px -' + d + 'px 0 ' + c,
+            d + 'px 0 0 ' + c,
+            '-' + d + 'px 0 0 ' + c,
+            '0 ' + d + 'px 0 ' + c,
+            '0 -' + d + 'px 0 ' + c
+        ];
+        if (state.glow > 0) parts.push('0 ' + Math.round(state.glow * state.fs) + 'px ' + Math.round(state.glow * state.fs * 1.3) + 'px rgba(0,0,0,0.55)');
+        return parts.join(', ');
+    }
+
+    function cssString() {
+        var vw = (state.fs / FRAME_W * 100).toFixed(2);
+        return 'position: relative; display: inline-block; text-align: center; text-transform: uppercase; '
+            + "font-family: " + fontCss() + "; font-size: " + vw + 'vw; font-weight: 900; '
+            + 'letter-spacing: ' + state.ls + 'em; line-height: ' + state.lh + '; '
+            + 'color: ' + state.colors.fill + '; '
+            + '-webkit-text-stroke: ' + state.strokew + 'em ' + state.colors.stroke + '; '
+            + 'paint-order: stroke fill; '
+            + 'text-shadow: ' + outlineShadow() + '; '
+            + 'margin: 0.18em 0;';
+    }
+
+    function apply() {
+        root.style.setProperty('--font', fontCss());
+        root.style.setProperty('--fs', state.fs + 'px');
+        root.style.setProperty('--ls', state.ls + 'em');
+        root.style.setProperty('--lh', state.lh);
+        root.style.setProperty('--fill', state.colors.fill);
+        root.style.setProperty('--stroke-w', state.strokew + 'em');
+        root.style.setProperty('--stroke-c', state.colors.stroke);
+        root.style.setProperty('--outline-c', state.colors.outline);
+        root.style.setProperty('--bottom', state.bottom + 'px');
+        root.style.setProperty('--tilt', state.tilt + 'deg');
+
+        sub.style.textShadow = outlineShadow();
+        sub.style.textTransform = state.upper ? 'uppercase' : 'none';
+
+        $('o-fs').textContent = state.fs + ' px';
+        $('o-ls').textContent = state.ls.toFixed(3) + ' em';
+        $('o-lh').textContent = state.lh.toFixed(2);
+        $('o-strokew').textContent = state.strokew.toFixed(3) + ' em';
+        $('o-outlinew').textContent = state.outlinew + ' px';
+        $('o-glow').textContent = state.glow.toFixed(2) + ' em';
+        $('o-bottom').textContent = state.bottom + ' px';
+        $('o-tilt').textContent = state.tilt.toFixed(1) + '°';
+
+        $('cssOut').value = cssString();
+    }
+
+    function bind(id, key, parse) {
+        var el = $(id);
+        el.addEventListener('input', function () {
+            state[key] = parse ? parse(el.value) : parseFloat(el.value);
+            apply();
+        });
+    }
+
+    bind('fs', 'fs'); bind('ls', 'ls'); bind('lh', 'lh');
+    bind('strokew', 'strokew'); bind('outlinew', 'outlinew'); bind('glow', 'glow');
+    bind('bottom', 'bottom'); bind('tilt', 'tilt');
+
+    $('upper').addEventListener('change', function () { state.upper = this.checked; apply(); });
+
+    $('c-fill').addEventListener('input', function () { state.colors.fill = this.value; apply(); });
+    $('c-stroke').addEventListener('input', function () { state.colors.stroke = this.value; apply(); });
+    $('c-outline').addEventListener('input', function () { state.colors.outline = this.value; apply(); });
+
+    var fontSel = $('font');
+    FONTS.forEach(function (f) {
+        var opt = document.createElement('option');
+        opt.value = f.id; opt.textContent = f.label;
+        fontSel.appendChild(opt);
+    });
+    fontSel.value = state.font;
+    fontSel.addEventListener('change', function () { state.font = this.value; apply(); });
+    $('fontHint').textContent = 'Шрифты грузятся из media/fonts. Новый файл: положить в папку, объявить @font-face в этом файле, добавить строку в FONTS.';
+
+    document.querySelectorAll('button.act[data-preset]').forEach(function (b) {
+        b.addEventListener('click', function () {
+            document.querySelectorAll('button.act[data-preset]').forEach(function (x) { x.classList.remove('on'); });
+            b.classList.add('on');
+            state.colors = Object.assign({}, PRESETS[b.dataset.preset]);
+            $('c-fill').value = state.colors.fill;
+            $('c-stroke').value = state.colors.stroke;
+            $('c-outline').value = state.colors.outline;
+            apply();
+        });
+    });
+
+    var sample = $('sample'), custom = $('custom');
+    function setText() {
+        var v = custom.value.trim();
+        sub.textContent = v || sample.value;
+    }
+    sample.addEventListener('change', function () { custom.value = ''; setText(); });
+    custom.addEventListener('input', setText);
+
+    function copyText(text, button) {
+        try {
+            navigator.clipboard.writeText(text);
+        } catch (e) {
+            var ta = document.createElement('textarea');
+            ta.value = text; document.body.appendChild(ta); ta.select();
+            try { document.execCommand('copy'); } catch (e2) {}
+            document.body.removeChild(ta);
+        }
+        var old = button.textContent;
+        button.textContent = 'Скопировано';
+        setTimeout(function () { button.textContent = old; }, 1200);
+    }
+
+    $('copyCss').addEventListener('click', function () { copyText($('cssOut').value, this); });
+    $('copyJson').addEventListener('click', function () {
+        copyText(JSON.stringify({
+            style: 'grave_female',
+            font: fontLabel(),
+            fontFamily: fontCss(),
+            fontSizePx: state.fs,
+            fontSizeVw: +(state.fs / FRAME_W * 100).toFixed(2),
+            letterSpacingEm: state.ls,
+            lineHeight: state.lh,
+            fill: state.colors.fill,
+            strokeWidthEm: state.strokew,
+            strokeColor: state.colors.stroke,
+            outlineWidthPx: state.outlinew,
+            outlineColor: state.colors.outline,
+            tiltDeg: state.tilt,
+            bottomPx: state.bottom,
+            uppercase: state.upper
+        }, null, 2), this);
+    });
+
+    function fit() {
+        var s = Math.min(1, holder.clientWidth / 1080);
+        stage.style.transform = 'scale(' + s + ')';
+        holder.style.height = (1920 * s) + 'px';
+    }
+    window.addEventListener('resize', fit);
+
+    apply();
+    fit();
+    if (document.fonts && document.fonts.ready) { document.fonts.ready.then(fit); }
+})();
+</script>
+</body>
+</html>

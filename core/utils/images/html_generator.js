@@ -32,6 +32,7 @@ export function buildLayersStack(fileObj, file, activePool, isVideo, rootDir, ex
   const depthMap = activePool?.layerDepth || {};
   const blendMap = activePool?.layerBlend || {};
   const filterMap = activePool?.layerFilter || {};
+  const motionMap = activePool?.layerMotion || {};
   const poolPath = String(activePool?.path || "");
   const scenesPath = path.join(rootDir, poolPath);
   const prlxDir = path.join(scenesPath, "prlx");
@@ -40,6 +41,13 @@ export function buildLayersStack(fileObj, file, activePool, isVideo, rootDir, ex
     const name = path.basename(relPath).toLowerCase();
     const hit = Object.keys(blendMap).find((k) => k.toLowerCase() === name);
     return hit ? String(blendMap[hit]) : "";
+  };
+
+  // Движение конкретного слоя: "none" отключает и клиповое движение, и параллакс
+  const motionFor = (relPath) => {
+    const name = path.basename(relPath).toLowerCase();
+    const hit = Object.keys(motionMap).find((k) => k.toLowerCase() === name);
+    return hit ? String(motionMap[hit]) : "";
   };
 
   // SVG-фильтр на конкретный слой: нужен для вырезки чёрного фона (black_key),
@@ -77,7 +85,7 @@ export function buildLayersStack(fileObj, file, activePool, isVideo, rootDir, ex
         : parseInt(f.slice(prefix.length, f.lastIndexOf(".")), 10);
       if (isNaN(n) || n === 0) return;
 
-      const entry = { id: `b${n}`, path: relPath, n, blend: blendFor(relPath), filter: filterFor(relPath) };
+      const entry = { id: `b${n}`, path: relPath, n, blend: blendFor(relPath), filter: filterFor(relPath), motion: motionFor(relPath) };
       if (isFrontDepth(n)) frontLayers.push(entry);
       else if (n > 0) bgLayers.push(entry);
       else fgLayers.push(entry);
@@ -92,11 +100,12 @@ export function buildLayersStack(fileObj, file, activePool, isVideo, rootDir, ex
       zIndex: currentZIndex++,
       blend: layer.blend,
       filter: layer.filter,
+      motion: layer.motion,
     }),
   );
 
   currentZIndex += 10;
-  layersToRender.push({ id: "fg", path: file, zIndex: currentZIndex++, blend: blendFor(file), filter: filterFor(file) });
+  layersToRender.push({ id: "fg", path: file, zIndex: currentZIndex++, blend: blendFor(file), filter: filterFor(file), motion: motionFor(file) });
 
   currentZIndex += 10;
   fgLayers.sort((a, b) => b.n - a.n);
@@ -107,6 +116,7 @@ export function buildLayersStack(fileObj, file, activePool, isVideo, rootDir, ex
       zIndex: currentZIndex++,
       blend: layer.blend,
       filter: layer.filter,
+      motion: layer.motion,
     }),
   );
 
@@ -157,10 +167,10 @@ export function generateGroupHTML(params) {
       if (!isNaN(layerN)) depthClass = layerN > 0 ? "layer-bg" : "layer-fg";
     }
 
-    // Параллакс: слои глубины двигаются СВОИМИ слабыми движениями,
-    // никогда не совпадая с движением основного кадра.
-    let finalMove = clip.motion;
-    if (layer.id !== "fg") {
+    // Движение слоя: явное значение из layerMotion главнее и клипа, и параллакса
+    // (layerMotion: "none" = слой не двигается вообще).
+    let finalMove = layer.motion ? layer.motion : clip.motion;
+    if (layer.id !== "fg" && !layer.motion) {
       const parallaxMoves = ["parallax_soft_1", "parallax_soft_2", "parallax_soft_3"];
       const depth = !isNaN(layerN) ? layerN : 1;
       // bg1 -> 0, bg2 -> 1, bg3 -> 2 ; fg-1 -> 2, fg-2 -> 0, fg-3 -> 1
@@ -230,7 +240,7 @@ export function generateVisualGroupHTML(clip) {
       mediaTag = `<div id="${mediaId}" class="persistent-asset visual-layer clip" data-in="0" data-out="${durStr}" data-start="${startStr}" data-duration="${durStr}" style="background-image: url('../${clip.path}'); opacity: 1; ${motionCss}"></div>`;
     }
 
-    return `\n<div id="${wrapperId}" class="anim-wrapper" style="z-index: ${clip.z}; mix-blend-mode: ${clip.blend}; opacity: ${clip.opacity};">\n    ${mediaTag}\n</div>`;
+    return `\n<div id="${wrapperId}" class="anim-wrapper ${clip.extraClass || ""}" style="z-index: ${clip.z}; mix-blend-mode: ${clip.blend}; opacity: ${clip.opacity};">\n    ${mediaTag}\n</div>`;
   }
 
   // ---------------------------------------------------------
@@ -280,7 +290,7 @@ export function generateVisualGroupHTML(clip) {
     mediaTag = `<div id="${mediaId}" class="visual-layer clip" data-in="0" data-out="${durStr}" data-start="${startStr}" data-duration="${durStr}" data-track-index="${clip.z}" style="z-index: ${clip.z}; background-image: url('../${clip.path}'); mix-blend-mode: ${clip.blend}; opacity: ${initialOpacity}; ${animCss}"></div>`;
   }
 
-  return `\n<div id="${wrapperId}" class="anim-wrapper" style="opacity: ${clip.opacity};">${mediaTag}</div>`;
+  return `\n<div id="${wrapperId}" class="anim-wrapper ${clip.extraClass || ""}" style="opacity: ${clip.opacity};">${mediaTag}</div>`;
 }
 
 // СОХРАНЕНИЕ КОМПОЗИЦИИ (С инжектом SVG-фильтров внутрь #root)

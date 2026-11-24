@@ -117,69 +117,30 @@
     }
   },
   "audioReactors": {
-    "enabled": false,
+    "enabled": true,
     "nodes": [
       {
-        "name": "Сейсмика кадра (Бас + Драм)",
-        "description": "Весь кадр живёт на низе: запас масштаба 1.2% держит края чёрными при тряске.",
+        "name": "Сейсмика кадра (Драм)",
+        "description": "Всё изображение вздрагивает на бочке. Запас масштаба 2% держит края кадра чёрными при сдвиге.",
         "target": "#root",
         "cssProperty": "transform",
         "formulaParts": [
-          { "code": "scale(calc(1.012 + var(--bass) * 0.018)) ", "note": "Дыхание кадра от баса" },
-          { "code": "translate(calc(var(--drums) * -0.45%), calc(var(--drums) * 0.3%))", "note": "Рывок на бочке" }
+          { "code": "scale(1.02) ", "note": "Запас под сдвиг, чтобы не оголялись края" },
+          { "code": "translate(calc(var(--drums) * -0.6%), calc(var(--drums) * 0.45%)) ", "note": "Вздрагивание на бочке" },
+          { "code": "rotate(calc(var(--drums) * 0.18deg))", "note": "Микро-крен" }
         ],
         "transition": "transform 0.05s ease-out"
       },
       {
-        "name": "Удар в кадр (Драм)",
-        "description": "Сюжетный слой отдельно дёргается на бочке — это и есть «дрожание на барабанной дроби».",
-        "target": "#host-images",
+        "name": "Дрожь камня (Бит)",
+        "description": "Камень — и только он — дрожит в ритм биту. Якорь stone-layer живёт на фронт-слое камня.",
+        "target": ".stone-layer",
         "cssProperty": "transform",
         "formulaParts": [
-          { "code": "translate(calc(var(--drums) * -0.6%), calc(var(--bass) * 0.35%)) ", "note": "Сдвиг по двум осям" },
-          { "code": "scale(calc(1 + var(--drums) * 0.008))", "note": "Микро-толчок масштаба" }
+          { "code": "translate(calc(var(--beat) * 1.4px), calc(var(--beat) * -1px)) ", "note": "Точечный сдвиг на бит" },
+          { "code": "rotate(calc(var(--beat) * 0.3deg))", "note": "Микро-крен камня" }
         ],
-        "transition": "transform 0.06s ease-out"
-      },
-      {
-        "name": "Тень сгущается (Бас)",
-        "description": "Виньетка-затемнение на каждом низе: дэт-металлическая тяжесть без потери читаемости.",
-        "target": "#shadow-crush-overlay",
-        "cssProperty": "opacity",
-        "formulaParts": [
-          { "code": "calc(0.16 + var(--bass) * 0.24)", "note": "Заполнение по басу" }
-        ],
-        "transition": "opacity 0.07s ease-out"
-      },
-      {
-        "name": "Вспышка на удар (Бит)",
-        "description": "Чёрная вспышка поверх кадра: превращает удар в монтажный акцент, а не в заливку.",
-        "target": "#screen-flash-overlay",
-        "cssProperty": "opacity",
-        "formulaParts": [
-          { "code": "calc(var(--beat) * 0.22)", "note": "Импульс от бита" }
-        ],
-        "transition": "opacity 0.06s ease-out"
-      },
-      {
-        "name": "Пыль дышит (Драм)",
-        "description": "Плёночная текстура и пыль живут отдельно от сцены, иначе кадр кажется плоским.",
-        "target": "#host-dust",
-        "cssProperty": "transform",
-        "formulaParts": [
-          { "code": "scale(calc(1 + var(--drums) * 0.005))", "note": "Дыхание текстуры" }
-        ],
-        "transition": "transform 0.12s ease-out"
-      },
-      {
-        "name": "Виньетка пыли (Бас)",
-        "description": "Краевое затемнение внутри слоя пыли: работает вместе с #shadow-crush, но мягче.",
-        "target": ".vignette-layer",
-        "cssProperty": "opacity",
-        "formulaParts": [
-          { "code": "calc(0.38 + var(--bass) * 0.32)", "note": "Мягкая виньетка по басу" }
-        ],
-        "transition": "opacity 0.1s ease-out"
+        "transition": "transform 0.04s ease-out"
       },
       {
         "name": "Плашка держит удар (Бит)",
@@ -190,39 +151,6 @@
           { "code": "calc(0.01em + var(--beat) * 0.035em)", "note": "Разрядка от бита" }
         ],
         "transition": "letter-spacing 0.08s ease-out"
-      },
-      {
-        "name": "Плашка плывёт (Мелодия + Вокал)",
-        "description": "Блок субтитров чуть подрагивает и дышит, но без вращения — база анимации остаётся у появления.",
-        "target": "#host-subs",
-        "cssProperty": "transform",
-        "formulaParts": [
-          { "code": "translateY(calc(var(--melody) * -0.7vh)) ", "note": "Дрейф от мелодии" },
-          { "code": "scale(calc(1 + var(--vocal) * 0.018))", "note": "Дыхание от вокала" }
-        ],
-        "transition": "transform 0.1s ease-out"
-      },
-      {
-        "name": "Камень дышит (Бас)",
-        "description": "Фронт-слой (камень) чуть отстаёт от кадра — так появляется глубина между текстом и камнем.",
-        "target": "#host-visuals-front",
-        "cssProperty": "transform",
-        "formulaParts": [
-          { "code": "translateY(calc(var(--bass) * -0.6%)) ", "note": "Подъём камня на низе" },
-          { "code": "translateX(calc(var(--drums) * 0.25%))", "note": "Крен на бочке" }
-        ],
-        "transition": "transform 0.09s ease-out"
-      },
-      {
-        "name": "Пепел контрастит (Драм)",
-        "description": "Multiply-слой (глитч-полосы, зерно) получает контраст на ударе: грязь становится злее.",
-        "target": "#host-visuals-mul",
-        "cssProperty": "filter",
-        "formulaParts": [
-          { "code": "contrast(calc(1 + var(--drums) * 0.22)) ", "note": "Контраст от бочки" },
-          { "code": "brightness(calc(1 + var(--bass) * 0.06))", "note": "Подсветка от баса" }
-        ],
-        "transition": "filter 0.1s ease-out"
       }
     ]
   },
@@ -235,6 +163,12 @@
       "blend": "normal",
       "baseOpacity": 1.0,
       "frontDepthFrom": -2,
+      "layerMotion": {
+        "bar-11-prlx-b2.mp4": "none",
+        "bar-21-prlx-b2.mp4": "none",
+        "bar-11-prlx-b-1.webm": "none",
+        "bar-21-prlx-b-1.webm": "none"
+      },
       "motion": ["slow_zoom_jitter", "micro_jitter", "slow_pan_left", "cinematic_zoom_in_shake"],
       "defaultAppearance": "fade_in_base"
     },
