@@ -102,7 +102,6 @@ const log = createLogger(rootDir);
         let visualFgHTML = "";
         let visualMulHTML = "";
         let visualScreenHTML = "";
-        let visualBrightHTML = "";
 
         for (const clip of vfxTimeline) {
             if (isTest) {
@@ -121,10 +120,6 @@ const log = createLogger(rootDir);
                 visualMulHTML += htmlChunk;
             } else if (clip.blend === 'screen') {
                 visualScreenHTML += htmlChunk;
-            } else if (clip.blend === 'screen_bright') {
-                // Слабые светлые эффекты (пыль): ролик усиливается по яркости на хосте,
-                // иначе screen на светлом кадре не читается.
-                visualBrightHTML += htmlChunk;
             } else if (clip.z < 20) {
                 visualBgHTML += htmlChunk;
             } else {
@@ -143,7 +138,6 @@ const log = createLogger(rootDir);
         saveComposition(path.join(rootDir, 'compositions'), styleBlock, visualFgHTML, 'visuals_fg_scene', config.project.resolution, totalDuration, mergedConfig);
         saveComposition(path.join(rootDir, 'compositions'), styleBlock, visualMulHTML, 'visuals_mul_scene', config.project.resolution, totalDuration, mergedConfig);
         saveComposition(path.join(rootDir, 'compositions'), styleBlock, visualScreenHTML, 'visuals_screen_scene', config.project.resolution, totalDuration, mergedConfig);
-        saveComposition(path.join(rootDir, 'compositions'), styleBlock, visualBrightHTML, 'visuals_bright_scene', config.project.resolution, totalDuration, mergedConfig);
         
         log(`✅ УСПЕХ! Визуальные эффекты собраны (Semantic Roles). Клипов: ${vfxTimeline.length}`);
 

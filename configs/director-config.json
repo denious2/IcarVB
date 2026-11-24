@@ -58,7 +58,7 @@
     "m_verse_3": { "allowedLayers": [13, 50, 99], "blackout": false, "globalFilter": "grade_mono" },
     "outro": { "allowedLayers": [14, 50, 99], "blackout": false, "globalFilter": "grade_mono" },
 
-    "fade_out": { "allowedLayers": [15, 50, 99, 84], "blackout": false, "globalFilter": "grade_hope" }
+    "fade_out": { "allowedLayers": [15, 50, 99, 84, 85], "blackout": false, "globalFilter": "grade_hope" }
   },
   "layerBlendModes": {
     "host-visuals-bg": "normal",
@@ -66,7 +66,6 @@
     "host-visuals-fg": "normal",
     "host-visuals-mul": "multiply",
     "host-visuals-screen": "screen",
-    "host-visuals-bright": "screen",
     "host-dust": "normal"
   },
   "overlays": {
@@ -633,9 +632,9 @@
       "persistent": true,
       "layerIndex": 85,
       "path": "media/sfx/Light-Dust",
-      "blendMode": "screen_bright",
-      "baseOpacity": 0.55,
-      "opacity": 0.55,
+      "blendMode": "normal",
+      "baseOpacity": 0.18,
+      "opacity": 0.18,
       "motion": "none",
       "animIn": "fade_in_base",
       "animOut": "hard_cut",
