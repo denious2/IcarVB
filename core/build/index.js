@@ -50,6 +50,7 @@ try {
     const dustBlend = layerBlends["host-dust"] || "screen";
     const mulBlend = layerBlends["host-visuals-mul"] || "multiply";
     const screenBlend = layerBlends["host-visuals-screen"] || "screen";
+    const brightBlend = layerBlends["host-visuals-bright"] || "screen";
 
     const colorGradeKey = config.effects?.colorGrade || "none";
     const colorGradeCss = library.effectsPool?.colorGrading?.[colorGradeKey] || "display: none;";
@@ -164,6 +165,7 @@ ${cameraShakeCss}
             <div id="host-visuals-fg" data-composition-id="visuals_fg_scene" class="composition-layer clip ${shakeClass}" style="mix-blend-mode: ${fgBlend}; z-index: 30;" data-in="${renderOffset}" data-out="${renderEnd}" data-start="0" data-duration="${duration}" data-track-index="3" data-composition-src="compositions/visuals_fg_scene.html"></div>
             <div id="host-visuals-mul" data-composition-id="visuals_mul_scene" class="composition-layer clip ${shakeClass}" style="mix-blend-mode: ${mulBlend}; z-index: 40;" data-in="${renderOffset}" data-out="${renderEnd}" data-start="0" data-duration="${duration}" data-track-index="43" data-composition-src="compositions/visuals_mul_scene.html"></div>
             <div id="host-visuals-screen" data-composition-id="visuals_screen_scene" class="composition-layer clip ${shakeClass}" style="mix-blend-mode: ${screenBlend}; z-index: 41;" data-in="${renderOffset}" data-out="${renderEnd}" data-start="0" data-duration="${duration}" data-track-index="44" data-composition-src="compositions/visuals_screen_scene.html"></div>
+            <div id="host-visuals-bright" data-composition-id="visuals_bright_scene" class="composition-layer clip ${shakeClass}" style="mix-blend-mode: ${brightBlend}; filter: brightness(2.4) contrast(1.35); z-index: 42;" data-in="${renderOffset}" data-out="${renderEnd}" data-start="0" data-duration="${duration}" data-track-index="42" data-composition-src="compositions/visuals_bright_scene.html"></div>
             
             <div id="host-dust" data-composition-id="dust_scene" class="composition-layer clip ${shakeClass}" style="mix-blend-mode: ${dustBlend}; z-index: 90;" data-in="${renderOffset}" data-out="${renderEnd}" data-start="0" data-duration="${duration}" data-track-index="4" data-composition-src="compositions/dust_scene.html"></div>
             

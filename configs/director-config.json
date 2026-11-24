@@ -66,6 +66,7 @@
     "host-visuals-fg": "normal",
     "host-visuals-mul": "multiply",
     "host-visuals-screen": "screen",
+    "host-visuals-bright": "screen",
     "host-dust": "normal"
   },
   "overlays": {
@@ -430,7 +431,7 @@
       },
 
       { "pool": "wire", "absStart": 54.2, "duration": 6.8, "z": 82, "blend": "multiply", "opacity": 0.65, "animIn": "blend_in_out" },
-      { "pool": "wire", "absStart": 69.2, "duration": 6.8, "z": 82, "blend": "multiply", "opacity": 0.65, "animIn": "blend_in_out" },
+      { "pool": "wire", "absStart": 69.2, "duration": 3.6, "z": 82, "blend": "multiply", "opacity": 0.65, "animIn": "blend_in_out" },
       { "pool": "wire", "absStart": 81.4, "duration": 6.8, "z": 82, "blend": "multiply", "opacity": 0.65, "animIn": "blend_in_out" },
       { "pool": "wire", "absStart": 96.8, "duration": 6.8, "z": 82, "blend": "multiply", "opacity": 0.65, "animIn": "blend_in_out" },
       { "pool": "wire", "absStart": 110.2, "duration": 6.8, "z": 82, "blend": "multiply", "opacity": 0.65, "animIn": "blend_in_out" },
@@ -632,9 +633,9 @@
       "persistent": true,
       "layerIndex": 85,
       "path": "media/sfx/Light-Dust",
-      "blendMode": "screen",
-      "baseOpacity": 1,
-      "opacity": 1,
+      "blendMode": "screen_bright",
+      "baseOpacity": 0.55,
+      "opacity": 0.55,
       "motion": "none",
       "animIn": "fade_in_base",
       "animOut": "hard_cut",
