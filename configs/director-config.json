@@ -148,7 +148,7 @@
         "target": ".subtitle-text-inline",
         "cssProperty": "letter-spacing",
         "formulaParts": [
-          { "code": "calc(0.01em + var(--beat) * 0.035em)", "note": "Разрядка от бита" }
+          { "code": "calc(0.025em + var(--beat) * 0.035em)", "note": "База трекинга из библиотеки + разрядка на бите" }
         ],
         "transition": "letter-spacing 0.08s ease-out"
       }
