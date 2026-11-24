@@ -19,6 +19,9 @@ try {
     const activeLighting = config.effects.lightingStyle || "static_lamp";
     const activeColorGrade = config.effects.colorGrade || "none";
     const activeNoise = config.effects.noiseStyle || "soft_white";
+    // Виньетка больше не хардкод: effects.vignette: "none" убирает затемнение по краям
+    const activeVignette = config.effects.vignette || "soft";
+    const vignetteCSS = activeVignette === "none" ? "box-shadow: none;" : "box-shadow: inset 0 0 150px rgba(0,0,0,0.85);";
 
     const lightingCSS = library.effectsPool?.lighting?.[activeLighting] || "";
     const colorGradingCSS = library.effectsPool?.colorGrading?.[activeColorGrade] || "";
@@ -48,7 +51,7 @@ try {
 
         .vignette-layer {
             position: absolute; top: 0; left: 0; width: 100%; height: 100%;
-            box-shadow: inset 0 0 150px rgba(0,0,0,0.85);
+            ${vignetteCSS}
             z-index: 10;
         }
 

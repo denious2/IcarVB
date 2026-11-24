@@ -37,7 +37,8 @@
     "imageDuration": 2.5,
     "videoDuration": 10,
     "safeMargin": 0.3,
-    "lightingStyle": "dynamic_lamp",
+    "lightingStyle": "none",
+    "vignette": "none",
     "colorGrade": "none",
     "noiseStyle": "none",
     "flashes": {

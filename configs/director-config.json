@@ -26,13 +26,13 @@
     { "time": 36.8, "name": "007_Outro", "type": "outro" }
   ],
   "sectionTypeRules": {
-    "intro_calm": { "allowedLayers": [20, 50, 60, 65, 68], "blackout": false, "globalFilter": "grade_cold" },
-    "male_hook": { "allowedLayers": [20, 50, 60, 61, 65, 68], "blackout": false, "globalFilter": "grade_heartbeat" },
-    "drop": { "allowedLayers": [20, 50, 60, 62, 63, 66, 67], "blackout": false, "globalFilter": "grade_mono" },
-    "female_verse": { "allowedLayers": [20, 50, 60, 61, 63, 65, 69], "blackout": false, "globalFilter": "color_burn_middle" },
-    "build_quiet": { "allowedLayers": [20, 60, 64], "blackout": false, "globalFilter": "cinema_dark" },
-    "instr_heavy": { "allowedLayers": [20, 60, 61, 62, 63, 64, 66, 67], "blackout": false, "globalFilter": "color_burn_effect2" },
-    "outro": { "allowedLayers": [20, 60, 64, 65], "blackout": false, "globalFilter": "cinema_dark" }
+    "intro_calm": { "allowedLayers": [20, 50, 60, 65, 68], "blackout": false, "globalFilter": "none" },
+    "male_hook": { "allowedLayers": [20, 50, 60, 61, 65, 68], "blackout": false, "globalFilter": "none" },
+    "drop": { "allowedLayers": [20, 50, 60, 62, 63, 66, 67], "blackout": false, "globalFilter": "none" },
+    "female_verse": { "allowedLayers": [20, 50, 60, 61, 63, 65, 69], "blackout": false, "globalFilter": "none" },
+    "build_quiet": { "allowedLayers": [20, 60, 64], "blackout": false, "globalFilter": "none" },
+    "instr_heavy": { "allowedLayers": [20, 60, 61, 62, 63, 64, 66, 67], "blackout": false, "globalFilter": "none" },
+    "outro": { "allowedLayers": [20, 60, 64, 65], "blackout": false, "globalFilter": "none" }
   },
   "layerBlendModes": {
     "host-visuals-bg": "normal",
@@ -119,7 +119,7 @@
     }
   },
   "audioReactors": {
-    "enabled": true,
+    "enabled": false,
     "nodes": [
       {
         "name": "Сейсмика кадра (Бас + Драм)",
@@ -243,10 +243,10 @@
         "bar-11-prlx-b1.mp4": "chroma_lime"
       },
       "motion": ["slow_zoom_jitter", "micro_jitter", "slow_pan_left", "cinematic_zoom_in_shake"],
-      "defaultAppearance": "soft_fade"
+      "defaultAppearance": "fade_in_base"
     },
     "smoke_persist": {
-      "enabled": true,
+      "enabled": false,
       "class": "atmosphere",
       "layerIndex": 60,
       "path": "media/sfx/Light-Dust",
@@ -257,7 +257,7 @@
       "motion": ["parallax_soft_1"]
     },
     "embers": {
-      "enabled": true,
+      "enabled": false,
       "class": "atmosphere",
       "layerIndex": 61,
       "path": "media/sfx/Vertical-fireflies",
@@ -271,7 +271,7 @@
       "motion": ["parallax_jitterfly_up"]
     },
     "ash_dark": {
-      "enabled": true,
+      "enabled": false,
       "class": "atmosphere",
       "layerIndex": 62,
       "path": "media/sfx/Black-Ash",
@@ -285,7 +285,7 @@
       "motion": ["parallax_soft_2"]
     },
     "ghost_chars": {
-      "enabled": true,
+      "enabled": false,
       "class": "accent",
       "layerIndex": 63,
       "path": "media/Scenes/Scenes/double",
@@ -299,7 +299,7 @@
       "motion": ["parallax_soft_3"]
     },
     "cracks": {
-      "enabled": true,
+      "enabled": false,
       "class": "atmosphere",
       "layerIndex": 64,
       "path": "media/sfx/Vertical-cracks",
@@ -313,7 +313,7 @@
       "motion": ["none"]
     },
     "grain": {
-      "enabled": true,
+      "enabled": false,
       "class": "atmosphere",
       "layerIndex": 65,
       "path": "media/sfx/Retro_film_hairs",
@@ -327,7 +327,7 @@
       "motion": ["none"]
     },
     "glitch_lines": {
-      "enabled": true,
+      "enabled": false,
       "class": "atmosphere",
       "layerIndex": 66,
       "path": "media/sfx/vert-lines",
@@ -341,7 +341,7 @@
       "motion": ["none"]
     },
     "fractures": {
-      "enabled": true,
+      "enabled": false,
       "class": "atmosphere",
       "layerIndex": 67,
       "path": "media/sfx/Vertical-fractures",
@@ -355,7 +355,7 @@
       "motion": ["none"]
     },
     "ash_light": {
-      "enabled": true,
+      "enabled": false,
       "class": "atmosphere",
       "layerIndex": 68,
       "path": "media/sfx/Ash",
@@ -369,7 +369,7 @@
       "motion": ["parallax_soft_2"]
     },
     "sk_angel": {
-      "enabled": true,
+      "enabled": false,
       "class": "atmosphere",
       "layerIndex": 69,
       "path": "media/sfx/Sky-angel-11",
@@ -405,48 +405,14 @@
       "animOut": "",
       "motion": "none",
       "z": 10060
-    },
-    {
-      "file": "media/Scenes/Scenes/bar-11-prlx-b-3.png",
-      "absStart": 0.0,
-      "absEnd": 42.005,
-      "blend": "multiply",
-      "opacity": 1.0,
-      "animIn": "hold_visible",
-      "animOut": "",
-      "motion": "parallax_soft_3",
-      "z": 10040
     }
   ],
+  "layerStackExclude": [
+    "media/Scenes/Scenes/bar-11-prlx-b-3.png"
+  ],
   "directorOverrides": {
-    "sections": {
-      "drop": { "effect": { "name": "ghost_chars", "offset": 0.0, "duration": 5.0, "loop": false } },
-      "female_verse": { "effect": { "name": "ghost_chars", "offset": 0.6, "duration": 6.3, "loop": false } },
-      "instr_heavy": { "effect": { "name": "ghost_chars", "offset": 0.0, "duration": 7.7, "loop": false } }
-    },
-    "freeOverlays": [
-      {
-        "name": "fractures",
-        "absStart": 13.6,
-        "duration": 2.4,
-        "opacity": 0.45,
-        "blend": "screen",
-        "motion": "none",
-        "animIn": "fade_in_base",
-        "animOut": "blend_in_out"
-      },
-      {
-        "name": "embers",
-        "absStart": 29.1,
-        "duration": 7.7,
-        "opacity": 0.6,
-        "blend": "screen",
-        "motion": "parallax_jitterfly_up",
-        "animIn": "fade_in_base",
-        "animOut": "blend_in_out",
-        "loop": true
-      }
-    ],
+    "sections": {},
+    "freeOverlays": [],
     "files": {}
   },
   "debugMode": {

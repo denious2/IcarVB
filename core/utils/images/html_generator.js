@@ -159,7 +159,9 @@ export function generateGroupHTML(params) {
     const zIndexBase = clip.z * 1000;
     const finalZ = zIndexBase + layer.zIndex;
     const layerBlend = layer.blend || clip.blend;
-    const layerFilterCss = layer.filter ? `filter: url(#${layer.filter});` : "";
+    // !important обязателен: анимации появления (soft_fade и др.) сами задают filter
+    // (blur), а CSS-анимация перебивает инлайновый стиль — без !important ключ затирается.
+    const layerFilterCss = layer.filter ? `filter: url(#${layer.filter}) !important;` : "";
 
     if (layer.path.toLowerCase().endsWith(".mp4")) {
       groupHTML += `    <video id="vid-${clip.id}-${layer.id}" src="../${layer.path}" class="video-layer clip ${depthClass}" data-in="0" data-out="${durStr}" data-start="${startStr}" data-hf-media-start-basis="global" data-duration="${durStr}" data-track-index="${finalZ}" style="z-index: ${layer.zIndex}; mix-blend-mode: ${layerBlend}; ${layerFilterCss} --base-opacity: ${clip.opacity}; ${opacityCss} ${animCss}" autoplay muted playsinline></video>\n`;
