@@ -49,6 +49,8 @@ export function buildLayersStack(fileObj, file, activePool, isVideo, rootDir, ex
   const excluded = (excludedPaths || [])
     .filter(Boolean)
     .map((p) => String(p).replace(/\\/g, "/").toLowerCase());
+  // Сравниваем и полный путь, и имя файла: исключение не ломается при переносе слоёв между папками
+  const excludedNames = new Set(excluded.map((p) => p.split("/").pop()));
 
   const bgLayers = [];
   const fgLayers = [];
@@ -59,6 +61,7 @@ export function buildLayersStack(fileObj, file, activePool, isVideo, rootDir, ex
 
       const relPath = path.relative(rootDir, path.join(dir, f)).replace(/\\/g, "/");
       if (excluded.includes(relPath.toLowerCase())) return;
+      if (excludedNames.has(f.toLowerCase())) return;
 
       const forcedDepth = depthMap[f] !== undefined ? parseInt(depthMap[f], 10) : NaN;
       const n = !isNaN(forcedDepth)

@@ -1,5 +1,5 @@
 {
-  "_README": "Режиссёрский конфиг проекта Dense-BQ-Grave (вертикальный death-metal short, 42.005 с, 1080x1920). Структура: 7 секций по данным огибающих (см. tools/stem_report.js). Слои сцены: hero = bar-11.mp4 + его параллакс-слои (bar-11-prlx-b2.mp4 за кадром, bar-11-prlx-b1.mp4 перед кадром; bar-21.png удалён режиссёром как технический); текст и камень вынесены в frontOverlays — они рендерятся отдельным хостом #host-visuals-front (z 10050) ВЫШЕ субтитров, поэтому камень физически перекрывает текст, а финальный титр bar-11-prlx-b-1.png печатается после последней реплики (25.5 с). Цвет живёт в sectionTypeRules[].globalFilter, в config.json effects.colorGrade намеренно 'none'.",
+  "_README": "Режиссёрский конфиг проекта Dense-BQ-Grave (вертикальный death-metal short, 42.005 с, 1080x1920). Структура: 7 секций по данным огибающих (tools/stem_report.js). Сцена собрана из двух базовых кадров персонажей — bar-11.png и bar-21.png (media/Scenes), у каждого свой комплект слоёв в media/Scenes/prlx: bar-*-prlx-b2.mp4 идёт ЗА кадром, bar-*-prlx-b-1.webm — передний план с вырезанным хромакеем (готовится командой npm run chroma-key), остальные b-1/b-2/b-3 — графические титры, камень и рамка. Камень и финальный титр вынесены в frontOverlays: они рендерятся отдельным хостом #host-visuals-front (z 10050) ВЫШЕ субтитров, поэтому камень физически перекрывает текст, а титр bar-11-prlx-b-1.png печатается после последней реплики (25.5 с). Цвет живёт в sectionTypeRules[].globalFilter, в config.json effects.colorGrade намеренно 'none'.",
   "layers": {
     "0_audio": "Аудио трек (скрытый слой, track -1)",
     "20_narrative": "Сюжет: сцена bar-11 (изображения/видео + параллакс-слои), #host-images",
@@ -7,7 +7,7 @@
     "60_smoke": "Постоянный дым/пыль (persistent atmosphere, screen)",
     "61_embers": "Искры и угли (дискретная атмосфера, screen)",
     "62_ash": "Чёрный пепел (дискретная атмосфера, screen)",
-    "63_ghost": "Ghost-слои персонажей на чёрном фоне (media/Scenes/Scenes/double, screen)",
+    "63_ghost": "Ghost-слои персонажей на чёрном фоне (media/Scenes/double, screen)",
     "64_cracks": "Трещины (дискретная атмосфера, screen)",
     "65_grain": "Плёночные волосы и зерно (multiply)",
     "66_glitch_lines": "Вертикальные глитч-полосы (multiply)",
@@ -231,7 +231,7 @@
       "enabled": true,
       "class": "narrative",
       "layerIndex": 20,
-      "path": "media/Scenes/Scenes",
+      "path": "media/Scenes",
       "blend": "normal",
       "baseOpacity": 1.0,
       "motion": ["slow_zoom_jitter", "micro_jitter", "slow_pan_left", "cinematic_zoom_in_shake"],
@@ -280,7 +280,7 @@
       "enabled": false,
       "class": "accent",
       "layerIndex": 63,
-      "path": "media/Scenes/Scenes/double",
+      "path": "media/Scenes/double",
       "persistent": false,
       "loop": false,
       "slotDuration": 5.0,
@@ -377,7 +377,7 @@
   },
   "frontOverlays": [
     {
-      "file": "media/Scenes/Scenes/bar-11-prlx-b-2.png",
+      "file": "media/Scenes/prlx/bar-11-prlx-b-2.png",
       "absStart": 0.0,
       "absEnd": 42.005,
       "blend": "normal",
@@ -388,7 +388,7 @@
       "z": 10050
     },
     {
-      "file": "media/Scenes/Scenes/bar-11-prlx-b-1.png",
+      "file": "media/Scenes/prlx/bar-11-prlx-b-1.png",
       "absStart": 25.5,
       "absEnd": 42.005,
       "blend": "normal",
@@ -400,8 +400,10 @@
     }
   ],
   "layerStackExclude": [
-    "media/Scenes/Scenes/bar-11-prlx-b1.mp4",
-    "media/Scenes/Scenes/bar-11-prlx-b-3.png"
+    "media/Scenes/prlx/bar-21-prlx-b-1.png",
+    "media/Scenes/prlx/bar-21-prlx-b-2 — копия.png",
+    "media/Scenes/prlx/bar-11-prlx-b-3.png",
+    "media/Scenes/prlx/bar-21-prlx-b-3 — копия.png"
   ],
   "directorOverrides": {
     "sections": {},
