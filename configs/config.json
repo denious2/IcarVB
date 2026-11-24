@@ -4,15 +4,15 @@
     "name": "LifeIB",
     "totalDuration": 326,
     "resolution": {
-      "width": 1920,
-      "height": 1080
+      "width": 1280,
+      "height": 720
     },
     "audioFile": "media/LifeIB.mp3"
   },
   "testMode": {
     "enabled": true,
     "start": 0,
-    "duration": 326
+    "duration": 50
   },
   "render": {
     "_options_quality": [
