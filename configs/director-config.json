@@ -70,11 +70,9 @@
         "animation": { "entrance": "drift_in", "exit": "drift_out", "motion": "micro_jitter", "durationIn": 0.3, "durationOut": 0.25 }
       },
       "male_hook": {
-        "style": "grave_male",
         "animation": { "entrance": "glitch_snap", "exit": "hard_cut", "motion": "stop_motion_jitter", "durationIn": 0.1, "durationOut": 0.12 }
       },
       "drop": {
-        "style": "grave_male",
         "animation": { "entrance": "glitch_snap", "exit": "hard_cut", "motion": "stop_motion_jitter", "durationIn": 0.08, "durationOut": 0.1 }
       },
       "female_verse": {
@@ -236,12 +234,6 @@
       "path": "media/Scenes/Scenes",
       "blend": "normal",
       "baseOpacity": 1.0,
-      "layerDepth": {
-        "bar-11-prlx-b1.mp4": -1
-      },
-      "layerFilter": {
-        "bar-11-prlx-b1.mp4": "chroma_lime"
-      },
       "motion": ["slow_zoom_jitter", "micro_jitter", "slow_pan_left", "cinematic_zoom_in_shake"],
       "defaultAppearance": "fade_in_base"
     },
@@ -408,6 +400,7 @@
     }
   ],
   "layerStackExclude": [
+    "media/Scenes/Scenes/bar-11-prlx-b1.mp4",
     "media/Scenes/Scenes/bar-11-prlx-b-3.png"
   ],
   "directorOverrides": {

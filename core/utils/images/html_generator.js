@@ -8,6 +8,10 @@
 import fs from "fs";
 import path from "path";
 
+const VIDEO_EXTENSIONS = [".mp4", ".webm", ".mov", ".m4v"];
+
+const isVideoPath = (p) => VIDEO_EXTENSIONS.includes(path.extname(String(p)).toLowerCase());
+
 // Сборка слоев параллакса (-N .. hero .. +N) для сюжетных сцен.
 // Версия 4.5.0: работают видео-базы, пресет префикса (layerPresetBase), ручная глубина (layerDepth)
 // и per-layer blend (layerBlend) — нужен, когда у видео потеряна альфа и чёрный фон надо «съесть» screen'ом.
@@ -163,7 +167,7 @@ export function generateGroupHTML(params) {
     // (blur), а CSS-анимация перебивает инлайновый стиль — без !important ключ затирается.
     const layerFilterCss = layer.filter ? `filter: url(#${layer.filter}) !important;` : "";
 
-    if (layer.path.toLowerCase().endsWith(".mp4")) {
+    if (isVideoPath(layer.path)) {
       groupHTML += `    <video id="vid-${clip.id}-${layer.id}" src="../${layer.path}" class="video-layer clip ${depthClass}" data-in="0" data-out="${durStr}" data-start="${startStr}" data-hf-media-start-basis="global" data-duration="${durStr}" data-track-index="${finalZ}" style="z-index: ${layer.zIndex}; mix-blend-mode: ${layerBlend}; ${layerFilterCss} --base-opacity: ${clip.opacity}; ${opacityCss} ${animCss}" autoplay muted playsinline></video>\n`;
     } else {
       groupHTML += `    <div id="img-${clip.id}-${layer.id}" class="image-layer clip ${depthClass}" data-in="0" data-out="${durStr}" data-start="${startStr}" data-duration="${durStr}" data-track-index="${finalZ}" style="z-index: ${layer.zIndex}; background-image: url('../${layer.path}'); mix-blend-mode: ${layerBlend}; ${layerFilterCss} --base-opacity: ${clip.opacity}; ${opacityCss} ${animCss}"></div>\n`;
@@ -199,7 +203,7 @@ export function generateVisualGroupHTML(clip) {
         : "";
 
     let mediaTag = "";
-    if (clip.path.toLowerCase().endsWith(".mp4")) {
+    if (isVideoPath(clip.path)) {
       mediaTag = `<video id="${mediaId}" src="../${clip.path}" class="persistent-asset video-asset-layer clip" data-in="0" data-out="${durStr}" data-start="${startStr}" data-hf-media-start-basis="global" data-duration="${durStr}" data-track-index="${clip.z}" style="opacity: 1; ${motionCss}" autoplay muted loop playsinline></video>`;
     } else {
       mediaTag = `<div id="${mediaId}" class="persistent-asset visual-layer clip" data-in="0" data-out="${durStr}" data-start="${startStr}" data-duration="${durStr}" style="background-image: url('../${clip.path}'); opacity: 1; ${motionCss}"></div>`;
@@ -249,7 +253,7 @@ export function generateVisualGroupHTML(clip) {
 
   const initialOpacity = isStrobe ? 1 : 0;
 
-  if (clip.path.toLowerCase().endsWith(".mp4")) {
+  if (isVideoPath(clip.path)) {
     mediaTag = `<video id="${mediaId}" src="../${clip.path}" class="video-asset-layer clip" ${mediaStartAttr} data-out="${durStr}" data-start="${startStr}" data-hf-media-start-basis="global" data-duration="${durStr}" data-track-index="${clip.z}" style="z-index: ${clip.z}; mix-blend-mode: ${clip.blend}; opacity: ${initialOpacity}; ${animCss}" autoplay muted loop playsinline></video>`;
   } else {
     mediaTag = `<div id="${mediaId}" class="visual-layer clip" data-in="0" data-out="${durStr}" data-start="${startStr}" data-duration="${durStr}" data-track-index="${clip.z}" style="z-index: ${clip.z}; background-image: url('../${clip.path}'); mix-blend-mode: ${clip.blend}; opacity: ${initialOpacity}; ${animCss}"></div>`;

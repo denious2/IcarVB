@@ -33,6 +33,15 @@
     "subtitlesFile": "media/Scenes/subtitles.srt",
     "imagesFolder": "media/Scenes/Scenes"
   },
+  "chromaKey": {
+    "_note": "Офлайн-вырезка хромакея (npm run chroma-key): из mp4 с цветным фоном собирается WebM VP9 с настоящей альфой, браузерный CSS-ключ после этого не нужен. Пути и цвет живут здесь, в коде ничего не хардкодится.",
+    "input": "media/Scenes/Scenes/bar-11-prlx-b1.mp4",
+    "output": "media/Scenes/Scenes/bar-11-prlx-b-1.webm",
+    "color": "0x1cd434",
+    "similarity": 0.1,
+    "blend": 0.02,
+    "quality": "4M"
+  },
   "effects": {
     "imageDuration": 2.5,
     "videoDuration": 10,

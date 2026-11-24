@@ -13,6 +13,7 @@
     "new-clip": "node core/init_clip.js",
     "scan-media": "node core/utils/media_scanner.js",
     "stems": "node tools/stem_report.js",
+    "chroma-key": "node tools/chroma_key.js",
 	"beats": "node core/utils/generate_beats.js",
 	"accents": "node core/utils/generate_accents.js",
 	"bass": "node core/utils/generate_bass.js",
