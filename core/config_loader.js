@@ -48,6 +48,29 @@ export function loadBeats(rootDir, log) {
     return beats;
 }
 
+/**
+ * Разрешает главный аудиотрек строго по конфигу (никаких хардкодов имени файла).
+ * 1. Явный путь: config.project.audioFile, затем config.media.audioFile — файл может лежать
+ *    в любой подпапке media/ (например, media/Scenes/grave-s-11.mp3).
+ * 2. Фолбэк: файл с тем же базовым именем в корне media/.
+ * @returns {{ name: string, abs: string, rel: string } | null}
+ */
+export function resolveAudioFile(rootDir, config) {
+    const declared = config?.project?.audioFile || config?.media?.audioFile;
+    if (!declared || typeof declared !== 'string' || declared.trim() === '') return null;
+
+    const rel = declared.replace(/\\/g, '/').replace(/^\.\//, '');
+
+    const abs = path.join(rootDir, rel);
+    if (fs.existsSync(abs)) return { name: path.basename(abs), abs, rel };
+
+    const baseName = path.basename(rel);
+    const inMediaAbs = path.join(rootDir, 'media', baseName);
+    if (fs.existsSync(inMediaAbs)) return { name: baseName, abs: inMediaAbs, rel: `media/${baseName}` };
+
+    return null;
+}
+
 export function loadSubtitlesStarts(rootDir, log) {
     let subtitleStarts = [];
     try {

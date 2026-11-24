@@ -96,6 +96,13 @@ const log = createLogger(rootDir);
         // 5. Рендеринг HTML из плоского таймлайна
         let imagesHTML = "";
         const OVERLAP = 0.25;
+
+        // Файлы, которые не должны попадать в стек сцены: они рендерятся отдельным
+        // хостом выше субтитров (frontOverlays) либо отключены режиссёром (layerStackExclude).
+        const stackExcludedPaths = [
+            ...(director.frontOverlays || []).map(o => o && o.file),
+            ...(director.layerStackExclude || [])
+        ].filter(Boolean);
         
         for (const clip of narrativeTimeline) {
             // Защита тестового режима: клипы вне окна теста отбрасываем,
@@ -114,7 +121,7 @@ const log = createLogger(rootDir);
                 poolSvgFilter = "";
             }
 
-            const layersToRender = buildLayersStack(clip.fileObj, clip.path, narrativePools[clip.poolName], clip.isVideo, rootDir);
+            const layersToRender = buildLayersStack(clip.fileObj, clip.path, narrativePools[clip.poolName], clip.isVideo, rootDir, stackExcludedPaths);
             
             imagesHTML += generateGroupHTML({
                 clip, 

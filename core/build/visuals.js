@@ -138,6 +138,46 @@ const log = createLogger(rootDir);
         saveComposition(path.join(rootDir, 'compositions'), styleBlock, visualFgHTML, 'visuals_fg_scene', config.project.resolution, totalDuration, mergedConfig);
         saveComposition(path.join(rootDir, 'compositions'), styleBlock, visualMulHTML, 'visuals_mul_scene', config.project.resolution, totalDuration, mergedConfig);
         saveComposition(path.join(rootDir, 'compositions'), styleBlock, visualScreenHTML, 'visuals_screen_scene', config.project.resolution, totalDuration, mergedConfig);
+
+        // --- ФРОНТ-ОВЕРЛЕИ: слой физически ВЫШЕ субтитров (камень, финальный титр) ---
+        // Задаются в director-config.json -> frontOverlays: { file, absStart, absEnd, blend, opacity, motion, animIn, animOut, z }.
+        // Обычные пулы сюда не годятся: им нужна папка, а здесь адресуется конкретный файл.
+        let visualFrontHTML = "";
+        const frontOverlays = Array.isArray(director.frontOverlays) ? director.frontOverlays : [];
+
+        for (let i = 0; i < frontOverlays.length; i++) {
+            const ov = frontOverlays[i] || {};
+            if (!ov.file) continue;
+
+            const absStart = ov.absStart !== undefined ? parseFloat(ov.absStart) : 0;
+            const absEnd = ov.absEnd !== undefined ? parseFloat(ov.absEnd) : totalDuration;
+            const absDur = Math.min(absEnd, totalDuration) - absStart;
+            if (!(absDur > 0) || absStart >= totalDuration) continue;
+            if (isTest && (absStart + absDur <= testStart || absStart >= testStart + totalDuration)) continue;
+
+            const clipStart = isTest ? Math.max(0, absStart - testStart) : absStart;
+            const clipEnd = isTest ? Math.min(totalDuration, absStart + absDur - testStart) : absStart + absDur;
+            const clipDur = clipEnd - clipStart;
+            if (!(clipDur > 0)) continue;
+
+            visualFrontHTML += generateVisualGroupHTML({
+                id: `front_${i}`,
+                path: String(ov.file).replace(/\\/g, "/"),
+                z: ov.z !== undefined ? ov.z : 10050,
+                blend: ov.blend || "normal",
+                opacity: ov.opacity !== undefined ? ov.opacity : 1,
+                start: clipStart,
+                duration: clipDur,
+                animIn: ov.animIn || "pop_in_out",
+                animOut: ov.animOut || "",
+                motion: ov.motion || "none",
+                mediaStartOffsetRatio: null,
+                poolLoop: false
+            });
+        }
+
+        saveComposition(path.join(rootDir, 'compositions'), styleBlock, visualFrontHTML, 'visuals_front_scene', config.project.resolution, totalDuration, mergedConfig);
+        log(`🪨 Фронт-оверлеи (выше субтитров): ${frontOverlays.length}`);
         
         log(`✅ УСПЕХ! Визуальные эффекты собраны (Semantic Roles). Клипов: ${vfxTimeline.length}`);
 

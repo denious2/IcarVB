@@ -1,18 +1,33 @@
 {
-  "_AI_DIRECTOR_MANUAL": "Проект LifeIB (Жизнь прекрасна). Нарративный лирик-клип про концлагерь и антифашизм. Горизонтальный 16:9. Стиль: масляная живопись крупными мазками (impasto). Эволюция цвета по секциям: сепия -> синий -> монохром -> цвет. Цвет живёт не здесь, а в director-config.json -> sectionTypeRules[].globalFilter; в effects.colorGrade намеренно 'none', чтобы секционные фильтры не удваивались.",
+  "_AI_DIRECTOR_MANUAL": "Проект Dense-BQ-Grave. Вертикальный short 9:16, death-metal: юмористическая зарисовка о приготовлении барбекю. Основной нарратив — bar-11.mp4 (10 с, нарезка из двух статичных кадров), остальные файлы в media/Scenes/Scenes — его параллакс-слои (bar-11-prlx-b1/b2.mp4, bar-11-prlx-b-1..3.png); в media/Scenes/Scenes/double лежат ghost-слои bar-21.mp4 / bar-31.mp4 на чёрном фоне. Палитра: #101825/#185476, #50554f, #18100e, #f29f15, #d41c10 + естественные цвета тела персонажей. Цвет и секции живут не здесь, а в director-config.json -> sectionTypeRules[].globalFilter; в effects.colorGrade намеренно 'none', чтобы секционные фильтры не удваивались. project.totalDuration = 42.005 с проставлен 'npm run scan-media' по ffprobe (в стемах 1260 кадров по 30 fps). Точная лирика с типами голоса — в ключе _VOCAL_MAP ниже. Аудио и субтитры лежат в media/Scenes/ (а не в корне media/), поэтому путь к треку задан явно и резолвится через core/config_loader.js -> resolveAudioFile().",
+  "_VOCAL_MAP": {
+    "_note": "Лирика уточнена режиссёром: тайминги в media/Scenes/subtitles.srt совпадают с этим списком. В SRT лежит только текст — тип голоса определяет стиль субтитра через directorConfig.sectionTypeRules + subtitlesConfig.overrideBySectionType. Женский: реплики 1, 2, 5, 6. Мужской: 3, 4. С 25.5 с — инструментал: тихо 25.5–29.1 с (билд), громко 29.1–36.8 с, оутро 36.8–42.0 с.",
+    "lines": [
+      { "id": 1, "start": 0.2, "end": 2.2, "text": "We are the grave", "voice": "female" },
+      { "id": 2, "start": 4.2, "end": 8.8, "text": "We are the", "voice": "female" },
+      { "id": 3, "start": 8.8, "end": 11.0, "text": "fallen", "voice": "male" },
+      { "id": 4, "start": 15.8, "end": 18.0, "text": "We are the flesh", "voice": "male" },
+      { "id": 5, "start": 19.0, "end": 22.0, "text": "We are the grave", "voice": "female" },
+      { "id": 6, "start": 22.0, "end": 25.5, "text": "We are the end", "voice": "female" }
+    ]
+  },
   "project": {
-    "name": "LifeIB",
-    "totalDuration": 326,
+    "name": "Dense-BQ-Grave",
+    "totalDuration": 42.005,
     "resolution": {
-      "width": 1280,
-      "height": 720
+      "width": 1080,
+      "height": 1920
     },
-    "audioFile": "media/LifeIB.mp3"
+    "audioFile": "media/Scenes/grave-s-11.mp3"
+  },
+  "debugMode": {
+    "enabled": true,
+    "logPasses": true
   },
   "testMode": {
-    "enabled": true,
+    "enabled": false,
     "start": 0,
-    "duration": 77
+    "duration": 12
   },
   "render": {
     "_options_quality": [
@@ -20,18 +35,18 @@
       "standard",
       "high"
     ],
-    "quality": "draft",
+    "quality": "standard",
     "hideDebugLogs": true,
-    "fps": 15
+    "fps": 30
   },
   "media": {
-    "audioFile": "media/LifeIB.mp3",
-    "subtitlesFile": "media/Subtitles.srt",
-    "imagesFolder": "media/Scenes"
+    "audioFile": "media/Scenes/grave-s-11.mp3",
+    "subtitlesFile": "media/Scenes/subtitles.srt",
+    "imagesFolder": "media/Scenes/Scenes"
   },
   "effects": {
-    "imageDuration": 4.8,
-    "videoDuration": 5,
+    "imageDuration": 2.5,
+    "videoDuration": 6,
     "safeMargin": 0.3,
     "lightingStyle": "dynamic_lamp",
     "colorGrade": "none",
@@ -47,6 +62,7 @@
     }
   },
   "audioAnalysis": {
+    "_note": "Значения фиксируют текущие фильтры экстракторов (core/utils/generate_*.js): бас lowpass 120 Гц, друм-огибающая highpass 30 Гц, мелодия 500–6000 Гц, вокал 300–3000 Гц. Порог акцентов экстрактор берёт из director-config.json -> accents.threshold, поле ниже — документирующее.",
     "accents": {
       "threshold": 0.8,
       "cooldownMs": 250,
@@ -54,8 +70,8 @@
       "targetMax": 50
     },
     "beats": {
-      "minBpm": 60,
-      "maxBpm": 180,
+      "minBpm": 70,
+      "maxBpm": 230,
       "targetMinBeats": 30
     },
     "bass": {

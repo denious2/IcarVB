@@ -1,64 +1,38 @@
 {
-  "_README": "Режиссерский конфиг проекта LifeIB. Управляет структурой песни, правилами секций, пулами ассетов, аудио-реакторами и переопределениями. Все ключи соответствуют новому движку core/ (resolver-пайплайн v5.x): sectionTypeRules[].globalFilter, assetPools[].persistent, directorOverrides.files[].media. Ключ colorGrade в правилах секций НЕ используется движком — цвет живёт в globalFilter.",
+  "_README": "Режиссёрский конфиг проекта Dense-BQ-Grave (вертикальный death-metal short, 42.005 с, 1080x1920). Структура: 7 секций по данным огибающих (см. tools/stem_report.js). Слои сцены: hero = bar-11.mp4 / bar-21.png + его параллакс-слои; текст и камень вынесены в frontOverlays — они рендерятся отдельным хостом #host-visuals-front (z 10050) ВЫШЕ субтитров, поэтому камень физически перекрывает текст, а финальный титр bar-11-prlx-b-1.png печатается после последней реплики (25.5 с). Цвет живёт в sectionTypeRules[].globalFilter, в config.json effects.colorGrade намеренно 'none'.",
   "layers": {
-    "0_audio": "Аудио трек (Скрытый слой, track -1)",
-    "2_main": "Слой 2 (Сцена, #host-images)",
-    "3_narrative": "Слой 3 (001_Intro)",
-    "4_narrative": "Слой 4 (002_Male_verse_1)",
-    "5_narrative": "Слой 5 (003_Drop_1)",
-    "6_narrative": "Слой 6 (004_Male_Verse_2)",
-    "7_narrative": "Слой 7 (005_Female_Verse_1)",
-    "8_narrative": "Слой 8 (006_Female_Verse_2)",
-    "9_narrative": "Слой 9 (007_Pre-Chorus)",
-    "10_narrative": "Слой 10 (008_Chorus)",
-    "11_narrative": "Слой 11 (009_Female_Verse_3)",
-    "12_narrative": "Слой 12 (010_Female_Verse_4)",
-    "13_narrative": "Слой 13 (011_Male_Verse_3)",
-    "14_narrative": "Слой 14 (012_Outro)",
-    "15_narrative": "Слой 15 (013_Fade_Out)",
-    "50_text": "Субтитры (#host-subs)",
-    "81_atmos_sepia": "Атмосфера: Пленка (81), пыль (85) и ретро-полосы (86) — Воспоминания",
-    "82_atmos_blue": "Атмосфера: Проволока (82) и черный пепел (87) — Лагерь",
-    "83_atmos_mono": "Атмосфера: Серый пепел (83) и полосы (88) — Монохром",
-    "84_atmos_color": "Атмосфера: Золотые искры (84) — Катарсис",
-    "90_fx_transition": "Переходы между секциями (storm debris)",
-    "91_fx_flash": "Графитовый флеш-акцент",
-    "99_top": "Глитчи и транзишены (#host-accents)"
+    "0_audio": "Аудио трек (скрытый слой, track -1)",
+    "20_narrative": "Сюжет: сцена bar-11 (изображения/видео + параллакс-слои), #host-images",
+    "50_subs": "Субтитры (#host-subs, глобальный хост — не гейтится allowedLayers, номер справочный)",
+    "60_smoke": "Постоянный дым/пыль (persistent atmosphere, screen)",
+    "61_embers": "Искры и угли (дискретная атмосфера, screen)",
+    "62_ash": "Чёрный пепел (дискретная атмосфера, screen)",
+    "63_ghost": "Ghost-слои персонажей на чёрном фоне (media/Scenes/Scenes/double, screen)",
+    "64_cracks": "Трещины (дискретная атмосфера, screen)",
+    "65_grain": "Плёночные волосы и зерно (multiply)",
+    "66_glitch_lines": "Вертикальные глитч-полосы (multiply)",
+    "67_fractures": "Фрактуры (дискретная атмосфера, screen)",
+    "68_ash_light": "Светлый пепел (screen)",
+    "69_sky": "Небесные отсветы (screen)",
+    "10050_front": "Фронт-оверлеи выше субтитров: камень и финальный титр (#host-visuals-front, не пул)"
   },
   "songStructure": [
-    { "time": 0.0, "name": "001_Intro", "type": "intro_sepia" },
-    { "time": 23.0, "name": "002_Male_verse_1", "type": "verse_1" },
-    { "time": 50.0, "name": "003_Drop_1", "type": "drop_1" },
-    { "time": 54.0, "name": "004_Male_Verse_2", "type": "verse_2" },
-    { "time": 87.0, "name": "005_Female_Verse_1", "type": "f_verse_1" },
-    { "time": 117.0, "name": "005b_Dream", "type": "dream_soft" },
-    { "time": 133.0, "name": "006_Female_Verse_2", "type": "f_verse_2" },
-    { "time": 172.0, "name": "007_Pre-Chorus", "type": "pre_chorus" },
-    { "time": 202.0, "name": "008_Chorus", "type": "chorus" },
-    { "time": 234.0, "name": "009_Female_Verse_3", "type": "f_verse_3" },
-    { "time": 265.0, "name": "010_Female_Verse_4", "type": "f_verse_4" },
-    { "time": 272.0, "name": "011_Male_Verse_3", "type": "m_verse_3" },
-    { "time": 295.0, "name": "012_Outro", "type": "outro" },
-    { "time": 316.0, "name": "013_Fade_Out", "type": "fade_out" }
+    { "time": 0.0, "name": "001_Intro", "type": "intro_calm" },
+    { "time": 8.8, "name": "002_Male_Hook", "type": "male_hook" },
+    { "time": 13.6, "name": "003_Drop", "type": "drop" },
+    { "time": 18.6, "name": "004_Female_Verse", "type": "female_verse" },
+    { "time": 25.5, "name": "005_Build_Quiet", "type": "build_quiet" },
+    { "time": 29.1, "name": "006_Heavy_Instr", "type": "instr_heavy" },
+    { "time": 36.8, "name": "007_Outro", "type": "outro" }
   ],
   "sectionTypeRules": {
-    "intro_sepia": { "allowedLayers": [3, 50, 99, 81, 85], "blackout": false, "globalFilter": "grade_sepia" },
-    "verse_1": { "allowedLayers": [4, 50, 99, 81], "blackout": false, "globalFilter": "grade_sepia" },
-
-    "drop_1": { "allowedLayers": [5, 50, 99], "blackout": false, "globalFilter": "grade_cold" },
-    "verse_2": { "allowedLayers": [6, 50, 99], "blackout": false, "globalFilter": "grade_cold" },
-    "f_verse_1": { "allowedLayers": [7, 50, 99], "blackout": false, "globalFilter": "grade_cold" },
-    "dream_soft": { "allowedLayers": [7, 50, 99], "blackout": false, "globalFilter": "grade_dream" },
-    "f_verse_2": { "allowedLayers": [8, 50, 99], "blackout": false, "globalFilter": "grade_cold" },
-    "pre_chorus": { "allowedLayers": [9, 50, 99], "blackout": false, "globalFilter": "grade_cold" },
-    "chorus": { "allowedLayers": [10, 50, 99], "blackout": false, "globalFilter": "grade_heartbeat" },
-    "f_verse_3": { "allowedLayers": [11, 50, 99], "blackout": false, "globalFilter": "grade_cold" },
-
-    "f_verse_4": { "allowedLayers": [12, 50, 99], "blackout": false, "globalFilter": "grade_mono" },
-    "m_verse_3": { "allowedLayers": [13, 50, 99], "blackout": false, "globalFilter": "grade_mono" },
-    "outro": { "allowedLayers": [14, 50, 99], "blackout": false, "globalFilter": "grade_mono" },
-
-    "fade_out": { "allowedLayers": [15, 50, 99, 84, 85], "blackout": false, "globalFilter": "grade_hope" }
+    "intro_calm": { "allowedLayers": [20, 50, 60, 65, 68], "blackout": false, "globalFilter": "grade_cold" },
+    "male_hook": { "allowedLayers": [20, 50, 60, 61, 65, 68], "blackout": false, "globalFilter": "grade_heartbeat" },
+    "drop": { "allowedLayers": [20, 50, 60, 62, 63, 66, 67], "blackout": false, "globalFilter": "grade_mono" },
+    "female_verse": { "allowedLayers": [20, 50, 60, 61, 63, 65, 69], "blackout": false, "globalFilter": "color_burn_middle" },
+    "build_quiet": { "allowedLayers": [20, 60, 64], "blackout": false, "globalFilter": "cinema_dark" },
+    "instr_heavy": { "allowedLayers": [20, 60, 61, 62, 63, 64, 66, 67], "blackout": false, "globalFilter": "color_burn_effect2" },
+    "outro": { "allowedLayers": [20, 60, 64, 65], "blackout": false, "globalFilter": "cinema_dark" }
   },
   "layerBlendModes": {
     "host-visuals-bg": "normal",
@@ -74,12 +48,12 @@
   },
   "subtitlesConfig": {
     "enabled": true,
-    "defaultStyle": "plank_sepia",
+    "defaultStyle": "grave_female",
     "defaultAnimIn": "drift_in",
     "defaultAnimOut": "drift_out",
-    "defaultMotion": "none",
-    "defaultDurIn": 0.45,
-    "defaultDurOut": 0.32,
+    "defaultMotion": "micro_jitter",
+    "defaultDurIn": 0.25,
+    "defaultDurOut": 0.2,
     "kinetic": false,
     "handDrawn": {
       "enabled": false,
@@ -87,46 +61,29 @@
       "maxRotate": 0,
       "maxOffsetY": 0
     },
-    "accentWords": [
-      "мой мальчик",
-      "хороший мальчик",
-      "это такой квест",
-      "реальном танке",
-      "я буду держаться",
-      "за верёвку над пропастью",
-      "душа твоя мальчик невинна ещё",
-      "новая звезда",
-      "всё кончено",
-      "IHR GEHT JETZT DUSCHEN",
-      "и только пепел",
-      "из каменных труб"
-    ],
-    "accentMotion": "none",
-    "wordStyle": "animation: plank_letter_jitter 1.2s steps(3) infinite;",
+    "accentWords": ["grave", "fallen", "flesh", "end"],
+    "accentMotion": "plank_letter_jitter",
+    "wordStyle": "",
     "overrideBySectionType": {
-      "intro_sepia": { "style": "plank_sepia" },
-      "verse_1": { "style": "plank_sepia" },
-      "drop_1": { "style": "plank_camp" },
-      "verse_2": { "style": "plank_camp" },
-      "f_verse_1": { "style": "plank_camp" },
-      "dream_soft": { "style": "plank_camp" },
-      "f_verse_2": { "style": "plank_camp" },
-      "pre_chorus": { "style": "plank_camp" },
-      "chorus": {
-        "style": "plank_camp",
-        "animation": {
-          "entrance": "glitch_snap",
-          "durationIn": 0.12,
-          "exit": "hard_cut",
-          "durationOut": 0.05,
-          "motion": "none"
-        }
+      "intro_calm": {
+        "style": "grave_female",
+        "animation": { "entrance": "drift_in", "exit": "drift_out", "motion": "micro_jitter", "durationIn": 0.3, "durationOut": 0.25 }
       },
-      "f_verse_3": { "style": "plank_camp" },
-      "f_verse_4": { "style": "plank_mono" },
-      "m_verse_3": { "style": "plank_mono" },
-      "outro": { "style": "plank_mono" },
-      "fade_out": { "style": "plank_color" }
+      "male_hook": {
+        "style": "grave_male",
+        "animation": { "entrance": "glitch_snap", "exit": "hard_cut", "motion": "stop_motion_jitter", "durationIn": 0.1, "durationOut": 0.12 }
+      },
+      "drop": {
+        "style": "grave_male",
+        "animation": { "entrance": "glitch_snap", "exit": "hard_cut", "motion": "stop_motion_jitter", "durationIn": 0.08, "durationOut": 0.1 }
+      },
+      "female_verse": {
+        "style": "grave_female",
+        "animation": { "entrance": "drift_in", "exit": "drift_out", "motion": "micro_jitter", "durationIn": 0.22, "durationOut": 0.2 }
+      },
+      "build_quiet": { "style": "grave_female" },
+      "instr_heavy": { "style": "grave_female" },
+      "outro": { "style": "grave_female" }
     }
   },
   "beatsConfig": {
@@ -135,29 +92,30 @@
     "decay": 0.15,
     "multiplier": 0.5,
     "type": "solid",
-    "dynamics": "soft",
+    "dynamics": "sharp",
     "color": "#000000",
     "intensity": 0.02,
-    "duration": 0.09
+    "duration": 0.08
   },
-  "bass": { "enabled": true, "sourceFile": "bass.json", "decay": 0.3 },
+  "bass": { "enabled": true, "sourceFile": "bass.json", "decay": 0.28 },
   "melody": { "enabled": true, "sourceFile": "melody.json", "decay": 0.2 },
-  "vocal": { "enabled": true, "sourceFile": "vocal.json", "decay": 0.2 },
+  "vocal": { "enabled": true, "sourceFile": "vocal.json", "decay": 0.18 },
+  "drums": { "enabled": true, "sourceFile": "drums.json", "decay": 0.12 },
   "accents": {
     "enabled": true,
     "sourceFile": "accents.json",
     "shakes": {
       "enabled": true,
-      "duration": 0.22,
-      "pool": ["accent_push_small"]
+      "duration": 0.2,
+      "pool": ["capcut_shake_v1"]
     },
     "videoGlitches": {
-      "enabled": true,
-      "duration": 0.75,
+      "enabled": false,
+      "duration": 0.28,
       "file": "media/sfx/vert-lines/vert-lines-11.mp4",
       "blendMode": "multiply",
       "slices": 8,
-      "sequence": [2, "none", 3, "none", 5, "none", 3, 8, "none", 4],
+      "sequence": [2, "none", 3, "none", 5, "none", 3],
       "style": "none"
     }
   },
@@ -165,595 +123,323 @@
     "enabled": true,
     "nodes": [
       {
-        "name": "Давление Тьмы (Бас)",
-        "description": "Уплотнение теней на низких частотах. База снижена, чтобы кадр не проваливался в чёрное.",
+        "name": "Сейсмика кадра (Бас + Драм)",
+        "description": "Весь кадр живёт на низе: запас масштаба 1.2% держит края чёрными при тряске.",
+        "target": "#root",
+        "cssProperty": "transform",
+        "formulaParts": [
+          { "code": "scale(calc(1.012 + var(--bass) * 0.018)) ", "note": "Дыхание кадра от баса" },
+          { "code": "translate(calc(var(--drums) * -0.45%), calc(var(--drums) * 0.3%))", "note": "Рывок на бочке" }
+        ],
+        "transition": "transform 0.05s ease-out"
+      },
+      {
+        "name": "Удар в кадр (Драм)",
+        "description": "Сюжетный слой отдельно дёргается на бочке — это и есть «дрожание на барабанной дроби».",
+        "target": "#host-images",
+        "cssProperty": "transform",
+        "formulaParts": [
+          { "code": "translate(calc(var(--drums) * -0.6%), calc(var(--bass) * 0.35%)) ", "note": "Сдвиг по двум осям" },
+          { "code": "scale(calc(1 + var(--drums) * 0.008))", "note": "Микро-толчок масштаба" }
+        ],
+        "transition": "transform 0.06s ease-out"
+      },
+      {
+        "name": "Тень сгущается (Бас)",
+        "description": "Виньетка-затемнение на каждом низе: дэт-металлическая тяжесть без потери читаемости.",
         "target": "#shadow-crush-overlay",
         "cssProperty": "opacity",
         "formulaParts": [
-          { "code": "calc(0.1 + var(--bass) * 0.16)", "note": "Мягкое затемнение по басу" }
+          { "code": "calc(0.16 + var(--bass) * 0.24)", "note": "Заполнение по басу" }
+        ],
+        "transition": "opacity 0.07s ease-out"
+      },
+      {
+        "name": "Вспышка на удар (Бит)",
+        "description": "Чёрная вспышка поверх кадра: превращает удар в монтажный акцент, а не в заливку.",
+        "target": "#screen-flash-overlay",
+        "cssProperty": "opacity",
+        "formulaParts": [
+          { "code": "calc(var(--beat) * 0.22)", "note": "Импульс от бита" }
         ],
         "transition": "opacity 0.06s ease-out"
       },
       {
-        "name": "Плашка плывёт (Бит и Бас)",
-        "description": "Плашка субтитров медленно дрейфует под ритм: горизонталь — от удара, вертикаль — от баса.",
-        "target": ".subtitle-text-inline",
+        "name": "Пыль дышит (Драм)",
+        "description": "Плёночная текстура и пыль живут отдельно от сцены, иначе кадр кажется плоским.",
+        "target": "#host-dust",
         "cssProperty": "transform",
         "formulaParts": [
-          { "code": "translate(calc(var(--beat) * -0.5px), calc(var(--bass) * 0.8px))", "note": "Дрейф по двум осям" },
-          { "code": "rotate(calc(var(--beat) * 0.04deg))", "note": "Едва заметный крен" }
+          { "code": "scale(calc(1 + var(--drums) * 0.005))", "note": "Дыхание текстуры" }
+        ],
+        "transition": "transform 0.12s ease-out"
+      },
+      {
+        "name": "Виньетка пыли (Бас)",
+        "description": "Краевое затемнение внутри слоя пыли: работает вместе с #shadow-crush, но мягче.",
+        "target": ".vignette-layer",
+        "cssProperty": "opacity",
+        "formulaParts": [
+          { "code": "calc(0.38 + var(--bass) * 0.32)", "note": "Мягкая виньетка по басу" }
+        ],
+        "transition": "opacity 0.1s ease-out"
+      },
+      {
+        "name": "Плашка держит удар (Бит)",
+        "description": "Разрядка букв на ударе: текст ощущается как отдельный инструмент.",
+        "target": ".subtitle-text-inline",
+        "cssProperty": "letter-spacing",
+        "formulaParts": [
+          { "code": "calc(0.01em + var(--beat) * 0.035em)", "note": "Разрядка от бита" }
+        ],
+        "transition": "letter-spacing 0.08s ease-out"
+      },
+      {
+        "name": "Плашка плывёт (Мелодия + Вокал)",
+        "description": "Блок субтитров чуть подрагивает и дышит, но без вращения — база анимации остаётся у появления.",
+        "target": "#host-subs",
+        "cssProperty": "transform",
+        "formulaParts": [
+          { "code": "translateY(calc(var(--melody) * -0.7vh)) ", "note": "Дрейф от мелодии" },
+          { "code": "scale(calc(1 + var(--vocal) * 0.018))", "note": "Дыхание от вокала" }
+        ],
+        "transition": "transform 0.1s ease-out"
+      },
+      {
+        "name": "Камень дышит (Бас)",
+        "description": "Фронт-слой (камень) чуть отстаёт от кадра — так появляется глубина между текстом и камнем.",
+        "target": "#host-visuals-front",
+        "cssProperty": "transform",
+        "formulaParts": [
+          { "code": "translateY(calc(var(--bass) * -0.6%)) ", "note": "Подъём камня на низе" },
+          { "code": "translateX(calc(var(--drums) * 0.25%))", "note": "Крен на бочке" }
         ],
         "transition": "transform 0.09s ease-out"
       },
       {
-        "name": "Дыхание Плёнки (Бит)",
-        "description": "Атмосферный слой (пыль, шум, полосы) чуть дышит на каждом ударе.",
-        "target": "#host-dust",
-        "cssProperty": "transform",
-        "formulaParts": [
-          { "code": "scale(calc(1 + var(--beat) * 0.0013))", "note": "Дыхание текстуры" }
-        ],
-        "transition": "transform 0.12s ease-out"
-      },
-      {
-        "name": "Свет Надежды (Гейт финала)",
-        "description": "С 316-й секунды кадр постепенно выходит из тьмы в цвет и свет.",
-        "target": "#host-images",
+        "name": "Пепел контрастит (Драм)",
+        "description": "Multiply-слой (глитч-полосы, зерно) получает контраст на ударе: грязь становится злее.",
+        "target": "#host-visuals-mul",
         "cssProperty": "filter",
         "formulaParts": [
-          { "code": "brightness(calc(1 + var(--gate) * 0.22))", "note": "Просветление финала" },
-          { "code": "saturate(calc(1 + var(--gate) * 0.25))", "note": "Возврат цвета" }
+          { "code": "contrast(calc(1 + var(--drums) * 0.22)) ", "note": "Контраст от бочки" },
+          { "code": "brightness(calc(1 + var(--bass) * 0.06))", "note": "Подсветка от баса" }
         ],
-        "activeFrom": 316.0,
-        "activeDuration": 9.968,
-        "transition": "filter 0.5s ease-in"
-      },
-      {
-        "name": "Медленное Приближение (Огибающая)",
-        "description": "Плавный наезд по огибающей: почти незаметен весь клип и раскрывается к последней секунде.",
-        "target": "#host-images",
-        "cssProperty": "transform",
-        "formulaParts": [
-          { "code": "scale(calc(1 + var(--env) * 0.03))", "note": "Рост масштаба по огибающей" }
-        ],
-        "envelope": {
-          "mode": "curve",
-          "points": [
-            { "x": 0.0, "y": 0.0 },
-            { "x": 0.9, "y": 0.08 },
-            { "x": 1.0, "y": 1.0 }
-          ]
-        },
-        "transition": "transform 0.2s ease-out"
-      },
-      {
-        "name": "Чёрная вспышка (Вход в серую секцию)",
-        "description": "Короткое затемнение до чёрного на входе в секцию «воет ветер» (264.7 s).",
-        "target": "#screen-flash-overlay",
-        "cssProperty": "opacity",
-        "formulaParts": [
-          { "code": "var(--gate)", "note": "0 -> 1 -> 0 за 0.35 s" }
-        ],
-        "activeFrom": 264.7,
-        "activeDuration": 0.35,
-        "transition": "opacity 0.18s ease-out"
-      },
-      {
-        "name": "Сердцебиение (Припев)",
-        "description": "В припеве кадр отвечает на бас как на редкие удары сердца и медленно плывёт от вокала.",
-        "target": "#host-images",
-        "cssProperty": "transform",
-        "formulaParts": [
-          { "code": "scale(calc(1 + var(--bass) * 0.012))", "note": "Толчок от баса" },
-          { "code": "translateY(calc(var(--vocal) * -3px))", "note": "Дрейф от вокала" }
-        ],
-        "activeFrom": 202.0,
-        "activeDuration": 32.0,
-        "transition": "transform 0.12s ease-out"
-      },
-      {
-        "name": "Виньетка дышит (Бас)",
-        "description": "Тёмная виньетка по краям кадра: заполнение меняется на каждом низе.",
-        "target": ".vignette-layer",
-        "cssProperty": "opacity",
-        "formulaParts": [
-          { "code": "calc(0.45 + var(--bass) * 0.45)", "note": "Заполнение по басу" }
-        ],
-        "transition": "opacity 0.09s ease-out"
-      },
-      {
-        "name": "Небо темнеет (02:53, Припев 2)",
-        "description": "В секции 172-202 s кадр сильнее проваливается в тень на каждом низе.",
-        "target": "#host-images",
-        "cssProperty": "filter",
-        "formulaParts": [
-          { "code": "brightness(calc(1 - var(--bass) * 0.14))", "note": "Затемнение по басу" }
-        ],
-        "activeFrom": 172.0,
-        "activeDuration": 30.0,
         "transition": "filter 0.1s ease-out"
-      },
-      {
-        "name": "Голос ведёт плашку — сепия",
-        "description": "Вариант 1 (001-002): плашка всплывает и чуть растёт на голосе.",
-        "target": ".subtitle-text-inline",
-        "cssProperty": "transform",
-        "formulaParts": [
-          { "code": "translateY(calc(var(--vocal) * -4px))", "note": "Подъём на голосе" },
-          { "code": "scale(calc(1 + var(--vocal) * 0.012))", "note": "Рост" }
-        ],
-        "activeFrom": 0.0,
-        "activeDuration": 50.0,
-        "transition": "transform 0.12s ease-out"
-      },
-      {
-        "name": "Голос ведёт плашку — лагерь",
-        "description": "Вариант 2 (003-009): плашку ведёт в сторону с наклоном, как от дыхания.",
-        "target": ".subtitle-text-inline",
-        "cssProperty": "transform",
-        "formulaParts": [
-          { "code": "skewX(calc(var(--vocal) * 1.2deg))", "note": "Наклон от голоса" },
-          { "code": "translateX(calc(var(--vocal) * 3px))", "note": "Снос в сторону" }
-        ],
-        "activeFrom": 54.0,
-        "activeDuration": 211.0,
-        "transition": "transform 0.14s ease-out"
-      },
-      {
-        "name": "Голос ведёт плашку — монохром",
-        "description": "Вариант 3 (010-012): медленное оседание вниз с микроповоротом.",
-        "target": ".subtitle-text-inline",
-        "cssProperty": "transform",
-        "formulaParts": [
-          { "code": "translateY(calc(var(--vocal) * 3px))", "note": "Оседание" },
-          { "code": "rotate(calc(var(--vocal) * 0.3deg))", "note": "Микроповорот" }
-        ],
-        "activeFrom": 265.0,
-        "activeDuration": 51.0,
-        "transition": "transform 0.18s ease-out"
-      },
-      {
-        "name": "Голос ведёт плашку — финал",
-        "description": "Вариант 4 (013): плашка распрямляется и подаётся вперёд, к свету.",
-        "target": ".subtitle-text-inline",
-        "cssProperty": "transform",
-        "formulaParts": [
-          { "code": "scale(calc(1 + var(--vocal) * 0.03))", "note": "Подача вперёд" },
-          { "code": "translateY(calc(var(--vocal) * -2px))", "note": "Подъём" }
-        ],
-        "activeFrom": 316.0,
-        "activeDuration": 10.0,
-        "transition": "transform 0.16s ease-out"
       }
     ]
   },
+  "assetPools": {
+    "scene_main": {
+      "enabled": true,
+      "class": "narrative",
+      "layerIndex": 20,
+      "path": "media/Scenes/Scenes",
+      "blend": "normal",
+      "baseOpacity": 1.0,
+      "motion": ["slow_zoom_jitter", "micro_jitter", "slow_pan_left", "cinematic_zoom_in_shake"],
+      "defaultAppearance": "soft_fade"
+    },
+    "smoke_persist": {
+      "enabled": true,
+      "class": "atmosphere",
+      "layerIndex": 60,
+      "path": "media/sfx/Light-Dust",
+      "persistent": true,
+      "loop": true,
+      "blend": "screen",
+      "opacity": 0.16,
+      "motion": ["parallax_soft_1"]
+    },
+    "embers": {
+      "enabled": true,
+      "class": "atmosphere",
+      "layerIndex": 61,
+      "path": "media/sfx/Vertical-fireflies",
+      "persistent": false,
+      "loop": true,
+      "slotDuration": 3.0,
+      "opacity": 0.45,
+      "blend": "screen",
+      "animIn": "fade_in_base",
+      "animOut": "blend_in_out",
+      "motion": ["parallax_jitterfly_up"]
+    },
+    "ash_dark": {
+      "enabled": true,
+      "class": "atmosphere",
+      "layerIndex": 62,
+      "path": "media/sfx/Black-Ash",
+      "persistent": false,
+      "loop": true,
+      "slotDuration": 2.5,
+      "opacity": 0.5,
+      "blend": "screen",
+      "animIn": "fade_in_base",
+      "animOut": "blend_in_out",
+      "motion": ["parallax_soft_2"]
+    },
+    "ghost_chars": {
+      "enabled": true,
+      "class": "accent",
+      "layerIndex": 63,
+      "path": "media/Scenes/Scenes/double",
+      "persistent": false,
+      "loop": false,
+      "slotDuration": 5.0,
+      "opacity": 0.62,
+      "blend": "screen",
+      "animIn": "fade_in_base",
+      "animOut": "blend_in_out",
+      "motion": ["parallax_soft_3"]
+    },
+    "cracks": {
+      "enabled": true,
+      "class": "atmosphere",
+      "layerIndex": 64,
+      "path": "media/sfx/Vertical-cracks",
+      "persistent": false,
+      "loop": true,
+      "slotDuration": 2.0,
+      "opacity": 0.34,
+      "blend": "screen",
+      "animIn": "fade_in_base",
+      "animOut": "blend_in_out",
+      "motion": ["none"]
+    },
+    "grain": {
+      "enabled": true,
+      "class": "atmosphere",
+      "layerIndex": 65,
+      "path": "media/sfx/Retro_film_hairs",
+      "persistent": false,
+      "loop": true,
+      "slotDuration": 6.0,
+      "opacity": 0.12,
+      "blend": "multiply",
+      "animIn": "fade_in_base",
+      "animOut": "blend_in_out",
+      "motion": ["none"]
+    },
+    "glitch_lines": {
+      "enabled": true,
+      "class": "atmosphere",
+      "layerIndex": 66,
+      "path": "media/sfx/vert-lines",
+      "persistent": false,
+      "loop": true,
+      "slotDuration": 0.6,
+      "opacity": 0.5,
+      "blend": "multiply",
+      "animIn": "fade_in_base",
+      "animOut": "blend_in_out",
+      "motion": ["none"]
+    },
+    "fractures": {
+      "enabled": true,
+      "class": "atmosphere",
+      "layerIndex": 67,
+      "path": "media/sfx/Vertical-fractures",
+      "persistent": false,
+      "loop": true,
+      "slotDuration": 1.5,
+      "opacity": 0.4,
+      "blend": "screen",
+      "animIn": "fade_in_base",
+      "animOut": "blend_in_out",
+      "motion": ["none"]
+    },
+    "ash_light": {
+      "enabled": true,
+      "class": "atmosphere",
+      "layerIndex": 68,
+      "path": "media/sfx/Ash",
+      "persistent": false,
+      "loop": true,
+      "slotDuration": 2.5,
+      "opacity": 0.28,
+      "blend": "screen",
+      "animIn": "fade_in_base",
+      "animOut": "blend_in_out",
+      "motion": ["parallax_soft_2"]
+    },
+    "sk_angel": {
+      "enabled": true,
+      "class": "atmosphere",
+      "layerIndex": 69,
+      "path": "media/sfx/Sky-angel-11",
+      "persistent": false,
+      "loop": true,
+      "slotDuration": 3.0,
+      "opacity": 0.24,
+      "blend": "screen",
+      "animIn": "fade_in_base",
+      "animOut": "blend_in_out",
+      "motion": ["parallax_soft_1"]
+    }
+  },
+  "frontOverlays": [
+    {
+      "file": "media/Scenes/Scenes/bar-11-prlx-b-2.png",
+      "absStart": 0.0,
+      "absEnd": 42.005,
+      "blend": "normal",
+      "opacity": 1.0,
+      "animIn": "hold_visible",
+      "animOut": "",
+      "motion": "parallax_soft_2",
+      "z": 10050
+    },
+    {
+      "file": "media/Scenes/Scenes/bar-11-prlx-b-1.png",
+      "absStart": 25.5,
+      "absEnd": 42.005,
+      "blend": "normal",
+      "opacity": 1.0,
+      "animIn": "title_stamp",
+      "animOut": "",
+      "motion": "none",
+      "z": 10060
+    }
+  ],
+  "layerStackExclude": [
+    "media/Scenes/Scenes/bar-11-prlx-b-3.png",
+    "media/Scenes/Scenes/bar-11-prlx-b1.mp4",
+    "media/Scenes/Scenes/bar-11-prlx-b2.mp4"
+  ],
   "directorOverrides": {
-    "_hint": "Точечные оверрайды по имени файла (ключ ищется по basename и basename без расширения, регистр не важен). В новом движке читаются только media.* и effect.*; верхнеуровневые appearance/entrance больше не работают.",
-    "files": {
-      "130": {
-        "media": { "animIn": "soft_fade", "duration": 4.0 }
-      },
-      "560": {
-        "media": { "animIn": "soft_fade" }
-      },
-      "660": {
-        "media": { "animIn": "soft_fade", "duration": 5.0 }
-      },
-      "670": {
-        "media": { "animIn": "reveal_from_black", "duration": 2.5 }
-      }
+    "sections": {
+      "drop": { "effect": { "name": "ghost_chars", "offset": 0.0, "duration": 5.0, "loop": false } },
+      "female_verse": { "effect": { "name": "ghost_chars", "offset": 0.6, "duration": 6.3, "loop": false } },
+      "instr_heavy": { "effect": { "name": "ghost_chars", "offset": 0.0, "duration": 7.7, "loop": false } }
     },
     "freeOverlays": [
       {
-        "pool": "skip_removed",
-        "absStart": 49.2,
-        "duration": 1.4,
-        "z": 90,
-        "blend": "multiply",
-        "opacity": 0.85,
-        "animIn": "fade_in_base",
-        "animOut": "hard_cut",
+        "name": "fractures",
+        "absStart": 13.6,
+        "duration": 2.4,
+        "opacity": 0.45,
+        "blend": "screen",
         "motion": "none",
-        "loop": false
+        "animIn": "fade_in_base",
+        "animOut": "blend_in_out"
       },
       {
-        "pool": "skip_removed",
-        "absStart": 201.0,
-        "duration": 1.6,
-        "z": 90,
-        "blend": "multiply",
-        "opacity": 0.85,
+        "name": "embers",
+        "absStart": 29.1,
+        "duration": 7.7,
+        "opacity": 0.6,
+        "blend": "screen",
+        "motion": "parallax_jitterfly_up",
         "animIn": "fade_in_base",
-        "animOut": "hard_cut",
-        "motion": "none",
-        "loop": false
-      },
-      {
-        "pool": "skip_removed",
-        "absStart": 294.2,
-        "duration": 1.6,
-        "z": 90,
-        "blend": "multiply",
-        "opacity": 0.85,
-        "animIn": "fade_in_base",
-        "animOut": "hard_cut",
-        "motion": "none",
-        "loop": false
-      },
-      {
-        "pool": "skip_removed",
-        "absStart": 315.2,
-        "duration": 1.6,
-        "z": 90,
-        "blend": "multiply",
-        "opacity": 0.8,
-        "animIn": "fade_in_base",
-        "animOut": "hard_cut",
-        "motion": "none",
-        "loop": false
-      },
-      {
-        "pool": "skip_removed",
-        "absStart": 50.0,
-        "duration": 0.4,
-        "z": 91,
-        "blend": "multiply",
-        "opacity": 0.35,
-        "animIn": "fade_in_base",
-        "animOut": "hard_cut",
-        "motion": "none",
-        "loop": false
-      },
-      {
-        "pool": "skip_removed",
-        "absStart": 202.0,
-        "duration": 0.4,
-        "z": 91,
-        "blend": "multiply",
-        "opacity": 0.35,
-        "animIn": "fade_in_base",
-        "animOut": "hard_cut",
-        "motion": "none",
-        "loop": false
-      },
-      {
-        "pool": "skip_removed",
-        "absStart": 316.0,
-        "duration": 9.968,
-        "z": 92,
-        "blend": "multiply",
-        "opacity": 0.18,
-        "animIn": "fade_in_base",
-        "animOut": "hard_cut",
-        "motion": "none",
+        "animOut": "blend_in_out",
         "loop": true
-      },
-
-      { "pool": "wire", "absStart": 54.2, "duration": 6.8, "z": 82, "blend": "multiply", "opacity": 0.65, "animIn": "blend_in_out" },
-      { "pool": "wire", "absStart": 69.2, "duration": 3.6, "z": 82, "blend": "multiply", "opacity": 0.65, "animIn": "blend_in_out" },
-      { "pool": "wire", "absStart": 81.4, "duration": 6.8, "z": 82, "blend": "multiply", "opacity": 0.65, "animIn": "blend_in_out" },
-      { "pool": "wire", "absStart": 96.8, "duration": 6.8, "z": 82, "blend": "multiply", "opacity": 0.65, "animIn": "blend_in_out" },
-      { "pool": "wire", "absStart": 110.2, "duration": 6.8, "z": 82, "blend": "multiply", "opacity": 0.65, "animIn": "blend_in_out" },
-      { "pool": "wire", "absStart": 203.0, "duration": 6.8, "z": 82, "blend": "multiply", "opacity": 0.65, "animIn": "blend_in_out" },
-      { "pool": "wire", "absStart": 219.5, "duration": 6.8, "z": 82, "blend": "multiply", "opacity": 0.65, "animIn": "blend_in_out" },
-      { "pool": "wire", "absStart": 236.0, "duration": 6.8, "z": 82, "blend": "multiply", "opacity": 0.65, "animIn": "blend_in_out" },
-
-      { "pool": "lines", "absStart": 52.4, "duration": 0.9, "z": 88, "blend": "multiply", "opacity": 0.85, "animIn": "pop_in_out" },
-      { "pool": "lines", "absStart": 77.8, "duration": 0.9, "z": 88, "blend": "multiply", "opacity": 0.85, "animIn": "pop_in_out" },
-      { "pool": "lines", "absStart": 92.2, "duration": 0.8, "z": 88, "blend": "multiply", "opacity": 0.85, "animIn": "pop_in_out" },
-      { "pool": "lines", "absStart": 105.6, "duration": 0.9, "z": 88, "blend": "multiply", "opacity": 0.85, "animIn": "pop_in_out" },
-      { "pool": "lines", "absStart": 129.6, "duration": 0.9, "z": 88, "blend": "multiply", "opacity": 0.85, "animIn": "pop_in_out" },
-      { "pool": "lines", "absStart": 146.3, "duration": 0.8, "z": 88, "blend": "multiply", "opacity": 0.85, "animIn": "pop_in_out" },
-      { "pool": "lines", "absStart": 163.7, "duration": 0.9, "z": 88, "blend": "multiply", "opacity": 0.85, "animIn": "pop_in_out" },
-      { "pool": "lines", "absStart": 186.6, "duration": 0.7, "z": 88, "blend": "multiply", "opacity": 0.85, "animIn": "pop_in_out" },
-      { "pool": "lines", "absStart": 197.4, "duration": 0.9, "z": 88, "blend": "multiply", "opacity": 0.85, "animIn": "pop_in_out" },
-      { "pool": "lines", "absStart": 212.5, "duration": 0.7, "z": 88, "blend": "multiply", "opacity": 0.85, "animIn": "pop_in_out" },
-      { "pool": "lines", "absStart": 228.9, "duration": 1.0, "z": 88, "blend": "multiply", "opacity": 0.85, "animIn": "pop_in_out" },
-      { "pool": "lines", "absStart": 272.5, "duration": 0.9, "z": 88, "blend": "multiply", "opacity": 0.85, "animIn": "pop_in_out" },
-      { "pool": "lines", "absStart": 290.2, "duration": 0.7, "z": 88, "blend": "multiply", "opacity": 0.85, "animIn": "pop_in_out" },
-      { "pool": "lines", "absStart": 308.5, "duration": 1.0, "z": 88, "blend": "multiply", "opacity": 0.85, "animIn": "pop_in_out" },
-
-
-
-
-      { "pool": "ash", "absStart": 265.3, "duration": 5.5, "z": 83, "blend": "screen", "opacity": 0.45, "animIn": "blend_in_out" },
-
-      { "pool": "ash", "absStart": 283.1, "duration": 5.5, "z": 83, "blend": "screen", "opacity": 0.45, "animIn": "blend_in_out" },
-
-      { "pool": "ash", "absStart": 300.9, "duration": 5.5, "z": 83, "blend": "screen", "opacity": 0.45, "animIn": "blend_in_out" },
-
-
-      { "pool": "angel_11", "absStart": 62.6, "duration": 5.0, "z": 86, "blend": "screen", "opacity": 0.7, "animIn": "blend_in_out" },
-      { "pool": "angel_21", "absStart": 180.0, "duration": 5.0, "z": 86, "blend": "screen", "opacity": 0.7, "animIn": "blend_in_out" },
-
-      { "pool": "fractures", "absStart": 90.0, "duration": 0.45, "z": 90, "blend": "screen", "opacity": 0.8, "animIn": "pop_in_out" },
-      { "pool": "fractures", "absStart": 118.7, "duration": 0.45, "z": 90, "blend": "screen", "opacity": 0.8, "animIn": "pop_in_out" },
-      { "pool": "fractures", "absStart": 121.5, "duration": 0.45, "z": 90, "blend": "screen", "opacity": 0.8, "animIn": "pop_in_out" },
-      { "pool": "fractures", "absStart": 127.5, "duration": 0.45, "z": 90, "blend": "screen", "opacity": 0.8, "animIn": "pop_in_out" },
-
-      { "pool": "cracks", "absStart": 279.1, "duration": 0.9, "z": 90, "blend": "screen", "opacity": 0.8, "animIn": "pop_in_out" },
-      { "pool": "cracks", "absStart": 296.5, "duration": 0.9, "z": 90, "blend": "screen", "opacity": 0.8, "animIn": "pop_in_out" },
-
-      { "pool": "cracks", "absStart": 313.5, "duration": 0.9, "z": 90, "blend": "screen", "opacity": 0.8, "animIn": "pop_in_out" }
-    ]
+      }
+    ],
+    "files": {}
   },
   "debugMode": {
-    "enabled": false,
-    "logPasses": false
-  },
-  "assetPools": {
-    "scene_001": {
-      "enabled": true,
-      "class": "narrative",
-      "layerIndex": 3,
-      "path": "media/Scenes/001_Intro",
-      "blendMode": "multiply",
-      "baseOpacity": 1.0,
-      "allowedMovements": ["slow_zoom_jitter", "micro_jitter", "slow_pan_left"],
-      "defaultAppearance": "soft_fade"
-    },
-    "scene_002": {
-      "enabled": true,
-      "class": "narrative",
-      "layerIndex": 4,
-      "path": "media/Scenes",
-      "blendMode": "multiply",
-      "baseOpacity": 1.0,
-      "allowedMovements": ["slow_zoom_jitter", "micro_jitter", "slow_pan_right"],
-      "defaultAppearance": "soft_fade"
-    },
-    "scene_003": {
-      "enabled": true,
-      "class": "narrative",
-      "layerIndex": 5,
-      "path": "media/Scenes/003_Drop_1",
-      "blendMode": "multiply",
-      "baseOpacity": 1.0,
-      "allowedMovements": ["slow_zoom_jitter", "cinematic_zoom_in_shake"],
-      "defaultAppearance": "glitch_snap"
-    },
-    "scene_004": {
-      "enabled": true,
-      "class": "narrative",
-      "layerIndex": 6,
-      "path": "media/Scenes/004_Male_Verse_2",
-      "blendMode": "multiply",
-      "baseOpacity": 1.0,
-      "allowedMovements": ["slow_zoom_jitter", "micro_jitter", "slow_pan_left"],
-      "defaultAppearance": "soft_fade"
-    },
-    "scene_005": {
-      "enabled": true,
-      "class": "narrative",
-      "layerIndex": 7,
-      "path": "media/Scenes/005_Female_Verse_1",
-      "blendMode": "multiply",
-      "baseOpacity": 1.0,
-      "allowedMovements": ["slow_zoom_jitter", "micro_jitter", "slow_pan_right"],
-      "defaultAppearance": "soft_fade"
-    },
-    "scene_006": {
-      "enabled": true,
-      "class": "narrative",
-      "layerIndex": 8,
-      "path": "media/Scenes/006_Female_Verse_2",
-      "blendMode": "multiply",
-      "baseOpacity": 1.0,
-      "allowedMovements": ["slow_zoom_jitter", "micro_jitter", "subtle_zoom"],
-      "defaultAppearance": "soft_fade"
-    },
-    "scene_007": {
-      "enabled": true,
-      "class": "narrative",
-      "layerIndex": 9,
-      "path": "media/Scenes/007_Pre-Chorus",
-      "blendMode": "multiply",
-      "baseOpacity": 1.0,
-      "allowedMovements": ["slow_zoom_jitter", "micro_jitter", "slow_pan_left"],
-      "defaultAppearance": "soft_fade"
-    },
-    "scene_008": {
-      "enabled": true,
-      "class": "narrative",
-      "layerIndex": 10,
-      "path": "media/Scenes/008_Chorus",
-      "blendMode": "multiply",
-      "baseOpacity": 1.0,
-      "allowedMovements": ["cinematic_zoom_in_shake", "slow_zoom_jitter", "micro_jitter"],
-      "defaultAppearance": "soft_fade"
-    },
-    "scene_009": {
-      "enabled": true,
-      "class": "narrative",
-      "layerIndex": 11,
-      "path": "media/Scenes/009_Female_Verse_3",
-      "blendMode": "multiply",
-      "baseOpacity": 1.0,
-      "allowedMovements": ["slow_zoom_jitter", "micro_jitter", "slow_pan_right"],
-      "defaultAppearance": "soft_fade"
-    },
-    "scene_010": {
-      "enabled": true,
-      "class": "narrative",
-      "layerIndex": 12,
-      "path": "media/Scenes/010_Female_Verse_4",
-      "blendMode": "multiply",
-      "baseOpacity": 1.0,
-      "allowedMovements": ["slow_zoom_jitter", "subtle_zoom"],
-      "defaultAppearance": "soft_fade"
-    },
-    "scene_011": {
-      "enabled": true,
-      "class": "narrative",
-      "layerIndex": 13,
-      "path": "media/Scenes/011_Male_Verse 3",
-      "blendMode": "multiply",
-      "baseOpacity": 1.0,
-      "allowedMovements": ["slow_zoom_jitter", "micro_jitter", "slow_pan_left"],
-      "defaultAppearance": "soft_fade"
-    },
-    "scene_012": {
-      "enabled": true,
-      "class": "narrative",
-      "layerIndex": 14,
-      "path": "media/Scenes/012_Outro",
-      "blendMode": "multiply",
-      "baseOpacity": 1.0,
-      "allowedMovements": ["slow_zoom_jitter", "subtle_zoom"],
-      "defaultAppearance": "soft_fade"
-    },
-    "scene_013": {
-      "enabled": true,
-      "class": "narrative",
-      "layerIndex": 15,
-      "path": "media/Scenes/013_Fade_Out",
-      "blendMode": "multiply",
-      "baseOpacity": 1.0,
-      "allowedMovements": ["slow_zoom_jitter", "subtle_zoom"],
-      "defaultAppearance": "soft_fade"
-    },
-    "atmos_sepia_hairs": {
-      "enabled": false,
-      "class": "atmosphere",
-      "persistent": true,
-      "layerIndex": 81,
-      "path": "media/sfx/Retro_film_hairs",
-      "blendMode": "multiply",
-      "baseOpacity": 0.22,
-      "opacity": 0.22,
-      "motion": "none",
-      "animIn": "fade_in_base",
-      "animOut": "hard_cut",
-      "loop": true
-    },
-    "atmos_sepia_dust": {
-      "enabled": true,
-      "class": "atmosphere",
-      "persistent": true,
-      "layerIndex": 85,
-      "path": "media/sfx/Light-Dust",
-      "blendMode": "normal",
-      "baseOpacity": 0.18,
-      "opacity": 0.18,
-      "motion": "none",
-      "animIn": "fade_in_base",
-      "animOut": "hard_cut",
-      "loop": true
-    },
-    "atmos_sepia_lines": {
-      "enabled": false,
-      "class": "atmosphere",
-      "persistent": true,
-      "layerIndex": 86,
-      "path": "media/sfx/vert-lines",
-      "blendMode": "multiply",
-      "baseOpacity": 0.2,
-      "opacity": 0.2,
-      "motion": "none",
-      "animIn": "fade_in_base",
-      "animOut": "hard_cut",
-      "loop": true
-    },
-    "atmos_blue_wire": {
-      "enabled": true,
-      "class": "transition",
-      "layerIndex": 82,
-      "path": "media/sfx/Barbed-Wire",
-      "blendMode": "multiply",
-      "baseOpacity": 0.2,
-      "opacity": 0.2,
-      "motion": "none",
-      "animIn": "blend_in_out",
-      "animOut": "none",
-      "loop": false
-    },
-    "atmos_blue_ash": {
-      "enabled": false,
-      "class": "atmosphere",
-      "persistent": true,
-      "layerIndex": 87,
-      "path": "media/sfx/Black-Ash",
-      "blendMode": "screen",
-      "baseOpacity": 0.3,
-      "opacity": 0.3,
-      "motion": "none",
-      "animIn": "fade_in_base",
-      "animOut": "hard_cut",
-      "loop": true
-    },
-    "atmos_mono_ash": {
-      "enabled": true,
-      "class": "transition",
-      "layerIndex": 83,
-      "path": ["media/sfx/Ash", "media/sfx/Black-Ash"],
-      "blendMode": "screen",
-      "baseOpacity": 0.22,
-      "opacity": 0.22,
-      "motion": "none",
-      "animIn": "blend_in_out",
-      "animOut": "none",
-      "loop": false
-    },
-    "atmos_mono_lines": {
-      "enabled": true,
-      "class": "transition",
-      "layerIndex": 88,
-      "path": "media/sfx/vert-lines",
-      "blendMode": "multiply",
-      "baseOpacity": 0.26,
-      "opacity": 0.26,
-      "motion": "none",
-      "animIn": "blend_in_out",
-      "animOut": "none",
-      "loop": false
-    },
-    "atmos_color_fireflies": {
-      "enabled": true,
-      "class": "atmosphere",
-      "persistent": true,
-      "layerIndex": 84,
-      "path": "media/sfx/Vertical-fireflies",
-      "blendMode": "screen",
-      "baseOpacity": 0.3,
-      "opacity": 0.3,
-      "motion": "none",
-      "animIn": "fade_in_base",
-      "animOut": "hard_cut",
-      "loop": true
-    },
-    "fx_storm_transition": {
-      "enabled": true,
-      "class": "transition",
-      "layerIndex": 90,
-      "path": "media/sfx/transition",
-      "blendMode": "multiply",
-      "baseOpacity": 0.85,
-      "allowedMovements": ["none"],
-      "defaultAppearance": "fade_in_base"
-    },
-    "fx_scribble_flash": {
-      "enabled": true,
-      "class": "flash",
-      "layerIndex": 91,
-      "path": "media/sfx/flash",
-      "blendMode": "multiply",
-      "baseOpacity": 0.35,
-      "allowedMovements": ["none"],
-      "defaultAppearance": "fade_in_base"
-    },
-    "fx_dust_loop": {
-      "enabled": true,
-      "class": "transition",
-      "layerIndex": 92,
-      "path": "media/sfx/dust",
-      "blendMode": "multiply",
-      "baseOpacity": 0.18,
-      "allowedMovements": ["none"],
-      "defaultAppearance": "fade_in_base"
-    },
-    "fx_angel_11": { "enabled": true, "class": "transition", "layerIndex": 86, "path": "media/sfx/Sky-angel-11", "blendMode": "screen", "baseOpacity": 1, "allowedMovements": ["none"], "defaultAppearance": "blend_in_out" },
-    "fx_angel_21": { "enabled": true, "class": "transition", "layerIndex": 86, "path": "media/sfx/Sky-angel-21", "blendMode": "screen", "baseOpacity": 1, "allowedMovements": ["none"], "defaultAppearance": "blend_in_out" },
-    "fx_cracks": { "enabled": true, "class": "transition", "layerIndex": 90, "path": "media/sfx/Vertical-cracks", "blendMode": "screen", "baseOpacity": 1, "allowedMovements": ["none"], "defaultAppearance": "pop_in_out" },
-    "fx_fractures": { "enabled": true, "class": "transition", "layerIndex": 91, "path": "media/sfx/Vertical-fractures", "blendMode": "screen", "baseOpacity": 1, "allowedMovements": ["none"], "defaultAppearance": "pop_in_out" }
+    "enabled": true,
+    "logPasses": true
   }
 }

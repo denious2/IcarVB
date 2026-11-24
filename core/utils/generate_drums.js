@@ -9,7 +9,7 @@ import path from 'path';
 import { fileURLToPath } from 'url';
 import { spawn } from 'child_process';
 import ffmpegStatic from 'ffmpeg-static';
-import { createLogger, loadConfigs } from '../config_loader.js';
+import { createLogger, loadConfigs, resolveAudioFile } from '../config_loader.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -29,6 +29,7 @@ const log = createLogger(rootDir);
         
         let audioFileName = null;
         let searchStrategy = "";
+        let configuredAudio = null;
 
         // 1. Ищем файл с ключевыми словами drum, beat, perc, kick, loops
         audioFileName = files.find(f => (f.endsWith('.mp3') || f.endsWith('.wav')) && (
@@ -41,12 +42,14 @@ const log = createLogger(rootDir);
         
         if (audioFileName) {
             searchStrategy = "Найден специализированный ударный стем (drum/beat/kick)";
-        } else if (config.project?.audioFile) {
-            // 2. Фолбэк на главный трек из конфига (используем config.project вместо config.media для единообразия)
-            const cfgName = path.basename(config.project.audioFile);
-            if (files.includes(cfgName)) {
-                audioFileName = cfgName;
-                searchStrategy = `Взят главный трек из config.json (${cfgName})`;
+        }
+
+        // 2. Главный трек, явно указанный в config.json (путь резолвится, даже если файл лежит в подпапке media/)
+        if (!audioFileName) {
+            configuredAudio = resolveAudioFile(rootDir, config);
+            if (configuredAudio) {
+                audioFileName = configuredAudio.name;
+                searchStrategy = `Взят главный трек из config.json (${configuredAudio.rel})`;
             }
         }
 
@@ -73,7 +76,7 @@ const log = createLogger(rootDir);
         log(`🥁 ИСТОЧНИК ДЛЯ DRUMS: выбран файл [${audioFileName}]`);
         log(`🔍 Стратегия выбора: ${searchStrategy}`);
 
-        const audioPath = path.join(audioDir, audioFileName);
+        const audioPath = configuredAudio ? configuredAudio.abs : path.join(audioDir, audioFileName);
         const FPS = 30;
         const SAMPLE_RATE = 44100;
         const BYTES_PER_SAMPLE = 2;

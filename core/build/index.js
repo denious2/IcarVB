@@ -80,6 +80,12 @@ try {
         console.log("📝 Слой субтитров успешно подключен.");
     }
 
+    // Фронт-слой ВЫШЕ субтитров: камень и финальный титр должны перекрывать текст.
+    const frontCompositionPath = path.join(compDir, 'visuals_front_scene.html');
+    const frontHtmlLayer = fs.existsSync(frontCompositionPath)
+        ? `\n            <div id="host-visuals-front" data-composition-id="visuals_front_scene" class="composition-layer clip" style="z-index: 10050; pointer-events: none;" data-in="${renderOffset}" data-out="${renderEnd}" data-start="0" data-duration="${duration}" data-track-index="47" data-composition-src="compositions/visuals_front_scene.html"></div>`
+        : '';
+
     const structure = (director.songStructure || config.songStructure).sort((a, b) => a.time - b.time);
     const sectionRulesMap = director.sectionTypeRules || config.sectionTypeRules || {};
     let globalFilterLayers = "";
@@ -173,6 +179,7 @@ ${cameraShakeCss}
             <div id="screen-flash-overlay" class="fullscreen-overlay clip" data-in="${renderOffset}" data-out="${renderEnd}" data-start="0" data-duration="${duration}"></div>
             
             ${subsHtmlLayer}
+            ${frontHtmlLayer}
             <div id="host-color-grade" class="composition-layer clip" style="z-index: 9998; pointer-events: none; ${colorGradeCss}" data-in="${renderOffset}" data-out="${renderEnd}" data-start="0" data-duration="${duration}" data-track-index="6"></div>
 
             ${testOverlay}

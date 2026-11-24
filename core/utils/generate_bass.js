@@ -8,7 +8,7 @@ import fs from 'fs';
 import path from 'path';
 import { spawn } from 'child_process';
 import ffmpegStatic from 'ffmpeg-static';
-import { createLogger, loadConfigs } from '../config_loader.js';
+import { createLogger, loadConfigs, resolveAudioFile } from '../config_loader.js';
 
 const rootDir = process.cwd();
 const log = createLogger(rootDir);
@@ -27,6 +27,7 @@ const log = createLogger(rootDir);
         
         let audioFileName = null;
         let searchStrategy = "";
+        let configuredAudio = null;
 
         // 1. Ищем выделенный стем/файл баса (содержит "bass" в названии) - НАИВЫСШИЙ ПРИОРИТЕТ
         audioFileName = files.find(f => 
@@ -37,12 +38,12 @@ const log = createLogger(rootDir);
             searchStrategy = "Найден выделенный басовый файл (по ключевому слову 'bass')";
         }
 
-        // 2. Проверяем конфиг (если там явно прописан файл главного трека)
-        if (!audioFileName && config.project?.audioFile) {
-            const cfgName = path.basename(config.project.audioFile);
-            if (files.includes(cfgName)) {
-                audioFileName = cfgName;
-                searchStrategy = "Фолбэк на главный трек (явно указан в config.json)";
+        // 2. Главный трек, явно указанный в config.json (путь резолвится, даже если файл лежит в подпапке media/)
+        if (!audioFileName) {
+            configuredAudio = resolveAudioFile(rootDir, config);
+            if (configuredAudio) {
+                audioFileName = configuredAudio.name;
+                searchStrategy = `Главный трек из config.json (${configuredAudio.rel})`;
             }
         }
 
@@ -80,7 +81,7 @@ const log = createLogger(rootDir);
         log(`🎵 ИСТОЧНИК БАСА: выбран файл [${audioFileName}]`);
         log(`🔍 Стратегия выбора: ${searchStrategy}`);
 
-        const audioPath = path.join(audioDir, audioFileName);
+        const audioPath = configuredAudio ? configuredAudio.abs : path.join(audioDir, audioFileName);
 
         const FPS = 30; // 30 кадров в секунду для CSS-анимации
         const SAMPLE_RATE = 44100;

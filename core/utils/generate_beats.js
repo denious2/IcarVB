@@ -8,7 +8,7 @@ import fs from 'fs';
 import path from 'path';
 import { AudioContext } from 'web-audio-api';
 import MusicTempo from 'music-tempo';
-import { createLogger, loadConfigs } from '../config_loader.js';
+import { createLogger, loadConfigs, resolveAudioFile } from '../config_loader.js';
 
 const rootDir = process.cwd();
 const log = createLogger(rootDir);
@@ -32,6 +32,7 @@ try {
     const files = fs.readdirSync(audioDir);
     let audioFileName = null;
     let searchStrategy = "";
+    let configuredAudio = null;
 
     // 1. Ищем выделенный стем/файл битов (содержит "beat" или "drum")
     audioFileName = files.find(f => 
@@ -40,12 +41,12 @@ try {
     );
     if (audioFileName) searchStrategy = "Найден выделенный файл ритма (по слову 'beat' или 'drum')";
 
-    // 2. Фолбэк на главный трек из конфига
-    if (!audioFileName && config.project?.audioFile) {
-        const cfgName = path.basename(config.project.audioFile);
-        if (files.includes(cfgName)) {
-            audioFileName = cfgName;
-            searchStrategy = "Фолбэк на главный трек из config.json";
+    // 2. Главный трек, явно указанный в config.json (путь резолвится, даже если файл лежит в подпапке media/)
+    if (!audioFileName) {
+        configuredAudio = resolveAudioFile(rootDir, config);
+        if (configuredAudio) {
+            audioFileName = configuredAudio.name;
+            searchStrategy = `Главный трек из config.json (${configuredAudio.rel})`;
         }
     }
 
@@ -82,7 +83,7 @@ try {
 
     log(`🥁 ИСТОЧНИК БИТОВ: выбран файл [${audioFileName}] (${searchStrategy})`);
 
-    const audioPath = path.join(audioDir, audioFileName);
+    const audioPath = configuredAudio ? configuredAudio.abs : path.join(audioDir, audioFileName);
     const outputPath = path.join(rootDir, 'beats.json');
     const audioData = fs.readFileSync(audioPath);
     const context = new AudioContext();

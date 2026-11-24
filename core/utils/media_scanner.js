@@ -9,7 +9,7 @@
 import fs from 'fs';
 import path from 'path';
 import { execSync } from 'child_process';
-import { createLogger } from '../config_loader.js';
+import { createLogger, resolveAudioFile } from '../config_loader.js';
 import ffprobe from 'ffprobe-static';
 
 const rootDir = process.cwd();
@@ -119,6 +119,26 @@ function detectSfxProperties(filePath) {
         let currentConfig = { project: {}, media: {} };
         if (fs.existsSync(configPath)) {
             currentConfig = JSON.parse(fs.readFileSync(configPath, 'utf8'));
+        }
+
+        // Аудио и субтитры могут лежать не в корне media/ (например, media/Scenes/).
+        // В этом случае источник истины — явный путь из config.json: он идёт в манифест
+        // и из него же считается точный totalDuration через ffprobe.
+        if (audioFiles.length === 0) {
+            const declaredAudio = resolveAudioFile(rootDir, currentConfig);
+            if (declaredAudio) {
+                audioFiles.push({
+                    fileName: declaredAudio.name,
+                    path: declaredAudio.rel,
+                    sizeBytes: fs.statSync(declaredAudio.abs).size
+                });
+                log(`🎵 Аудио взято из config.json (вне корня media/): ${declaredAudio.rel}`);
+            }
+        }
+
+        if (!subtitlesFile && currentConfig.media?.subtitlesFile) {
+            const declaredSubs = String(currentConfig.media.subtitlesFile).replace(/\\/g, '/');
+            if (fs.existsSync(path.join(rootDir, declaredSubs))) subtitlesFile = declaredSubs;
         }
 
         if (audioFiles.length > 0) {

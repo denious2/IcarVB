@@ -8,7 +8,7 @@ import fs from 'fs';
 import path from 'path';
 import { spawn } from 'child_process';
 import ffmpegStatic from 'ffmpeg-static';
-import { createLogger, loadConfigs } from '../config_loader.js';
+import { createLogger, loadConfigs, resolveAudioFile } from '../config_loader.js';
 
 const rootDir = process.cwd();
 const log = createLogger(rootDir);
@@ -25,17 +25,18 @@ const log = createLogger(rootDir);
         
         let audioFileName = null;
         let searchStrategy = "";
+        let configuredAudio = null;
 
         // 1. Ищем выделенный вокал
         audioFileName = files.find(f => (f.endsWith('.mp3') || f.endsWith('.wav')) && (f.toLowerCase().includes('vocal') || f.toLowerCase().includes('acapella')));
         if (audioFileName) searchStrategy = "Найден выделенный вокал";
 
-        // 2. Фолбэк на главный трек
-        if (!audioFileName && config.project?.audioFile) {
-            const cfgName = path.basename(config.project.audioFile);
-            if (files.includes(cfgName)) {
-                audioFileName = cfgName;
-                searchStrategy = "Фолбэк на главный трек (будет применен Bandpass фильтр)";
+        // 2. Главный трек, явно указанный в config.json (путь резолвится, даже если файл лежит в подпапке media/)
+        if (!audioFileName) {
+            configuredAudio = resolveAudioFile(rootDir, config);
+            if (configuredAudio) {
+                audioFileName = configuredAudio.name;
+                searchStrategy = `Главный трек из config.json (${configuredAudio.rel}, будет применен Bandpass фильтр)`;
             }
         }
 
@@ -62,7 +63,7 @@ const log = createLogger(rootDir);
         log(`🎤 ИСТОЧНИК ВОКАЛА: выбран файл [${audioFileName}]`);
         log(`🔍 Стратегия выбора: ${searchStrategy}`);
 
-        const audioPath = path.join(audioDir, audioFileName);
+        const audioPath = configuredAudio ? configuredAudio.abs : path.join(audioDir, audioFileName);
         const FPS = 30;
         const SAMPLE_RATE = 44100;
         const BYTES_PER_SAMPLE = 2;

@@ -7,7 +7,7 @@
 import fs from 'fs';
 import path from 'path';
 import { AudioContext } from 'web-audio-api';
-import { createLogger, loadConfigs } from '../config_loader.js';
+import { createLogger, loadConfigs, resolveAudioFile } from '../config_loader.js';
 
 const rootDir = process.cwd();
 const log = createLogger(rootDir);
@@ -26,6 +26,7 @@ const log = createLogger(rootDir);
         const files = fs.readdirSync(audioDir);
         let audioFileName = null;
         let searchStrategy = "";
+        let configuredAudio = null;
 
         // 1. Ищем выделенный стем/файл акцентов (содержит "accents" или "drums")
         audioFileName = files.find(f => 
@@ -34,12 +35,12 @@ const log = createLogger(rootDir);
         );
         if (audioFileName) searchStrategy = "Найден выделенный файл акцентов/ударных";
 
-        // 2. Фолбэк на главный трек из конфига
-        if (!audioFileName && config.project?.audioFile) {
-            const cfgName = path.basename(config.project.audioFile);
-            if (files.includes(cfgName)) {
-                audioFileName = cfgName;
-                searchStrategy = "Фолбэк на главный трек из config.json";
+        // 2. Главный трек, явно указанный в config.json (путь резолвится, даже если файл лежит в подпапке media/)
+        if (!audioFileName) {
+            configuredAudio = resolveAudioFile(rootDir, config);
+            if (configuredAudio) {
+                audioFileName = configuredAudio.name;
+                searchStrategy = `Главный трек из config.json (${configuredAudio.rel})`;
             }
         }
 
@@ -65,7 +66,7 @@ const log = createLogger(rootDir);
 
         log(`🎵 ИСТОЧНИК АКЦЕНТОВ: выбран файл [${audioFileName}] (${searchStrategy})`);
 
-        const audioPath = path.join(audioDir, audioFileName);
+        const audioPath = configuredAudio ? configuredAudio.abs : path.join(audioDir, audioFileName);
         const outputPath = path.join(rootDir, 'accents.json');
         const audioData = fs.readFileSync(audioPath);
         const context = new AudioContext();

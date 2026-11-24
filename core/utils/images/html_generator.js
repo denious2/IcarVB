@@ -8,71 +8,68 @@
 import fs from "fs";
 import path from "path";
 
-// Сборка слоев параллакса (-N .. fg .. +N) для сюжетных сцен
-export function buildLayersStack(fileObj, file, activePool, isVideo, rootDir) {
+// Сборка слоев параллакса (-N .. hero .. +N) для сюжетных сцен.
+// Версия 4.4.0: слои работают и для ВИДЕО-базы (bar-11.mp4 + его -prlx- слои),
+// а не только для PNG. Слои ищутся и в папке пула, и в её подпапке prlx/.
+// Файлы из excludedPaths (frontOverlays + layerStackExclude) в стек не попадают:
+// они рендерятся отдельным хостом выше субтитров либо отключены режиссёром.
+export function buildLayersStack(fileObj, file, activePool, isVideo, rootDir, excludedPaths = []) {
   const layersToRender = [];
   let currentZIndex = 1;
 
-  if (!isVideo) {
-    const scenesPath = path.join(rootDir, activePool.path);
-    const prlxDir = path.join(scenesPath, "prlx");
+  const baseName = fileObj?.baseName || path.basename(file, path.extname(file));
+  const prefix = `${baseName}-prlx-b`;
+  const poolPath = String(activePool?.path || "");
+  const scenesPath = path.join(rootDir, poolPath);
+  const prlxDir = path.join(scenesPath, "prlx");
 
-    if (fs.existsSync(prlxDir)) {
-      const allPrlxFiles = fs.readdirSync(prlxDir);
-      const prefix = `${fileObj.baseName}-prlx-b`;
+  const scanDirs = [];
+  if (poolPath && fs.existsSync(scenesPath)) scanDirs.push(scenesPath);
+  if (poolPath && fs.existsSync(prlxDir)) scanDirs.push(prlxDir);
 
-      let bgLayers = [];
-      let fgLayers = [];
+  const excluded = (excludedPaths || [])
+    .filter(Boolean)
+    .map((p) => String(p).replace(/\\/g, "/").toLowerCase());
 
-      allPrlxFiles.forEach((f) => {
-        if (f.startsWith(prefix)) {
-          const numStr = f.slice(prefix.length, f.lastIndexOf("."));
-          const n = parseInt(numStr, 10);
+  const bgLayers = [];
+  const fgLayers = [];
 
-          if (!isNaN(n)) {
-            if (n > 0)
-              bgLayers.push({
-                id: `b${n}`,
-                path: `${activePool.path}/prlx/${f}`,
-                n,
-              });
-            else if (n < 0)
-              fgLayers.push({
-                id: `b${n}`,
-                path: `${activePool.path}/prlx/${f}`,
-                n,
-              });
-          }
-        }
-      });
+  scanDirs.forEach((dir) => {
+    fs.readdirSync(dir).forEach((f) => {
+      if (!f.startsWith(prefix)) return;
+      const n = parseInt(f.slice(prefix.length, f.lastIndexOf(".")), 10);
+      if (isNaN(n)) return;
 
-      bgLayers.sort((a, b) => b.n - a.n);
-      bgLayers.forEach((layer) =>
-        layersToRender.push({
-          id: layer.id,
-          path: layer.path,
-          zIndex: currentZIndex++,
-        }),
-      );
+      const relPath = path.relative(rootDir, path.join(dir, f)).replace(/\\/g, "/");
+      if (excluded.includes(relPath.toLowerCase())) return;
 
-      currentZIndex += 10;
-      layersToRender.push({ id: "fg", path: file, zIndex: currentZIndex++ });
+      const entry = { id: `b${n}`, path: relPath, n };
+      if (n > 0) bgLayers.push(entry);
+      else if (n < 0) fgLayers.push(entry);
+    });
+  });
 
-      currentZIndex += 10;
-      fgLayers.sort((a, b) => b.n - a.n);
-      fgLayers.forEach((layer) =>
-        layersToRender.push({
-          id: layer.id,
-          path: layer.path,
-          zIndex: currentZIndex++,
-        }),
-      );
-    } else {
-      layersToRender.push({ id: "fg", path: file, zIndex: currentZIndex });
-    }
-  } else {
-    layersToRender.push({ id: "fg", path: file, zIndex: currentZIndex });
-  }
+  bgLayers.sort((a, b) => b.n - a.n);
+  bgLayers.forEach((layer) =>
+    layersToRender.push({
+      id: layer.id,
+      path: layer.path,
+      zIndex: currentZIndex++,
+    }),
+  );
+
+  currentZIndex += 10;
+  layersToRender.push({ id: "fg", path: file, zIndex: currentZIndex++ });
+
+  currentZIndex += 10;
+  fgLayers.sort((a, b) => b.n - a.n);
+  fgLayers.forEach((layer) =>
+    layersToRender.push({
+      id: layer.id,
+      path: layer.path,
+      zIndex: currentZIndex++,
+    }),
+  );
 
   return layersToRender;
 }

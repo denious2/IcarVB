@@ -20,6 +20,7 @@
     "Jura": "@font-face { font-family: 'Jura'; src: url('https://fonts.gstatic.com/s/jura/v31/z73dXa3aW78m7xTf_G2pI-4.woff2') format('woff2'); font-weight: normal; font-style: normal; }",
     "Plank": "@font-face { font-family: 'Plank'; src: url('../media/fonts/gteestiprodisplay_bold.otf') format('opentype'); font-weight: 700; font-style: normal; font-display: swap; }",
     "OpenSansBold": "@font-face { font-family: 'OpenSansBold'; src: url('../media/fonts/OpenSans-Bold.ttf') format('truetype'); font-weight: 700; font-style: normal; font-display: swap; }",
+    "UniSansHeavy": "@font-face { font-family: 'UniSansHeavy'; src: url('../media/fonts/Uni Sans Heavy.otf') format('opentype'); font-weight: 900; font-style: normal; font-display: swap; }",
     "_plate_sepia": ".sub-style-plank_sepia::before { content: ''; position: absolute; inset: 0; z-index: -1; background-color: #191109; box-shadow: 0 0 0 0.3125vw #3e351e, 0 0.52vw 1.04vw rgba(0,0,0,0.45); filter: url(#plank-chipped); }",
     "_plate_camp": ".sub-style-plank_camp::before { content: ''; position: absolute; inset: 0; z-index: -1; background-color: #0d1218; box-shadow: 0 0 0 0.3125vw #22303b, 0 0.52vw 1.04vw rgba(0,0,0,0.5); filter: url(#plank-chipped); }",
     "_plate_mono": ".sub-style-plank_mono::before { content: ''; position: absolute; inset: 0; z-index: -1; background-color: #0e0e0e; box-shadow: 0 0 0 0.3125vw #333330, 0 0.52vw 1.04vw rgba(0,0,0,0.5); filter: url(#plank-chipped); }",
@@ -141,7 +142,9 @@
     "plank_sepia": "position: relative; isolation: isolate; display: inline-block; text-align: center; text-transform: uppercase; font-family: 'OpenSansBold', 'Oswald', 'Montserrat', sans-serif; font-size: 2.6vw; font-weight: 700; letter-spacing: 0.12em; line-height: 1.5; color: #a5997e; padding: 0.06em 0.9em 0.14em 0.9em; margin: 0.45em 0; background: transparent;",
     "plank_camp": "position: relative; isolation: isolate; display: inline-block; text-align: center; text-transform: uppercase; font-family: 'OpenSansBold', 'Oswald', 'Montserrat', sans-serif; font-size: 2.6vw; font-weight: 700; letter-spacing: 0.12em; line-height: 1.5; color: #93a6b4; padding: 0.06em 0.9em 0.14em 0.9em; margin: 0.45em 0; background: transparent;",
     "plank_mono": "position: relative; isolation: isolate; display: inline-block; text-align: center; text-transform: uppercase; font-family: 'OpenSansBold', 'Oswald', 'Montserrat', sans-serif; font-size: 2.6vw; font-weight: 700; letter-spacing: 0.12em; line-height: 1.5; color: #a3a3a0; padding: 0.06em 0.9em 0.14em 0.9em; margin: 0.45em 0; background: transparent;",
-    "plank_color": "position: relative; isolation: isolate; display: inline-block; text-align: center; text-transform: uppercase; font-family: 'OpenSansBold', 'Oswald', 'Montserrat', sans-serif; font-size: 2.6vw; font-weight: 700; letter-spacing: 0.12em; line-height: 1.5; color: #b39f8c; padding: 0.06em 0.9em 0.14em 0.9em; margin: 0.45em 0; background: transparent;"
+    "plank_color": "position: relative; isolation: isolate; display: inline-block; text-align: center; text-transform: uppercase; font-family: 'OpenSansBold', 'Oswald', 'Montserrat', sans-serif; font-size: 2.6vw; font-weight: 700; letter-spacing: 0.12em; line-height: 1.5; color: #b39f8c; padding: 0.06em 0.9em 0.14em 0.9em; margin: 0.45em 0; background: transparent;",
+    "grave_female": "position: relative; display: inline-block; text-align: center; text-transform: uppercase; font-family: 'UniSansHeavy', 'Anton', 'Alfa Slab One', sans-serif; font-size: 6.2vw; font-weight: 900; letter-spacing: 0.01em; line-height: 1.02; color: #c4140b; -webkit-text-stroke: 0.05em #0a0705; paint-order: stroke fill; text-shadow: 0.045em 0.045em 0 #f29f15, -0.045em 0.045em 0 #f29f15, 0.045em -0.045em 0 #f29f15, -0.045em -0.045em 0 #f29f15, 0 0.14em 0.2em rgba(0, 0, 0, 0.6); margin: 0.18em 0;",
+    "grave_male": "position: relative; display: inline-block; text-align: center; text-transform: uppercase; font-family: 'UniSansHeavy', 'Anton', 'Alfa Slab One', sans-serif; font-size: 6.2vw; font-weight: 900; letter-spacing: 0.015em; line-height: 1.02; color: #7d8a93; -webkit-text-stroke: 0.055em #05080a; paint-order: stroke fill; text-shadow: 0.045em 0.045em 0 #185476, -0.045em 0.045em 0 #185476, 0.045em -0.045em 0 #185476, -0.045em -0.045em 0 #185476, 0 0.14em 0.2em rgba(0, 0, 0, 0.7); margin: 0.18em 0;"
   },
     "globalFilters": {
       "none": "display: none;",
@@ -313,7 +316,9 @@
       "blend_in_out": "0% { opacity: 0; } 8% { opacity: 1; } 88% { opacity: 1; } 100% { opacity: 0; }",
       "pop_in_out": "0% { opacity: 1; } 92% { opacity: 1; } 100% { opacity: 0; }",
       "drift_in": "0% { opacity: 0; transform: translateY(24px); } 60% { opacity: var(--base-opacity, 1); } 100% { opacity: var(--base-opacity, 1); transform: translateY(0); }",
-      "drift_out": "0% { opacity: var(--base-opacity, 1); transform: translateY(0); } 100% { opacity: 0; transform: translateY(-18px); }"
+      "drift_out": "0% { opacity: var(--base-opacity, 1); transform: translateY(0); } 100% { opacity: 0; transform: translateY(-18px); }",
+      "hold_visible": "0%, 100% { opacity: var(--base-opacity, 1); }",
+      "title_stamp": "0% { opacity: 0; filter: blur(6px) contrast(200%); transform: scale(1.12); } 8% { opacity: var(--base-opacity, 1); filter: blur(0px) contrast(100%); transform: scale(1); } 12% { transform: scale(1.03); } 16% { transform: scale(1); } 92% { opacity: var(--base-opacity, 1); } 100% { opacity: 0; transform: scale(1.02); }"
     },
     "accent_opticals": {
     "none": "display: none;"
