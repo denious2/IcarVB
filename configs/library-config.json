@@ -20,10 +20,10 @@
     "Jura": "@font-face { font-family: 'Jura'; src: url('https://fonts.gstatic.com/s/jura/v31/z73dXa3aW78m7xTf_G2pI-4.woff2') format('woff2'); font-weight: normal; font-style: normal; }",
     "Plank": "@font-face { font-family: 'Plank'; src: url('../media/fonts/gteestiprodisplay_bold.otf') format('opentype'); font-weight: 700; font-style: normal; font-display: swap; }",
     "OpenSansBold": "@font-face { font-family: 'OpenSansBold'; src: url('../media/fonts/OpenSans-Bold.ttf') format('truetype'); font-weight: 700; font-style: normal; font-display: swap; }",
-    "_plate_sepia": ".sub-style-plank_sepia::before { content: ''; position: absolute; inset: 0; z-index: -1; background-color: #191109; box-shadow: 0 0 0 6px #3e351e, 0 10px 20px rgba(0,0,0,0.45); filter: url(#plank-chipped); }",
-    "_plate_camp": ".sub-style-plank_camp::before { content: ''; position: absolute; inset: 0; z-index: -1; background-color: #0d1218; box-shadow: 0 0 0 6px #22303b, 0 10px 20px rgba(0,0,0,0.5); filter: url(#plank-chipped); }",
-    "_plate_mono": ".sub-style-plank_mono::before { content: ''; position: absolute; inset: 0; z-index: -1; background-color: #0e0e0e; box-shadow: 0 0 0 6px #333330, 0 10px 20px rgba(0,0,0,0.5); filter: url(#plank-chipped); }",
-    "_plate_color": ".sub-style-plank_color::before { content: ''; position: absolute; inset: 0; z-index: -1; background-color: #1a1009; box-shadow: 0 0 0 6px #3a2a20, 0 10px 20px rgba(0,0,0,0.42); filter: url(#plank-chipped); }",
+    "_plate_sepia": ".sub-style-plank_sepia::before { content: ''; position: absolute; inset: 0; z-index: -1; background-color: #191109; box-shadow: 0 0 0 0.3125vw #3e351e, 0 0.52vw 1.04vw rgba(0,0,0,0.45); filter: url(#plank-chipped); }",
+    "_plate_camp": ".sub-style-plank_camp::before { content: ''; position: absolute; inset: 0; z-index: -1; background-color: #0d1218; box-shadow: 0 0 0 0.3125vw #22303b, 0 0.52vw 1.04vw rgba(0,0,0,0.5); filter: url(#plank-chipped); }",
+    "_plate_mono": ".sub-style-plank_mono::before { content: ''; position: absolute; inset: 0; z-index: -1; background-color: #0e0e0e; box-shadow: 0 0 0 0.3125vw #333330, 0 0.52vw 1.04vw rgba(0,0,0,0.5); filter: url(#plank-chipped); }",
+    "_plate_color": ".sub-style-plank_color::before { content: ''; position: absolute; inset: 0; z-index: -1; background-color: #1a1009; box-shadow: 0 0 0 0.3125vw #3a2a20, 0 0.52vw 1.04vw rgba(0,0,0,0.42); filter: url(#plank-chipped); }",
     "_layout_subtitles": ".subtitle-wrapper { align-items: flex-end !important; } .subtitle-animator { margin-bottom: 13vh; }"
   },
   "textStyles": {
@@ -138,10 +138,10 @@
         "color": "#ffffff"
       }
     },
-    "plank_sepia": "position: relative; isolation: isolate; display: inline-block; text-align: center; text-transform: uppercase; font-family: 'OpenSansBold', 'Oswald', 'Montserrat', sans-serif; font-size: 50px; font-weight: 700; letter-spacing: 6px; line-height: 1.5; color: #a5997e; padding: 0.06em 0.9em 0.14em 0.9em; margin: 0.45em 0; background: transparent;",
-    "plank_camp": "position: relative; isolation: isolate; display: inline-block; text-align: center; text-transform: uppercase; font-family: 'OpenSansBold', 'Oswald', 'Montserrat', sans-serif; font-size: 50px; font-weight: 700; letter-spacing: 6px; line-height: 1.5; color: #93a6b4; padding: 0.06em 0.9em 0.14em 0.9em; margin: 0.45em 0; background: transparent;",
-    "plank_mono": "position: relative; isolation: isolate; display: inline-block; text-align: center; text-transform: uppercase; font-family: 'OpenSansBold', 'Oswald', 'Montserrat', sans-serif; font-size: 50px; font-weight: 700; letter-spacing: 6px; line-height: 1.5; color: #a3a3a0; padding: 0.06em 0.9em 0.14em 0.9em; margin: 0.45em 0; background: transparent;",
-    "plank_color": "position: relative; isolation: isolate; display: inline-block; text-align: center; text-transform: uppercase; font-family: 'OpenSansBold', 'Oswald', 'Montserrat', sans-serif; font-size: 50px; font-weight: 700; letter-spacing: 6px; line-height: 1.5; color: #b39f8c; padding: 0.06em 0.9em 0.14em 0.9em; margin: 0.45em 0; background: transparent;"
+    "plank_sepia": "position: relative; isolation: isolate; display: inline-block; text-align: center; text-transform: uppercase; font-family: 'OpenSansBold', 'Oswald', 'Montserrat', sans-serif; font-size: 2.6vw; font-weight: 700; letter-spacing: 0.12em; line-height: 1.5; color: #a5997e; padding: 0.06em 0.9em 0.14em 0.9em; margin: 0.45em 0; background: transparent;",
+    "plank_camp": "position: relative; isolation: isolate; display: inline-block; text-align: center; text-transform: uppercase; font-family: 'OpenSansBold', 'Oswald', 'Montserrat', sans-serif; font-size: 2.6vw; font-weight: 700; letter-spacing: 0.12em; line-height: 1.5; color: #93a6b4; padding: 0.06em 0.9em 0.14em 0.9em; margin: 0.45em 0; background: transparent;",
+    "plank_mono": "position: relative; isolation: isolate; display: inline-block; text-align: center; text-transform: uppercase; font-family: 'OpenSansBold', 'Oswald', 'Montserrat', sans-serif; font-size: 2.6vw; font-weight: 700; letter-spacing: 0.12em; line-height: 1.5; color: #a3a3a0; padding: 0.06em 0.9em 0.14em 0.9em; margin: 0.45em 0; background: transparent;",
+    "plank_color": "position: relative; isolation: isolate; display: inline-block; text-align: center; text-transform: uppercase; font-family: 'OpenSansBold', 'Oswald', 'Montserrat', sans-serif; font-size: 2.6vw; font-weight: 700; letter-spacing: 0.12em; line-height: 1.5; color: #b39f8c; padding: 0.06em 0.9em 0.14em 0.9em; margin: 0.45em 0; background: transparent;"
   },
     "globalFilters": {
       "none": "display: none;",
@@ -248,6 +248,8 @@
     },
     "movements": {
       "none": "transform: none;",
+      "smooth_zoom_in": "0% { transform: scale(1.02); } 100% { transform: scale(1.12); }",
+      "smooth_zoom_out": "0% { transform: scale(1.12); } 100% { transform: scale(1.02); }",
       "parallax_soft_1": "0% { transform: scale(1.06) translate(0%, 0%); } 100% { transform: scale(1.06) translate(-1.4%, 0.9%); }",
       "parallax_soft_2": "0% { transform: scale(1.08) translate(0%, 0%); } 100% { transform: scale(1.08) translate(1.2%, -1.1%); }",
       "parallax_soft_3": "0% { transform: scale(1.1) translate(0%, 0%); } 100% { transform: scale(1.1) translate(0.8%, 1.3%); }",

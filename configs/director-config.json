@@ -135,7 +135,7 @@
     "type": "solid",
     "dynamics": "soft",
     "color": "#000000",
-    "intensity": 0.06,
+    "intensity": 0.02,
     "duration": 0.09
   },
   "bass": { "enabled": true, "sourceFile": "bass.json", "decay": 0.3 },
@@ -178,8 +178,8 @@
         "target": ".subtitle-text-inline",
         "cssProperty": "transform",
         "formulaParts": [
-          { "code": "translate(calc(var(--beat) * -1.5px), calc(var(--bass) * 2.5px))", "note": "Дрейф по двум осям" },
-          { "code": "rotate(calc(var(--beat) * 0.12deg))", "note": "Едва заметный крен" }
+          { "code": "translate(calc(var(--beat) * -0.5px), calc(var(--bass) * 0.8px))", "note": "Дрейф по двум осям" },
+          { "code": "rotate(calc(var(--beat) * 0.04deg))", "note": "Едва заметный крен" }
         ],
         "transition": "transform 0.09s ease-out"
       },
@@ -189,7 +189,7 @@
         "target": "#host-dust",
         "cssProperty": "transform",
         "formulaParts": [
-          { "code": "scale(calc(1 + var(--beat) * 0.004))", "note": "Дыхание текстуры" }
+          { "code": "scale(calc(1 + var(--beat) * 0.0013))", "note": "Дыхание текстуры" }
         ],
         "transition": "transform 0.12s ease-out"
       },
@@ -488,7 +488,7 @@
       "path": "media/Scenes/001_Intro",
       "blendMode": "multiply",
       "baseOpacity": 1.0,
-      "allowedMovements": ["slow_zoom_jitter", "micro_jitter", "slow_pan_left"],
+      "allowedMovements": ["slow_pan_left", "smooth_zoom_in", "smooth_zoom_out"],
       "defaultAppearance": "soft_fade"
     },
     "scene_002": {
@@ -498,7 +498,7 @@
       "path": "media/Scenes",
       "blendMode": "multiply",
       "baseOpacity": 1.0,
-      "allowedMovements": ["slow_zoom_jitter", "micro_jitter", "slow_pan_right"],
+      "allowedMovements": ["slow_pan_right", "smooth_zoom_in", "smooth_zoom_out"],
       "defaultAppearance": "soft_fade"
     },
     "scene_003": {
