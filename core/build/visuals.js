@@ -100,6 +100,8 @@ const log = createLogger(rootDir);
 
         let visualBgHTML = "";
         let visualFgHTML = "";
+        let visualMulHTML = "";
+        let visualScreenHTML = "";
 
         for (const clip of vfxTimeline) {
             if (isTest) {
@@ -111,8 +113,14 @@ const log = createLogger(rootDir);
             }
 
             const htmlChunk = generateVisualGroupHTML(clip);
-            
-            if (clip.z < 20) {
+
+            // Смешивание работает только на уровне отдельного host-слоя:
+            // внутри суб-композиции mix-blend-mode не видит кадр под собой.
+            if (clip.blend === 'multiply') {
+                visualMulHTML += htmlChunk;
+            } else if (clip.blend === 'screen') {
+                visualScreenHTML += htmlChunk;
+            } else if (clip.z < 20) {
                 visualBgHTML += htmlChunk;
             } else {
                 visualFgHTML += htmlChunk;
@@ -128,6 +136,8 @@ const log = createLogger(rootDir);
 
         saveComposition(path.join(rootDir, 'compositions'), styleBlock, visualBgHTML, 'visuals_bg_scene', config.project.resolution, totalDuration, mergedConfig);
         saveComposition(path.join(rootDir, 'compositions'), styleBlock, visualFgHTML, 'visuals_fg_scene', config.project.resolution, totalDuration, mergedConfig);
+        saveComposition(path.join(rootDir, 'compositions'), styleBlock, visualMulHTML, 'visuals_mul_scene', config.project.resolution, totalDuration, mergedConfig);
+        saveComposition(path.join(rootDir, 'compositions'), styleBlock, visualScreenHTML, 'visuals_screen_scene', config.project.resolution, totalDuration, mergedConfig);
         
         log(`✅ УСПЕХ! Визуальные эффекты собраны (Semantic Roles). Клипов: ${vfxTimeline.length}`);
 
