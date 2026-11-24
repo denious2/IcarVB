@@ -1,6 +1,6 @@
 {
   "_README": "Версия: 2.4.2. Глобальный манифест медиа-файлов проекта. Генерируется автоматически скриптом media_scanner.js. Содержит структуру пулов и умные режимы наложения SFX.",
-  "scannedAt": "2026-11-24T17:06:32.047Z",
+  "scannedAt": "2026-11-24T18:39:21.583Z",
   "audioTracks": [
     {
       "fileName": "grave-s-11.mp3",
@@ -37,12 +37,6 @@
           "path": "media/Scenes/Scenes/bar-11-prlx-b2.mp4"
         }
       ]
-    },
-    {
-      "name": "bar-21",
-      "file": "bar-21.png",
-      "path": "media/Scenes/Scenes/bar-21.png",
-      "layers": []
     },
     {
       "name": "bar-21",

@@ -3,12 +3,48 @@
   "_VOCAL_MAP": {
     "_note": "Лирика уточнена режиссёром: тайминги в media/Scenes/subtitles.srt совпадают с этим списком. В SRT лежит только текст — тип голоса определяет стиль субтитра через directorConfig.sectionTypeRules + subtitlesConfig.overrideBySectionType. Женский: реплики 1, 2, 5, 6. Мужской: 3, 4. С 25.5 с — инструментал: тихо 25.5–29.1 с (билд), громко 29.1–36.8 с, оутро 36.8–42.0 с.",
     "lines": [
-      { "id": 1, "start": 0.2, "end": 2.2, "text": "We are the grave", "voice": "female" },
-      { "id": 2, "start": 4.2, "end": 8.8, "text": "We are the", "voice": "female" },
-      { "id": 3, "start": 8.8, "end": 11.0, "text": "fallen", "voice": "male" },
-      { "id": 4, "start": 15.8, "end": 18.0, "text": "We are the flesh", "voice": "male" },
-      { "id": 5, "start": 19.0, "end": 22.0, "text": "We are the grave", "voice": "female" },
-      { "id": 6, "start": 22.0, "end": 25.5, "text": "We are the end", "voice": "female" }
+      {
+        "id": 1,
+        "start": 0.2,
+        "end": 2.2,
+        "text": "We are the grave",
+        "voice": "female"
+      },
+      {
+        "id": 2,
+        "start": 4.2,
+        "end": 8.8,
+        "text": "We are the",
+        "voice": "female"
+      },
+      {
+        "id": 3,
+        "start": 8.8,
+        "end": 11,
+        "text": "fallen",
+        "voice": "male"
+      },
+      {
+        "id": 4,
+        "start": 15.8,
+        "end": 18,
+        "text": "We are the flesh",
+        "voice": "male"
+      },
+      {
+        "id": 5,
+        "start": 19,
+        "end": 22,
+        "text": "We are the grave",
+        "voice": "female"
+      },
+      {
+        "id": 6,
+        "start": 22,
+        "end": 25.5,
+        "text": "We are the end",
+        "voice": "female"
+      }
     ]
   },
   "project": {
@@ -46,7 +82,7 @@
   },
   "effects": {
     "imageDuration": 2.5,
-    "videoDuration": 6,
+    "videoDuration": 10,
     "safeMargin": 0.3,
     "lightingStyle": "dynamic_lamp",
     "colorGrade": "none",

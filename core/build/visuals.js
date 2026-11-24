@@ -139,10 +139,14 @@ const log = createLogger(rootDir);
         saveComposition(path.join(rootDir, 'compositions'), styleBlock, visualMulHTML, 'visuals_mul_scene', config.project.resolution, totalDuration, mergedConfig);
         saveComposition(path.join(rootDir, 'compositions'), styleBlock, visualScreenHTML, 'visuals_screen_scene', config.project.resolution, totalDuration, mergedConfig);
 
-        // --- ФРОНТ-ОВЕРЛЕИ: слой физически ВЫШЕ субтитров (камень, финальный титр) ---
-        // Задаются в director-config.json -> frontOverlays: { file, absStart, absEnd, blend, opacity, motion, animIn, animOut, z }.
-        // Обычные пулы сюда не годятся: им нужна папка, а здесь адресуется конкретный файл.
+        // --- ФРОНТ-ОВЕРЛЕИ: адресуются конкретным файлом, а не папкой ---
+        // blend: normal   -> отдельный хост ВЫШЕ субтитров (#host-visuals-front, z 10050);
+        // blend: multiply -> в существующий хост #host-visuals-mul, иначе текстура закроет кадр;
+        // blend: screen   -> в хост #host-visuals-screen.
+        // Смешивание работает только на самом host-слое, внутри суб-композиции оно не видит кадр.
         let visualFrontHTML = "";
+        let visualMulOverlayHTML = "";
+        let visualScreenOverlayHTML = "";
         const frontOverlays = Array.isArray(director.frontOverlays) ? director.frontOverlays : [];
 
         for (let i = 0; i < frontOverlays.length; i++) {
@@ -160,11 +164,13 @@ const log = createLogger(rootDir);
             const clipDur = clipEnd - clipStart;
             if (!(clipDur > 0)) continue;
 
-            visualFrontHTML += generateVisualGroupHTML({
+            const overlayBlend = ov.blend || "normal";
+
+            const overlayChunk = generateVisualGroupHTML({
                 id: `front_${i}`,
                 path: String(ov.file).replace(/\\/g, "/"),
                 z: ov.z !== undefined ? ov.z : 10050,
-                blend: ov.blend || "normal",
+                blend: overlayBlend,
                 opacity: ov.opacity !== undefined ? ov.opacity : 1,
                 start: clipStart,
                 duration: clipDur,
@@ -174,10 +180,16 @@ const log = createLogger(rootDir);
                 mediaStartOffsetRatio: null,
                 poolLoop: false
             });
+
+            if (overlayBlend === "multiply") visualMulOverlayHTML += overlayChunk;
+            else if (overlayBlend === "screen") visualScreenOverlayHTML += overlayChunk;
+            else visualFrontHTML += overlayChunk;
         }
 
+        saveComposition(path.join(rootDir, 'compositions'), styleBlock, visualMulHTML + visualMulOverlayHTML, 'visuals_mul_scene', config.project.resolution, totalDuration, mergedConfig);
+        saveComposition(path.join(rootDir, 'compositions'), styleBlock, visualScreenHTML + visualScreenOverlayHTML, 'visuals_screen_scene', config.project.resolution, totalDuration, mergedConfig);
         saveComposition(path.join(rootDir, 'compositions'), styleBlock, visualFrontHTML, 'visuals_front_scene', config.project.resolution, totalDuration, mergedConfig);
-        log(`🪨 Фронт-оверлеи (выше субтитров): ${frontOverlays.length}`);
+        log(`🪨 Фронт-оверлеи: ${frontOverlays.length} (выше субтитров — только blend: normal)`);
         
         log(`✅ УСПЕХ! Визуальные эффекты собраны (Semantic Roles). Клипов: ${vfxTimeline.length}`);
 

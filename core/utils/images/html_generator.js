@@ -9,19 +9,25 @@ import fs from "fs";
 import path from "path";
 
 // Сборка слоев параллакса (-N .. hero .. +N) для сюжетных сцен.
-// Версия 4.4.0: слои работают и для ВИДЕО-базы (bar-11.mp4 + его -prlx- слои),
-// а не только для PNG. Слои ищутся и в папке пула, и в её подпапке prlx/.
-// Файлы из excludedPaths (frontOverlays + layerStackExclude) в стек не попадают:
-// они рендерятся отдельным хостом выше субтитров либо отключены режиссёром.
+// Версия 4.5.0: работают видео-базы, пресет префикса (layerPresetBase), ручная глубина (layerDepth)
+// и per-layer blend (layerBlend) — нужен, когда у видео потеряна альфа и чёрный фон надо «съесть» screen'ом.
 export function buildLayersStack(fileObj, file, activePool, isVideo, rootDir, excludedPaths = []) {
   const layersToRender = [];
   let currentZIndex = 1;
 
   const baseName = fileObj?.baseName || path.basename(file, path.extname(file));
-  const prefix = `${baseName}-prlx-b`;
+  const prefix = `${activePool?.layerPresetBase || baseName}-prlx-b`;
+  const depthMap = activePool?.layerDepth || {};
+  const blendMap = activePool?.layerBlend || {};
   const poolPath = String(activePool?.path || "");
   const scenesPath = path.join(rootDir, poolPath);
   const prlxDir = path.join(scenesPath, "prlx");
+
+  const blendFor = (relPath) => {
+    const name = path.basename(relPath).toLowerCase();
+    const hit = Object.keys(blendMap).find((k) => k.toLowerCase() === name);
+    return hit ? String(blendMap[hit]) : "";
+  };
 
   const scanDirs = [];
   if (poolPath && fs.existsSync(scenesPath)) scanDirs.push(scenesPath);
@@ -37,15 +43,19 @@ export function buildLayersStack(fileObj, file, activePool, isVideo, rootDir, ex
   scanDirs.forEach((dir) => {
     fs.readdirSync(dir).forEach((f) => {
       if (!f.startsWith(prefix)) return;
-      const n = parseInt(f.slice(prefix.length, f.lastIndexOf(".")), 10);
-      if (isNaN(n)) return;
 
       const relPath = path.relative(rootDir, path.join(dir, f)).replace(/\\/g, "/");
       if (excluded.includes(relPath.toLowerCase())) return;
 
-      const entry = { id: `b${n}`, path: relPath, n };
+      const forcedDepth = depthMap[f] !== undefined ? parseInt(depthMap[f], 10) : NaN;
+      const n = !isNaN(forcedDepth)
+        ? forcedDepth
+        : parseInt(f.slice(prefix.length, f.lastIndexOf(".")), 10);
+      if (isNaN(n) || n === 0) return;
+
+      const entry = { id: `b${n}`, path: relPath, n, blend: blendFor(relPath) };
       if (n > 0) bgLayers.push(entry);
-      else if (n < 0) fgLayers.push(entry);
+      else fgLayers.push(entry);
     });
   });
 
@@ -55,11 +65,12 @@ export function buildLayersStack(fileObj, file, activePool, isVideo, rootDir, ex
       id: layer.id,
       path: layer.path,
       zIndex: currentZIndex++,
+      blend: layer.blend,
     }),
   );
 
   currentZIndex += 10;
-  layersToRender.push({ id: "fg", path: file, zIndex: currentZIndex++ });
+  layersToRender.push({ id: "fg", path: file, zIndex: currentZIndex++, blend: blendFor(file) });
 
   currentZIndex += 10;
   fgLayers.sort((a, b) => b.n - a.n);
@@ -68,6 +79,7 @@ export function buildLayersStack(fileObj, file, activePool, isVideo, rootDir, ex
       id: layer.id,
       path: layer.path,
       zIndex: currentZIndex++,
+      blend: layer.blend,
     }),
   );
 
@@ -135,11 +147,12 @@ export function generateGroupHTML(params) {
     const animCss = `animation: ${animParts.join(", ")};`;
     const zIndexBase = clip.z * 1000;
     const finalZ = zIndexBase + layer.zIndex;
+    const layerBlend = layer.blend || clip.blend;
 
     if (layer.path.toLowerCase().endsWith(".mp4")) {
-      groupHTML += `    <video id="vid-${clip.id}-${layer.id}" src="../${layer.path}" class="video-layer clip ${depthClass}" data-in="0" data-out="${durStr}" data-start="${startStr}" data-hf-media-start-basis="global" data-duration="${durStr}" data-track-index="${finalZ}" style="z-index: ${layer.zIndex}; mix-blend-mode: ${clip.blend}; --base-opacity: ${clip.opacity}; ${opacityCss} ${animCss}" autoplay muted playsinline></video>\n`;
+      groupHTML += `    <video id="vid-${clip.id}-${layer.id}" src="../${layer.path}" class="video-layer clip ${depthClass}" data-in="0" data-out="${durStr}" data-start="${startStr}" data-hf-media-start-basis="global" data-duration="${durStr}" data-track-index="${finalZ}" style="z-index: ${layer.zIndex}; mix-blend-mode: ${layerBlend}; --base-opacity: ${clip.opacity}; ${opacityCss} ${animCss}" autoplay muted playsinline></video>\n`;
     } else {
-      groupHTML += `    <div id="img-${clip.id}-${layer.id}" class="image-layer clip ${depthClass}" data-in="0" data-out="${durStr}" data-start="${startStr}" data-duration="${durStr}" data-track-index="${finalZ}" style="z-index: ${layer.zIndex}; background-image: url('../${layer.path}'); mix-blend-mode: ${clip.blend}; --base-opacity: ${clip.opacity}; ${opacityCss} ${animCss}"></div>\n`;
+      groupHTML += `    <div id="img-${clip.id}-${layer.id}" class="image-layer clip ${depthClass}" data-in="0" data-out="${durStr}" data-start="${startStr}" data-duration="${durStr}" data-track-index="${finalZ}" style="z-index: ${layer.zIndex}; background-image: url('../${layer.path}'); mix-blend-mode: ${layerBlend}; --base-opacity: ${clip.opacity}; ${opacityCss} ${animCss}"></div>\n`;
     }
   });
 

@@ -1,5 +1,5 @@
 {
-  "_README": "Режиссёрский конфиг проекта Dense-BQ-Grave (вертикальный death-metal short, 42.005 с, 1080x1920). Структура: 7 секций по данным огибающих (см. tools/stem_report.js). Слои сцены: hero = bar-11.mp4 / bar-21.png + его параллакс-слои; текст и камень вынесены в frontOverlays — они рендерятся отдельным хостом #host-visuals-front (z 10050) ВЫШЕ субтитров, поэтому камень физически перекрывает текст, а финальный титр bar-11-prlx-b-1.png печатается после последней реплики (25.5 с). Цвет живёт в sectionTypeRules[].globalFilter, в config.json effects.colorGrade намеренно 'none'.",
+  "_README": "Режиссёрский конфиг проекта Dense-BQ-Grave (вертикальный death-metal short, 42.005 с, 1080x1920). Структура: 7 секций по данным огибающих (см. tools/stem_report.js). Слои сцены: hero = bar-11.mp4 + его параллакс-слои (bar-11-prlx-b2.mp4 за кадром, bar-11-prlx-b1.mp4 перед кадром; bar-21.png удалён режиссёром как технический); текст и камень вынесены в frontOverlays — они рендерятся отдельным хостом #host-visuals-front (z 10050) ВЫШЕ субтитров, поэтому камень физически перекрывает текст, а финальный титр bar-11-prlx-b-1.png печатается после последней реплики (25.5 с). Цвет живёт в sectionTypeRules[].globalFilter, в config.json effects.colorGrade намеренно 'none'.",
   "layers": {
     "0_audio": "Аудио трек (скрытый слой, track -1)",
     "20_narrative": "Сюжет: сцена bar-11 (изображения/видео + параллакс-слои), #host-images",
@@ -237,6 +237,14 @@
       "path": "media/Scenes/Scenes",
       "blend": "normal",
       "baseOpacity": 1.0,
+      "layerDepth": {
+        "bar-11-prlx-b1.mp4": -1
+      },
+      "layerBlend": {
+        "bar-11.mp4": "screen",
+        "bar-11-prlx-b1.mp4": "screen",
+        "bar-11-prlx-b2.mp4": "screen"
+      },
       "motion": ["slow_zoom_jitter", "micro_jitter", "slow_pan_left", "cinematic_zoom_in_shake"],
       "defaultAppearance": "soft_fade"
     },
@@ -400,12 +408,18 @@
       "animOut": "",
       "motion": "none",
       "z": 10060
+    },
+    {
+      "file": "media/Scenes/Scenes/bar-11-prlx-b-3.png",
+      "absStart": 0.0,
+      "absEnd": 42.005,
+      "blend": "multiply",
+      "opacity": 1.0,
+      "animIn": "hold_visible",
+      "animOut": "",
+      "motion": "parallax_soft_3",
+      "z": 10040
     }
-  ],
-  "layerStackExclude": [
-    "media/Scenes/Scenes/bar-11-prlx-b-3.png",
-    "media/Scenes/Scenes/bar-11-prlx-b1.mp4",
-    "media/Scenes/Scenes/bar-11-prlx-b2.mp4"
   ],
   "directorOverrides": {
     "sections": {
