@@ -1,5 +1,5 @@
 {
-  "_AI_DIRECTOR_MANUAL": "Проект Dense-BQ-Grave. Вертикальный short 9:16, death-metal: юмористическая зарисовка о приготовлении барбекю. Лирика и тайминги живут в media/Scenes/subtitles.srt (обычный SRT, без служебных пометок). Стиль плашки задаётся по секции: director-config.json -> subtitlesConfig.overrideBySectionType — в male_hook и drop стальной grave_male (там звучат мужские реплики), в остальных секциях grave_female по умолчанию.",
+  "_AI_DIRECTOR_MANUAL": "Проект Dense-BQ-Grave. Вертикальный short 9:16, death-metal: юмористическая зарисовка о приготовлении барбекю. Лирика и тайминги живут в media/Scenes/subtitles.srt (обычный SRT без служебных пометок). Стиль плашки один на весь клип — grave_female (красная заливка, чёрная обводка, оранжевый контур): задаётся subtitlesConfig.defaultStyle, переопределений по секциям больше нет. Монтаж: слот кадра 1.25 с (effects.imageDuration + minImageDuration), смена жёсткая, без фейдов. Движения у слоёв сцены нет — только дрожь всего кадра по драмзу и джиттер камня по биту.",
   "project": {
     "name": "Dense-BQ-Grave",
     "totalDuration": 42.005,
@@ -43,7 +43,8 @@
     "quality": "4M"
   },
   "effects": {
-    "imageDuration": 2.5,
+    "imageDuration": 1.25,
+    "minImageDuration": 1.25,
     "videoDuration": 10,
     "safeMargin": 0.3,
     "lightingStyle": "none",

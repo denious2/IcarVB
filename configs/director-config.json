@@ -164,13 +164,15 @@
       "baseOpacity": 1.0,
       "frontDepthFrom": -2,
       "layerMotion": {
+        "bar-11.png": "none",
+        "bar-21.png": "none",
         "bar-11-prlx-b2.mp4": "none",
         "bar-21-prlx-b2.mp4": "none",
         "bar-11-prlx-b-1.webm": "none",
         "bar-21-prlx-b-1.webm": "none"
       },
       "motion": ["slow_zoom_jitter", "micro_jitter", "slow_pan_left", "cinematic_zoom_in_shake"],
-      "defaultAppearance": "fade_in_base"
+      "defaultAppearance": "hard_cut"
     },
     "smoke_persist": {
       "enabled": false,
@@ -320,7 +322,7 @@
       "animIn": "title_stamp",
       "animOut": "",
       "motion": "none",
-      "z": 10060
+      "z": 10020
     }
   ],
   "layerStackExclude": [

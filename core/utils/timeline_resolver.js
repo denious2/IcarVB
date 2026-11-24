@@ -22,7 +22,8 @@ export function resolveTimeline(params) {
     const limits = {
         MAX_IMG_DURATION: config.effects?.imageDuration || 6.0,
         MAX_VIDEO_DURATION: config.effects?.videoDuration || (config.effects?.imageDuration || 6.0),
-        MIN_IMG_DURATION: 2.5
+        // Пол длительности слота — из конфига (раньше был зашит как 2.5 и не давал резать чаще)
+        MIN_IMG_DURATION: config.effects?.minImageDuration || 2.5
     };
 
     const initializedVfxPools = {};
