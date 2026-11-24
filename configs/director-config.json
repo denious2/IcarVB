@@ -240,8 +240,7 @@
         "bar-11-prlx-b1.mp4": -1
       },
       "layerFilter": {
-        "bar-11-prlx-b1.mp4": "black_key",
-        "bar-11-prlx-b2.mp4": "black_key"
+        "bar-11-prlx-b1.mp4": "chroma_lime"
       },
       "motion": ["slow_zoom_jitter", "micro_jitter", "slow_pan_left", "cinematic_zoom_in_shake"],
       "defaultAppearance": "soft_fade"
