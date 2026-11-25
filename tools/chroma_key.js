@@ -27,15 +27,20 @@
  *   --blend <0..1>      мягкость края (по умолчанию 0.02)
  *   --quality <битрейт> например 4M (по умолчанию из config.json)
  *   --suffix <строка>   дописать к имени файла перед .webm
- *   --no-despill        не подавлять зелёную засветку на краях
+ *   --codec <vp9|vp8>   кодек WebM (по умолчанию vp9; vp8 пишет альфу отдельным потоком)
+ *   --despill [0..1]    подавление зелёной засветки; число — сила (mix).
+ *                       Без числа = 0.5 (максимум, сильно сереет зелёный в кадре).
+ *                       Рекомендуется 0.15–0.2: кайма уходит, цвет зелёных объектов живёт.
+ *                       По умолчанию ВЫКЛ.
  *
  * Без аргументов берёт значения из configs/config.json -> chromaKey.
  */
 
 import path from 'path';
 import fs from 'fs';
-import { spawnSync } from 'child_process';
+import { spawnSync, execFileSync } from 'child_process';
 import ffmpegPath from 'ffmpeg-static';
+import ffprobe from 'ffprobe-static';
 import { loadConfigs } from '../core/config_loader.js';
 
 const rootDir = process.cwd();
@@ -69,7 +74,20 @@ const rawSimilarity = positional[3] !== undefined ? positional[3] : (flags.simil
 const rawBlend = flags.blend !== undefined ? flags.blend : cfg.blend;
 const quality = flags.quality || cfg.quality || '4M';
 const suffix = flags.suffix || '';
-const useDespill = flags.despill !== false;
+
+// despill: по умолчанию ВЫКЛ. Сила (mix) — параметр, потому что от неё зависит,
+// насколько сильно гасится зелёный у объектов в кадре (0.5 — очень сильно).
+const despillFlag = flags.despill;
+const useDespill = despillFlag !== undefined && despillFlag !== false;
+const despillMix = flags['despill-mix'] !== undefined
+    ? parseUnit(flags['despill-mix'], 0.2, '--despill-mix')
+    : (typeof despillFlag === 'string' && isFinite(parseFloat(despillFlag))
+        ? Math.min(1, Math.max(0, parseFloat(despillFlag)))
+        : 0.5);
+
+// WebM-мультиплексор на ffmpeg 6.1 теряет альфа-плоскость у VP9, а у VP8 пишет
+// её отдельным потоком штатно. Поэтому кодек — параметр, и его можно переключить.
+const codecName = String(flags.codec || 'vp9').toLowerCase() === 'vp8' ? 'vp8' : 'vp9';
 
 // ── Валидация ───────────────────────────────────────────────────────────────
 function normalizeColor(value) {
@@ -138,6 +156,28 @@ if (isDirInput) {
     jobs.push({ input: inputAbs, output: outputAbs });
 }
 
+// Проверяем, что альфа реально попала в файл. У VP8/VP9 в WebM альфа может лежать
+// отдельным видеопотоком, поэтому смотрим и pix_fmt, и число видеопотоков.
+function probeVideoInfo(file) {
+    try {
+        const out = execFileSync(ffprobe.path, [
+            '-v', 'error',
+            '-select_streams', 'v',
+            '-show_entries', 'stream=pix_fmt',
+            '-of', 'default=noprint_wrappers=1:nokey=1',
+            file
+        ], { encoding: 'utf8' });
+        const lines = out.split(/\r?\n/).map(s => s.trim()).filter(Boolean);
+        return { pixFmt: lines[0] || 'unknown', videoStreams: lines.length };
+    } catch (e) {
+        return { pixFmt: 'unknown', videoStreams: 0 };
+    }
+}
+
+function isAlphaPresent(info) {
+    return /a/i.test(info.pixFmt) || info.videoStreams > 1;
+}
+
 // ── Кодирование ─────────────────────────────────────────────────────────────
 function encode(job, filter, label) {
     const outDir = path.dirname(job.output);
@@ -149,15 +189,12 @@ function encode(job, filter, label) {
 
     const res = spawnSync(ffmpegPath, [
         '-y',
+        '-hide_banner', '-loglevel', 'error', '-stats',
         '-i', job.input,
         '-vf', filter,
-        '-c:v', 'libvpx-vp9',
-        '-pix_fmt', 'yuva420p',
-        '-b:v', quality,
-        '-deadline', 'good',
-        '-cpu-used', '2',
-        '-auto-alt-ref', '0',
-        '-row-mt', '1',
+        ...(codecName === 'vp8'
+            ? ['-c:v', 'libvpx', '-pix_fmt', 'yuva420p', '-b:v', quality, '-auto-alt-ref', '0']
+            : ['-c:v', 'libvpx-vp9', '-pix_fmt', 'yuva420p', '-b:v', quality, '-auto-alt-ref', '0']),
         '-an',
         job.output
     ], { stdio: 'inherit' });
@@ -165,13 +202,16 @@ function encode(job, filter, label) {
     return res.status === 0;
 }
 
-const baseFilter = `chromakey=${color}:${similarity}:${blend}`;
-const withDespill = `${baseFilter},despill=type=green:mix=0.5,format=yuva420p`;
-const withoutDespill = `${baseFilter},format=yuva420p`;
+// ПОРЯДОК как в первом рабочем прогоне: ключ → (despill) → format=yuva420p в конце.
+// Плюс кодировщик без -row-mt: построчный многопоточный режим libvpx не пишет альфа-плоскость.
+const keyOnly = `chromakey=${color}:${similarity}:${blend},format=yuva420p`;
+const withDespill = `chromakey=${color}:${similarity}:${blend},despill=type=green:mix=${despillMix},format=yuva420p`;
+const withoutDespill = keyOnly;
 
 console.log('=== ХРОМАКЕЙ → WEBM С АЛЬФОЙ ===');
 console.log(`Цвет: ${color} | сила удаления: ${similarity} | мягкость края: ${blend}`);
-console.log(`Битрейт: ${quality} | всего файлов: ${jobs.length}`);
+console.log(`Битрейт: ${quality} | кодек: ${codecName} | всего файлов: ${jobs.length}`);
+console.log(`Подавление зелёной засветки: ${useDespill ? `ВКЛ, mix ${despillMix}` : 'выкл'}`);
 
 const done = [];
 
@@ -190,7 +230,8 @@ for (const job of jobs) {
     }
 
     const mb = (fs.statSync(job.output).size / (1024 * 1024)).toFixed(1);
-    done.push({ file: path.relative(rootDir, job.output), mb });
+    const info = probeVideoInfo(job.output);
+    done.push({ file: path.relative(rootDir, job.output), mb, info, alphaOk: isAlphaPresent(info) });
 }
 
 console.log('\n=== ИТОГ ===');
@@ -198,7 +239,16 @@ if (done.length === 0) {
     console.error('❌ Ни одного файла не собрано.');
     process.exit(1);
 }
-done.forEach(d => console.log(`✅ ${d.file} — ${d.mb} MB`));
+done.forEach(d => {
+    const mark = d.alphaOk ? '✅' : '⚠️';
+    console.log(`${mark} ${d.file} — ${d.mb} MB | pix_fmt: ${d.info.pixFmt} | видеопотоков: ${d.info.videoStreams}${d.alphaOk ? '' : ' — АЛЬФЫ НЕТ'}`);
+});
+
+if (done.some(d => !d.alphaOk)) {
+    console.log('\n⚠️ В части файлов альфы нет: в браузере будет виден исходный фон,');
+    console.log('   а сила ключа на картинку не повлияет (chromakey меняет только альфу).');
+    console.log('   Попробуйте тот же файл без --despill — и сравните цифры в этой строке.');
+}
 
 console.log('\n👉 WebM с альфой движок читает как обычный видео-слой.');
 console.log('👉 Для слоёв сцены имя должно совпадать с конвенцией: <база>-prlx-b<N>.webm, где N<0 — перед кадром, N>0 — за кадром.');
