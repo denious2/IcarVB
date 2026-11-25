@@ -1,5 +1,5 @@
 {
-  "_README": "Режиссёрский конфиг проекта Dense-BQ-Grave (вертикальный death-metal short, 42.005 с, 1080x1920). Структура: 7 секций по данным огибающих (tools/stem_report.js). Сцена собрана из двух базовых кадров персонажей — bar-11.png и bar-21.png (media/Scenes), у каждого свой комплект слоёв в media/Scenes/prlx: bar-*-prlx-b2.mp4 идёт ЗА кадром, bar-*-prlx-b-1.webm — передний план с вырезанным хромакеем (готовится командой npm run chroma-key), остальные b-1/b-2/b-3 — графические титры, камень и рамка. Камень и графические титры вынесены в frontOverlays: они рендерятся отдельным хостом #host-visuals-front (z 10050) ВЫШЕ субтитров. Общий титр bar-11-prlx-b-1.png печатается с 25.5 с за камнем (z 10020), слова блоков — t-11..t-52: первое за камнем (z 10030), второе перед камнем (z 10060). Цвет живёт в sectionTypeRules[].globalFilter, в config.json effects.colorGrade намеренно 'none'.",
+  "_README": "Режиссёрский конфиг проекта Dense-BQ-Grave (вертикальный death-metal short, 42.005 с, 720x1280). Структура: 7 секций по данным огибающих (tools/stem_report.js). Сцена: шесть кадров bar-11..bar-61 в media/Scenes (крайние — статичные PNG, середина — WebM с вырезанным хромакеем), у каждого свой комплект в media/Scenes/prlx: bar-*-prlx-b2.mp4 идёт ЗА кадром, bar-*-prlx-b-1.webm — передний план с альфой, bar-*-prlx-b-2.png — камень, bar-*-prlx-b-3.png — рамка. Слои глубже -2 (камень, рамка) поднимаются в frontDepthFrom и рендерятся хостом #host-visuals-front (z 10050) ВЫШЕ субтитров. parallax: false — слои сцены не двигаются. Графические слова t-11..t-52 и общий титр bar-11-prlx-b-1.png живут в frontOverlays: слова первого блока за камнем (z 10030), вторые — перед камнем (z 10060). Цвет живёт в sectionTypeRules[].globalFilter, в config.json effects.colorGrade намеренно 'none'.",
   "layers": {
     "0_audio": "Аудио трек (скрытый слой, track -1)",
     "20_narrative": "Сюжет: сцена bar-11 (изображения/видео + параллакс-слои), #host-images",
@@ -196,14 +196,7 @@
       "blend": "normal",
       "baseOpacity": 1.0,
       "frontDepthFrom": -2,
-      "layerMotion": {
-        "bar-11.png": "none",
-        "bar-21.png": "none",
-        "bar-11-prlx-b2.mp4": "none",
-        "bar-21-prlx-b2.mp4": "none",
-        "bar-11-prlx-b-1.webm": "none",
-        "bar-21-prlx-b-1.webm": "none"
-      },
+      "parallax": false,
       "motion": ["slow_zoom_jitter", "micro_jitter", "slow_pan_left", "cinematic_zoom_in_shake"],
       "defaultAppearance": "hard_cut"
     },
@@ -359,19 +352,19 @@
     },
 
     { "file": "media/Scenes/titles/t-11.png", "absStart": 0.2,   "absEnd": 2.2,  "blend": "normal", "opacity": 1.0, "animIn": "title_word_right", "animOut": "", "motion": "none", "extraClass": "title-word", "z": 10030 },
-    { "file": "media/Scenes/titles/t-12.png", "absStart": 1.54,  "absEnd": 2.2,  "blend": "normal", "opacity": 1.0, "animIn": "title_word_top",  "animOut": "", "motion": "none", "extraClass": "title-word", "z": 10060 },
+    { "file": "media/Scenes/titles/t-12.png", "absStart": 1.54,  "absEnd": 2.2,  "blend": "normal", "opacity": 1.0, "animIn": "title_word_bottom",  "animOut": "", "motion": "none", "extraClass": "title-word", "z": 10060 },
 
     { "file": "media/Scenes/titles/t-21.png", "absStart": 4.2,   "absEnd": 11.0, "blend": "normal", "opacity": 1.0, "animIn": "title_word_right", "animOut": "", "motion": "none", "extraClass": "title-word", "z": 10030 },
-    { "file": "media/Scenes/titles/t-22.png", "absStart": 8.8,   "absEnd": 11.0, "blend": "normal", "opacity": 1.0, "animIn": "title_word_top",  "animOut": "", "motion": "none", "extraClass": "title-word", "z": 10060 },
+    { "file": "media/Scenes/titles/t-22.png", "absStart": 8.8,   "absEnd": 11.0, "blend": "normal", "opacity": 1.0, "animIn": "title_word_bottom",  "animOut": "", "motion": "none", "extraClass": "title-word", "z": 10060 },
 
     { "file": "media/Scenes/titles/t-31.png", "absStart": 15.8,  "absEnd": 18.0, "blend": "normal", "opacity": 1.0, "animIn": "title_word_right", "animOut": "", "motion": "none", "extraClass": "title-word", "z": 10030 },
-    { "file": "media/Scenes/titles/t-32.png", "absStart": 17.06, "absEnd": 18.0, "blend": "normal", "opacity": 1.0, "animIn": "title_word_top",  "animOut": "", "motion": "none", "extraClass": "title-word", "z": 10060 },
+    { "file": "media/Scenes/titles/t-32.png", "absStart": 17.06, "absEnd": 18.0, "blend": "normal", "opacity": 1.0, "animIn": "title_word_bottom",  "animOut": "", "motion": "none", "extraClass": "title-word", "z": 10060 },
 
     { "file": "media/Scenes/titles/t-41.png", "absStart": 19.0,  "absEnd": 22.0, "blend": "normal", "opacity": 1.0, "animIn": "title_word_right", "animOut": "", "motion": "none", "extraClass": "title-word", "z": 10030 },
-    { "file": "media/Scenes/titles/t-42.png", "absStart": 20.92, "absEnd": 22.0, "blend": "normal", "opacity": 1.0, "animIn": "title_word_top",  "animOut": "", "motion": "none", "extraClass": "title-word", "z": 10060 },
+    { "file": "media/Scenes/titles/t-42.png", "absStart": 20.92, "absEnd": 22.0, "blend": "normal", "opacity": 1.0, "animIn": "title_word_bottom",  "animOut": "", "motion": "none", "extraClass": "title-word", "z": 10060 },
 
     { "file": "media/Scenes/titles/t-51.png", "absStart": 22.0,  "absEnd": 25.5, "blend": "normal", "opacity": 1.0, "animIn": "title_word_right", "animOut": "", "motion": "none", "extraClass": "title-word", "z": 10030 },
-    { "file": "media/Scenes/titles/t-52.png", "absStart": 24.0,  "absEnd": 25.5, "blend": "normal", "opacity": 1.0, "animIn": "title_word_top",  "animOut": "", "motion": "none", "extraClass": "title-word", "z": 10060 }
+    { "file": "media/Scenes/titles/t-52.png", "absStart": 24.0,  "absEnd": 25.5, "blend": "normal", "opacity": 1.0, "animIn": "title_word_bottom",  "animOut": "", "motion": "none", "extraClass": "title-word", "z": 10060 }
   ],
   "layerStackExclude": [
     "media/Scenes/prlx/bar-21-prlx-b-1.png"

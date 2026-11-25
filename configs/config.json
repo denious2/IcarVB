@@ -1,5 +1,5 @@
 {
-  "_AI_DIRECTOR_MANUAL": "Проект Dense-BQ-Grave. Вертикальный short 9:16, death-metal: юмористическая зарисовка о приготовлении барбекю. Лирика и тайминги живут в media/Scenes/subtitles.srt (обычный SRT без служебных пометок). Стиль плашки один на весь клип — grave_female (красная заливка, чёрная обводка, оранжевый контур): задаётся subtitlesConfig.defaultStyle, переопределений по секциям больше нет. Монтаж: слот кадра 1.25 с (effects.imageDuration + minImageDuration), смена жёсткая, без фейдов. Движения у слоёв сцены нет — только дрожь всего кадра по драмзу и джиттер камня по биту.",
+  "_AI_DIRECTOR_MANUAL": "Проект Dense-BQ-Grave. Вертикальный short 9:16, death-metal: юмористическая зарисовка о приготовлении барбекю. ТЕКСТОВЫЕ СУБТИТРЫ ОТКЛЮЧЕНЫ: вместо них графические слова media/Scenes/titles (t-11..t-52). Сцена — 6 кадров bar-11..bar-61 в media/Scenes: крайние (bar-11.png, bar-51.png) статичные, середина — WebM с вырезанным хромакеем; у каждого свой комплект слоёв в media/Scenes/prlx. Слот кадра 5 с (imageDuration + minImageDuration + videoDuration), смена жёсткая, движение слоёв сцены отключено (parallax: false). Движение только от аудио: дрожь кадра по драмзу, джиттер камня по биту, дрожь графических слов по драмзу+биту. Засветка на 17 с — огибающая на #screen-flash-overlay.",
   "project": {
     "name": "Dense-BQ-Grave",
     "totalDuration": 42.005,
@@ -34,18 +34,18 @@
     "imagesFolder": "media/Scenes"
   },
   "chromaKey": {
-    "_note": "Офлайн-вырезка хромакея (npm run chroma-key): из mp4 с цветным фоном собирается WebM VP9 с настоящей альфой, браузерный CSS-ключ после этого не нужен. Пути и цвет живут здесь, в коде ничего не хардкодится.",
-    "input": "media/Scenes/double/bar-11-prlx-b1.mp4",
-    "output": "media/Scenes/prlx/bar-11-prlx-b-1.webm",
+    "_note": "Значения по умолчанию для tools/chroma_key.js (npm run chroma-key). Любой параметр можно перебить в командной строке: npm run chroma-key -- <вход> [выход] [цвет] [сила]. Папка во входе — обработает все видео внутри.",
+    "input": "media/Scenes/chromakey",
+    "output": "media/Scenes/chromakey",
     "color": "0x1cd434",
     "similarity": 0.1,
     "blend": 0.02,
     "quality": "4M"
   },
   "effects": {
-    "imageDuration": 9,
-    "minImageDuration": 7.5,
-    "videoDuration": 10,
+    "imageDuration": 5,
+    "minImageDuration": 4.5,
+    "videoDuration": 5,
     "safeMargin": 0.3,
     "lightingStyle": "none",
     "vignette": "none",

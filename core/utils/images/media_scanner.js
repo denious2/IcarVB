@@ -24,12 +24,13 @@ export async function scanPools(config, director, rootDir, log) {
             if (!fs.existsSync(scenesPath)) continue;
 
             const rawFiles = fs.readdirSync(scenesPath)
-                .filter(f => ['.jpg', '.jpeg', '.png', '.webp', '.mp4'].includes(path.extname(f).toLowerCase()))
+                .filter(f => ['.jpg', '.jpeg', '.png', '.webp', '.mp4', '.webm', '.mov', '.m4v'].includes(path.extname(f).toLowerCase()))
                 .filter(f => !f.toLowerCase().includes('-prlx-'));
 
+            const VIDEO_EXTENSIONS = ['.mp4', '.webm', '.mov', '.m4v'];
             const files = [];
             for (const f of rawFiles) {
-                const isVideoFile = f.toLowerCase().endsWith('.mp4');
+                const isVideoFile = VIDEO_EXTENSIONS.includes(path.extname(f).toLowerCase());
                 let realDuration = null;
 
                 if (isVideoFile) {

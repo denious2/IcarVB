@@ -1,6 +1,6 @@
 {
   "_README": "Версия: 2.4.2. Глобальный манифест медиа-файлов проекта. Генерируется автоматически скриптом media_scanner.js. Содержит структуру пулов и умные режимы наложения SFX.",
-  "scannedAt": "2026-11-25T11:57:34.719Z",
+  "scannedAt": "2026-11-25T17:52:58.487Z",
   "audioTracks": [
     {
       "fileName": "grave-s-11.mp3",
@@ -39,31 +39,51 @@
       ]
     },
     {
-      "name": "bar-21",
-      "file": "bar-21.png",
-      "path": "media/Scenes/bar-21.png",
+      "name": "bar-51",
+      "file": "bar-51.png",
+      "path": "media/Scenes/bar-51.png",
       "layers": [
         {
-          "file": "bar-21-prlx-b-1.png",
-          "path": "media/Scenes/prlx/bar-21-prlx-b-1.png"
+          "file": "bar-51-prlx-b-1.webm",
+          "path": "media/Scenes/prlx/bar-51-prlx-b-1.webm"
         },
         {
-          "file": "bar-21-prlx-b-1.webm",
-          "path": "media/Scenes/prlx/bar-21-prlx-b-1.webm"
+          "file": "bar-51-prlx-b-2.png",
+          "path": "media/Scenes/prlx/bar-51-prlx-b-2.png"
         },
         {
-          "file": "bar-21-prlx-b-2.png",
-          "path": "media/Scenes/prlx/bar-21-prlx-b-2.png"
+          "file": "bar-51-prlx-b-3.png",
+          "path": "media/Scenes/prlx/bar-51-prlx-b-3.png"
         },
         {
-          "file": "bar-21-prlx-b-3.png",
-          "path": "media/Scenes/prlx/bar-21-prlx-b-3.png"
-        },
-        {
-          "file": "bar-21-prlx-b2.mp4",
-          "path": "media/Scenes/prlx/bar-21-prlx-b2.mp4"
+          "file": "bar-51-prlx-b2.mp4",
+          "path": "media/Scenes/prlx/bar-51-prlx-b2.mp4"
         }
       ]
+    },
+    {
+      "name": "vid-11",
+      "file": "vid-11.mp4",
+      "path": "media/Scenes/chromakey/vid-11.mp4",
+      "layers": []
+    },
+    {
+      "name": "vid-21",
+      "file": "vid-21.mp4",
+      "path": "media/Scenes/chromakey/vid-21.mp4",
+      "layers": []
+    },
+    {
+      "name": "vid-31",
+      "file": "vid-31.mp4",
+      "path": "media/Scenes/chromakey/vid-31.mp4",
+      "layers": []
+    },
+    {
+      "name": "vid-41",
+      "file": "vid-41.mp4",
+      "path": "media/Scenes/chromakey/vid-41.mp4",
+      "layers": []
     },
     {
       "name": "bar-11",
@@ -87,9 +107,27 @@
       "layers": []
     },
     {
+      "name": "bar-21",
+      "file": "bar-21.png",
+      "path": "media/Scenes/double/bar-21.png",
+      "layers": []
+    },
+    {
       "name": "bar-31",
       "file": "bar-31.mp4",
       "path": "media/Scenes/double/bar-31.mp4",
+      "layers": []
+    },
+    {
+      "name": "bar-scn-11",
+      "file": "bar-scn-11.jpg",
+      "path": "media/Scenes/double/bar-scn-11.jpg",
+      "layers": []
+    },
+    {
+      "name": "bar-scn-21",
+      "file": "bar-scn-21.jpg",
+      "path": "media/Scenes/double/bar-scn-21.jpg",
       "layers": []
     },
     {
@@ -126,6 +164,30 @@
       "name": "t-32",
       "file": "t-32.png",
       "path": "media/Scenes/titles/t-32.png",
+      "layers": []
+    },
+    {
+      "name": "t-41",
+      "file": "t-41.png",
+      "path": "media/Scenes/titles/t-41.png",
+      "layers": []
+    },
+    {
+      "name": "t-42",
+      "file": "t-42.png",
+      "path": "media/Scenes/titles/t-42.png",
+      "layers": []
+    },
+    {
+      "name": "t-51",
+      "file": "t-51.png",
+      "path": "media/Scenes/titles/t-51.png",
+      "layers": []
+    },
+    {
+      "name": "t-52",
+      "file": "t-52.png",
+      "path": "media/Scenes/titles/t-52.png",
       "layers": []
     }
   ],

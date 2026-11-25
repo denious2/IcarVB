@@ -43,8 +43,11 @@ export function buildLayersStack(fileObj, file, activePool, isVideo, rootDir, ex
     return hit ? String(blendMap[hit]) : "";
   };
 
+  const parallaxEnabled = activePool?.parallax !== false;
+
   // Движение конкретного слоя: "none" отключает и клиповое движение, и параллакс
   const motionFor = (relPath) => {
+    if (!parallaxEnabled) return "none";
     const name = path.basename(relPath).toLowerCase();
     const hit = Object.keys(motionMap).find((k) => k.toLowerCase() === name);
     return hit ? String(motionMap[hit]) : "";
@@ -199,7 +202,7 @@ export function generateGroupHTML(params) {
     const layerFilterCss = layer.filter ? `filter: url(#${layer.filter}) !important;` : "";
 
     if (isVideoPath(layer.path)) {
-      groupHTML += `    <video id="vid-${clip.id}-${layer.id}" src="../${layer.path}" class="video-layer clip ${depthClass}" data-in="0" data-out="${durStr}" data-start="${startStr}" data-hf-media-start-basis="global" data-duration="${durStr}" data-track-index="${finalZ}" style="z-index: ${layer.zIndex}; mix-blend-mode: ${layerBlend}; ${layerFilterCss} --base-opacity: ${clip.opacity}; ${opacityCss} ${animCss}" autoplay muted playsinline></video>\n`;
+      groupHTML += `    <video id="vid-${clip.id}-${layer.id}" src="../${layer.path}" class="video-layer clip ${depthClass}" data-in="0" data-out="${durStr}" data-start="${startStr}" data-hf-media-start-basis="global" data-duration="${durStr}" data-track-index="${finalZ}" style="z-index: ${layer.zIndex}; mix-blend-mode: ${layerBlend}; ${layerFilterCss} --base-opacity: ${clip.opacity}; ${opacityCss} ${animCss}" autoplay muted loop playsinline></video>\n`;
     } else {
       groupHTML += `    <div id="img-${clip.id}-${layer.id}" class="image-layer clip ${depthClass}" data-in="0" data-out="${durStr}" data-start="${startStr}" data-duration="${durStr}" data-track-index="${finalZ}" style="z-index: ${layer.zIndex}; background-image: url('../${layer.path}'); mix-blend-mode: ${layerBlend}; ${layerFilterCss} --base-opacity: ${clip.opacity}; ${opacityCss} ${animCss}"></div>\n`;
     }
