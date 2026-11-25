@@ -8,7 +8,7 @@
         body { margin: 0; background: #000; overflow: hidden; }
         
         /* Корневая композиция HyperFrames (строго первый элемент в body) */
-        #root { position: absolute; width: 720px; height: 1280px; overflow: hidden; transform-origin: center center; }
+        #root { position: absolute; width: 1080px; height: 1920px; overflow: hidden; transform-origin: center center; }
         
         /* Внутренний контейнер для сложения трансформаций (Катарсис поверх барабанов на #root) */
         #universe { position: absolute; top: 0; left: 0; width: 100%; height: 100%; transform-origin: center center; will-change: transform, filter; }
@@ -21,7 +21,7 @@
         }
         
         #shadow-crush-overlay { z-index: 9950; background: #000000; mix-blend-mode: multiply; }
-        #screen-flash-overlay { z-index: 9960; background: #000000; mix-blend-mode: normal; }
+        #screen-flash-overlay { z-index: 9960; background: #ffffff; mix-blend-mode: screen; }
         #host-subs { text-align: center; }
 
 /* --- LIBRARY KEYFRAMES --- */
@@ -92,6 +92,9 @@
         @keyframes drift_out { 0% { opacity: var(--base-opacity, 1); transform: translateY(0); } 100% { opacity: 0; transform: translateY(-18px); } }
         @keyframes hold_visible { 0%, 100% { opacity: var(--base-opacity, 1); } }
         @keyframes title_stamp { 0% { opacity: 0; filter: blur(6px) contrast(200%); transform: scale(1.12); } 8% { opacity: var(--base-opacity, 1); filter: blur(0px) contrast(100%); transform: scale(1); } 12% { transform: scale(1.03); } 16% { transform: scale(1); } 92% { opacity: var(--base-opacity, 1); } 100% { opacity: 0; transform: scale(1.02); } }
+        @keyframes title_word_left { 0% { opacity: 0; transform: translateX(-100%) translateY(6px); filter: blur(5px); } 5% { opacity: var(--base-opacity, 1); transform: translateX(0) translateY(0); filter: blur(0px); } 88% { opacity: var(--base-opacity, 1); transform: translate(0, 0) scale(1); filter: blur(0px); } 90.5% { opacity: var(--base-opacity, 1); transform: translateY(-16px) scale(1.05); filter: blur(0.4px); } 93% { opacity: var(--base-opacity, 1); transform: translateY(2px) scale(1.01); filter: blur(0.4px); } 100% { opacity: 0; transform: translateY(90px) scale(0.98); filter: blur(10px); } }
+        @keyframes title_word_top { 0% { opacity: 0; transform: translateY(-100%) scale(1.06); filter: blur(5px); } 5% { opacity: var(--base-opacity, 1); transform: translateY(0) scale(1); filter: blur(0px); } 88% { opacity: var(--base-opacity, 1); transform: translate(0, 0) scale(1); filter: blur(0px); } 90.5% { opacity: var(--base-opacity, 1); transform: translateY(-16px) scale(1.05); filter: blur(0.4px); } 93% { opacity: var(--base-opacity, 1); transform: translateY(2px) scale(1.01); filter: blur(0.4px); } 100% { opacity: 0; transform: translateY(90px) scale(0.98); filter: blur(10px); } }
+        @keyframes title_word_hold { 0% { opacity: var(--base-opacity, 1); transform: translate(0, 0) scale(1); filter: blur(0px); } 88% { opacity: var(--base-opacity, 1); transform: translate(0, 0) scale(1); filter: blur(0px); } 90.5% { opacity: var(--base-opacity, 1); transform: translateY(-16px) scale(1.05); filter: blur(0.4px); } 93% { opacity: var(--base-opacity, 1); transform: translateY(2px) scale(1.01); filter: blur(0.4px); } 100% { opacity: 0; transform: translateY(90px) scale(0.98); filter: blur(10px); } }
 
 @keyframes masterAccentShake {
   0% { transform: translate(0px, 0px) scale(1); }
@@ -387,7 +390,7 @@
     </style>
 </head>
 <body>
-    <div id="root" data-composition-id="root_scene" data-width="720" data-height="1280" data-duration="42.005">
+    <div id="root" data-composition-id="root_scene" data-width="1080" data-height="1920" data-duration="42.005">
         <div id="universe">
             <div id="host-audio" data-composition-id="audio_scene" class="composition-layer clip" data-in="0" data-out="42.005" data-start="0" data-duration="42.005" data-track-index="-1" data-composition-src="compositions/audio_scene.html"></div>
             
