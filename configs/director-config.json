@@ -1,5 +1,5 @@
 {
-  "_README": "Режиссёрский конфиг проекта Dense-BQ-Grave (вертикальный death-metal short, 42.005 с, 1080x1920). Структура: 7 секций по данным огибающих (tools/stem_report.js). Сцена собрана из двух базовых кадров персонажей — bar-11.png и bar-21.png (media/Scenes), у каждого свой комплект слоёв в media/Scenes/prlx: bar-*-prlx-b2.mp4 идёт ЗА кадром, bar-*-prlx-b-1.webm — передний план с вырезанным хромакеем (готовится командой npm run chroma-key), остальные b-1/b-2/b-3 — графические титры, камень и рамка. Камень и финальный титр вынесены в frontOverlays: они рендерятся отдельным хостом #host-visuals-front (z 10050) ВЫШЕ субтитров, поэтому камень физически перекрывает текст, а титр bar-11-prlx-b-1.png печатается после последней реплики (25.5 с). Цвет живёт в sectionTypeRules[].globalFilter, в config.json effects.colorGrade намеренно 'none'.",
+  "_README": "Режиссёрский конфиг проекта Dense-BQ-Grave (вертикальный death-metal short, 42.005 с, 1080x1920). Структура: 7 секций по данным огибающих (tools/stem_report.js). Сцена собрана из двух базовых кадров персонажей — bar-11.png и bar-21.png (media/Scenes), у каждого свой комплект слоёв в media/Scenes/prlx: bar-*-prlx-b2.mp4 идёт ЗА кадром, bar-*-prlx-b-1.webm — передний план с вырезанным хромакеем (готовится командой npm run chroma-key), остальные b-1/b-2/b-3 — графические титры, камень и рамка. Камень и графические титры вынесены в frontOverlays: они рендерятся отдельным хостом #host-visuals-front (z 10050) ВЫШЕ субтитров. Общий титр bar-11-prlx-b-1.png проявляется с 27 с ПЕРЕД камнем (z 10065), слова блоков — t-11..t-52: первое за камнем (z 10030), второе перед камнем (z 10060). Цвет живёт в sectionTypeRules[].globalFilter, в config.json effects.colorGrade намеренно 'none'.",
   "layers": {
     "0_audio": "Аудио трек (скрытый слой, track -1)",
     "20_narrative": "Сюжет: сцена bar-11 (изображения/видео + параллакс-слои), #host-images",
@@ -348,14 +348,14 @@
   "frontOverlays": [
     {
       "file": "media/Scenes/prlx/bar-11-prlx-b-1.png",
-      "absStart": 25.5,
+      "absStart": 27.0,
       "absEnd": 42.005,
       "blend": "normal",
       "opacity": 1.0,
-      "animIn": "title_stamp",
+      "animIn": "soft_fade",
       "animOut": "",
       "motion": "none",
-      "z": 10020
+      "z": 10065
     },
 
     { "file": "media/Scenes/titles/t-11.png", "absStart": 0.2,   "absEnd": 2.2,  "blend": "normal", "opacity": 1.0, "animIn": "title_word_hold", "animOut": "", "motion": "none", "extraClass": "title-word", "z": 10030 },
