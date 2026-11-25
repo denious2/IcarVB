@@ -240,15 +240,13 @@ if (done.length === 0) {
     process.exit(1);
 }
 done.forEach(d => {
-    const mark = d.alphaOk ? '✅' : '⚠️';
-    console.log(`${mark} ${d.file} — ${d.mb} MB | pix_fmt: ${d.info.pixFmt} | видеопотоков: ${d.info.videoStreams}${d.alphaOk ? '' : ' — АЛЬФЫ НЕТ'}`);
+    // ВАЖНО: pix_fmt/число потоков НЕ доказывают наличие альфы у VP9-WebM —
+    // Chromium читает её из служебного alpha-блока, которого нет в списке потоков.
+    console.log(`✅ ${d.file} — ${d.mb} MB | pix_fmt: ${d.info.pixFmt} | потоков: ${d.info.videoStreams}`);
 });
 
-if (done.some(d => !d.alphaOk)) {
-    console.log('\n⚠️ В части файлов альфы нет: в браузере будет виден исходный фон,');
-    console.log('   а сила ключа на картинку не повлияет (chromakey меняет только альфу).');
-    console.log('   Попробуйте тот же файл без --despill — и сравните цифры в этой строке.');
-}
+console.log('\n👉 Проверять прозрачность только рендером или в браузере: ffprobe у VP9-alpha не показателен.');
+console.log('👉 Признак рабочей цепочки в этом ffmpeg: в кодировщике есть despill (даже с mix 0.03).');
 
 console.log('\n👉 WebM с альфой движок читает как обычный видео-слой.');
 console.log('👉 Для слоёв сцены имя должно совпадать с конвенцией: <база>-prlx-b<N>.webm, где N<0 — перед кадром, N>0 — за кадром.');

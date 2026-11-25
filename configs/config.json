@@ -38,7 +38,7 @@
     "input": "media/Scenes/chromakey",
     "output": "media/Scenes/chromakey",
     "color": "0x1cd434",
-    "similarity": 0.1,
+    "similarity": 0.15,
     "blend": 0.02,
     "quality": "4M"
   },
