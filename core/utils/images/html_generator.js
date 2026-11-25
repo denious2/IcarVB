@@ -290,7 +290,9 @@ export function generateVisualGroupHTML(clip) {
     mediaTag = `<div id="${mediaId}" class="visual-layer clip" data-in="0" data-out="${durStr}" data-start="${startStr}" data-duration="${durStr}" data-track-index="${clip.z}" style="z-index: ${clip.z}; background-image: url('../${clip.path}'); mix-blend-mode: ${clip.blend}; opacity: ${initialOpacity}; ${animCss}"></div>`;
   }
 
-  return `\n<div id="${wrapperId}" class="anim-wrapper ${clip.extraClass || ""}" style="opacity: ${clip.opacity};">${mediaTag}</div>`;
+  // z-index ставим и на обёртку: реакторы вешают на неё transform, а трансформ создаёт
+  // stacking context — без z-index на обёртке порядок оверлеев ломался бы на DOM-порядок.
+  return `\n<div id="${wrapperId}" class="anim-wrapper ${clip.extraClass || ""}" style="z-index: ${clip.z}; opacity: ${clip.opacity};">${mediaTag}</div>`;
 }
 
 // СОХРАНЕНИЕ КОМПОЗИЦИИ (С инжектом SVG-фильтров внутрь #root)

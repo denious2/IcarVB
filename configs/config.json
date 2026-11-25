@@ -4,8 +4,8 @@
     "name": "Dense-BQ-Grave",
     "totalDuration": 42.005,
     "resolution": {
-      "width": 720,
-      "height": 1280
+      "width": 1080,
+      "height": 1920
     },
     "audioFile": "media/Scenes/grave-s-11.mp3"
   },
@@ -24,7 +24,7 @@
       "standard",
       "high"
     ],
-    "quality": "draft",
+    "quality": "standart",
     "hideDebugLogs": true,
     "fps": 15
   },
@@ -43,7 +43,7 @@
     "quality": "4M"
   },
   "effects": {
-    "imageDuration": 9.0,
+    "imageDuration": 9,
     "minImageDuration": 7.5,
     "videoDuration": 10,
     "safeMargin": 0.3,

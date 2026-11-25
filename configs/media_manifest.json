@@ -1,6 +1,6 @@
 {
   "_README": "Версия: 2.4.2. Глобальный манифест медиа-файлов проекта. Генерируется автоматически скриптом media_scanner.js. Содержит структуру пулов и умные режимы наложения SFX.",
-  "scannedAt": "2026-11-24T23:22:53.933Z",
+  "scannedAt": "2026-11-25T11:57:34.719Z",
   "audioTracks": [
     {
       "fileName": "grave-s-11.mp3",
@@ -90,6 +90,42 @@
       "name": "bar-31",
       "file": "bar-31.mp4",
       "path": "media/Scenes/double/bar-31.mp4",
+      "layers": []
+    },
+    {
+      "name": "t-11",
+      "file": "t-11.png",
+      "path": "media/Scenes/titles/t-11.png",
+      "layers": []
+    },
+    {
+      "name": "t-12",
+      "file": "t-12.png",
+      "path": "media/Scenes/titles/t-12.png",
+      "layers": []
+    },
+    {
+      "name": "t-21",
+      "file": "t-21.png",
+      "path": "media/Scenes/titles/t-21.png",
+      "layers": []
+    },
+    {
+      "name": "t-22",
+      "file": "t-22.png",
+      "path": "media/Scenes/titles/t-22.png",
+      "layers": []
+    },
+    {
+      "name": "t-31",
+      "file": "t-31.png",
+      "path": "media/Scenes/titles/t-31.png",
+      "layers": []
+    },
+    {
+      "name": "t-32",
+      "file": "t-32.png",
+      "path": "media/Scenes/titles/t-32.png",
       "layers": []
     }
   ],

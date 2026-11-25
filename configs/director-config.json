@@ -44,10 +44,10 @@
   },
   "overlays": {
     "shadowCrush": "shadow_crush_default",
-    "screenFlash": "flash_black_smoke"
+    "screenFlash": "screen_flash_white"
   },
   "subtitlesConfig": {
-    "enabled": true,
+    "enabled": false,
     "defaultStyle": "grave_female",
     "defaultAnimIn": "drift_in",
     "defaultAnimOut": "drift_out",
@@ -141,6 +141,39 @@
           { "code": "rotate(calc(var(--beat) * 0.3deg))", "note": "Микро-крен камня" }
         ],
         "transition": "transform 0.04s ease-out"
+      },
+      {
+        "name": "Дрожь титров (Драм + Бит)",
+        "description": "Графические слова дрожат влево-вправо: основной толчок от барабанов, добивка на бите.",
+        "target": ".title-word",
+        "cssProperty": "transform",
+        "formulaParts": [
+          { "code": "translateX(calc(var(--drums) * -7px + var(--beat) * 5px)) ", "note": "Горизонтальная дрожь" },
+          { "code": "translateY(calc(var(--beat) * -2px))", "note": "Микро-подброс на бите" }
+        ],
+        "transition": "transform 0.04s linear"
+      },
+      {
+        "name": "Засветка на слове flesh (17 c)",
+        "description": "Экран вспыхивает на слове flesh и медленно гаснет: белый оверлей со screen-блендом, кривая задана огибающей.",
+        "target": "#screen-flash-overlay",
+        "cssProperty": "opacity",
+        "formulaParts": [
+          { "code": "var(--env)", "note": "0 -> 1 за 0.02 s, затем плавный спад к 20 с" }
+        ],
+        "envelope": {
+          "mode": "curve",
+          "points": [
+            { "x": 0.0, "y": 0 },
+            { "x": 0.4045, "y": 0 },
+            { "x": 0.4050, "y": 1 },
+            { "x": 0.4120, "y": 0.70 },
+            { "x": 0.4285, "y": 0.30 },
+            { "x": 0.4523, "y": 0.08 },
+            { "x": 0.4761, "y": 0 },
+            { "x": 1.0, "y": 0 }
+          ]
+        }
       },
       {
         "name": "Плашка держит удар (Бит)",
@@ -323,7 +356,22 @@
       "animOut": "",
       "motion": "none",
       "z": 10020
-    }
+    },
+
+    { "file": "media/Scenes/titles/t-11.png", "absStart": 0.2,   "absEnd": 2.2,  "blend": "normal", "opacity": 1.0, "animIn": "title_word_hold", "animOut": "", "motion": "none", "extraClass": "title-word", "z": 10030 },
+    { "file": "media/Scenes/titles/t-12.png", "absStart": 1.54,  "absEnd": 2.2,  "blend": "normal", "opacity": 1.0, "animIn": "title_word_hold", "animOut": "", "motion": "none", "extraClass": "title-word", "z": 10060 },
+
+    { "file": "media/Scenes/titles/t-21.png", "absStart": 4.2,   "absEnd": 11.0, "blend": "normal", "opacity": 1.0, "animIn": "title_word_left", "animOut": "", "motion": "none", "extraClass": "title-word", "z": 10030 },
+    { "file": "media/Scenes/titles/t-22.png", "absStart": 8.8,   "absEnd": 11.0, "blend": "normal", "opacity": 1.0, "animIn": "title_word_top",  "animOut": "", "motion": "none", "extraClass": "title-word", "z": 10060 },
+
+    { "file": "media/Scenes/titles/t-31.png", "absStart": 15.8,  "absEnd": 18.0, "blend": "normal", "opacity": 1.0, "animIn": "title_word_left", "animOut": "", "motion": "none", "extraClass": "title-word", "z": 10030 },
+    { "file": "media/Scenes/titles/t-32.png", "absStart": 17.06, "absEnd": 18.0, "blend": "normal", "opacity": 1.0, "animIn": "title_word_top",  "animOut": "", "motion": "none", "extraClass": "title-word", "z": 10060 },
+
+    { "file": "media/Scenes/titles/t-41.png", "absStart": 19.0,  "absEnd": 22.0, "blend": "normal", "opacity": 1.0, "animIn": "title_word_left", "animOut": "", "motion": "none", "extraClass": "title-word", "z": 10030 },
+    { "file": "media/Scenes/titles/t-42.png", "absStart": 20.92, "absEnd": 22.0, "blend": "normal", "opacity": 1.0, "animIn": "title_word_top",  "animOut": "", "motion": "none", "extraClass": "title-word", "z": 10060 },
+
+    { "file": "media/Scenes/titles/t-51.png", "absStart": 22.0,  "absEnd": 25.5, "blend": "normal", "opacity": 1.0, "animIn": "title_word_left", "animOut": "", "motion": "none", "extraClass": "title-word", "z": 10030 },
+    { "file": "media/Scenes/titles/t-52.png", "absStart": 24.0,  "absEnd": 25.5, "blend": "normal", "opacity": 1.0, "animIn": "title_word_top",  "animOut": "", "motion": "none", "extraClass": "title-word", "z": 10060 }
   ],
   "layerStackExclude": [
     "media/Scenes/prlx/bar-21-prlx-b-1.png"
