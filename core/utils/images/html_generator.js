@@ -230,7 +230,7 @@ export function generateVisualGroupHTML(clip) {
 
     const motionCss =
       motionName && motionName !== "none"
-        ? `animation: ${motionName} ${durStr}s linear forwards;`
+        ? `animation: ${motionName} ${durStr}s linear ${startStr}s forwards;`
         : "";
 
     let mediaTag = "";
@@ -258,18 +258,23 @@ export function generateVisualGroupHTML(clip) {
   }
 
   let animParts = [];
+  // CSS-анимации в HyperFrames идут по общему таймлайну документа, а не от начала клипа.
+  // Поэтому вход/движение сдвигаем на startStr, иначе к моменту открытия окна клипа
+  // анимация уже отработала (и, если у неё в конце opacity 0, элемент мёртв).
+  const animDelay = `${startStr}s`;
   if (motionName && motionName !== "none") {
-    animParts.push(`${motionName} ${durStr}s linear forwards`);
+    animParts.push(`${motionName} ${durStr}s linear ${animDelay} forwards`);
   }
 
   if (!isStrobe) {
     if (clip.animIn && clip.animIn !== "hard_cut")
-      animParts.push(`${clip.animIn} ${durStr}s linear forwards`);
+      animParts.push(`${clip.animIn} ${durStr}s linear ${animDelay} forwards`);
     if (clip.animOut)
-      animParts.push(`${clip.animOut} ${durStr}s linear forwards`);
+      animParts.push(`${clip.animOut} ${durStr}s linear ${animDelay} forwards`);
   }
 
-  animParts.push(`engine_kill_switch 0.01s ${durStr}s linear forwards`);
+  const killDelay = (clip.start + clip.duration).toFixed(3);
+  animParts.push(`engine_kill_switch 0.01s linear ${killDelay}s forwards`);
   const animCss = `animation: ${animParts.join(", ")};`;
 
   let mediaTag = "";
