@@ -108,6 +108,7 @@ const log = createLogger(rootDir);
         // Сюда собираются слои, которым место выше субтитров (камень, рамка).
         // Они привязаны к окну показа конкретного клипа, поэтому у каждого кадра свой комплект.
         const frontFromScenes = [];
+        const flashCuts = [];
         
         for (const clip of narrativeTimeline) {
             // Защита тестового режима: клипы вне окна теста отбрасываем,
@@ -127,7 +128,10 @@ const log = createLogger(rootDir);
             }
 
             const stack = buildLayersStack(clip.fileObj, clip.path, narrativePools[clip.poolName], clip.isVideo, rootDir, stackExcludedPaths);
-            
+
+            // Чёрная вспышка на стыке: запоминаем точный конец клипа, помеченного flashOutOn
+            if (clip.flashOut) flashCuts.push(Number((clip.start + clip.duration).toFixed(3)));
+
             imagesHTML += generateGroupHTML({
                 clip, 
                 layersToRender: stack.layers, 
@@ -160,6 +164,11 @@ const log = createLogger(rootDir);
         const frontSidecarPath = path.join(compDirPath, 'front_from_scenes.json');
         fs.writeFileSync(frontSidecarPath, JSON.stringify(frontFromScenes, null, 2), 'utf8');
         log(`🪨 Фронт-слои из сцен: ${frontFromScenes.length} (камень/рамка каждого кадра)`);
+
+        // Точки чёрных вспышек на стыках — index.js поставит по ним оверлеи
+        const flashCutsPath = path.join(compDirPath, 'flash_cuts.json');
+        fs.writeFileSync(flashCutsPath, JSON.stringify(flashCuts, null, 2), 'utf8');
+        if (flashCuts.length) log(`⚫ Чёрные вспышки на стыках: ${flashCuts.map(t => t.toFixed(2) + 's').join(', ')}`);
 
         // 6. Финальное сохранение
         saveComposition(path.join(rootDir, 'compositions'), styleBlock, imagesHTML, 'images_scene', config.project.resolution, totalDuration, config, svgFiltersHTML);

@@ -95,6 +95,13 @@ export function buildNarrativePass(ctx) {
         }
 
         const mediaOverride = (fileOverride && fileOverride.media) ? fileOverride.media : {};
+
+        // Чёрная вспышка на стыке: список файлов задаётся в пуле (flashOutOn)
+        const flashOutList = activeNarPool.flashOutOn || [];
+        const flashOut = flashOutList.some(n => {
+            const k = String(n).toLowerCase();
+            return k === baseFileName.toLowerCase() || k === baseFileNameNoExt.toLowerCase();
+        });
         
         let slotDuration = safeLimits.MAX_IMG_DURATION;
         try {
@@ -149,6 +156,7 @@ export function buildNarrativePass(ctx) {
                 motion: baseMove,
                 isFirst: absStart === 0,
                 isVideo: safeFilePath.toLowerCase().endsWith('.mp4'),
+                flashOut,
                 fileObj: typeof fileObj === 'string' ? { path: fileObj } : fileObj,
                 rawOverride: fileOverride || null,
                 allowedLayers: allowedLayers || []

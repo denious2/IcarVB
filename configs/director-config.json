@@ -205,6 +205,7 @@
         "bar-11.png": 5,
         "bar-51.png": 5
       },
+      "flashOutOn": ["bar-61.webm"],
       "motion": ["slow_zoom_jitter", "micro_jitter", "slow_pan_left", "cinematic_zoom_in_shake"],
       "defaultAppearance": "hard_cut"
     },

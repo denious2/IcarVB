@@ -71,6 +71,24 @@ try {
     const shadowCss = library.effectsPool?.overlayStyles?.[shadowKey] || "background: #000000; mix-blend-mode: multiply;";
     const flashCss = library.effectsPool?.overlayStyles?.[flashKey] || "background: #ffffff; mix-blend-mode: screen;";
 
+    // Чёрные вспышки на стыках кадров: точки приходят из images.js (конец клипа с flashOutOn).
+    // Живут НАД всем (z 10100), иначе камень/рамка/титр из фронт-хоста останутся видны.
+    let blackFlashHtml = "";
+    const flashCutsPath = path.join(compDir, 'flash_cuts.json');
+    const FLASH_CUT_DURATION = 0.4;
+    if (fs.existsSync(flashCutsPath)) {
+        try {
+            const flashCuts = JSON.parse(fs.readFileSync(flashCutsPath, 'utf8'));
+            blackFlashHtml = (flashCuts || []).map((cutTime, i) => {
+                const delay = Math.max(0, cutTime - FLASH_CUT_DURATION / 2);
+                return `\n            <div id="black-flash-${i}" class="fullscreen-overlay clip" style="z-index: 10100; background: #000000; animation: black_flash_cut ${FLASH_CUT_DURATION}s linear ${delay.toFixed(3)}s forwards;" data-in="${renderOffset}" data-out="${renderEnd}" data-start="0" data-duration="${duration}"></div>`;
+            }).join("");
+            if (flashCuts.length) console.log(`⚫ Чёрных вспышек: ${flashCuts.length}`);
+        } catch (e) {
+            console.warn(`⚠️ Не удалось прочитать flash_cuts.json: ${e.message}`);
+        }
+    }
+
     let subsHtmlLayer = "";
     const subPathConfig = config.media?.subtitlesFile;
     const subsCompositionPath = path.join(compDir, 'subs_scene.html');
@@ -177,6 +195,7 @@ ${cameraShakeCss}
             
             <div id="shadow-crush-overlay" class="fullscreen-overlay clip" data-in="${renderOffset}" data-out="${renderEnd}" data-start="0" data-duration="${duration}"></div>
             <div id="screen-flash-overlay" class="fullscreen-overlay clip" data-in="${renderOffset}" data-out="${renderEnd}" data-start="0" data-duration="${duration}"></div>
+            ${blackFlashHtml}
             
             ${subsHtmlLayer}
             ${frontHtmlLayer}
