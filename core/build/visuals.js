@@ -199,6 +199,7 @@ const log = createLogger(rootDir);
                 z: ov.z !== undefined ? ov.z : 10050,
                 blend: overlayBlend,
                 extraClass: ov.extraClass || "",
+                jitter: ov.jitter === true,
                 opacity: ov.opacity !== undefined ? ov.opacity : 1,
                 start: clipStart,
                 duration: clipDur,

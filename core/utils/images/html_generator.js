@@ -311,7 +311,14 @@ export function generateVisualGroupHTML(clip) {
 
   // z-index ставим и на обёртку: реакторы вешают на неё transform, а трансформ создаёт
   // stacking context — без z-index на обёртке порядок оверлеев ломался бы на DOM-порядок.
-  return `\n<div id="${wrapperId}" class="anim-wrapper ${clip.extraClass || ""}" style="z-index: ${clip.z}; opacity: ${clip.opacity};">${mediaTag}</div>`;
+  // Постоянная мелкая дрожь живёт на отдельном вложенном элементе: иначе её анимация
+  // конфликтовала бы с анимацией входа/ухода (обе владеют transform).
+  const jitterOpen = clip.jitter
+    ? `<div class="jitter-inner" style="position: absolute; inset: 0; animation: title_jitter 0.18s steps(2) infinite;">`
+    : "";
+  const jitterClose = clip.jitter ? `</div>` : "";
+
+  return `\n<div id="${wrapperId}" class="anim-wrapper ${clip.extraClass || ""}" style="z-index: ${clip.z}; opacity: ${clip.opacity};">${jitterOpen}${mediaTag}${jitterClose}</div>`;
 }
 
 // СОХРАНЕНИЕ КОМПОЗИЦИИ (С инжектом SVG-фильтров внутрь #root)

@@ -359,20 +359,20 @@
       "z": 10090
     },
 
-    { "file": "media/Scenes/titles/t-11.png", "absStart": 0.2,   "absEnd": 2.2,  "blend": "normal", "opacity": 1.0, "animIn": "title_word_right", "animOut": "", "motion": "none", "extraClass": "title-word", "z": 10030 },
-    { "file": "media/Scenes/titles/t-12.png", "absStart": 1.54,  "absEnd": 2.2,  "blend": "normal", "opacity": 1.0, "animIn": "title_word_bottom",  "animOut": "", "motion": "none", "extraClass": "title-word", "z": 10060 },
+    { "file": "media/Scenes/titles/t-11.png", "absStart": 0.2,   "absEnd": 2.2,  "blend": "normal", "opacity": 1.0, "animIn": "title_word_right", "animOut": "", "motion": "none", "extraClass": "title-word", "jitter": true, "z": 10030 },
+    { "file": "media/Scenes/titles/t-12.png", "absStart": 1.54,  "absEnd": 2.2,  "blend": "normal", "opacity": 1.0, "animIn": "title_word_bottom",  "animOut": "", "motion": "none", "extraClass": "title-word", "jitter": true, "z": 10060 },
 
-    { "file": "media/Scenes/titles/t-21.png", "absStart": 4.2,   "absEnd": 11.0, "blend": "normal", "opacity": 1.0, "animIn": "title_word_right", "animOut": "", "motion": "none", "extraClass": "title-word", "z": 10030 },
-    { "file": "media/Scenes/titles/t-22.png", "absStart": 8.8,   "absEnd": 11.0, "blend": "normal", "opacity": 1.0, "animIn": "title_word_bottom",  "animOut": "", "motion": "none", "extraClass": "title-word", "z": 10060 },
+    { "file": "media/Scenes/titles/t-21.png", "absStart": 4.2,   "absEnd": 11.0, "blend": "normal", "opacity": 1.0, "animIn": "title_word_right", "animOut": "", "motion": "none", "extraClass": "title-word", "jitter": true, "z": 10030 },
+    { "file": "media/Scenes/titles/t-22.png", "absStart": 8.8,   "absEnd": 11.0, "blend": "normal", "opacity": 1.0, "animIn": "title_word_bottom",  "animOut": "", "motion": "none", "extraClass": "title-word", "jitter": true, "z": 10060 },
 
-    { "file": "media/Scenes/titles/t-31.png", "absStart": 15.8,  "absEnd": 18.0, "blend": "normal", "opacity": 1.0, "animIn": "title_word_right", "animOut": "", "motion": "none", "extraClass": "title-word", "z": 10030 },
-    { "file": "media/Scenes/titles/t-32.png", "absStart": 17.06, "absEnd": 18.0, "blend": "normal", "opacity": 1.0, "animIn": "title_word_bottom",  "animOut": "", "motion": "none", "extraClass": "title-word", "z": 10060 },
+    { "file": "media/Scenes/titles/t-31.png", "absStart": 15.8,  "absEnd": 18.0, "blend": "normal", "opacity": 1.0, "animIn": "title_word_right", "animOut": "", "motion": "none", "extraClass": "title-word", "jitter": true, "z": 10030 },
+    { "file": "media/Scenes/titles/t-32.png", "absStart": 17.06, "absEnd": 18.0, "blend": "normal", "opacity": 1.0, "animIn": "title_word_bottom",  "animOut": "", "motion": "none", "extraClass": "title-word", "jitter": true, "z": 10060 },
 
-    { "file": "media/Scenes/titles/t-41.png", "absStart": 19.0,  "absEnd": 22.0, "blend": "normal", "opacity": 1.0, "animIn": "title_word_right", "animOut": "", "motion": "none", "extraClass": "title-word", "z": 10030 },
-    { "file": "media/Scenes/titles/t-42.png", "absStart": 20.92, "absEnd": 22.0, "blend": "normal", "opacity": 1.0, "animIn": "title_word_bottom",  "animOut": "", "motion": "none", "extraClass": "title-word", "z": 10060 },
+    { "file": "media/Scenes/titles/t-41.png", "absStart": 19.0,  "absEnd": 22.0, "blend": "normal", "opacity": 1.0, "animIn": "title_word_right", "animOut": "", "motion": "none", "extraClass": "title-word", "jitter": true, "z": 10030 },
+    { "file": "media/Scenes/titles/t-42.png", "absStart": 20.92, "absEnd": 22.0, "blend": "normal", "opacity": 1.0, "animIn": "title_word_bottom",  "animOut": "", "motion": "none", "extraClass": "title-word", "jitter": true, "z": 10060 },
 
-    { "file": "media/Scenes/titles/t-51.png", "absStart": 22.0,  "absEnd": 25.5, "blend": "normal", "opacity": 1.0, "animIn": "title_word_right", "animOut": "", "motion": "none", "extraClass": "title-word", "z": 10030 },
-    { "file": "media/Scenes/titles/t-52.png", "absStart": 24.0,  "absEnd": 25.5, "blend": "normal", "opacity": 1.0, "animIn": "title_word_bottom",  "animOut": "", "motion": "none", "extraClass": "title-word", "z": 10060 }
+    { "file": "media/Scenes/titles/t-51.png", "absStart": 22.0,  "absEnd": 25.5, "blend": "normal", "opacity": 1.0, "animIn": "title_word_right", "animOut": "", "motion": "none", "extraClass": "title-word", "jitter": true, "z": 10030 },
+    { "file": "media/Scenes/titles/t-52.png", "absStart": 24.0,  "absEnd": 25.5, "blend": "normal", "opacity": 1.0, "animIn": "title_word_bottom",  "animOut": "", "motion": "none", "extraClass": "title-word", "jitter": true, "z": 10060 }
   ],
   "layerStackExclude": [
     "media/Scenes/prlx/bar-21-prlx-b-1.png"
