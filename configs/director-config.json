@@ -197,6 +197,14 @@
       "baseOpacity": 1.0,
       "frontDepthFrom": -2,
       "parallax": false,
+      "layerMotion": {
+        "bar-11.png": "push_in_out_2x",
+        "bar-51.png": "push_in_out_2x"
+      },
+      "layerMotionSeconds": {
+        "bar-11.png": 5,
+        "bar-51.png": 5
+      },
       "motion": ["slow_zoom_jitter", "micro_jitter", "slow_pan_left", "cinematic_zoom_in_shake"],
       "defaultAppearance": "hard_cut"
     },

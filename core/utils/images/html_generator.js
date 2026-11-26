@@ -33,6 +33,7 @@ export function buildLayersStack(fileObj, file, activePool, isVideo, rootDir, ex
   const blendMap = activePool?.layerBlend || {};
   const filterMap = activePool?.layerFilter || {};
   const motionMap = activePool?.layerMotion || {};
+  const motionSecMap = activePool?.layerMotionSeconds || {};
   const poolPath = String(activePool?.path || "");
   const scenesPath = path.join(rootDir, poolPath);
   const prlxDir = path.join(scenesPath, "prlx");
@@ -45,12 +46,22 @@ export function buildLayersStack(fileObj, file, activePool, isVideo, rootDir, ex
 
   const parallaxEnabled = activePool?.parallax !== false;
 
-  // Движение конкретного слоя: "none" отключает и клиповое движение, и параллакс
+  // Движение конкретного слоя: явное значение из layerMotion главнее флага parallax
+  // и клипового движения. "none" = слой статичен.
   const motionFor = (relPath) => {
-    if (!parallaxEnabled) return "none";
     const name = path.basename(relPath).toLowerCase();
     const hit = Object.keys(motionMap).find((k) => k.toLowerCase() === name);
-    return hit ? String(motionMap[hit]) : "";
+    if (hit) return String(motionMap[hit]);
+    return parallaxEnabled ? "" : "none";
+  };
+
+  // Длительность движения в секундах: нужно, когда движение должно занять фиксированное
+  // время (например, два цикла за 5 с), а не растягиваться на всю длину клипа.
+  const motionSecondsFor = (relPath) => {
+    const name = path.basename(relPath).toLowerCase();
+    const hit = Object.keys(motionSecMap).find((k) => k.toLowerCase() === name);
+    const val = hit ? parseFloat(motionSecMap[hit]) : 0;
+    return isFinite(val) && val > 0 ? val : 0;
   };
 
   // SVG-фильтр на конкретный слой: нужен для вырезки чёрного фона (black_key),
@@ -88,7 +99,7 @@ export function buildLayersStack(fileObj, file, activePool, isVideo, rootDir, ex
         : parseInt(f.slice(prefix.length, f.lastIndexOf(".")), 10);
       if (isNaN(n) || n === 0) return;
 
-      const entry = { id: `b${n}`, path: relPath, n, blend: blendFor(relPath), filter: filterFor(relPath), motion: motionFor(relPath) };
+      const entry = { id: `b${n}`, path: relPath, n, blend: blendFor(relPath), filter: filterFor(relPath), motion: motionFor(relPath), motionSeconds: motionSecondsFor(relPath) };
       if (isFrontDepth(n)) frontLayers.push(entry);
       else if (n > 0) bgLayers.push(entry);
       else fgLayers.push(entry);
@@ -104,11 +115,12 @@ export function buildLayersStack(fileObj, file, activePool, isVideo, rootDir, ex
       blend: layer.blend,
       filter: layer.filter,
       motion: layer.motion,
+      motionSeconds: layer.motionSeconds,
     }),
   );
 
   currentZIndex += 10;
-  layersToRender.push({ id: "fg", path: file, zIndex: currentZIndex++, blend: blendFor(file), filter: filterFor(file), motion: motionFor(file) });
+  layersToRender.push({ id: "fg", path: file, zIndex: currentZIndex++, blend: blendFor(file), filter: filterFor(file), motion: motionFor(file), motionSeconds: motionSecondsFor(file) });
 
   currentZIndex += 10;
   fgLayers.sort((a, b) => b.n - a.n);
@@ -120,6 +132,7 @@ export function buildLayersStack(fileObj, file, activePool, isVideo, rootDir, ex
       blend: layer.blend,
       filter: layer.filter,
       motion: layer.motion,
+      motionSeconds: layer.motionSeconds,
     }),
   );
 
@@ -182,7 +195,10 @@ export function generateGroupHTML(params) {
       finalMove = parallaxMoves[idx];
     }
 
-    let animParts = [`${finalMove} ${durStr}s linear forwards`];
+    // Длительность движения: фиксированная (motionSeconds) для «дыхания камеры»,
+    // иначе равна длине клипа.
+    const moveDurStr = layer.motionSeconds > 0 ? `${layer.motionSeconds}s` : durStr;
+    let animParts = [`${finalMove} ${moveDurStr} linear forwards`];
 
     let opacityCss = `opacity: var(--base-opacity);`;
     if (requiresFade && (clip.animIn || clip.animOut)) {
