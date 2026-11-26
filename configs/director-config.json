@@ -364,14 +364,13 @@
       "loop": true,
       "opacity": 0.55,
       "blend": "screen",
-      "host": "bg",
       "motion": ["none"]
     }
   },
   "frontOverlays": [
     {
       "file": "media/Scenes/prlx/bar-11-prlx-b-1.png",
-      "absStart": 25.5,
+      "absStart": 27.5,
       "absEnd": 42.005,
       "blend": "normal",
       "opacity": 1.0,
