@@ -26,7 +26,7 @@
     ],
     "quality": "standard",
     "hideDebugLogs": true,
-    "fps": 30
+    "fps": 60
   },
   "media": {
     "audioFile": "media/Scenes/grave-s-11.mp3",
