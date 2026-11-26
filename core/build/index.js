@@ -9,6 +9,7 @@
 import fs from 'fs';
 import path from 'path';
 import { loadConfigs } from '../config_loader.js';
+import { mergeLayerMaps } from './layer_map.js';
 
 try {
     console.log("=== СТАРТ ГЕНЕРАЦИИ INDEX.HTML (СБОРКА NODE ENGINE) ===");
@@ -26,6 +27,10 @@ try {
     const testEnd = renderEnd;
     
     const compDir = path.join(rootDir, 'compositions');
+
+    // ЭТАП 0 объектной модели: сводим карту слоёв из пасов в один отчёт.
+    // На кадр не влияет — только фиксирует, что и куда собралось.
+    mergeLayerMaps(compDir, console.log);
 
     // --- 1. ИМПОРТ ВСЕХ АНИМАЦИЙ (@KEYFRAMES) ИЗ БИБЛИОТЕКИ ---
     let cssLibrary = "/* --- LIBRARY KEYFRAMES --- */\n";

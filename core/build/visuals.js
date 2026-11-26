@@ -12,6 +12,7 @@ import { createLogger, loadConfigs, loadBeats, loadSubtitlesStarts } from '../co
 import { scanPools } from '../utils/images/media_scanner.js';
 import { resolveTimeline } from '../utils/timeline_resolver.js';
 import { generateVisualGroupHTML, saveComposition } from '../utils/images/html_generator.js';
+import { makeRecord, writeLayerMapPart } from './layer_map.js';
 
 const rootDir = process.cwd();
 const log = createLogger(rootDir);
@@ -102,6 +103,7 @@ const log = createLogger(rootDir);
         let visualFgHTML = "";
         let visualMulHTML = "";
         let visualScreenHTML = "";
+        const visualRecords = [];
 
         for (const clip of vfxTimeline) {
             if (isTest) {
@@ -117,17 +119,33 @@ const log = createLogger(rootDir);
             // Смешивание работает только на уровне отдельного host-слоя:
             // внутри суб-композиции mix-blend-mode не видит кадр под собой.
             // Явный хост из пула главнее бленда: так слой можно увести в самый низ кадра
+            let resolvedHost;
             if (clip.host === 'bg') {
-                visualBgHTML += htmlChunk;
+                resolvedHost = 'bg'; visualBgHTML += htmlChunk;
             } else if (clip.blend === 'multiply') {
-                visualMulHTML += htmlChunk;
+                resolvedHost = 'mul'; visualMulHTML += htmlChunk;
             } else if (clip.blend === 'screen') {
-                visualScreenHTML += htmlChunk;
+                resolvedHost = 'screen'; visualScreenHTML += htmlChunk;
             } else if (clip.z < 20) {
-                visualBgHTML += htmlChunk;
+                resolvedHost = 'bg'; visualBgHTML += htmlChunk;
             } else {
-                visualFgHTML += htmlChunk;
+                resolvedHost = 'fg'; visualFgHTML += htmlChunk;
             }
+
+            visualRecords.push(makeRecord({
+                id: `vfx.${clip.poolName}`,
+                kind: 'vfx',
+                file: clip.path,
+                host: resolvedHost,
+                z: clip.z,
+                start: clip.start,
+                end: clip.start + clip.duration,
+                blend: clip.blend,
+                opacity: clip.opacity,
+                motion: clip.motion,
+                animIn: clip.animIn || '',
+                pool: clip.poolName
+            }));
         }
 
         // ВАЖНО: Объединяем конфиги надежно, чтобы шаблонизатор гарантированно увидел audioReactors
@@ -216,11 +234,27 @@ const log = createLogger(rootDir);
             if (overlayBlend === "multiply") visualMulOverlayHTML += overlayChunk;
             else if (overlayBlend === "screen") visualScreenOverlayHTML += overlayChunk;
             else visualFrontHTML += overlayChunk;
+
+            visualRecords.push(makeRecord({
+                id: String(ov.file).replace(/\\/g, '/').split('/').pop().replace(/\.(png|webp|jpe?g|webm|mp4|mov)$/i, ''),
+                kind: 'frontOverlay',
+                file: ov.file,
+                host: overlayBlend === "multiply" ? 'mul' : (overlayBlend === "screen" ? 'screen' : 'front'),
+                z: ov.z !== undefined ? ov.z : 10050,
+                start: clipStart,
+                end: clipStart + clipDur,
+                blend: overlayBlend,
+                opacity: ov.opacity !== undefined ? ov.opacity : 1,
+                motion: ov.motion || 'none',
+                animIn: ov.animIn || '',
+                className: ov.extraClass || ''
+            }));
         }
 
         saveComposition(path.join(rootDir, 'compositions'), styleBlock, visualMulHTML + visualMulOverlayHTML, 'visuals_mul_scene', config.project.resolution, totalDuration, mergedConfig);
         saveComposition(path.join(rootDir, 'compositions'), styleBlock, visualScreenHTML + visualScreenOverlayHTML, 'visuals_screen_scene', config.project.resolution, totalDuration, mergedConfig);
         saveComposition(path.join(rootDir, 'compositions'), styleBlock, visualFrontHTML, 'visuals_front_scene', config.project.resolution, totalDuration, mergedConfig);
+        writeLayerMapPart(path.join(rootDir, 'compositions'), 'visuals', visualRecords, log);
         log(`🪨 Фронт-слой: ${sceneFrontOverlays.length} из сцен + ${(frontOverlays.length - sceneFrontOverlays.length)} глобальных`);
         
         log(`✅ УСПЕХ! Визуальные эффекты собраны (Semantic Roles). Клипов: ${vfxTimeline.length}`);

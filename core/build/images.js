@@ -13,6 +13,7 @@ import { createLogger, loadConfigs, loadBeats, loadSubtitlesStarts } from '../co
 import { scanPools } from '../utils/images/media_scanner.js';
 import { resolveTimeline } from '../utils/timeline_resolver.js';
 import { buildLayersStack, generateGroupHTML, saveComposition } from '../utils/images/html_generator.js';
+import { makeRecord, writeLayerMapPart } from './layer_map.js';
 
 const rootDir = process.cwd();
 const log = createLogger(rootDir);
@@ -109,6 +110,40 @@ const log = createLogger(rootDir);
         // Они привязаны к окну показа конкретного клипа, поэтому у каждого кадра свой комплект.
         const frontFromScenes = [];
         const flashCuts = [];
+        const layerRecords = [];
+
+        // Секция для отчёта: та, что действует на момент старта клипа
+        const structureSorted = (director.songStructure || config.songStructure || []).slice().sort((a, b) => a.time - b.time);
+        const sectionIdAt = (t) => {
+            let id = '';
+            for (const s of structureSorted) if (t + 0.001 >= s.time) id = s.type;
+            return id;
+        };
+
+        const recordLayer = (clip, layerPath, host, z, blend, motion, motionCycle, transformOrigin, className, animIn) => {
+            const isBase = layerPath === clip.path;
+            const match = path.basename(layerPath).match(/prlx-b(-?\d+)/i);
+            const role = isBase ? 'base' : (match ? `b${match[1]}` : path.basename(layerPath, path.extname(layerPath)));
+            const baseId = path.basename(clip.path, path.extname(clip.path));
+            layerRecords.push(makeRecord({
+                id: `${baseId}.${role}`,
+                kind: isBase ? 'scene' : 'parallax',
+                file: layerPath,
+                host,
+                z,
+                start: clip.start,
+                end: clip.start + clip.duration,
+                blend: blend || 'normal',
+                opacity: clip.opacity,
+                motion: motion || 'none',
+                motionCycle: motionCycle || 0,
+                origin: transformOrigin || '',
+                animIn: animIn || '',
+                className: className || '',
+                sectionId: sectionIdAt(clip.start),
+                pool: clip.poolName
+            }));
+        };
         
         for (const clip of narrativeTimeline) {
             // Защита тестового режима: клипы вне окна теста отбрасываем,
@@ -128,6 +163,15 @@ const log = createLogger(rootDir);
             }
 
             const stack = buildLayersStack(clip.fileObj, clip.path, narrativePools[clip.poolName], clip.isVideo, rootDir, stackExcludedPaths);
+
+            // Карта слоёв: что реально попало в кадр и куда
+            for (const l of stack.layers) {
+                recordLayer(clip, l.path, 'images', l.zIndex, l.blend, l.motion, l.motionCycle, l.transformOrigin, '', '');
+            }
+            for (const f of (stack.front || [])) {
+                recordLayer(clip, f.path, 'front', f.z, f.blend, 'none', 0, '',
+                    f.n === -2 ? 'stone-layer' : (f.n === -3 ? 'frame-layer' : ''), 'hold_visible');
+            }
 
             // Чёрная вспышка на стыке: запоминаем точный конец клипа, помеченного flashOutOn
             if (clip.flashOut) flashCuts.push(Number((clip.start + clip.duration).toFixed(3)));
@@ -169,6 +213,8 @@ const log = createLogger(rootDir);
         const flashCutsPath = path.join(compDirPath, 'flash_cuts.json');
         fs.writeFileSync(flashCutsPath, JSON.stringify(flashCuts, null, 2), 'utf8');
         if (flashCuts.length) log(`⚫ Чёрные вспышки на стыках: ${flashCuts.map(t => t.toFixed(2) + 's').join(', ')}`);
+
+        writeLayerMapPart(compDirPath, 'scene', layerRecords, log);
 
         // 6. Финальное сохранение
         saveComposition(path.join(rootDir, 'compositions'), styleBlock, imagesHTML, 'images_scene', config.project.resolution, totalDuration, config, svgFiltersHTML);
