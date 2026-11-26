@@ -34,6 +34,8 @@ export function buildLayersStack(fileObj, file, activePool, isVideo, rootDir, ex
   const filterMap = activePool?.layerFilter || {};
   const motionMap = activePool?.layerMotion || {};
   const motionSecMap = activePool?.layerMotionSeconds || {};
+  const motionCycleMap = activePool?.layerMotionCycle || {};
+  const transformOriginMap = activePool?.layerTransformOrigin || {};
   const poolPath = String(activePool?.path || "");
   const scenesPath = path.join(rootDir, poolPath);
   const prlxDir = path.join(scenesPath, "prlx");
@@ -55,12 +57,19 @@ export function buildLayersStack(fileObj, file, activePool, isVideo, rootDir, ex
     return parallaxEnabled ? "" : "none";
   };
 
-  // Длительность движения в секундах: нужно, когда движение должно занять фиксированное
-  // время (например, два цикла за 5 с), а не растягиваться на всю длину клипа.
-  const motionSecondsFor = (relPath) => {
+  // Точка вращения слоя: для «качания на месте» нужно вращать вокруг нижнего центра
+  const originFor = (relPath) => {
     const name = path.basename(relPath).toLowerCase();
-    const hit = Object.keys(motionSecMap).find((k) => k.toLowerCase() === name);
-    const val = hit ? parseFloat(motionSecMap[hit]) : 0;
+    const hit = Object.keys(transformOriginMap).find((k) => k.toLowerCase() === name);
+    return hit ? String(transformOriginMap[hit]) : "";
+  };
+
+  // Целевая длина одного цикла движения. Движок сам подбирает число ЦЕЛЫХ циклов,
+  // чтобы анимация закончилась точно на границе слота, а не обрывалась посередине.
+  const motionCycleFor = (relPath) => {
+    const name = path.basename(relPath).toLowerCase();
+    const hit = Object.keys(motionCycleMap).find((k) => k.toLowerCase() === name);
+    const val = hit ? parseFloat(motionCycleMap[hit]) : 0;
     return isFinite(val) && val > 0 ? val : 0;
   };
 
@@ -99,7 +108,7 @@ export function buildLayersStack(fileObj, file, activePool, isVideo, rootDir, ex
         : parseInt(f.slice(prefix.length, f.lastIndexOf(".")), 10);
       if (isNaN(n) || n === 0) return;
 
-      const entry = { id: `b${n}`, path: relPath, n, blend: blendFor(relPath), filter: filterFor(relPath), motion: motionFor(relPath), motionSeconds: motionSecondsFor(relPath) };
+      const entry = { id: `b${n}`, path: relPath, n, blend: blendFor(relPath), filter: filterFor(relPath), motion: motionFor(relPath), motionCycle: motionCycleFor(relPath) };
       if (isFrontDepth(n)) frontLayers.push(entry);
       else if (n > 0) bgLayers.push(entry);
       else fgLayers.push(entry);
@@ -115,12 +124,12 @@ export function buildLayersStack(fileObj, file, activePool, isVideo, rootDir, ex
       blend: layer.blend,
       filter: layer.filter,
       motion: layer.motion,
-      motionSeconds: layer.motionSeconds,
+      motionCycle: layer.motionCycle,
     }),
   );
 
   currentZIndex += 10;
-  layersToRender.push({ id: "fg", path: file, zIndex: currentZIndex++, blend: blendFor(file), filter: filterFor(file), motion: motionFor(file), motionSeconds: motionSecondsFor(file) });
+  layersToRender.push({ id: "fg", path: file, zIndex: currentZIndex++, blend: blendFor(file), filter: filterFor(file), motion: motionFor(file), motionCycle: motionCycleFor(file), transformOrigin: originFor(file) });
 
   currentZIndex += 10;
   fgLayers.sort((a, b) => b.n - a.n);
@@ -132,7 +141,7 @@ export function buildLayersStack(fileObj, file, activePool, isVideo, rootDir, ex
       blend: layer.blend,
       filter: layer.filter,
       motion: layer.motion,
-      motionSeconds: layer.motionSeconds,
+      motionCycle: layer.motionCycle,
     }),
   );
 
@@ -195,9 +204,22 @@ export function generateGroupHTML(params) {
       finalMove = parallaxMoves[idx];
     }
 
-    // Длительность движения: фиксированная (motionSeconds) для «дыхания камеры»,
-    // иначе равна длине клипа.
-    const moveDurStr = layer.motionSeconds > 0 ? `${layer.motionSeconds}s` : durStr;
+    // Длительность движения. motionCycle — целевая длина цикла: подбираем ближайшее
+    // к ней число ЦЕЛЫХ циклов по фактической длине слота, поэтому последний цикл
+    // заканчивается ровно на стыке и ничего не обрывается посередине.
+    // motionSeconds (если задан) — жёсткая фиксированная длительность всей анимации.
+    let moveDurStr = durStr;
+    if (layer.motionCycle > 0) {
+      const rawCycles = clip.duration / layer.motionCycle;
+      const low = Math.max(1, Math.floor(rawCycles));
+      const high = Math.max(1, Math.ceil(rawCycles));
+      const lowErr = Math.abs(clip.duration / low - layer.motionCycle);
+      const highErr = Math.abs(clip.duration / high - layer.motionCycle);
+      const cycles = lowErr <= highErr ? low : high;
+      moveDurStr = `${(clip.duration / cycles).toFixed(3)}s`;
+    } else if (layer.motionSeconds > 0) {
+      moveDurStr = `${layer.motionSeconds}s`;
+    }
     let animParts = [`${finalMove} ${moveDurStr} linear forwards`];
 
     let opacityCss = `opacity: var(--base-opacity);`;
@@ -220,7 +242,7 @@ export function generateGroupHTML(params) {
     if (isVideoPath(layer.path)) {
       groupHTML += `    <video id="vid-${clip.id}-${layer.id}" src="../${layer.path}" class="video-layer clip ${depthClass}" data-in="0" data-out="${durStr}" data-start="${startStr}" data-hf-media-start-basis="global" data-duration="${durStr}" data-track-index="${finalZ}" style="z-index: ${layer.zIndex}; mix-blend-mode: ${layerBlend}; ${layerFilterCss} --base-opacity: ${clip.opacity}; ${opacityCss} ${animCss}" autoplay muted loop playsinline></video>\n`;
     } else {
-      groupHTML += `    <div id="img-${clip.id}-${layer.id}" class="image-layer clip ${depthClass}" data-in="0" data-out="${durStr}" data-start="${startStr}" data-duration="${durStr}" data-track-index="${finalZ}" style="z-index: ${layer.zIndex}; background-image: url('../${layer.path}'); mix-blend-mode: ${layerBlend}; ${layerFilterCss} --base-opacity: ${clip.opacity}; ${opacityCss} ${animCss}"></div>\n`;
+      groupHTML += `    <div id="img-${clip.id}-${layer.id}" class="image-layer clip ${depthClass}" data-in="0" data-out="${durStr}" data-start="${startStr}" data-duration="${durStr}" data-track-index="${finalZ}" style="z-index: ${layer.zIndex}; background-image: url('../${layer.path}'); mix-blend-mode: ${layerBlend}; ${layerFilterCss} ${layer.transformOrigin ? `transform-origin: ${layer.transformOrigin}; ` : ""}--base-opacity: ${clip.opacity}; ${opacityCss} ${animCss}"></div>\n`;
     }
   });
 

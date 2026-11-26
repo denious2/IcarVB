@@ -199,14 +199,23 @@
       "parallax": false,
       "layerMotion": {
         "bar-11.png": "push_in_out_2x",
-        "bar-51.png": "push_in_out_2x"
+        "bar-51.png": "push_in_out_2x",
+        "bar-22.png": "turn_in_place",
+        "bar-71.png": "bottom_pivot_sway",
+        "bar-91.png": "turn_in_place"
       },
-      "layerMotionSeconds": {
-        "bar-11.png": 5,
-        "bar-51.png": 5
+      "layerMotionCycle": {
+        "bar-11.png": 2.5,
+        "bar-51.png": 2.5,
+        "bar-22.png": 4.0,
+        "bar-71.png": 3.2,
+        "bar-91.png": 4.0
+      },
+      "layerTransformOrigin": {
+        "bar-71.png": "50% 100%"
       },
       "flashOutOn": ["bar-61.webm"],
-      "motion": ["slow_zoom_jitter", "micro_jitter", "slow_pan_left", "cinematic_zoom_in_shake"],
+      "motion": ["push_in_out_2x", "turn_in_place", "bottom_pivot_sway"],
       "defaultAppearance": "hard_cut"
     },
     "smoke_persist": {
