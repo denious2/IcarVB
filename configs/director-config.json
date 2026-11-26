@@ -26,13 +26,13 @@
     { "time": 36.8, "name": "007_Outro", "type": "outro" }
   ],
   "sectionTypeRules": {
-    "intro_calm": { "allowedLayers": [20, 50, 60, 65, 68], "blackout": false, "globalFilter": "none" },
-    "male_hook": { "allowedLayers": [20, 50, 60, 61, 65, 68], "blackout": false, "globalFilter": "none" },
-    "drop": { "allowedLayers": [20, 50, 60, 62, 63, 66, 67], "blackout": false, "globalFilter": "none" },
-    "female_verse": { "allowedLayers": [20, 50, 60, 61, 63, 65, 69], "blackout": false, "globalFilter": "none" },
-    "build_quiet": { "allowedLayers": [20, 60, 64], "blackout": false, "globalFilter": "none" },
-    "instr_heavy": { "allowedLayers": [20, 60, 61, 62, 63, 64, 66, 67], "blackout": false, "globalFilter": "none" },
-    "outro": { "allowedLayers": [20, 60, 64, 65], "blackout": false, "globalFilter": "none" }
+    "intro_calm": { "allowedLayers": [20, 50, 60, 65, 68, 70], "blackout": false, "globalFilter": "none" },
+    "male_hook": { "allowedLayers": [20, 50, 60, 61, 65, 68, 70], "blackout": false, "globalFilter": "none" },
+    "drop": { "allowedLayers": [20, 50, 60, 62, 63, 66, 67, 70], "blackout": false, "globalFilter": "none" },
+    "female_verse": { "allowedLayers": [20, 50, 60, 61, 63, 65, 69, 70], "blackout": false, "globalFilter": "none" },
+    "build_quiet": { "allowedLayers": [20, 60, 64, 70], "blackout": false, "globalFilter": "none" },
+    "instr_heavy": { "allowedLayers": [20, 60, 61, 62, 63, 64, 66, 67, 70], "blackout": false, "globalFilter": "none" },
+    "outro": { "allowedLayers": [20, 60, 64, 65, 70], "blackout": false, "globalFilter": "none" }
   },
   "layerBlendModes": {
     "host-visuals-bg": "normal",
@@ -354,6 +354,17 @@
       "animIn": "fade_in_base",
       "animOut": "blend_in_out",
       "motion": ["parallax_soft_1"]
+    },
+    "down_fire": {
+      "enabled": true,
+      "class": "atmosphere",
+      "layerIndex": 70,
+      "path": "media/sfx/Down-fire",
+      "persistent": true,
+      "loop": true,
+      "opacity": 0.55,
+      "blend": "screen",
+      "motion": ["none"]
     }
   },
   "frontOverlays": [
