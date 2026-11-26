@@ -97,6 +97,7 @@ export function resolveTimeline(params) {
                         start: blockStart,
                         duration: blockEnd - blockStart,
                         motion: resolvedMotion,
+                        host: vfxState.host || "",
                         isPersistent: true,
                         visibilityMap: null
                     });

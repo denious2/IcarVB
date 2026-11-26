@@ -116,7 +116,10 @@ const log = createLogger(rootDir);
 
             // Смешивание работает только на уровне отдельного host-слоя:
             // внутри суб-композиции mix-blend-mode не видит кадр под собой.
-            if (clip.blend === 'multiply') {
+            // Явный хост из пула главнее бленда: так слой можно увести в самый низ кадра
+            if (clip.host === 'bg') {
+                visualBgHTML += htmlChunk;
+            } else if (clip.blend === 'multiply') {
                 visualMulHTML += htmlChunk;
             } else if (clip.blend === 'screen') {
                 visualScreenHTML += htmlChunk;

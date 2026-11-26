@@ -364,6 +364,7 @@
       "loop": true,
       "opacity": 0.55,
       "blend": "screen",
+      "host": "bg",
       "motion": ["none"]
     }
   },
