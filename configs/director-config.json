@@ -380,7 +380,7 @@
     "files": {
       "bar-11.png": { "media": { "duration": 3.8 } },
       "bar-22.webm": { "media": { "duration": 5.0 } },
-      "bar-41.webm": { "media": { "duration": 6.9 } }
+      "bar-41.webm": { "media": { "duration": 6.9 } },
       "bar-51.webm": { "media": { "duration": 9.0 } }
     }
   },
