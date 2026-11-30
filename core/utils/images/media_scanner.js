@@ -1,14 +1,20 @@
 /**
  * Файл: core/utils/images/media_scanner.js
- * Версия: 3.1.0 (Semantic Roles Support)
+ * Версия: 3.2.0 (Video Extensions)
  * Описание: Сканирование пулов ассетов и сбор информации о медиафайлах.
  * ИСПРАВЛЕНИЕ: Поддержка проверки как по class, так и по role для сюжетных пулов.
+ * ИСПРАВЛЕНИЕ: Кадры сцены бывают не только mp4 — добавлены webm/mov/m4v, и длительность
+ * читается у любого видео. Иначе webm-кадр считался картинкой: магнит не знал его реальной
+ * длины и мог выдать слот длиннее файла.
  */
 
 import fs from 'fs';
 import path from 'path';
 import { getVideoDurationInSeconds } from 'get-video-duration';
 import ffprobe from 'ffprobe-static';
+
+const IMAGE_EXTENSIONS = ['.jpg', '.jpeg', '.png', '.webp'];
+const VIDEO_EXTENSIONS = ['.mp4', '.webm', '.mov', '.m4v'];
 
 // Сканирование пулов ассетов и сбор информации о медиафайлах
 export async function scanPools(config, director, rootDir, log) {
@@ -24,10 +30,9 @@ export async function scanPools(config, director, rootDir, log) {
             if (!fs.existsSync(scenesPath)) continue;
 
             const rawFiles = fs.readdirSync(scenesPath)
-                .filter(f => ['.jpg', '.jpeg', '.png', '.webp', '.mp4', '.webm', '.mov', '.m4v'].includes(path.extname(f).toLowerCase()))
+                .filter(f => [...IMAGE_EXTENSIONS, ...VIDEO_EXTENSIONS].includes(path.extname(f).toLowerCase()))
                 .filter(f => !f.toLowerCase().includes('-prlx-'));
 
-            const VIDEO_EXTENSIONS = ['.mp4', '.webm', '.mov', '.m4v'];
             const files = [];
             for (const f of rawFiles) {
                 const isVideoFile = VIDEO_EXTENSIONS.includes(path.extname(f).toLowerCase());

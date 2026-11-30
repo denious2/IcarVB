@@ -214,6 +214,7 @@
       "layerTransformOrigin": {
         "bar-71.png": "50% 100%"
       },
+      "layerStyle": {},
       "flashOutOn": ["bar-61.webm"],
       "motion": ["push_in_out_2x", "turn_in_place", "bottom_pivot_sway"],
       "defaultAppearance": "hard_cut"

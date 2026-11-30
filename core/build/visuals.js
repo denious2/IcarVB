@@ -221,6 +221,7 @@ const log = createLogger(rootDir);
                 blend: overlayBlend,
                 extraClass: ov.extraClass || "",
                 jitter: ov.jitter === true,
+                style: ov.style || "",
                 opacity: ov.opacity !== undefined ? ov.opacity : 1,
                 start: clipStart,
                 duration: clipDur,

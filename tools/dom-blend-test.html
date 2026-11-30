@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<title>Проверка: бленд на слое против бленда на группе</title>
+<style>
+    body {
+        margin: 0;
+        background: #101014;
+        color: #e8e8ea;
+        font: 13px/1.45 system-ui, sans-serif;
+        padding: 16px;
+    }
+    h1 { font-size: 16px; margin: 0 0 4px; }
+    .lead { max-width: 1400px; color: #a8a8b0; margin: 0 0 8px; }
+    .math { color: #8a8a92; font-size: 12px; margin: 0 0 16px; }
+    .row { display: flex; gap: 12px; flex-wrap: wrap; }
+    .panel { width: 244px; }
+    .title { font-size: 12.5px; font-weight: 600; margin-bottom: 2px; }
+    .expect { font-size: 11px; color: #9a9aa2; min-height: 64px; margin-bottom: 5px; }
+    .stage {
+        position: relative;
+        width: 244px;
+        height: 434px;
+        overflow: hidden;
+        /* Яркая подложка-«кадр»: на ней любое затемнение или чёрная плашка видны сразу */
+        background: linear-gradient(160deg, #6f97c4 0%, #c99060 50%, #8a5f45 100%);
+        isolation: isolate;
+    }
+    .layer { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+    .fire { mix-blend-mode: screen; }
+    .fire-normal { mix-blend-mode: normal; }
+    .fire-anim { animation: fire-move 3s linear infinite; }
+    @keyframes fire-move {
+        0%   { transform: scale(1.02) translateX(0) rotate(-0.3deg); opacity: 0.5; }
+        50%  { transform: scale(1.08) translateX(-1%) rotate(0.3deg); opacity: 1; }
+        100% { transform: scale(1.02) translateX(0) rotate(-0.3deg); opacity: 0.5; }
+    }
+    .tag { display: inline-block; margin-top: 5px; font-size: 10.5px; color: #7d7d86; }
+</style>
+</head>
+<body>
+
+<h1>Бленд на слое против бленда на группе</h1>
+<p class="lead">
+    Во всех панелях одна и та же «сцена» и один и тот же файл пламени. Меняется только способ наложения.
+    Смотри низ кадра: там, где работает <code>screen</code>, фон остаётся видимым и пламя его подсвечивает.
+    Там, где бленд сломан, фон темнеет или уходит в чёрное.
+</p>
+<p class="math">
+    <code>screen</code>: результат = 1 − (1 − фон) × (1 − пламя). Чёрное в пламени ничего не меняет, светлое — подсвечивает.
+    <code>normal</code>: чёрное пламя перекрывает фон как обычная плашка.
+</p>
+
+<div class="row">
+
+    <!-- A. Эталон -->
+    <div class="panel">
+        <div class="title">A. Эталон, без пламени</div>
+        <div class="expect">
+            Сцена без огня. Запомни этот кадр: он опорный для всех остальных панелей.
+        </div>
+        <div class="stage">
+            <video class="layer" src="../media/Scenes/bar-21.webm" autoplay muted loop playsinline style="z-index: 100;"></video>
+        </div>
+        <span class="tag">только сцена</span>
+    </div>
+
+    <!-- B. normal: так выглядит СЛОМАННЫЙ бленд -->
+    <div class="panel">
+        <div class="title">B. Пламя как обычный слой</div>
+        <div class="expect">
+            <b>Ожидание:</b> чёрный фон пламени перекрывает сцену — кадр заметно темнеет, герой уходит в темноту.
+            Так выглядит наложение, когда бленд не применяется.
+        </div>
+        <div class="stage">
+            <video class="layer" src="../media/Scenes/bar-21.webm" autoplay muted loop playsinline style="z-index: 100;"></video>
+            <video class="layer fire-normal" src="../media/sfx/Down-fire/dwn-fr-11.mp4" autoplay muted loop playsinline style="z-index: 300;"></video>
+        </div>
+        <span class="tag">сцена → пламя (normal)</span>
+    </div>
+
+    <!-- C. screen на слое, с анимацией — предлагаемая модель -->
+    <div class="panel">
+        <div class="title">C. Пламя отдельным слоем (screen)</div>
+        <div class="expect">
+            <b>Ожидание:</b> как A — сцена цела, черноты нет, внизу кадра пламя подсвечивает фон.
+            Слой при этом сам анимируется: масштаб, сдвиг, поворот, прозрачность.
+        </div>
+        <div class="stage">
+            <video class="layer" src="../media/Scenes/bar-21.webm" autoplay muted loop playsinline style="z-index: 100;"></video>
+            <video class="layer fire fire-anim" src="../media/sfx/Down-fire/dwn-fr-11.mp4" autoplay muted loop playsinline style="z-index: 300;"></video>
+        </div>
+        <span class="tag">сцена → пламя (screen, с анимацией)</span>
+    </div>
+
+    <!-- D. screen внутри группы — как сейчас в движке -->
+    <div class="panel">
+        <div class="title">D. Пламя в группе (screen)</div>
+        <div class="expect">
+            <b>Ожидание:</b> как B — кадр темнеет, потому что обёртка <code>opacity: 0.99</code> изолировала пламя
+            от сцены. Это текущая схема движка с суб-композициями.
+        </div>
+        <div class="stage">
+            <video class="layer" src="../media/Scenes/bar-21.webm" autoplay muted loop playsinline style="z-index: 100;"></video>
+            <div style="position: absolute; inset: 0; z-index: 300; opacity: 0.99;">
+                <video class="layer fire fire-anim" src="../media/sfx/Down-fire/dwn-fr-11.mp4" autoplay muted loop playsinline></video>
+            </div>
+        </div>
+        <span class="tag">сцена → группа → пламя (screen)</span>
+    </div>
+
+    <!-- E. screen на группе — как движок делает сейчас через host-слой -->
+    <div class="panel">
+        <div class="title">E. Screen на самой группе</div>
+        <div class="expect">
+            <b>Ожидание:</b> как C — фон цел, пламя подсвечивает. Это тот способ, которым движок пользуется
+            сейчас (бленд на host-контейнере).
+        </div>
+        <div class="stage">
+            <video class="layer" src="../media/Scenes/bar-21.webm" autoplay muted loop playsinline style="z-index: 100;"></video>
+            <div style="position: absolute; inset: 0; z-index: 300; mix-blend-mode: screen;">
+                <video class="layer fire-normal fire-anim" src="../media/sfx/Down-fire/dwn-fr-11.mp4" autoplay muted loop playsinline></video>
+            </div>
+        </div>
+        <span class="tag">сцена → группа с screen → пламя</span>
+    </div>
+
+</div>
+
+</body>
+</html>

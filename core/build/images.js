@@ -164,8 +164,12 @@ const log = createLogger(rootDir);
 
             const stack = buildLayersStack(clip.fileObj, clip.path, narrativePools[clip.poolName], clip.isVideo, rootDir, stackExcludedPaths);
 
-            // Карта слоёв: что реально попало в кадр и куда
+            // Карта слоёв: что реально попало в кадр и куда.
+            // Фронт-слои лежат в stack.layers и одновременно в stack.front — их пишем
+            // только один раз, иначе в отчёте появляется два id на один файл.
+            const frontPaths = new Set((stack.front || []).map((f) => f.path));
             for (const l of stack.layers) {
+                if (frontPaths.has(l.path)) continue;
                 recordLayer(clip, l.path, 'images', l.zIndex, l.blend, l.motion, l.motionCycle, l.transformOrigin, '', '');
             }
             for (const f of (stack.front || [])) {

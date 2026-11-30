@@ -1,7 +1,10 @@
 /**
  * Файл: core/config_loader.js
- * Версия: 2.1.0 (Dynamic Subtitles Path)
+ * Версия: 2.2.0 (Audio Path Resolver)
  * Описание: Централизованная загрузка конфигураций и логгер.
+ * ИСПРАВЛЕНИЕ: Аудиотрек разрешается по конфигу, а не по захардкоженному имени файла.
+ * Генераторы стемов ищут дорожку через resolveAudioFile(), поэтому проект может держать
+ * звук в любой подпапке media/ и менять имя без правок кода.
  */
 
 import fs from 'fs';
@@ -24,8 +27,10 @@ export function loadConfigs(rootDir) {
     if (!fs.existsSync(directorPath)) throw new Error(`director-config.json не найден по пути: ${directorPath}`);
     if (!fs.existsSync(libraryPath)) throw new Error(`library-config.json не найден по пути: ${libraryPath}`);
 
+    const config = JSON.parse(fs.readFileSync(configPath, 'utf8'));
+
     return {
-        config: JSON.parse(fs.readFileSync(configPath, 'utf8')),
+        config,
         director: JSON.parse(fs.readFileSync(directorPath, 'utf8')),
         library: JSON.parse(fs.readFileSync(libraryPath, 'utf8'))
     };

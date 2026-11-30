@@ -36,6 +36,15 @@ export function buildLayersStack(fileObj, file, activePool, isVideo, rootDir, ex
   const motionSecMap = activePool?.layerMotionSeconds || {};
   const motionCycleMap = activePool?.layerMotionCycle || {};
   const transformOriginMap = activePool?.layerTransformOrigin || {};
+  const layerStyleMap = activePool?.layerStyle || {};
+
+  // Универсальная дверь: произвольный CSS по имени файла. Ставится в конец инлайн-стиля,
+  // поэтому перебивает встроенные свойства слоя (transform-origin, animation-duration и т.д.).
+  const styleFor = (relPath) => {
+    const name = path.basename(relPath).toLowerCase();
+    const hit = Object.keys(layerStyleMap).find((k) => k.toLowerCase() === name);
+    return hit ? String(layerStyleMap[hit]) : "";
+  };
   const poolPath = String(activePool?.path || "");
   const scenesPath = path.join(rootDir, poolPath);
   const prlxDir = path.join(scenesPath, "prlx");
@@ -240,9 +249,9 @@ export function generateGroupHTML(params) {
     const layerFilterCss = layer.filter ? `filter: url(#${layer.filter}) !important;` : "";
 
     if (isVideoPath(layer.path)) {
-      groupHTML += `    <video id="vid-${clip.id}-${layer.id}" src="../${layer.path}" class="video-layer clip ${depthClass}" data-in="0" data-out="${durStr}" data-start="${startStr}" data-hf-media-start-basis="global" data-duration="${durStr}" data-track-index="${finalZ}" style="z-index: ${layer.zIndex}; mix-blend-mode: ${layerBlend}; ${layerFilterCss} --base-opacity: ${clip.opacity}; ${opacityCss} ${animCss}" autoplay muted loop playsinline></video>\n`;
+      groupHTML += `    <video id="vid-${clip.id}-${layer.id}" src="../${layer.path}" class="video-layer clip ${depthClass}" data-in="0" data-out="${durStr}" data-start="${startStr}" data-hf-media-start-basis="global" data-duration="${durStr}" data-track-index="${finalZ}" style="z-index: ${layer.zIndex}; mix-blend-mode: ${layerBlend}; ${layerFilterCss} --base-opacity: ${clip.opacity}; ${opacityCss} ${animCss} ${styleFor(layer.path)}" autoplay muted loop playsinline></video>\n`;
     } else {
-      groupHTML += `    <div id="img-${clip.id}-${layer.id}" class="image-layer clip ${depthClass}" data-in="0" data-out="${durStr}" data-start="${startStr}" data-duration="${durStr}" data-track-index="${finalZ}" style="z-index: ${layer.zIndex}; background-image: url('../${layer.path}'); mix-blend-mode: ${layerBlend}; ${layerFilterCss} ${layer.transformOrigin ? `transform-origin: ${layer.transformOrigin}; ` : ""}--base-opacity: ${clip.opacity}; ${opacityCss} ${animCss}"></div>\n`;
+      groupHTML += `    <div id="img-${clip.id}-${layer.id}" class="image-layer clip ${depthClass}" data-in="0" data-out="${durStr}" data-start="${startStr}" data-duration="${durStr}" data-track-index="${finalZ}" style="z-index: ${layer.zIndex}; background-image: url('../${layer.path}'); mix-blend-mode: ${layerBlend}; ${layerFilterCss} ${layer.transformOrigin ? `transform-origin: ${layer.transformOrigin}; ` : ""}--base-opacity: ${clip.opacity}; ${opacityCss} ${animCss} ${styleFor(layer.path)}"></div>\n`;
     }
   });
 
@@ -340,7 +349,7 @@ export function generateVisualGroupHTML(clip) {
     : "";
   const jitterClose = clip.jitter ? `</div>` : "";
 
-  return `\n<div id="${wrapperId}" class="anim-wrapper ${clip.extraClass || ""}" style="z-index: ${clip.z}; opacity: ${clip.opacity};">${jitterOpen}${mediaTag}${jitterClose}</div>`;
+  return `\n<div id="${wrapperId}" class="anim-wrapper ${clip.extraClass || ""}" style="z-index: ${clip.z}; opacity: ${clip.opacity}; ${clip.style || ""}">${jitterOpen}${mediaTag}${jitterClose}</div>`;
 }
 
 // СОХРАНЕНИЕ КОМПОЗИЦИИ (С инжектом SVG-фильтров внутрь #root)
