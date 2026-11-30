@@ -44,7 +44,8 @@
   },
   "overlays": {
     "shadowCrush": "shadow_crush_default",
-    "screenFlash": "screen_flash_white"
+    "screenFlash": "screen_flash_white",
+    "blackFlash": { "animation": "black_flash_cut", "duration": 0.4, "z": 10100 }
   },
   "subtitlesConfig": {
     "enabled": false,

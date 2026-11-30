@@ -78,15 +78,19 @@ try {
 
     // Чёрные вспышки на стыках кадров: точки приходят из images.js (конец клипа с flashOutOn).
     // Живут НАД всем (z 10100), иначе камень/рамка/титр из фронт-хоста останутся видны.
+    // Имя анимации и её длительность — из конфига (overlays.blackFlash), не из кода.
     let blackFlashHtml = "";
     const flashCutsPath = path.join(compDir, 'flash_cuts.json');
-    const FLASH_CUT_DURATION = 0.4;
+    const blackFlashCfg = director.overlays?.blackFlash || {};
+    const FLASH_CUT_ANIMATION = blackFlashCfg.animation || "black_flash_cut";
+    const FLASH_CUT_DURATION = Number(blackFlashCfg.duration) > 0 ? Number(blackFlashCfg.duration) : 0.4;
+    const FLASH_CUT_Z = blackFlashCfg.z !== undefined ? blackFlashCfg.z : 10100;
     if (fs.existsSync(flashCutsPath)) {
         try {
             const flashCuts = JSON.parse(fs.readFileSync(flashCutsPath, 'utf8'));
             blackFlashHtml = (flashCuts || []).map((cutTime, i) => {
                 const delay = Math.max(0, cutTime - FLASH_CUT_DURATION / 2);
-                return `\n            <div id="black-flash-${i}" class="fullscreen-overlay clip" style="z-index: 10100; background: #000000; animation: black_flash_cut ${FLASH_CUT_DURATION}s linear ${delay.toFixed(3)}s forwards;" data-in="${renderOffset}" data-out="${renderEnd}" data-start="0" data-duration="${duration}"></div>`;
+                return `\n            <div id="black-flash-${i}" class="fullscreen-overlay clip" style="z-index: ${FLASH_CUT_Z}; background: #000000; animation: ${FLASH_CUT_ANIMATION} ${FLASH_CUT_DURATION}s linear ${delay.toFixed(3)}s forwards;" data-in="${renderOffset}" data-out="${renderEnd}" data-start="0" data-duration="${duration}"></div>`;
             }).join("");
             if (flashCuts.length) console.log(`⚫ Чёрных вспышек: ${flashCuts.length}`);
         } catch (e) {
