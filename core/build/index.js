@@ -8,13 +8,16 @@
 
 import fs from 'fs';
 import path from 'path';
-import { loadConfigs } from '../config_loader.js';
+import { loadConfigs, createLogger } from '../config_loader.js';
 import { mergeLayerMaps } from './layer_map.js';
 import { runLint } from './lint.js';
 
 try {
-    console.log("=== СТАРТ ГЕНЕРАЦИИ INDEX.HTML (СБОРКА NODE ENGINE) ===");
     const rootDir = process.cwd();
+    // Пишем в тот же debug_log.txt, что и остальные пасы: иначе карта слоёв и
+    // результаты линта видны только в консоли и теряются после рендера.
+    const log = createLogger(rootDir);
+    log("=== СТАРТ ГЕНЕРАЦИИ INDEX.HTML (СБОРКА NODE ENGINE) ===");
     const { config, director, library } = loadConfigs(rootDir);
     
     const resW = config.project.resolution.width;
@@ -31,7 +34,7 @@ try {
 
     // ЭТАП 0 объектной модели: сводим карту слоёв из пасов в один отчёт.
     // На кадр не влияет — только фиксирует, что и куда собралось.
-    mergeLayerMaps(compDir, console.log);
+    mergeLayerMaps(compDir, log);
 
     // Проверки по карте: слой под непрозрачным кадром, пустые окна, дубли баз,
     // отсутствующие ключевые кадры. При director.lint.strict=true — останавливают сборку.
@@ -41,7 +44,7 @@ try {
         library,
         totalDuration: duration,
         strict: director.lint?.strict === true,
-        log: console.log
+        log
     });
 
     // --- 1. ИМПОРТ ВСЕХ АНИМАЦИЙ (@KEYFRAMES) ИЗ БИБЛИОТЕКИ ---
@@ -104,7 +107,7 @@ try {
                 const delay = Math.max(0, cutTime - FLASH_CUT_DURATION / 2);
                 return `\n            <div id="black-flash-${i}" class="fullscreen-overlay clip" style="z-index: ${FLASH_CUT_Z}; background: #000000; animation: ${FLASH_CUT_ANIMATION} ${FLASH_CUT_DURATION}s linear ${delay.toFixed(3)}s forwards;" data-in="${renderOffset}" data-out="${renderEnd}" data-start="0" data-duration="${duration}"></div>`;
             }).join("");
-            if (flashCuts.length) console.log(`⚫ Чёрных вспышек: ${flashCuts.length}`);
+            if (flashCuts.length) log(`⚫ Чёрных вспышек: ${flashCuts.length}`);
         } catch (e) {
             console.warn(`⚠️ Не удалось прочитать flash_cuts.json: ${e.message}`);
         }
@@ -116,7 +119,7 @@ try {
     
     if (subPathConfig && subPathConfig.trim() !== '' && fs.existsSync(path.join(rootDir, subPathConfig)) && fs.existsSync(subsCompositionPath)) {
         subsHtmlLayer = `\n            <div id="host-subs" data-composition-id="subs_scene" class="composition-layer clip ${subsShakeClass}" style="z-index: 10000;" data-in="${renderOffset}" data-out="${renderEnd}" data-start="0" data-duration="${duration}" data-track-index="5" data-composition-src="compositions/subs_scene.html"></div>`;
-        console.log("📝 Слой субтитров успешно подключен.");
+        log("📝 Слой субтитров успешно подключен.");
     }
 
     // Фронт-слой ВЫШЕ субтитров: камень и финальный титр должны перекрывать текст.
@@ -236,7 +239,7 @@ ${cameraShakeCss}
 
     const indexPath = path.join(rootDir, 'index.html');
     fs.writeFileSync(indexPath, html, 'utf8');
-    console.log(`✅ ${indexPath} успешно сгенерирован (Clean Root Orchestrator).`);
+    log(`✅ ${indexPath} успешно сгенерирован (Clean Root Orchestrator).`);
 } catch (e) {
     console.error("❌ Ошибка в build_index.js:", e.message);
     process.exit(1);
