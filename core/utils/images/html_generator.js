@@ -117,7 +117,7 @@ export function buildLayersStack(fileObj, file, activePool, isVideo, rootDir, ex
         : parseInt(f.slice(prefix.length, f.lastIndexOf(".")), 10);
       if (isNaN(n) || n === 0) return;
 
-      const entry = { id: `b${n}`, path: relPath, n, blend: blendFor(relPath), filter: filterFor(relPath), motion: motionFor(relPath), motionCycle: motionCycleFor(relPath) };
+      const entry = { id: `b${n}`, path: relPath, n, blend: blendFor(relPath), filter: filterFor(relPath), motion: motionFor(relPath), motionCycle: motionCycleFor(relPath), styleCss: styleFor(relPath) };
       if (isFrontDepth(n)) frontLayers.push(entry);
       else if (n > 0) bgLayers.push(entry);
       else fgLayers.push(entry);
@@ -134,11 +134,12 @@ export function buildLayersStack(fileObj, file, activePool, isVideo, rootDir, ex
       filter: layer.filter,
       motion: layer.motion,
       motionCycle: layer.motionCycle,
+      styleCss: layer.styleCss,
     }),
   );
 
   currentZIndex += 10;
-  layersToRender.push({ id: "fg", path: file, zIndex: currentZIndex++, blend: blendFor(file), filter: filterFor(file), motion: motionFor(file), motionCycle: motionCycleFor(file), transformOrigin: originFor(file) });
+  layersToRender.push({ id: "fg", path: file, zIndex: currentZIndex++, blend: blendFor(file), filter: filterFor(file), motion: motionFor(file), motionCycle: motionCycleFor(file), transformOrigin: originFor(file), styleCss: styleFor(file) });
 
   currentZIndex += 10;
   fgLayers.sort((a, b) => b.n - a.n);
@@ -151,6 +152,7 @@ export function buildLayersStack(fileObj, file, activePool, isVideo, rootDir, ex
       filter: layer.filter,
       motion: layer.motion,
       motionCycle: layer.motionCycle,
+      styleCss: layer.styleCss,
     }),
   );
 
@@ -249,9 +251,9 @@ export function generateGroupHTML(params) {
     const layerFilterCss = layer.filter ? `filter: url(#${layer.filter}) !important;` : "";
 
     if (isVideoPath(layer.path)) {
-      groupHTML += `    <video id="vid-${clip.id}-${layer.id}" src="../${layer.path}" class="video-layer clip ${depthClass}" data-in="0" data-out="${durStr}" data-start="${startStr}" data-hf-media-start-basis="global" data-duration="${durStr}" data-track-index="${finalZ}" style="z-index: ${layer.zIndex}; mix-blend-mode: ${layerBlend}; ${layerFilterCss} --base-opacity: ${clip.opacity}; ${opacityCss} ${animCss} ${styleFor(layer.path)}" autoplay muted loop playsinline></video>\n`;
+      groupHTML += `    <video id="vid-${clip.id}-${layer.id}" src="../${layer.path}" class="video-layer clip ${depthClass}" data-in="0" data-out="${durStr}" data-start="${startStr}" data-hf-media-start-basis="global" data-duration="${durStr}" data-track-index="${finalZ}" style="z-index: ${layer.zIndex}; mix-blend-mode: ${layerBlend}; ${layerFilterCss} --base-opacity: ${clip.opacity}; ${opacityCss} ${animCss} ${layer.styleCss || ""}" autoplay muted loop playsinline></video>\n`;
     } else {
-      groupHTML += `    <div id="img-${clip.id}-${layer.id}" class="image-layer clip ${depthClass}" data-in="0" data-out="${durStr}" data-start="${startStr}" data-duration="${durStr}" data-track-index="${finalZ}" style="z-index: ${layer.zIndex}; background-image: url('../${layer.path}'); mix-blend-mode: ${layerBlend}; ${layerFilterCss} ${layer.transformOrigin ? `transform-origin: ${layer.transformOrigin}; ` : ""}--base-opacity: ${clip.opacity}; ${opacityCss} ${animCss} ${styleFor(layer.path)}"></div>\n`;
+      groupHTML += `    <div id="img-${clip.id}-${layer.id}" class="image-layer clip ${depthClass}" data-in="0" data-out="${durStr}" data-start="${startStr}" data-duration="${durStr}" data-track-index="${finalZ}" style="z-index: ${layer.zIndex}; background-image: url('../${layer.path}'); mix-blend-mode: ${layerBlend}; ${layerFilterCss} ${layer.transformOrigin ? `transform-origin: ${layer.transformOrigin}; ` : ""}--base-opacity: ${clip.opacity}; ${opacityCss} ${animCss} ${layer.styleCss || ""}"></div>\n`;
     }
   });
 
