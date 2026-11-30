@@ -398,6 +398,7 @@
     "media/Scenes/prlx/bar-21-prlx-b-1.png"
   ],
   "jitterAnimation": "title_jitter 0.18s steps(2) infinite",
+  "lint": { "strict": false },
   "directorOverrides": {
     "sections": {},
     "freeOverlays": [],

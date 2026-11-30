@@ -10,6 +10,7 @@ import fs from 'fs';
 import path from 'path';
 import { loadConfigs } from '../config_loader.js';
 import { mergeLayerMaps } from './layer_map.js';
+import { runLint } from './lint.js';
 
 try {
     console.log("=== СТАРТ ГЕНЕРАЦИИ INDEX.HTML (СБОРКА NODE ENGINE) ===");
@@ -31,6 +32,17 @@ try {
     // ЭТАП 0 объектной модели: сводим карту слоёв из пасов в один отчёт.
     // На кадр не влияет — только фиксирует, что и куда собралось.
     mergeLayerMaps(compDir, console.log);
+
+    // Проверки по карте: слой под непрозрачным кадром, пустые окна, дубли баз,
+    // отсутствующие ключевые кадры. При director.lint.strict=true — останавливают сборку.
+    runLint({
+        rootDir,
+        compDir,
+        library,
+        totalDuration: duration,
+        strict: director.lint?.strict === true,
+        log: console.log
+    });
 
     // --- 1. ИМПОРТ ВСЕХ АНИМАЦИЙ (@KEYFRAMES) ИЗ БИБЛИОТЕКИ ---
     let cssLibrary = "/* --- LIBRARY KEYFRAMES --- */\n";

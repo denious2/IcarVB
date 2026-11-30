@@ -1,0 +1,259 @@
+/**
+ * Файл: core/build/lint.js
+ * Версия: 1.0.0
+ * Описание: Проверки по карте слоёв (compositions/layer_map.json).
+ *
+ * Ничего не меняет в кадре: читает отчёт о сборке и печатает находки.
+ * Ловит ровно те классы ошибок, которые в проекте Dense-BQ-Grave искали глазами:
+ * слой, закрытый непрозрачным кадром; слой, попавший в контейнер ниже сцены;
+ * окно нулевой длины; дубль базового файла; движение, которого нет в библиотеке.
+ *
+ * Режим: по умолчанию только отчёт, при `director.lint.strict: true` сборка падает
+ * на находках уровня error.
+ */
+
+import fs from 'fs';
+import path from 'path';
+
+const SEVERITY_ERROR = 'error';
+const SEVERITY_WARN = 'warn';
+
+// Полосы хостов: чем больше число, тем слой выше в кадре
+const HOST_BANDS = {
+    'bg': 10,
+    'images': 20,
+    'fg': 30,
+    'mul': 40,
+    'screen': 41,
+    'dust': 90,
+    'beats': 95,
+    'front': 10050
+};
+
+function bandOf(host) {
+    return HOST_BANDS[host] !== undefined ? HOST_BANDS[host] : 0;
+}
+
+function overlaps(a, b) {
+    return Math.min(a.window.end, b.window.end) - Math.max(a.window.start, b.window.start) > 0.001;
+}
+
+function baseOf(record) {
+    // id вида "bar-31.b-2" → "bar-31"; у оверлеев id без точки
+    const dot = record.id.indexOf('.');
+    return dot === -1 ? record.id : record.id.slice(0, dot);
+}
+
+/** Собирает имена всех ключевых кадров, объявленных в библиотеке. */
+function collectLibraryKeyframes(library) {
+    const names = new Set();
+    const pool = library?.effectsPool || {};
+    for (const group of ['movements', 'appearances', 'envelopes']) {
+        if (pool[group] && typeof pool[group] === 'object') {
+            Object.keys(pool[group]).forEach(k => names.add(k));
+        }
+    }
+    return names;
+}
+
+export function lintLayerMap({ records, library = {}, totalDuration = 0, log = console.log, print = true }) {
+    const findings = [];
+    const add = (severity, id, message) => findings.push({ severity, id, message });
+
+    if (!Array.isArray(records) || records.length === 0) {
+        log('🧹 ЛИНТ: карта слоёв пуста — проверять нечего.');
+        return findings;
+    }
+
+    // 1. Дубли идентификаторов
+    const seen = new Map();
+    for (const r of records) {
+        if (seen.has(r.id)) {
+            add(SEVERITY_ERROR, r.id, 'идентификатор встречается дважды (два слоя с одним id)');
+        } else {
+            seen.set(r.id, r);
+        }
+    }
+
+    // 2. Пустые или микроскопические окна
+    for (const r of records) {
+        const len = (r.window?.end || 0) - (r.window?.start || 0);
+        if (len <= 0.05) {
+            add(SEVERITY_ERROR, r.id, `окно ${len.toFixed(3)} с — слой практически не виден`);
+        }
+        if (totalDuration > 0 && (r.window?.end || 0) > totalDuration + 0.01) {
+            add(SEVERITY_WARN, r.id, `окно выходит за длительность клипа (${r.window.end} > ${totalDuration})`);
+        }
+    }
+
+    // 3. Одна база в разных форматах — это два разных кадра в монтаже
+    const baseFiles = new Map();
+    for (const r of records) {
+        if (r.kind !== 'scene') continue;
+        const base = baseOf(r);
+        const ext = path.extname(r.file || '').toLowerCase();
+        if (!baseFiles.has(base)) baseFiles.set(base, new Set());
+        baseFiles.get(base).add(ext);
+    }
+    for (const [base, exts] of baseFiles) {
+        if (exts.size > 1) {
+            add(SEVERITY_WARN, base, `база существует в нескольких форматах (${[...exts].join(', ')}) — кадр попадёт в монтаж дважды`);
+        }
+    }
+
+    // 4. Слои, закрытые непрозрачным кадром
+    const sceneBases = records.filter(r => r.kind === 'scene');
+    for (const r of records) {
+        if (r.kind === 'scene') continue;
+        const sameHostLower = sceneBases.some(b =>
+            b.host === r.host && b.z > r.z && overlaps(b, r)
+        );
+        if (sameHostLower) {
+            add(SEVERITY_ERROR, r.id, `закрыт непрозрачным кадром в том же хосте (z ${r.z} < z кадра)`);
+            continue;
+        }
+        const higherBandBase = sceneBases.some(b => bandOf(b.host) > bandOf(r.host) && overlaps(b, r));
+        if (higherBandBase) {
+            add(SEVERITY_ERROR, r.id, `лежит в контейнере ниже сцены (${r.host}) — кадр из ${'images'} полностью его закрывает`);
+        }
+    }
+
+    // 5. Движение без ключевых кадров в библиотеке
+    const keyframes = collectLibraryKeyframes(library);
+    if (keyframes.size > 0) {
+        for (const r of records) {
+            if (!r.motion || r.motion === 'none') continue;
+            if (!keyframes.has(r.motion)) {
+                add(SEVERITY_ERROR, r.id, `движение «${r.motion}» не найдено в эффект-пуле библиотеки`);
+            }
+        }
+    }
+
+    // 6. Цикл движения длиннее окна — анимация не успеет завершиться
+    for (const r of records) {
+        if (!r.motionCycle || r.motionCycle <= 0) continue;
+        const len = (r.window?.end || 0) - (r.window?.start || 0);
+        if (r.motionCycle > len + 0.01) {
+            add(SEVERITY_WARN, r.id, `целевой цикл ${r.motionCycle} с длиннее окна ${len.toFixed(2)} с — цикл будет обрезан`);
+        }
+    }
+
+    // Печать
+    const errors = findings.filter(f => f.severity === SEVERITY_ERROR);
+    const warns = findings.filter(f => f.severity === SEVERITY_WARN);
+
+    if (!print) return findings;
+
+    if (findings.length === 0) {
+        log(`🧹 ЛИНТ: проверено ${records.length} слоёв — находок нет.`);
+        return findings;
+    }
+
+    log(`🧹 ЛИНТ: проверено ${records.length} слоёв — ошибок ${errors.length}, предупреждений ${warns.length}`);
+    for (const f of [...errors, ...warns]) {
+        log(`   ${f.severity === SEVERITY_ERROR ? '⛔' : '⚠️'} [${f.id}] ${f.message}`);
+    }
+    return findings;
+}
+
+/** Читает карту с диска и запускает проверки. Возвращает { errors, warns }. */
+/**
+ * Проверки по готовой разметке композиций.
+ * HyperFrames падает на рендере, если у элемента с class="clip" нет id или если id
+ * повторяется. Ловим это до рендера, а не по ошибке в конце сборки.
+ */
+export function lintCompositionHtml({ compDir }) {
+    const findings = [];
+    let files = [];
+    try {
+        files = fs.readdirSync(compDir).filter(f => /\.html$/i.test(f)).sort();
+    } catch (e) {
+        return findings;
+    }
+
+    for (const name of files) {
+        let html = '';
+        try {
+            html = fs.readFileSync(path.join(compDir, name), 'utf8');
+        } catch (e) {
+            continue;
+        }
+
+        const tagRe = /<(div|video|img|section|span)\b[^>]*>/gi;
+        const idCounts = new Map();
+        let match;
+        while ((match = tagRe.exec(html)) !== null) {
+            const tag = match[0];
+            if (!/\bclass\s*=\s*"[^"]*\bclip\b/i.test(tag)) continue;
+
+            const idMatch = tag.match(/\bid\s*=\s*"([^"]*)"/i);
+            if (!idMatch || idMatch[1].trim() === '') {
+                const snippet = tag.slice(0, 90).replace(/\s+/g, ' ');
+                findings.push({
+                    severity: SEVERITY_ERROR,
+                    id: name,
+                    message: `элемент с class="clip" без id — рендер упадёт (${snippet}…)`
+                });
+                continue;
+            }
+
+            const id = idMatch[1].trim();
+            idCounts.set(id, (idCounts.get(id) || 0) + 1);
+        }
+
+        for (const [id, count] of idCounts) {
+            if (count > 1) {
+                findings.push({
+                    severity: SEVERITY_ERROR,
+                    id,
+                    message: `id повторяется ${count} раза в ${name} — HyperFrames не примет`
+                });
+            }
+        }
+    }
+
+    return findings;
+}
+
+/** Читает карту с диска, проверяет и карту, и разметку. Печатает сводку. */
+export function runLint({ rootDir, compDir, library = {}, totalDuration = 0, strict = false, log = console.log }) {
+    const dir = compDir || path.join(rootDir, 'compositions');
+    let findings = [];
+
+    // 1. Карта слоёв
+    const mapPath = path.join(dir, 'layer_map.json');
+    if (fs.existsSync(mapPath)) {
+        let records = [];
+        try {
+            records = JSON.parse(fs.readFileSync(mapPath, 'utf8'));
+        } catch (e) {
+            log(`🧹 ЛИНТ: не удалось прочитать карту слоёв — ${e.message}`);
+        }
+        findings = findings.concat(lintLayerMap({ records, library, totalDuration, print: false }));
+    } else {
+        log('🧹 ЛИНТ: layer_map.json не найден — проверка слоёв пропущена.');
+    }
+
+    // 2. Разметка композиций: id у clip-элементов и повторы id
+    const htmlFindings = lintCompositionHtml({ compDir: dir });
+    findings = findings.concat(htmlFindings);
+
+    const errors = findings.filter(f => f.severity === SEVERITY_ERROR);
+    const warns = findings.filter(f => f.severity === SEVERITY_WARN);
+
+    if (findings.length === 0) {
+        log('🧹 ЛИНТ: карта и разметка проверены — находок нет.');
+    } else {
+        log(`🧹 ЛИНТ: ошибок ${errors.length}, предупреждений ${warns.length}`);
+        for (const f of [...errors, ...warns]) {
+            log(`   ${f.severity === SEVERITY_ERROR ? '⛔' : '⚠️'} [${f.id}] ${f.message}`);
+        }
+    }
+
+    if (strict && errors.length > 0) {
+        log(`🛑 ЛИНТ: ${errors.length} ошибок при director.lint.strict=true — сборка остановлена.`);
+        process.exit(1);
+    }
+
+    return { errors: errors.length, warns: warns.length, findings };
+}

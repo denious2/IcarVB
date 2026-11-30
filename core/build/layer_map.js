@@ -71,17 +71,25 @@ export function writeLayerMapPart(compDir, partName, records, log = () => { }) {
 
 /** Сводит части карты в один файл и печатает сводку. */
 export function mergeLayerMaps(compDir, log = console.log) {
-    const parts = ['scene', 'visuals'];
     const all = [];
 
-    for (const part of parts) {
-        const file = path.join(compDir, `layer_map_${part}.json`);
-        if (!fs.existsSync(file)) continue;
+    // Части определяются по имени файла, а не списком: новый пас, который вызвал
+    // writeLayerMapPart(), попадёт в отчёт сам, без правки этого модуля.
+    let partFiles = [];
+    try {
+        partFiles = fs.readdirSync(compDir).filter(f => /^layer_map_.+\.json$/i.test(f)).sort();
+    } catch (e) {
+        log(`⚠️ Не читается папка композиций: ${e.message}`);
+        return all;
+    }
+
+    for (const name of partFiles) {
+        const file = path.join(compDir, name);
         try {
             const records = JSON.parse(fs.readFileSync(file, 'utf8'));
             if (Array.isArray(records)) all.push(...records);
         } catch (e) {
-            log(`⚠️ Не читается ${path.basename(file)}: ${e.message}`);
+            log(`⚠️ Не читается ${name}: ${e.message}`);
         }
     }
 
