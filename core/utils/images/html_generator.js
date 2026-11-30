@@ -117,7 +117,12 @@ export function buildLayersStack(fileObj, file, activePool, isVideo, rootDir, ex
         : parseInt(f.slice(prefix.length, f.lastIndexOf(".")), 10);
       if (isNaN(n) || n === 0) return;
 
-      const entry = { id: `b${n}`, path: relPath, n, blend: blendFor(relPath), filter: filterFor(relPath), motion: motionFor(relPath), motionCycle: motionCycleFor(relPath), styleCss: styleFor(relPath) };
+      // Глубина уже закодирована в имени файла (−N — перед кадром, 0 — герой, +N — глубже).
+      // Отдаём её наружу готовым CSS-классом, чтобы реакторы цеплялись за глубину,
+      // а не за придуманную роль слоя.
+      const depthClass = `layer-depth-${n < 0 ? `n${Math.abs(n)}` : `p${n}`}`;
+
+      const entry = { id: `b${n}`, path: relPath, n, depthClass, blend: blendFor(relPath), filter: filterFor(relPath), motion: motionFor(relPath), motionCycle: motionCycleFor(relPath), styleCss: styleFor(relPath) };
       if (isFrontDepth(n)) frontLayers.push(entry);
       else if (n > 0) bgLayers.push(entry);
       else fgLayers.push(entry);
@@ -135,11 +140,12 @@ export function buildLayersStack(fileObj, file, activePool, isVideo, rootDir, ex
       motion: layer.motion,
       motionCycle: layer.motionCycle,
       styleCss: layer.styleCss,
+      depthClass: layer.depthClass,
     }),
   );
 
   currentZIndex += 10;
-  layersToRender.push({ id: "fg", path: file, zIndex: currentZIndex++, blend: blendFor(file), filter: filterFor(file), motion: motionFor(file), motionCycle: motionCycleFor(file), transformOrigin: originFor(file), styleCss: styleFor(file) });
+  layersToRender.push({ id: "fg", path: file, zIndex: currentZIndex++, depthClass: "layer-depth-p0", blend: blendFor(file), filter: filterFor(file), motion: motionFor(file), motionCycle: motionCycleFor(file), transformOrigin: originFor(file), styleCss: styleFor(file) });
 
   currentZIndex += 10;
   fgLayers.sort((a, b) => b.n - a.n);
@@ -153,6 +159,7 @@ export function buildLayersStack(fileObj, file, activePool, isVideo, rootDir, ex
       motion: layer.motion,
       motionCycle: layer.motionCycle,
       styleCss: layer.styleCss,
+      depthClass: layer.depthClass,
     }),
   );
 
@@ -163,6 +170,7 @@ export function buildLayersStack(fileObj, file, activePool, isVideo, rootDir, ex
     n: layer.n,
     z: 10050 + i * 20,
     blend: layer.blend,
+    depthClass: layer.depthClass,
   }));
 
   return { layers: layersToRender, front };
@@ -346,10 +354,12 @@ export function generateVisualGroupHTML(clip) {
   // stacking context — без z-index на обёртке порядок оверлеев ломался бы на DOM-порядок.
   // Постоянная мелкая дрожь живёт на отдельном вложенном элементе: иначе её анимация
   // конфликтовала бы с анимацией входа/ухода (обе владеют transform).
-  const jitterOpen = clip.jitter
-    ? `<div class="jitter-inner" style="position: absolute; inset: 0; animation: title_jitter 0.18s steps(2) infinite;">`
+  // Имя и параметры анимации приходят из конфига (jitterAnimation), а не зашиты в код.
+  const jitterAnim = clip.jitter ? String(clip.jitterAnimation || "").trim() : "";
+  const jitterOpen = jitterAnim
+    ? `<div class="jitter-inner" style="position: absolute; inset: 0; animation: ${jitterAnim};">`
     : "";
-  const jitterClose = clip.jitter ? `</div>` : "";
+  const jitterClose = jitterAnim ? `</div>` : "";
 
   return `\n<div id="${wrapperId}" class="anim-wrapper ${clip.extraClass || ""}" style="z-index: ${clip.z}; opacity: ${clip.opacity}; ${clip.style || ""}">${jitterOpen}${mediaTag}${jitterClose}</div>`;
 }

@@ -167,6 +167,7 @@ const log = createLogger(rootDir);
             // Карта слоёв: что реально попало в кадр и куда.
             // Фронт-слои лежат в stack.layers и одновременно в stack.front — их пишем
             // только один раз, иначе в отчёте появляется два id на один файл.
+            // Якорь для реакторов (layer-depth-*) движок выводит из глубины слоя в имени файла.
             const frontPaths = new Set((stack.front || []).map((f) => f.path));
             for (const l of stack.layers) {
                 if (frontPaths.has(l.path)) continue;
@@ -174,7 +175,7 @@ const log = createLogger(rootDir);
             }
             for (const f of (stack.front || [])) {
                 recordLayer(clip, f.path, 'front', f.z, f.blend, 'none', 0, '',
-                    f.n === -2 ? 'stone-layer' : (f.n === -3 ? 'frame-layer' : ''), 'hold_visible');
+                    f.depthClass || '', 'hold_visible');
             }
 
             // Чёрная вспышка на стыке: запоминаем точный конец клипа, помеченного flashOutOn
@@ -195,8 +196,8 @@ const log = createLogger(rootDir);
                     absEnd: clip.start + clip.duration,
                     z: frontLayer.z,
                     blend: frontLayer.blend || "normal",
-                    // Класс-якорь для аудио-реакторов: камень джиттерит по биту, рамка пока статична
-                    extraClass: frontLayer.n === -2 ? "stone-layer" : (frontLayer.n === -3 ? "frame-layer" : ""),
+                    // Якорь для реакторов выводится из глубины слоя, а не из таблицы ролей
+                    extraClass: frontLayer.depthClass || "",
                     opacity: 1,
                     animIn: "hold_visible",
                     animOut: "",

@@ -133,8 +133,8 @@
       },
       {
         "name": "Дрожь камня (Бит)",
-        "description": "Камень — и только он — дрожит в ритм биту. Якорь stone-layer живёт на фронт-слое камня.",
-        "target": ".stone-layer",
+        "description": "Камень — и только он — дрожит в ритм биту. Якорь выводится из глубины слоя: −2 = камень (layer-depth-n2).",
+        "target": ".layer-depth-n2",
         "cssProperty": "transform",
         "formulaParts": [
           { "code": "translate(calc(var(--beat) * 1.4px), calc(var(--beat) * -1px)) ", "note": "Точечный сдвиг на бит" },
@@ -396,6 +396,7 @@
   "layerStackExclude": [
     "media/Scenes/prlx/bar-21-prlx-b-1.png"
   ],
+  "jitterAnimation": "title_jitter 0.18s steps(2) infinite",
   "directorOverrides": {
     "sections": {},
     "freeOverlays": [],
