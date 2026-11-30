@@ -1,1 +1,1 @@
-v5.57_no-loop-for-narratives
+v5.58_loop-syntax-fix

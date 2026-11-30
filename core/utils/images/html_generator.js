@@ -298,11 +298,10 @@ export function generateVisualGroupHTML(clip) {
       // Цикл только если явно разрешён в конфиге (loop: true у пула/оверлея).
       // Для слоёв сцены цикл запрещён всегда — кадр не должен повторяться.
       const loopAttr = clip.loop === true || clip.poolLoop === true ? " loop" : "";
-      if (clip.isPersistent) {
-        mediaTag = `<video id="${mediaId}" src="../${clip.path}" class="persistent-asset video-asset-layer clip" data-in="0" data-out="${durStr}" data-start="${startStr}" data-hf-media-start-basis="global" data-duration="${durStr}" data-track-index="${clip.z}" style="opacity: 1; ${motionCss}" autoplay muted${loopAttr} playsinline></video>`;
-      } else {
-        mediaTag = `<div id="${mediaId}" class="persistent-asset visual-layer clip" data-in="0" data-out="${durStr}" data-start="${startStr}" data-duration="${durStr}" style="background-image: url('../${clip.path}'); opacity: 1; ${motionCss}"></div>`;
-      }
+      mediaTag = `<video id="${mediaId}" src="../${clip.path}" class="persistent-asset video-asset-layer clip" data-in="0" data-out="${durStr}" data-start="${startStr}" data-hf-media-start-basis="global" data-duration="${durStr}" data-track-index="${clip.z}" style="opacity: 1; ${motionCss}" autoplay muted${loopAttr} playsinline></video>`;
+    } else {
+      mediaTag = `<div id="${mediaId}" class="persistent-asset visual-layer clip" data-in="0" data-out="${durStr}" data-start="${startStr}" data-duration="${durStr}" style="background-image: url('../${clip.path}'); opacity: 1; ${motionCss}"></div>`;
+    }
 
     return `\n<div id="${wrapperId}" class="anim-wrapper ${clip.extraClass || ""}" style="z-index: ${clip.z}; mix-blend-mode: ${clip.blend}; opacity: ${clip.opacity};">\n    ${mediaTag}\n</div>`;
   }
