@@ -133,7 +133,9 @@ const log = createLogger(rootDir);
             }
 
             visualRecords.push(makeRecord({
-                id: `vfx.${clip.poolName}`,
+                // Персистентный пул разрезается на клип на каждую секцию — окно в id,
+                // иначе отчёт считает их дублями одного слоя
+                id: `vfx.${clip.poolName}@${Number(clip.start).toFixed(2)}`,
                 kind: 'vfx',
                 file: clip.path,
                 host: resolvedHost,

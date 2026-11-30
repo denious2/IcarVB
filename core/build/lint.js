@@ -101,10 +101,12 @@ export function lintLayerMap({ records, library = {}, totalDuration = 0, log = c
         }
     }
 
-    // 4. Слои, закрытые непрозрачным кадром
+    // 4. Слои, закрытые непрозрачным кадром. Проверяем только то, что должно быть
+    // ПЕРЕД кадром: глубина > 0 — это фон за кадром, он обязан быть ниже и это не баг.
     const sceneBases = records.filter(r => r.kind === 'scene');
     for (const r of records) {
         if (r.kind === 'scene') continue;
+        if ((r.depth || 0) > 0) continue;
         const sameHostLower = sceneBases.some(b =>
             b.host === r.host && b.z > r.z && overlaps(b, r)
         );
@@ -129,12 +131,14 @@ export function lintLayerMap({ records, library = {}, totalDuration = 0, log = c
         }
     }
 
-    // 6. Цикл движения длиннее окна — анимация не успеет завершиться
+    // 6. Кадр, который показывается слишком коротко.
+    // Про цикл движения не проверяем: движок подбирает ЦЕЛОЕ число циклов по окну,
+    // поэтому обрезки не бывает — а вот огрызок кадра в 0.2 с виден как мигание.
     for (const r of records) {
-        if (!r.motionCycle || r.motionCycle <= 0) continue;
+        if (r.kind !== 'scene') continue;
         const len = (r.window?.end || 0) - (r.window?.start || 0);
-        if (r.motionCycle > len + 0.01) {
-            add(SEVERITY_WARN, r.id, `целевой цикл ${r.motionCycle} с длиннее окна ${len.toFixed(2)} с — цикл будет обрезан`);
+        if (len > 0.05 && len < 1.0) {
+            add(SEVERITY_WARN, r.id, `кадр показывается ${len.toFixed(2)} с — слишком коротко, читается как мигание`);
         }
     }
 

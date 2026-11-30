@@ -123,6 +123,7 @@ const log = createLogger(rootDir);
         const recordLayer = (clip, layerPath, host, z, blend, motion, motionCycle, transformOrigin, className, animIn) => {
             const isBase = layerPath === clip.path;
             const match = path.basename(layerPath).match(/prlx-b(-?\d+)/i);
+            const depth = match ? parseInt(match[1], 10) : 0;
             const role = isBase ? 'base' : (match ? `b${match[1]}` : path.basename(layerPath, path.extname(layerPath)));
             const baseId = path.basename(clip.path, path.extname(clip.path));
             layerRecords.push(makeRecord({
@@ -131,6 +132,7 @@ const log = createLogger(rootDir);
                 file: layerPath,
                 host,
                 z,
+                depth,
                 start: clip.start,
                 end: clip.start + clip.duration,
                 blend: blend || 'normal',

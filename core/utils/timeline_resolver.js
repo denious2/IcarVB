@@ -97,6 +97,8 @@ export function resolveTimeline(params) {
                         start: blockStart,
                         duration: blockEnd - blockStart,
                         motion: resolvedMotion,
+                        // Цикл видео задаётся пулом (loop); по умолчанию выключен
+                        loop: vfxState.loop === true,
                         host: vfxState.host || "",
                         isPersistent: true,
                         visibilityMap: null
