@@ -376,12 +376,16 @@ export function generateVisualGroupHTML(clip) {
 
   const initialOpacity = isStrobe ? 1 : 0;
 
+  // Для слоёв из папки prlx имя базы берём до суффикса -prlx-bN:
+  // иначе камень и рамка не попали бы под тот же data-clip, что и сам кадр.
+  const overlayClipId = path.basename(clip.path, path.extname(clip.path)).replace(/-prlx-b-?\d+$/i, "");
+
   if (isVideoPath(clip.path)) {
     // Цикл — только по конфигу: пул атмосферы обычно зациклен, оверлей-переход нет
     const loopAttr = clip.loop === true || clip.poolLoop === true ? " loop" : "";
-    mediaTag = `<video id="${mediaId}" src="../${clip.path}" class="video-asset-layer clip"${dataAttributes({ zone: clip.zone || "overlay", clipId: path.basename(clip.path, path.extname(clip.path)), sectionId: clip.sectionId })} ${mediaStartAttr} data-out="${durStr}" data-start="${startStr}" data-hf-media-start-basis="global" data-duration="${durStr}" data-track-index="${clip.z}" style="z-index: ${clip.z}; mix-blend-mode: ${clip.blend}; opacity: ${initialOpacity}; ${animCss}" autoplay muted${loopAttr} playsinline></video>`;
+    mediaTag = `<video id="${mediaId}" src="../${clip.path}" class="video-asset-layer clip"${dataAttributes({ zone: clip.zone || "overlay", clipId: overlayClipId, sectionId: clip.sectionId })} ${mediaStartAttr} data-out="${durStr}" data-start="${startStr}" data-hf-media-start-basis="global" data-duration="${durStr}" data-track-index="${clip.z}" style="z-index: ${clip.z}; mix-blend-mode: ${clip.blend}; opacity: ${initialOpacity}; ${animCss}" autoplay muted${loopAttr} playsinline></video>`;
   } else {
-    mediaTag = `<div id="${mediaId}" class="visual-layer clip"${dataAttributes({ zone: clip.zone || "overlay", clipId: path.basename(clip.path, path.extname(clip.path)), sectionId: clip.sectionId })} data-in="0" data-out="${durStr}" data-start="${startStr}" data-duration="${durStr}" data-track-index="${clip.z}" style="z-index: ${clip.z}; background-image: url('../${clip.path}'); mix-blend-mode: ${clip.blend}; opacity: ${initialOpacity}; ${animCss}"></div>`;
+    mediaTag = `<div id="${mediaId}" class="visual-layer clip"${dataAttributes({ zone: clip.zone || "overlay", clipId: overlayClipId, sectionId: clip.sectionId })} data-in="0" data-out="${durStr}" data-start="${startStr}" data-duration="${durStr}" data-track-index="${clip.z}" style="z-index: ${clip.z}; background-image: url('../${clip.path}'); mix-blend-mode: ${clip.blend}; opacity: ${initialOpacity}; ${animCss}"></div>`;
   }
 
   // z-index ставим и на обёртку: реакторы вешают на неё transform, а трансформ создаёт

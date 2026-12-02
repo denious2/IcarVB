@@ -200,6 +200,8 @@ const log = createLogger(rootDir);
                     absEnd: clip.start + clip.duration,
                     z: frontLayer.z,
                     blend: frontLayer.blend || "normal",
+                    // Часть трека, в которой живёт этот слой: нужна для data-section
+                    sectionId: clip.sectionId || "",
                     // Якорь для реакторов выводится из глубины слоя, а не из таблицы ролей
                     extraClass: frontLayer.depthClass || "",
                     opacity: 1,
