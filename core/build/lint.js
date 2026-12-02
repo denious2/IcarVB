@@ -18,8 +18,8 @@ import path from 'path';
 const SEVERITY_ERROR = 'error';
 const SEVERITY_WARN = 'warn';
 
-// Полосы хостов: чем больше число, тем слой выше в кадре
-const HOST_BANDS = {
+// Полосы зон: чем больше число, тем слой выше в кадре
+const ZONE_BANDS = {
     'bg': 10,
     'images': 20,
     'fg': 30,
@@ -31,7 +31,7 @@ const HOST_BANDS = {
 };
 
 function bandOf(zone) {
-    return HOST_BANDS[host] !== undefined ? HOST_BANDS[host] : 0;
+    return ZONE_BANDS[zone] !== undefined ? ZONE_BANDS[zone] : 0;
 }
 
 function overlaps(a, b) {
