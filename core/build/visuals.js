@@ -260,8 +260,8 @@ const log = createLogger(rootDir);
         saveComposition(path.join(rootDir, 'compositions'), styleBlock, visualFrontHTML, 'visuals_front_scene', config.project.resolution, totalDuration, mergedConfig);
         writeLayerMapPart(path.join(rootDir, 'compositions'), 'visuals', visualRecords, log);
 
-        // Для единого визуального хоста: чанки по источникам (см. flat_host.js)
-        if (config.singleVisualHost === true) {
+        // Чанки по источникам для единого визуального хоста (см. flat_host.js)
+        {
             const chunkDir = path.join(rootDir, 'compositions');
             const writeChunk = (name, body) => fs.writeFileSync(
                 path.join(chunkDir, name),

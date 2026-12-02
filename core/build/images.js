@@ -226,14 +226,12 @@ const log = createLogger(rootDir);
         // 6. Финальное сохранение
         saveComposition(path.join(rootDir, 'compositions'), styleBlock, imagesHTML, 'images_scene', config.project.resolution, totalDuration, config, svgFiltersHTML);
 
-        // Для единого визуального хоста: отдаём CSS и разметку чанком (см. flat_host.js)
-        if (config.singleVisualHost === true) {
-            fs.writeFileSync(
-                path.join(rootDir, 'compositions', '_chunk_images.json'),
-                JSON.stringify({ css: styleBlock, body: imagesHTML, svg: svgFiltersHTML || '' }),
-                'utf8'
-            );
-        }
+        // Чанк для единого визуального хоста (см. flat_host.js): CSS + разметка + SVG
+        fs.writeFileSync(
+            path.join(rootDir, 'compositions', '_chunk_images.json'),
+            JSON.stringify({ css: styleBlock, body: imagesHTML, svg: svgFiltersHTML || '' }),
+            'utf8'
+        );
         log(`✅ УСПЕХ! Нарратив собран (Semantic Roles). Клипов: ${narrativeTimeline.length}`);
 
     } catch (e) { 

@@ -105,14 +105,14 @@ try {
         }
     }
 
-    // Единый визуальный хост (config.singleVisualHost): все слои сцены и эффектов в одном
-    // документе, бленд ставится на каждый слой. Иначе — прежние четыре хоста с блендом
-    // на контейнере. Host-слот с z-index сам создаёт группу, поэтому блендинг между
-    // разными хостами невозможен — только внутри одного.
-    const flatHostPath = config.singleVisualHost === true
-        ? buildFlatHost({ compDir, config, log })
-        : null;
-    const useFlatHost = Boolean(flatHostPath) && fs.existsSync(flatHostPath);
+    // Единый визуальный хост: все слои сцены и эффектов в одном документе, бленд ставится
+    // на каждый слой. Host-слот с z-index сам создаёт группу, поэтому блендинг между
+    // разными хостами невозможен — только внутри одного. Прежняя разводка на четыре хоста
+    // удалена (v5.67), флаг singleVisualHost больше не нужен.
+    const flatHostPath = buildFlatHost({ compDir, config, log });
+    if (!flatHostPath || !fs.existsSync(flatHostPath)) {
+        throw new Error('Единый визуальный хост не собран: нет compositions/visuals_flat.html');
+    }
 
     // Проверки — после сборки единого хоста, по свежим файлам этой сборки
     runLint({
@@ -124,15 +124,7 @@ try {
         log
     });
 
-    const visualHostsHtml = useFlatHost
-        ? `<div id="host-visuals-flat" data-composition-id="visuals_flat" class="composition-layer clip ${shakeClass}" style="mix-blend-mode: normal; z-index: 10;" data-in="${renderOffset}" data-out="${renderEnd}" data-start="0" data-duration="${duration}" data-track-index="1" data-composition-src="compositions/visuals_flat.html"></div>`
-        : [
-            `<div id="host-visuals-bg" data-composition-id="visuals_bg_scene" class="composition-layer clip ${shakeClass}" style="mix-blend-mode: ${bgBlend}; z-index: 10;" data-in="${renderOffset}" data-out="${renderEnd}" data-start="0" data-duration="${duration}" data-track-index="1" data-composition-src="compositions/visuals_bg_scene.html"></div>`,
-            `<div id="host-images" data-composition-id="images_scene" class="composition-layer clip ${shakeClass}" style="mix-blend-mode: ${imagesBlend}; z-index: 20;" data-in="${renderOffset}" data-out="${renderEnd}" data-start="0" data-duration="${duration}" data-track-index="2" data-composition-src="compositions/images_scene.html"></div>`,
-            `<div id="host-visuals-fg" data-composition-id="visuals_fg_scene" class="composition-layer clip ${shakeClass}" style="mix-blend-mode: ${fgBlend}; z-index: 30;" data-in="${renderOffset}" data-out="${renderEnd}" data-start="0" data-duration="${duration}" data-track-index="3" data-composition-src="compositions/visuals_fg_scene.html"></div>`,
-            `<div id="host-visuals-mul" data-composition-id="visuals_mul_scene" class="composition-layer clip ${shakeClass}" style="mix-blend-mode: ${mulBlend}; z-index: 40;" data-in="${renderOffset}" data-out="${renderEnd}" data-start="0" data-duration="${duration}" data-track-index="43" data-composition-src="compositions/visuals_mul_scene.html"></div>`,
-            `<div id="host-visuals-screen" data-composition-id="visuals_screen_scene" class="composition-layer clip ${shakeClass}" style="mix-blend-mode: ${screenBlend}; z-index: 41;" data-in="${renderOffset}" data-out="${renderEnd}" data-start="0" data-duration="${duration}" data-track-index="44" data-composition-src="compositions/visuals_screen_scene.html"></div>`
-        ].join('\n            ');
+    const visualHostsHtml = `<div id="host-visuals-flat" data-composition-id="visuals_flat" class="composition-layer clip ${shakeClass}" style="mix-blend-mode: normal; z-index: 10;" data-in="${renderOffset}" data-out="${renderEnd}" data-start="0" data-duration="${duration}" data-track-index="1" data-composition-src="compositions/visuals_flat.html"></div>`;
 
     let subsHtmlLayer = "";
     const subPathConfig = config.media?.subtitlesFile;
