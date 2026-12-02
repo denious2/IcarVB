@@ -57,7 +57,14 @@
     "host-dust": "normal"
   },
   "_note": "Общие правила композиции и оверлеи",
-  "dust": { "enabled": true, "_note": "Включено для просмотра лампы и шума (build v5.108). Выключить: enabled: false" },
+  "dust": {
+    "enabled": true,
+    "_note": "Слои вида, которые рисуются поверх кадра. Перенесено из config.effects: это решения режиссёра.",
+    "lightingStyle": "lamp_spot_sway",
+    "noiseStyle": "soft_white",
+    "vignette": "none",
+    "colorGrade": "none"
+  },
   "overlays": {
     "_note": "Полноэкранные оверлеи. В source пишется ИМЯ сигнала (bass, melody, vocal, beat, drums) — без CSS-префикса «--». Движок сам превращает его в var(--beat). Сила, затухание и базовый уровень задаются здесь, узел реакции строится автоматически.",
     "shadowCrush": {
@@ -160,15 +167,17 @@
     }
   },
   "beatsConfig": {
+    "_note": "Вспышки по битам. Настройки принадлежат режиссёру, поэтому живут здесь, а не в config.json (там была копия, которую движок не читал).",
     "enabled": true,
     "sourceFile": "beats.json",
     "decay": 0.15,
     "multiplier": 0.5,
     "type": "solid",
-    "dynamics": "sharp",
+    "dynamics": "soft",
     "color": "#000000",
-    "intensity": 0.02,
-    "duration": 0.08
+    "intensity": 0.35,
+    "duration": 0.14,
+    "blendMode": "multiply"
   },
   "bass": { "enabled": true, "sourceFile": "bass.json", "decay": 0.28 },
   "melody": { "enabled": true, "sourceFile": "melody.json", "decay": 0.2 },

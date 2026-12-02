@@ -8,7 +8,7 @@ const log = createLogger(rootDir);
 try {
     log("=== СТАРТ СБОРКИ АТМОСФЕРЫ (DUST & NOISE ENGINE) ===");
     
-    const { config, library } = loadConfigs(rootDir);
+    const { config, director, library } = loadConfigs(rootDir);
     
     const isTest = config.testMode && config.testMode.enabled;
     const totalDuration = isTest ? config.testMode.duration : config.project.totalDuration;
@@ -16,11 +16,12 @@ try {
     const compDir = path.join(rootDir, 'compositions');
 
     // Вытягиваем дизайн из библиотеки
-    const activeLighting = config.effects.lightingStyle || "static_lamp";
-    const activeColorGrade = config.effects.colorGrade || "none";
-    const activeNoise = config.effects.noiseStyle || "soft_white";
-    // Виньетка больше не хардкод: effects.vignette: "none" убирает затемнение по краям
-    const activeVignette = config.effects.vignette || "soft";
+    // Вид кадра настраивает режиссёр: director.dust. В config.effects этих полей больше нет.
+    const dustCfg = director.dust || {};
+    const activeLighting = dustCfg.lightingStyle || "none";
+    const activeColorGrade = dustCfg.colorGrade || "none";
+    const activeNoise = dustCfg.noiseStyle || "none";
+    const activeVignette = dustCfg.vignette || "none";
     const vignetteCSS = activeVignette === "none" ? "box-shadow: none;" : "box-shadow: inset 0 0 150px rgba(0,0,0,0.85);";
 
     const lightingCSS = library.effectsPool?.lighting?.[activeLighting] || "";

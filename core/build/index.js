@@ -101,7 +101,7 @@ try {
 
     const colorGradeKey = config.effects?.colorGrade || "none";
     const colorGradeCss = library.effectsPool?.colorGrading?.[colorGradeKey] || "display: none;";
-    const flashBlendMode = config.effects?.flashes?.blendMode || "normal";
+    const flashBlendMode = director.beatsConfig?.blendMode || "normal";
 
     const accentsCssPath = path.join(compDir, 'accents_camera.css');
     const accentsHtmlPath = path.join(compDir, 'accents_scene.html');
@@ -282,7 +282,9 @@ ${cameraShakeCss}
             
             ${dustEnabled ? `<div id="host-dust" data-composition-id="dust_scene" class="composition-layer clip ${shakeClass}" style="mix-blend-mode: ${dustBlend}; z-index: 90;" data-start="0" data-duration="${duration}" data-track-index="4" data-composition-src="compositions/dust_scene.html"></div>` : '<!-- пыль отключена: виньетка и зерно теперь отдельные слои (director.overlays) -->'}
             
-            <div id="host-beats" data-composition-id="beats_scene" class="composition-layer clip" style="mix-blend-mode: ${flashBlendMode}; z-index: 95; pointer-events: none;" data-start="0" data-duration="${duration}" data-track-index="45" data-composition-src="compositions/beats_scene.html"></div>
+            <!-- Вспышки по битам переехали в общий визуальный документ (чанк beats),
+                 отдельный хост больше не нужен. Вернуть: director.flat.keepBeatsHost = true -->
+            ${director.flat?.keepBeatsHost === true ? `<div id="host-beats" data-composition-id="beats_scene" class="composition-layer clip" style="mix-blend-mode: ${flashBlendMode}; z-index: 95; pointer-events: none;" data-start="0" data-duration="${duration}" data-track-index="45" data-composition-src="compositions/beats_scene.html"></div>` : ''}
             
             ${vignetteCfg?.enabled ? `<div id="vignette-layer" class="fullscreen-overlay clip" style="z-index: ${vignetteCfg.z ?? 96}; ${vignetteCss}" data-start="0" data-duration="${duration}"></div>` : ''}
             ${lampCfg?.enabled ? `<div id="lamp-layer" class="fullscreen-overlay clip" style="z-index: ${lampCfg.z ?? 98}; ${lampCfg.source ? '' : `opacity: ${lampCfg.opacity ?? 1}; `}${lampCss}" data-start="0" data-duration="${duration}"></div>` : ''}

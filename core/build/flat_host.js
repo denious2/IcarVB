@@ -25,7 +25,10 @@ const SOURCES = [
     { key: 'images', file: '_chunk_images.json', zBase: 1000 },
     { key: 'fg', file: '_chunk_fg.json', zBase: 2000 },
     { key: 'mul', file: '_chunk_mul.json', zBase: 3000 },
-    { key: 'screen', file: '_chunk_screen.json', zBase: 4000 }
+    { key: 'screen', file: '_chunk_screen.json', zBase: 4000 },
+    // Вспышки по битам переехали из отдельного хоста: в общем документе они лежат
+    // выше эффектов и ниже фронт-слоёв (камень, слова) по своим внутренним z.
+    { key: 'beats', file: '_chunk_beats.json', zBase: 5000 }
 ];
 
 function escapeRegExp(text) {

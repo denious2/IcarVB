@@ -43,23 +43,11 @@
     "quality": "4M"
   },
   "effects": {
+    "_note": "Здесь только тайминги монтажа. Всё, что про вид кадра (свет, шум, виньетка, цвет, вспышки), живёт в режиссёрском конфиге: это решения режиссёра, а не движка.",
     "imageDuration": 5,
     "minImageDuration": 4.5,
     "videoDuration": 5.3,
-    "safeMargin": 0.3,
-    "lightingStyle": "none",
-    "vignette": "none",
-    "colorGrade": "none",
-    "noiseStyle": "soft_white",
-    "flashes": {
-      "multiplier": 0.5,
-      "type": "solid",
-      "dynamics": "soft",
-      "color": "#000000",
-      "intensity": 0.02,
-      "duration": 0.09,
-      "blendMode": "multiply"
-    }
+    "safeMargin": 0.3
   },
   "audioAnalysis": {
     "_note": "Значения фиксируют текущие фильтры экстракторов (core/utils/generate_*.js): бас lowpass 120 Гц, друм-огибающая highpass 30 Гц, мелодия 500–6000 Гц, вокал 300–3000 Гц. Порог акцентов экстрактор берёт из director-config.json -> accents.threshold, поле ниже — документирующее.",

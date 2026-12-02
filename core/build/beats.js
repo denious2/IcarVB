@@ -18,6 +18,8 @@ try {
 
     // Берем настройки вспышек из режиссерского пульта (director-config -> beatsConfig), с фолбэком на config.json
     const flashConfig = director.beatsConfig || config.effects?.flashes || {};
+    // Бленд вспышки: раньше его задавал хост в index.html, теперь — сам элемент.
+    const flashBlendMode = flashConfig.blendMode || "multiply";
 
     // === ПРОВЕРКА ФЛАГА ENABLED (Исправляет проблему с выключением) ===
     if (flashConfig.enabled === false) {
@@ -85,27 +87,34 @@ try {
         peakPercent = '50%';
     }
 
+    // CSS вспышек вынесен в строку: он нужен и самой композиции, и чанку для единого хоста.
+    // Бленд ставится на САМ элемент: в едином документе нет хоста, который его задавал.
+    const beatsCss = `
+        body { margin: 0; background: transparent; overflow: hidden; }
+        #root { position: absolute; width: 100vw; height: 100vh; }
+
+        .clip { position: absolute; top: 0; left: 0; width: 100%; height: 100%; }
+
+        .beat-flash {
+            width: 100%; height: 100%;
+            ${backgroundStyle}
+            mix-blend-mode: ${flashBlendMode};
+            opacity: 0; pointer-events: none;
+            animation: pulseVignette ${flashDuration}s ease-out forwards;
+        }
+
+        @keyframes pulseVignette {
+            0% { opacity: 0; }
+            ${peakPercent} { opacity: ${flashIntensity}; }
+            100% { opacity: 0; }
+        }
+    `;
+
     let html = `<!DOCTYPE html>
 <html>
 <head>
     <style>
-        body { margin: 0; background: transparent; overflow: hidden; }
-        #root { position: absolute; width: 100vw; height: 100vh; }
-        
-        .clip { position: absolute; top: 0; left: 0; width: 100%; height: 100%; }
-        
-        .beat-flash {
-            width: 100%; height: 100%;
-            ${backgroundStyle}
-            opacity: 0; pointer-events: none;
-            animation: pulseVignette ${flashDuration}s ease-out forwards;
-        }
-        
-        @keyframes pulseVignette {
-            0% { opacity: 0; } 
-            ${peakPercent} { opacity: ${flashIntensity}; } 
-            100% { opacity: 0; }
-        }
+        ${beatsCss}
     </style>
 </head>
 <body>
@@ -120,7 +129,17 @@ ${beatsHTML}    </div>
 
     if (!fs.existsSync(compDir)) fs.mkdirSync(compDir, { recursive: true });
     fs.writeFileSync(path.join(compDir, 'beats_scene.html'), html, 'utf8');
-    
+
+    // Чанк для единого визуального хоста: вспышки становятся обычными слоями
+    // внутри visuals_flat, а не отдельной композицией.
+    const chunkDir = path.join(compDir, '_chunks');
+    if (!fs.existsSync(chunkDir)) fs.mkdirSync(chunkDir, { recursive: true });
+    fs.writeFileSync(
+        path.join(chunkDir, '_chunk_beats.json'),
+        JSON.stringify({ css: beatsCss, body: beatsHTML, svg: '' }),
+        'utf8'
+    );
+
     log(`✅ УСПЕХ! Вспышки скомпилированы. Множитель: ${flashMultiplier}, Цвет: ${flashColor}`);
 } catch (e) { 
     log(`❌ Ошибка в beats.js: ${e.message}`); 
