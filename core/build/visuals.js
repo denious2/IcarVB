@@ -57,7 +57,6 @@ const log = createLogger(rootDir);
                 .visual-layer { position: absolute; width: 100%; height: 100%; background-size: cover; background-position: center; opacity: 0; transform-origin: center center; }
                 .video-asset-layer { position: absolute; width: 100vw; height: 100vh; object-fit: cover; opacity: 0; transform-origin: center center; }
                 ${cssLibrary}
-                @keyframes engine_kill_switch { to { opacity: 0 !important; visibility: hidden !important; display: none !important; } }
             </style>
         `;
 

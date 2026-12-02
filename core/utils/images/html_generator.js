@@ -361,8 +361,9 @@ export function generateVisualGroupHTML(clip) {
       animParts.push(`${clip.animOut} ${durStr}s linear forwards`);
   }
 
-  animParts.push(`engine_kill_switch 0.01s ${durStr}s linear forwards`);
-  const animCss = `animation: ${animParts.join(", ")};`;
+  // engine_kill_switch больше не нужен: HyperFrames сам скрывает клип по
+  // data-start/data-duration (так уже работают слои сцены, у которых его нет).
+  const animCss = animParts.length ? `animation: ${animParts.join(", ")};` : "";
 
   let mediaTag = "";
 
