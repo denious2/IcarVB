@@ -1,1 +1,1 @@
-v5.79_font_faces_fix
+v5.80_remove-dead-styles
