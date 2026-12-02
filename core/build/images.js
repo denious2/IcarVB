@@ -230,9 +230,12 @@ const log = createLogger(rootDir);
         // 6. Финальное сохранение
         saveComposition(path.join(rootDir, 'compositions'), styleBlock, imagesHTML, 'images_scene', config.project.resolution, totalDuration, config, svgFiltersHTML);
 
-        // Чанк для единого визуального хоста (см. flat_host.js): CSS + разметка + SVG
+        // Чанк для единого визуального хоста (см. flat_host.js): CSS + разметка + SVG.
+        // Лежит в compositions/_chunks — это транспорт между пасами, а не композиция.
+        const chunksDir = path.join(rootDir, 'compositions', '_chunks');
+        if (!fs.existsSync(chunksDir)) fs.mkdirSync(chunksDir, { recursive: true });
         fs.writeFileSync(
-            path.join(rootDir, 'compositions', '_chunk_images.json'),
+            path.join(chunksDir, '_chunk_images.json'),
             JSON.stringify({ css: styleBlock, body: imagesHTML, svg: svgFiltersHTML || '' }),
             'utf8'
         );

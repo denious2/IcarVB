@@ -34,9 +34,11 @@ function escapeRegExp(text) {
 
 export function buildFlatHost({ compDir, config, log = console.log }) {
     const chunks = [];
+    // Чанки — транспорт между пасами, поэтому лежат в подпапке, а не рядом с композициями
+    const chunksDir = path.join(compDir, '_chunks');
 
     for (const source of SOURCES) {
-        const file = path.join(compDir, source.file);
+        const file = path.join(chunksDir, source.file);
         if (!fs.existsSync(file)) continue;
         try {
             const data = JSON.parse(fs.readFileSync(file, 'utf8'));
@@ -127,6 +129,18 @@ ${bodyParts.join('\n')}
 
     const outPath = path.join(compDir, 'visuals_flat.html');
     fs.writeFileSync(outPath, html, 'utf8');
+
+    // Убираем чанки старого формата, оставшиеся в корне compositions/ от прежних сборок
+    for (const source of SOURCES) {
+        const legacy = path.join(compDir, source.file);
+        if (fs.existsSync(legacy)) {
+            try {
+                fs.unlinkSync(legacy);
+            } catch (e) {
+                log(`⚠️ Не удалось удалить устаревший ${source.file}: ${e.message}`);
+            }
+        }
+    }
 
     log(`🧩 Единый визуальный хост собран: ${chunks.length} источников (${chunks.map(c => c.key).join(' + ')})`);
     if (duplicated.size > 0) {

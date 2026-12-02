@@ -261,9 +261,11 @@ const log = createLogger(rootDir);
         saveComposition(path.join(rootDir, 'compositions'), styleBlock, visualFrontHTML, 'visuals_front_scene', config.project.resolution, totalDuration, mergedConfig);
         writeLayerMapPart(path.join(rootDir, 'compositions'), 'visuals', visualRecords, log);
 
-        // Чанки по источникам для единого визуального хоста (см. flat_host.js)
+        // Чанки по источникам для единого визуального хоста (см. flat_host.js).
+        // Лежат в compositions/_chunks — транспорт между пасами, не композиции.
         {
-            const chunkDir = path.join(rootDir, 'compositions');
+            const chunkDir = path.join(rootDir, 'compositions', '_chunks');
+            if (!fs.existsSync(chunkDir)) fs.mkdirSync(chunkDir, { recursive: true });
             const writeChunk = (name, body) => fs.writeFileSync(
                 path.join(chunkDir, name),
                 JSON.stringify({ css: styleBlock, body, svg: '' }),
