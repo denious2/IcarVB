@@ -205,6 +205,7 @@
       "lamp_spot": "background: radial-gradient(ellipse 55% 45% at 38% 22%, rgba(255, 214, 160, 0.38) 0%, rgba(255, 214, 160, 0.20) 38%, rgba(255, 214, 160, 0.06) 62%, rgba(255, 214, 160, 0) 78%); mix-blend-mode: screen;",
       "lamp_spot_wide": "background: radial-gradient(ellipse 70% 60% at 45% 18%, rgba(255, 220, 175, 0.30) 0%, rgba(255, 220, 175, 0.14) 45%, rgba(255, 220, 175, 0) 80%); mix-blend-mode: screen;",
       "lamp_spot_sway": "background: radial-gradient(ellipse 55% 45% at 38% 22%, rgba(255, 214, 160, 0.38) 0%, rgba(255, 214, 160, 0.20) 38%, rgba(255, 214, 160, 0.06) 62%, rgba(255, 214, 160, 0) 78%); mix-blend-mode: screen; animation: lamp_sway 18s ease-in-out infinite alternate;",
+      "lamp_spot_blow": "background: radial-gradient(ellipse 55% 45% at 38% 22%, rgba(255, 236, 200, 1) 0%, rgba(255, 214, 160, 0.9) 30%, rgba(255, 200, 140, 0.45) 60%, rgba(255, 190, 120, 0) 85%); mix-blend-mode: screen; animation: lamp_sway 18s ease-in-out infinite alternate;",
       "dynamic_lamp": "background: radial-gradient(circle at 50% 50%, rgba(255, 240, 220, 0.25) 0%, rgba(10, 15, 20, 0.8) 60%); mix-blend-mode: overlay; animation: swingingLamp 14s ease-in-out infinite alternate; /* ВНИМАНИЕ: infinite — известное отступление от правил HF (детерминизм). Стиль сейчас не используется (lightingStyle: none). Если включишь — проверь кадр и, при необходимости, замени на конечное число повторов. */",
       "white_radial_flash": "background: radial-gradient(circle, rgba(255,255,255,0.9) 0%, rgba(255,255,255,0) 70%); mix-blend-mode: screen;"
     },

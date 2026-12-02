@@ -9,7 +9,7 @@
 import fs from 'fs';
 import path from 'path';
 import { loadConfigs, createLogger } from '../config_loader.js';
-import { mergeLayerMaps } from './layer_map.js';
+import { mergeLayerMaps, makeRecord, writeLayerMapPart } from './layer_map.js';
 import { validateLayerRegistry } from './layer_registry.js';
 import { checkReactorTargets } from './reactor_targets.js';
 import { expandOverlayNodes } from './overlay_reactors.js';
@@ -37,6 +37,35 @@ try {
 
     // ЭТАП 0 объектной модели: сводим карту слоёв из пасов в один отчёт.
     // На кадр не влияет — только фиксирует, что и куда собралось.
+    // Полноэкранные оверлеи живут в index.html, мимо пасов, поэтому раньше не попадали
+    // ни в карту слоёв, ни в отчёт по классам. Регистрируем их как обычные записи.
+    if (director.overlays) {
+        const ovRecords = [];
+        const ovPush = (id, cfg, extra = {}) => {
+            if (!cfg || cfg.enabled === false) return;
+            ovRecords.push(makeRecord({
+                id,
+                kind: 'overlay',
+                file: id,
+                zone: 'overlay',
+                z: cfg.z ?? extra.z ?? 0,
+                start: 0,
+                end: duration,
+                blend: extra.blend || 'normal',
+                opacity: cfg.opacity ?? extra.opacity ?? 1,
+                layerClass: 'grade',
+                pool: id
+            }));
+        };
+        ovPush('vignette', director.overlays.vignette);
+        ovPush('grain', director.overlays.grain);
+        ovPush('lamp', director.overlays.lamp);
+        ovPush('shadow_crush', director.overlays.shadowCrush, { z: 9950, blend: 'multiply' });
+        ovPush('screen_flash', { enabled: true }, { z: 9960, blend: 'screen', opacity: 0 });
+        ovPush('global_filter', director.overlays.globalFilter, { z: 10080 });
+        writeLayerMapPart(compDir, 'overlays', ovRecords, log);
+    }
+
     mergeLayerMaps(compDir, log);
 
     // Реестр слоёв: каждый пул должен быть объявлен с человеческим описанием и классом.
@@ -97,7 +126,9 @@ try {
     // Настройки (источник, сила, затухание) читает reactors.js, здесь нужен только стиль.
     const shadowCrushCfg = director.overlays?.shadowCrush;
     const shadowKey = (typeof shadowCrushCfg === 'string' ? shadowCrushCfg : shadowCrushCfg?.style) || "shadow_crush_default";
-    const flashKey = director.overlays?.screenFlash || "screen_flash_white";
+    // Оверлеи объявлены объектами: style + z + enabled. Строку тоже принимаем (старый формат).
+    const flashCfg = director.overlays?.screenFlash;
+    const flashKey = (typeof flashCfg === 'string' ? flashCfg : flashCfg?.style) || "screen_flash_white";
     const shadowCss = library.effectsPool?.overlayStyles?.[shadowKey] || "background: #000000; mix-blend-mode: multiply;";
     const flashCss = library.effectsPool?.overlayStyles?.[flashKey] || "background: #ffffff; mix-blend-mode: screen;";
 
@@ -121,7 +152,7 @@ try {
     let blackFlashHtml = "";
     const flashCutsPath = path.join(compDir, 'flash_cuts.json');
     const blackFlashCfg = director.overlays?.blackFlash || {};
-    const FLASH_CUT_ANIMATION = blackFlashCfg.animation || "black_flash_cut";
+    const FLASH_CUT_ANIMATION = blackFlashCfg.style || blackFlashCfg.animation || "black_flash_cut";
     const FLASH_CUT_DURATION = Number(blackFlashCfg.duration) > 0 ? Number(blackFlashCfg.duration) : 0.4;
     const FLASH_CUT_Z = blackFlashCfg.z !== undefined ? blackFlashCfg.z : 10100;
     if (fs.existsSync(flashCutsPath)) {
@@ -189,7 +220,7 @@ try {
                 // Временно: слой фильтра должен лежать выше верхнего документа (камень, надписи),
                 // иначе гамма на них не действует. Число живёт в конфиге оверлеев до Ш10.1,
                 // когда слои станут одним документом и номер будет у каждого объекта.
-                globalFilterLayers += `\n            <!-- ГЛОБАЛЬНЫЙ ФИЛЬТР (${block.name}) -->\n            <div id="global-filter-${i}" class="composition-layer clip" style="z-index: ${director.overlays?.globalFilterZ || 10080}; pointer-events: none; ${filterCss}" data-start="${renderStart.toFixed(3)}" data-duration="${blockDur.toFixed(3)}" data-track-index="10"></div>\n`;
+                globalFilterLayers += `\n            <!-- ГЛОБАЛЬНЫЙ ФИЛЬТР (${block.name}) -->\n            <div id="global-filter-${i}" class="composition-layer clip" style="z-index: ${director.overlays?.globalFilter?.z ?? 10080}; pointer-events: none; ${filterCss}" data-start="${renderStart.toFixed(3)}" data-duration="${blockDur.toFixed(3)}" data-track-index="10"></div>\n`;
             }
         }
     }

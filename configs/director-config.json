@@ -10,6 +10,12 @@
     "dust": { "title": "Плёночная пыль и зерно (атмосфера кадра)", "class": "atmosphere" },
     "grade": { "title": "Цветокор и затемнение по частям песни", "class": "grade" },
     "flash_cut": { "title": "Чёрная вспышка на стыке кадров", "class": "transition" },
+    "vignette": { "title": "Виньетка (затемнение краёв)", "class": "grade" },
+    "grain": { "title": "Плёночное зерно", "class": "grade" },
+    "lamp": { "title": "Лампа: источник света в кадре", "class": "grade" },
+    "shadow_crush": { "title": "Придавливание теней", "class": "grade" },
+    "screen_flash": { "title": "Белая засветка кадра", "class": "grade" },
+    "global_filter": { "title": "Цветокор по частям песни", "class": "grade" },
 
     "scene_main": { "title": "Сюжет: кадры сцены и их параллакс", "class": "narrative", "pool": true },
     "smoke_persist": { "title": "Постоянный дым", "class": "atmosphere", "pool": true },
@@ -35,7 +41,7 @@
   ],
   "sectionTypeRules": {
     "intro_calm": { "allowedLayers": [20, 50, 60, 65, 68, 70], "blackout": false, "globalFilter": "none" },
-    "male_hook": { "allowedLayers": [20, 50, 60, 61, 65, 68, 70], "blackout": false, "globalFilter": "invert_neon_blue" },
+    "male_hook": { "allowedLayers": [20, 50, 60, 61, 65, 68, 70], "blackout": false, "globalFilter": "grade_cold" },
     "drop": { "allowedLayers": [20, 50, 60, 62, 63, 66, 67, 70], "blackout": false, "globalFilter": "none" },
     "female_verse": { "allowedLayers": [20, 50, 60, 61, 63, 65, 69, 70], "blackout": false, "globalFilter": "color_burn_effect2" },
     "build_quiet": { "allowedLayers": [20, 60, 64, 70], "blackout": false, "globalFilter": "none" },
@@ -80,14 +86,36 @@
       "enabled": false
     },
     "lamp": {
-      "style": "lamp_spot_sway",
+      "style": "lamp_spot_blow",
       "target": "#lamp-layer",
       "z": 98,
       "enabled": true
     },
-    "screenFlash": "screen_flash_white",
-    "globalFilterZ": 10080,
-    "blackFlash": { "animation": "black_flash_cut", "duration": 0.4, "z": 10100 }
+    "screenFlash": {
+      "style": "screen_flash_white",
+      "target": "#screen-flash-overlay",
+      "z": 9960,
+      "enabled": true
+    },
+    "blackFlash": {
+      "style": "black_flash_cut",
+      "z": 10100,
+      "duration": 0.4,
+      "enabled": true
+    },
+    "colorGrade": {
+      "style": "none",
+      "target": "#host-color-grade",
+      "z": 9998,
+      "enabled": false
+    },
+    "globalFilter": {
+      "style": "per_section",
+      "_note": "Цвет по частям песни: пресет берётся из sectionTypeRules[часть].globalFilter. z задаёт, над какими слоями лежит гамма.",
+      "target": "#global-filter",
+      "z": 10080,
+      "enabled": true
+    }
   },
   "subtitlesConfig": {
     "enabled": false,
