@@ -47,10 +47,10 @@
     "minImageDuration": 4.5,
     "videoDuration": 5.3,
     "safeMargin": 0.3,
-    "lightingStyle": "none",
+    "lightingStyle": "dynamic_lamp",
     "vignette": "none",
     "colorGrade": "none",
-    "noiseStyle": "none",
+    "noiseStyle": "soft_white",
     "flashes": {
       "multiplier": 0.5,
       "type": "solid",

@@ -50,6 +50,8 @@
     "host-visuals-screen": "screen",
     "host-dust": "normal"
   },
+  "_note": "Общие правила композиции и оверлеи",
+  "dust": { "enabled": true, "_note": "Включено для просмотра лампы и шума (build v5.108). Выключить: enabled: false" },
   "overlays": {
     "_note": "Полноэкранные оверлеи. В source пишется ИМЯ сигнала (bass, melody, vocal, beat, drums) — без CSS-префикса «--». Движок сам превращает его в var(--beat). Сила, затухание и базовый уровень задаются здесь, узел реакции строится автоматически.",
     "shadowCrush": {
@@ -75,7 +77,7 @@
       "target": "#grain-layer",
       "z": 97,
       "opacity": 0.3,
-      "enabled": true
+      "enabled": false
     },
     "screenFlash": "screen_flash_white",
     "globalFilterZ": 10080,
