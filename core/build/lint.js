@@ -184,6 +184,17 @@ export function lintCompositionHtml({ compDir }) {
         }
 
         const tagRe = /<(div|video|img|section|span)\b[^>]*>/gi;
+
+        // Композиция без временных элементов не рисуется вовсе: HyperFrames показывает
+        // содержимое по data-start. Это тихая ошибка — файл есть, кадра нет.
+        if (!/data-start\s*=\s*"/i.test(html)) {
+            findings.push({
+                severity: SEVERITY_ERROR,
+                id: name,
+                message: `в ${name} нет ни одного элемента с data-start — композиция не будет отрисована`
+            });
+        }
+
         const idCounts = new Map();
         let match;
         while ((match = tagRe.exec(html)) !== null) {
