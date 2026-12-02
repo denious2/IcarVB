@@ -175,7 +175,19 @@ export function lintCompositionHtml({ compDir }) {
         return findings;
     }
 
+    // Проверяем только то, что реально смонтировано в index.html.
+    // Промежуточные файлы пасов (visuals_bg/fg/mul, images) не монтируются —
+    // их пустота нормальна и не должна давать ошибок.
+    const mounted = new Set();
+    try {
+        const indexHtml = fs.readFileSync(path.join(compDir, '..', 'index.html'), 'utf8');
+        const re = /data-composition-src\s*=\s*"compositions\/([^"]+)"/g;
+        let m;
+        while ((m = re.exec(indexHtml)) !== null) mounted.add(m[1]);
+    } catch { /* index.html ещё не собран — проверяем всё */ }
+
     for (const name of files) {
+        if (mounted.size && !mounted.has(name)) continue;
         let html = '';
         try {
             html = fs.readFileSync(path.join(compDir, name), 'utf8');

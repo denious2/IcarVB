@@ -85,10 +85,10 @@ try {
     <div id="root" data-composition-id="dust_scene" data-width="${config.project.resolution.width}" data-height="${config.project.resolution.height}" data-duration="${totalDuration}">
         <!-- Каждый слой — временной клип: HyperFrames показывает содержимое по data-start.
              Без этого документ считается пустым и не рисуется вовсе. -->
-        <div class="vignette-layer clip" data-start="0" data-duration="${totalDuration}"></div>
-        <div class="table-lamp-light clip" data-start="0" data-duration="${totalDuration}" style="--total-dur: ${totalDuration}s;"></div>
-        <div class="noise-layer clip" data-start="0" data-duration="${totalDuration}"></div>
-        <div class="color-grading-layer clip" data-start="0" data-duration="${totalDuration}"></div>
+        <div id="dust-vignette" class="vignette-layer clip" data-start="0" data-duration="${totalDuration}"></div>
+        <div id="dust-lamp" class="table-lamp-light clip" data-start="0" data-duration="${totalDuration}" style="--total-dur: ${totalDuration}s;"></div>
+        <div id="dust-noise" class="noise-layer clip" data-start="0" data-duration="${totalDuration}"></div>
+        <div id="dust-grade" class="color-grading-layer clip" data-start="0" data-duration="${totalDuration}"></div>
         <div class="texture-wrapper">
 `;
 

@@ -81,9 +81,17 @@ try {
     const subsShakeClass = fs.existsSync(accentsCssPath) ? 'global-subs-counter' : '';
     const accentsBlendMode = director.accents?.videoGlitches?.blendMode || "screen";
 
-    const accentsHtmlLayer = fs.existsSync(accentsHtmlPath) 
+    // Монтируем акценты только если в композиции есть хоть один временной элемент.
+    // Пустая композиция не рисуется, но занимает хост и создаёт ложное впечатление,
+    // что глитч-вставки работают.
+    let accentsHasClips = false;
+    try {
+        accentsHasClips = /data-start\s*=\s*"/i.test(fs.readFileSync(accentsHtmlPath, 'utf8'));
+    } catch { accentsHasClips = false; }
+
+    const accentsHtmlLayer = accentsHasClips
         ? `\n            <!-- 4.6 АКЦЕНТЫ -->\n            <div id="host-accents" data-composition-id="accents_scene" class="composition-layer clip" style="z-index: 9999; pointer-events: none; mix-blend-mode: ${accentsBlendMode};" data-start="0" data-duration="${duration}" data-track-index="46" data-composition-src="compositions/accents_scene.html"></div>` 
-        : '';
+        : '<!-- акценты: глитч-вставок нет (в конфиге не заданы видео), хост не монтируется -->';
 
     // Оверлей «придавливания теней»: строка или объект с настройками.
     // Настройки (источник, сила, затухание) читает reactors.js, здесь нужен только стиль.
@@ -131,23 +139,15 @@ try {
         throw new Error('Единый визуальный хост не собран: нет compositions/visuals_flat.html');
     }
 
-    // Проверки — после сборки единого хоста, по свежим файлам этой сборки
-    runLint({
-        rootDir,
-        compDir,
-        library,
-        totalDuration: duration,
-        strict: director.lint?.strict === true,
-        log
-    });
-
+    // Проверки запускаются ПОСЛЕ записи index.html: линтеру нужно знать,
+    // какие композиции реально смонтированы, а какие лежат как промежуточные файлы пасов.
     const visualHostsHtml = `<div id="host-visuals-flat" data-composition-id="visuals_flat" class="composition-layer clip ${shakeClass}" style="mix-blend-mode: normal; z-index: 10;" data-start="0" data-duration="${duration}" data-track-index="1" data-composition-src="compositions/visuals_flat.html"></div>`;
 
     let subsHtmlLayer = "";
     const subPathConfig = config.media?.subtitlesFile;
     const subsCompositionPath = path.join(compDir, 'subs_scene.html');
     
-    if (subPathConfig && subPathConfig.trim() !== '' && fs.existsSync(path.join(rootDir, subPathConfig)) && fs.existsSync(subsCompositionPath)) {
+    if (director.subtitlesConfig?.enabled !== false && subPathConfig && subPathConfig.trim() !== '' && fs.existsSync(path.join(rootDir, subPathConfig)) && fs.existsSync(subsCompositionPath)) {
         subsHtmlLayer = `\n            <div id="host-subs" data-composition-id="subs_scene" class="composition-layer clip ${subsShakeClass}" style="z-index: 10000;" data-start="0" data-duration="${duration}" data-track-index="5" data-composition-src="compositions/subs_scene.html"></div>`;
         log("📝 Слой субтитров успешно подключен.");
     }
@@ -272,6 +272,16 @@ ${cameraShakeCss}
     const indexPath = path.join(rootDir, 'index.html');
     fs.writeFileSync(indexPath, html, 'utf8');
     log(`✅ ${indexPath} успешно сгенерирован (Clean Root Orchestrator).`);
+
+    // Проверки по свежим файлам: что смонтировано, что пусто, что не имеет канала
+    runLint({
+        rootDir,
+        compDir,
+        library,
+        totalDuration: duration,
+        strict: director.lint?.strict === true,
+        log
+    });
 
     // Проверка целей реакторов: селектор, который ничего не нашёл, молчит —
     // сборка проходит, а слой не реагирует на звук. Ловим это здесь.
