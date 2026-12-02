@@ -14,7 +14,6 @@ import { scanPools } from '../utils/images/media_scanner.js';
 import { resolveTimeline } from '../utils/timeline_resolver.js';
 import { buildLayersStack, generateGroupHTML, saveComposition } from '../utils/images/html_generator.js';
 import { makeRecord, writeLayerMapPart } from './layer_map.js';
-import { channelForDepth } from './layer_channels.js';
 
 const rootDir = process.cwd();
 const log = createLogger(rootDir);
@@ -144,10 +143,7 @@ const log = createLogger(rootDir);
                 animIn: animIn || '',
                 className: className || '',
                 sectionId: sectionIdAt(clip.start),
-                pool: clip.poolName,
-                // Канал задаётся таблицей depthChannel пула: глубина из имени файла решает,
-                // в каком диапазоне слоёв он живёт. Это заменяет правило «≤ -2 → фронт».
-                channel: channelForDepth(narrativePools[clip.poolName] || {}, depth)
+                pool: clip.poolName
             }));
         };
         

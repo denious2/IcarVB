@@ -145,10 +145,7 @@ const log = createLogger(rootDir);
                 opacity: clip.opacity,
                 motion: clip.motion,
                 animIn: clip.animIn || '',
-                pool: clip.poolName,
-                // Канал эффекта берётся из конфига пула, а не выводится из бленда:
-                // бленд отвечает за смешивание, канал — за порядок.
-                channel: (activeAssetPools[clip.poolName] || {}).channel || 'over-frames'
+                pool: clip.poolName
             }));
         }
 
@@ -244,8 +241,8 @@ const log = createLogger(rootDir);
             else visualFrontHTML += overlayChunk;
 
             // Оверлеи, пришедшие из сцен (камень, рамка), уже записаны images.js —
-            // там у них есть глубина и канал из таблицы depthChannel. Второй раз не пишем,
-            // иначе карта удваивает эти слои и портит счёт по каналам.
+            // там у них есть глубина и все остальные поля. Второй раз не пишем,
+            // иначе карта удваивает эти слои.
             if (!ov.preShifted) visualRecords.push(makeRecord({
                 id: String(ov.file).replace(/\\/g, '/').split('/').pop().replace(/\.(png|webp|jpe?g|webm|mp4|mov)$/i, ''),
                 kind: 'frontOverlay',
@@ -258,10 +255,7 @@ const log = createLogger(rootDir);
                 opacity: ov.opacity !== undefined ? ov.opacity : 1,
                 motion: ov.motion || 'none',
                 animIn: ov.animIn || '',
-                className: ov.extraClass || '',
-                // Канал оверлея обязан быть в конфиге. Подстановок по умолчанию нет:
-                // оверлей без канала попадёт в «без канала» и его поймает линтер.
-                channel: ov.channel || ''
+                className: ov.extraClass || ''
             }));
         }
 
