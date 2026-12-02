@@ -37,6 +37,15 @@ fs.writeFileSync(
     'utf8'
 );
 
+// Рендер идёт отдельным процессом и свои строки в журнал не пишет. Дописываем сюда
+// ключевые: старт, итог линтера HF и завершение. Без этого по логу нельзя понять,
+// закончился рендер или ещё идёт.
+const appendLog = (text) => {
+    try {
+        fs.appendFileSync(logPath, `[${new Date().toISOString()}] ${text}\n`, 'utf8');
+    } catch { /* журнал не критичен для рендера */ }
+};
+
 const resW = config.project.resolution.width;
 const resH = config.project.resolution.height;
 const safeProjectName = config.project.name.replace(/[:\\/*?"<>|]/g, '-');
@@ -118,6 +127,8 @@ async function runPipeline() {
         renderArgs.push('-o', outputFileName);
 
         console.log(`⏳ Идет рендер файла: "${outputFileName}". Технический мусор скрыт, ожидайте прогресс...\n`);
+        appendLog(`🎬 СТАРТ РЕНДЕРА: ${outputFileName} (quality=${renderQuality || 'default'}, fps=${renderFps || 'default'})`);
+        const renderStartedAt = Date.now();
         
         // Шаг 3: Запускаем рендер асинхронно через spawn с перехватом потока
         await new Promise((resolve, reject) => {
@@ -125,6 +136,12 @@ async function runPipeline() {
 
             const filterOutput = (data) => {
                 const text = data.toString();
+
+                // Итог линтера HF — единственная строка рендера, которую важно сохранить в журнале
+                if (/Lint:\s*\d+\s*error/.test(text)) {
+                    const line = text.split('\n').find(l => /Lint:\s*\d+\s*error/.test(l));
+                    if (line) appendLog(line.trim());
+                }
                 
                 if (hideDebugLogs) {
                     if (text.includes('[initSession') || 
@@ -145,13 +162,20 @@ async function runPipeline() {
             renderProcess.stderr.on('data', filterOutput);
 
             renderProcess.on('close', (code) => {
-                if (code === 0) resolve();
-                else reject(new Error(`Процесс завершился с кодом ${code}`));
+                const secs = ((Date.now() - renderStartedAt) / 1000).toFixed(1);
+                if (code === 0) {
+                    appendLog(`✅ РЕНДЕР ЗАВЕРШЁН за ${secs}s: ${outputFileName}`);
+                    resolve();
+                } else {
+                    appendLog(`❌ РЕНДЕР УПАЛ (код ${code}) через ${secs}s: ${outputFileName}`);
+                    reject(new Error(`Процесс завершился с кодом ${code}`));
+                }
             });
         });
 
         console.log(`\n[${getTime()}] ✅ УСПЕХ! Рендер завершен. Видео сохранено как: ${outputFileName}`);
     } catch (error) {
+        appendLog(`❌ ПАЙПЛАЙН ОСТАНОВЛЕН: ${error.message}`);
         console.error(`\n[${getTime()}] ❌ ПРОЦЕСС ПРЕРВАН ИЗ-ЗА ОШИБКИ:`);
         console.error(error.message);
     }
