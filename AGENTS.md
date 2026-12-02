@@ -202,7 +202,6 @@ audio → beats → accents → reactors → images → visuals → dust → sub
 
 - Сборка всегда перезаписывает `compositions/` — правки конфигов без `npm start` не видны
   ни в `check`, ни в `preview`.
-- **`npx hyperframes check` — после любой правки композиций.** Это требование самого HF
-  (lint + runtime + layout + motion + contrast). Наш `core/build/lint.js` — дополнение к нему
-  (зоны, окна, дубли id), а не замена.
+- **`npm run hf-lint` — после любой правки композиций.** Статический прогон линтера HF, секунды, без браузера и рендера. `npm run hf-check` — полная проверка (lint + runtime + layout + motion + contrast), медленнее. Оба — требование самого HF. Наш `core/build/lint.js` — дополнение к ним (каналы, окна, дубли id), а не замена.
+- `npm run hf-docs <topic>` — справочник HF по контракту без сети.
 - Тест — окно 10–15 с на 720p, а не полный клип.
