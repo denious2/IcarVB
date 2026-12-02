@@ -12,9 +12,18 @@ export function compileSubtitlesStyles(library) {
     let css = "/* === COMPILED SUBTITLES & FONTS === */\n\n";
 
     // Умный поиск: ищем шрифты в корне или в effectsPool
-    const fonts = library?.fonts || library?.effectsPool?.fonts || {};
+    const pool = library?.effectsPool || {};
+    const localFonts = library?.fonts || pool.fonts || {};
+    // Сетевые шрифты подключаются только явным флагом: каждый @import — запрос в интернет
+    // во время рендера, а HyperFrames требует детерминизма (и офлайн-воспроизводимости).
+    const webFontsOn = pool.webFontsEnabled === true;
+    const webFonts = webFontsOn ? (pool.webFonts || {}) : {};
+    const fonts = { ...localFonts, ...webFonts };
     for (const [fontName, fontFaceRule] of Object.entries(fonts)) {
         css += `${fontFaceRule}\n`;
+    }
+    if (!webFontsOn && Object.keys(pool.webFonts || {}).length > 0) {
+        css += "/* webFonts отключены: effectsPool.webFontsEnabled = false (детерминизм) */\n";
     }
     css += "\n";
 

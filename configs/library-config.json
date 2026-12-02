@@ -1,7 +1,9 @@
 {
   "_README": "Библиотека эффектов. CSS-анимации, фильтры, стили и пресеты, на которые ссылается director-config.json. Версия перенесена из старого проекта и дополнена: 4 секционных грейда (grade_sepia / grade_cold / grade_mono / grade_hope), починен accentStyles.white_soft_20, добавлен @keyframes swingingLamp, убраны ссылки на несуществующие filmJitter и dustPump.",
   "effectsPool": {
-    "fonts": {
+    "_webFontsNote": "Сетевые шрифты (Google Fonts) вынесены отдельно. Каждый @import — сетевой запрос во время рендера, а HyperFrames требует детерминизма. По умолчанию выключены (webFontsEnabled: false); включать только в проекте, где сеть допустима, и помнить, что рендер станет невоспроизводимым без интернета.",
+    "webFontsEnabled": false,
+    "webFonts": {
     "Montserrat": "@import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;700;900&display=swap');",
     "Inter": "@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;700;900&display=swap');",
     "Open Sans": "@import url('https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;700;800&display=swap');",
@@ -17,7 +19,9 @@
     "Prata": "@import url('https://fonts.googleapis.com/css2?family=Prata&display=swap');",
     "Rubik Mono One": "@import url('https://fonts.googleapis.com/css2?family=Rubik+Mono+One&display=swap');",
     "Alfa Slab One": "@import url('https://fonts.googleapis.com/css2?family=Alfa+Slab+One&display=swap');",
-    "Jura": "@font-face { font-family: 'Jura'; src: url('https://fonts.gstatic.com/s/jura/v31/z73dXa3aW78m7xTf_G2pI-4.woff2') format('woff2'); font-weight: normal; font-style: normal; }",
+    "Jura": "@font-face { font-family: 'Jura'; src: url('https://fonts.gstatic.com/s/jura/v31/z73dXa3aW78m7xTf_G2pI-4.woff2') format('woff2'); font-weight: normal; font-style: normal; }"
+    },
+    "fonts": {
     "Plank": "@font-face { font-family: 'Plank'; src: url('../media/fonts/Goudy Heavyface Condensed Regular.otf') format('opentype'); font-weight: 700; font-style: normal; font-display: swap; }",
     "OpenSansBold": "@font-face { font-family: 'OpenSansBold'; src: url('../media/fonts/OpenSans-Bold.ttf') format('truetype'); font-weight: 700; font-style: normal; font-display: swap; }",
     "GoudyHeavyfaceCondensed": "@font-face { font-family: 'GoudyHeavyfaceCondensed'; src: url('../media/fonts/Goudy Heavyface Condensed Regular.otf') format('opentype'); font-weight: 900; font-style: normal; font-display: swap; }",
@@ -205,7 +209,7 @@
     },
     "lighting": {
       "static_lamp": "background: linear-gradient(135deg, rgba(255, 245, 230, 0.15) 0%, rgba(30, 20, 10, 0.5) 100%); mix-blend-mode: overlay;",
-      "dynamic_lamp": "background: radial-gradient(circle at 50% 50%, rgba(255, 240, 220, 0.25) 0%, rgba(10, 15, 20, 0.8) 60%); mix-blend-mode: overlay; animation: swingingLamp 14s ease-in-out infinite alternate;",
+      "dynamic_lamp": "background: radial-gradient(circle at 50% 50%, rgba(255, 240, 220, 0.25) 0%, rgba(10, 15, 20, 0.8) 60%); mix-blend-mode: overlay; animation: swingingLamp 14s ease-in-out infinite alternate; /* ВНИМАНИЕ: infinite — известное отступление от правил HF (детерминизм). Стиль сейчас не используется (lightingStyle: none). Если включишь — проверь кадр и, при необходимости, замени на конечное число повторов. */",
       "white_radial_flash": "background: radial-gradient(circle, rgba(255,255,255,0.9) 0%, rgba(255,255,255,0) 70%); mix-blend-mode: screen;"
     },
     "svgFilters": {

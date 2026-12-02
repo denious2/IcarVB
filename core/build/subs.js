@@ -354,16 +354,12 @@ ${svgFiltersHTML}
 ${subsHTML}
 </div>
 <script>
+    // Регистрация один раз после загрузки шрифтов. Без setTimeout/таймеров:
+    // HyperFrames требует детерминизма, а таймер делает состояние зависимым от скорости машины.
     document.fonts.ready.then(() => {
         window.__timelines = window.__timelines || {};
         window.__timelines["subs_scene"] = document.querySelector('[data-composition-id="subs_scene"]');
     });
-    setTimeout(() => {
-        window.__timelines = window.__timelines || {};
-        if (!window.__timelines["subs_scene"]) {
-           window.__timelines["subs_scene"] = document.querySelector('[data-composition-id="subs_scene"]');
-        }
-    }, 100);
 </script>
 </body>
 </html>`;

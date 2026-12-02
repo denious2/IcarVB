@@ -8,6 +8,8 @@
 import path from 'path';
 import { logDebugReport } from './debug_inspector.js';
 
+// Детерминированный разбор random(min, max): берём середину диапазона.
+// Math.random() запрещён — HyperFrames требует, чтобы сборка воспроизводилась бит в бит.
 function parseDurationString(durationStr, fallbackDur) {
     if (typeof durationStr === 'number') return durationStr;
     if (typeof durationStr === 'string' && durationStr.startsWith('random(')) {
@@ -15,7 +17,7 @@ function parseDurationString(durationStr, fallbackDur) {
         if (match) {
             const min = parseFloat(match[1]);
             const max = parseFloat(match[2]);
-            return min + Math.random() * (max - min);
+            return (min + max) / 2;
         }
     }
     return fallbackDur;

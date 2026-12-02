@@ -9,6 +9,9 @@
  */
 
 // Вспомогательная функция для безопасного парсинга чисел и строк random(min, max)
+// ВАЖНО: без Math.random(). HyperFrames требует детерминизма — при random() длина кадра
+// менялась бы от сборки к сборке, и монтаж перестал бы воспроизводиться.
+// Поэтому из диапазона берётся СЕРЕДИНА: результат всегда один и тот же.
 function parseRandomStr(val, defaultVal) {
     if (typeof val === 'number' && !isNaN(val)) return val;
     if (typeof val === 'string') {
@@ -18,7 +21,7 @@ function parseRandomStr(val, defaultVal) {
             if (match) {
                 const min = parseFloat(match[1]);
                 const max = parseFloat(match[2]);
-                return min + Math.random() * (max - min);
+                return (min + max) / 2;
             }
         }
         const parsed = parseFloat(trimmed);

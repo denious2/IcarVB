@@ -397,6 +397,7 @@
   "layerStackExclude": [
     "media/Scenes/prlx/bar-21-prlx-b-1.png"
   ],
+  "_jitterNote": "infinite — известное отступление от правил HF (детерминизм). Убирается отдельным шагом (Ш5): конечное число повторов, рассчитанное от длины окна.",
   "jitterAnimation": "title_jitter 0.18s steps(2) infinite",
   "lint": { "strict": false },
   "directorOverrides": {
