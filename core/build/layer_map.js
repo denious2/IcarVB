@@ -64,13 +64,12 @@ export function makeRecord({
     };
 }
 
-/** Пишет часть карты от одного паса. */
+/** Пишет часть карты от одного паса. Отчёт печатает только mergeLayerMaps — один стиль, без дублей. */
 export function writeLayerMapPart(compDir, partName, records, log = () => { }) {
     try {
         if (!fs.existsSync(compDir)) fs.mkdirSync(compDir, { recursive: true });
         const target = path.join(compDir, `layer_map_${partName}.json`);
         fs.writeFileSync(target, JSON.stringify(records, null, 2), 'utf8');
-        log(`🗺️ Карта слоёв (${partName}): ${records.length} записей`);
         return target;
     } catch (e) {
         log(`⚠️ Не удалось записать карту слоёв (${partName}): ${e.message}`);
@@ -92,11 +91,15 @@ export function mergeLayerMaps(compDir, log = console.log) {
         return all;
     }
 
+    const partCounts = {};
     for (const name of partFiles) {
         const file = path.join(compDir, name);
         try {
             const records = JSON.parse(fs.readFileSync(file, 'utf8'));
-            if (Array.isArray(records)) all.push(...records);
+            if (Array.isArray(records)) {
+                all.push(...records);
+                partCounts[name.replace(/^layer_map_|\.json$/g, '')] = records.length;
+            }
         } catch (e) {
             log(`⚠️ Не читается ${name}: ${e.message}`);
         }
@@ -113,6 +116,7 @@ export function mergeLayerMaps(compDir, log = console.log) {
     }
 
     log(`🗺️ КАРТА СЛОЁВ: ${all.length} объектов → compositions/layer_map.json`);
+    log(`   части: ${Object.entries(partCounts).map(([p, n]) => `${p}=${n}`).join(', ')}`);
 
     const byZone = {};
     for (const r of all) byZone[r.zone] = (byZone[r.zone] || 0) + 1;
