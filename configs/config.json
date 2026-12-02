@@ -42,7 +42,7 @@
     "blend": 0.02,
     "quality": "4M"
   },
-  "singleVisualHost": false,
+  "singleVisualHost": true,
   "effects": {
     "imageDuration": 5,
     "minImageDuration": 4.5,
