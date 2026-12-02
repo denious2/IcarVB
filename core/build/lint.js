@@ -30,7 +30,7 @@ const HOST_BANDS = {
     'front': 10050
 };
 
-function bandOf(host) {
+function bandOf(zone) {
     return HOST_BANDS[host] !== undefined ? HOST_BANDS[host] : 0;
 }
 
@@ -108,15 +108,15 @@ export function lintLayerMap({ records, library = {}, totalDuration = 0, log = c
         if (r.kind === 'scene') continue;
         if ((r.depth || 0) > 0) continue;
         const sameHostLower = sceneBases.some(b =>
-            b.host === r.host && b.z > r.z && overlaps(b, r)
+            b.zone === r.zone && b.z > r.z && overlaps(b, r)
         );
         if (sameHostLower) {
             add(SEVERITY_ERROR, r.id, `закрыт непрозрачным кадром в том же хосте (z ${r.z} < z кадра)`);
             continue;
         }
-        const higherBandBase = sceneBases.some(b => bandOf(b.host) > bandOf(r.host) && overlaps(b, r));
+        const higherBandBase = sceneBases.some(b => bandOf(b.zone) > bandOf(r.zone) && overlaps(b, r));
         if (higherBandBase) {
-            add(SEVERITY_ERROR, r.id, `лежит в контейнере ниже сцены (${r.host}) — кадр из ${'images'} полностью его закрывает`);
+            add(SEVERITY_ERROR, r.id, `лежит в зоне ниже сцены (${r.zone}) — кадр полностью его закрывает`);
         }
     }
 

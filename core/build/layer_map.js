@@ -15,12 +15,17 @@
 import fs from 'fs';
 import path from 'path';
 
-/** Запись о слое в едином виде. Все поля явные, ничего не додумывается. */
+/**
+ * Запись о слое в едином виде. Все поля явные, ничего не додумывается.
+ *
+ * `zone` — назначение слоя (scene/front/screen/…), а не DOM-контейнер: визуальные слои
+ * живут в одном документе, поэтому «хост» как адрес больше не имеет смысла.
+ */
 export function makeRecord({
     id,
     kind,
     file,
-    host,
+    zone,
     z,
     start,
     end,
@@ -40,7 +45,7 @@ export function makeRecord({
         id,
         kind,
         file: String(file || '').replace(/\\/g, '/'),
-        host,
+        zone,
         z,
         depth,
         window: { start: Number(start.toFixed ? start.toFixed(3) : start), end: Number(end.toFixed ? end.toFixed(3) : end) },
@@ -107,9 +112,9 @@ export function mergeLayerMaps(compDir, log = console.log) {
 
     log(`🗺️ КАРТА СЛОЁВ: ${all.length} объектов → compositions/layer_map.json`);
 
-    const byHost = {};
-    for (const r of all) byHost[r.host] = (byHost[r.host] || 0) + 1;
-    log(`   по хостам: ${Object.entries(byHost).map(([h, n]) => `${h}=${n}`).join(', ')}`);
+    const byZone = {};
+    for (const r of all) byZone[r.zone] = (byZone[r.zone] || 0) + 1;
+    log(`   по зонам: ${Object.entries(byZone).map(([z, n]) => `${z}=${n}`).join(', ')}`);
 
     const moving = all.filter(r => r.motion && r.motion !== 'none');
     log(`   с движением: ${moving.length}${moving.length ? ' → ' + moving.map(r => `${r.id}:${r.motion}`).slice(0, 8).join(', ') + (moving.length > 8 ? ' …' : '') : ''}`);

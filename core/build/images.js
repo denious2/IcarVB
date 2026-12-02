@@ -120,7 +120,7 @@ const log = createLogger(rootDir);
             return id;
         };
 
-        const recordLayer = (clip, layerPath, host, z, blend, motion, motionCycle, transformOrigin, className, animIn) => {
+        const recordLayer = (clip, layerPath, zone, z, blend, motion, motionCycle, transformOrigin, className, animIn) => {
             const isBase = layerPath === clip.path;
             const match = path.basename(layerPath).match(/prlx-b(-?\d+)/i);
             const depth = match ? parseInt(match[1], 10) : 0;
@@ -130,7 +130,7 @@ const log = createLogger(rootDir);
                 id: `${baseId}.${role}`,
                 kind: isBase ? 'scene' : 'parallax',
                 file: layerPath,
-                host,
+                zone,
                 z,
                 depth,
                 start: clip.start,
