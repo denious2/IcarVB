@@ -121,8 +121,37 @@ export function mergeLayerMaps(compDir, log = console.log) {
     // Класс — тип и поведение объекта (narrative / text / atmosphere / …).
     // Положение класс не задаёт: порядок задаёт z.
     const byClass = {};
-    for (const r of all) byClass[r.layerClass || 'не указан'] = (byClass[r.layerClass || 'не указан'] || 0) + 1;
+    const classLists = {};
+    for (const r of all) {
+        const cls = r.layerClass || 'не указан';
+        byClass[cls] = (byClass[cls] || 0) + 1;
+        (classLists[cls] = classLists[cls] || []).push(r);
+    }
     log(`   по классам: ${Object.entries(byClass).map(([c, n]) => `${c}=${n}`).join(', ')}`);
+
+    // Счётчика мало: по нему не видно, какой именно слой пропал. Печатаем состав —
+    // мелкие группы целиком, крупные сокращённо. Полный список пишем в файл.
+    const INLINE_LIMIT = 8;
+    for (const [cls, list] of Object.entries(classLists)) {
+        const ids = list.map(r => r.id);
+        const shown = ids.length <= INLINE_LIMIT
+            ? ids.join(', ')
+            : `${ids.slice(0, INLINE_LIMIT).join(', ')} … +${ids.length - INLINE_LIMIT}`;
+        log(`      ${cls} (${ids.length}): ${shown}`);
+    }
+
+    try {
+        const grouped = Object.entries(classLists)
+            .map(([cls, list]) => {
+                const lines = list.map(r => `  ${r.id}  z=${r.z}  ${r.window.start}–${r.window.end}  ${r.pool || ''}`);
+                return `## ${cls} (${list.length})\n${lines.join('\n')}`;
+            })
+            .join('\n\n');
+        fs.writeFileSync(path.join(compDir, 'layers_by_class.txt'), grouped + '\n', 'utf8');
+        log(`   полный список по классам: compositions/layers_by_class.txt`);
+    } catch (e) {
+        log(`⚠️ Не удалось записать layers_by_class.txt: ${e.message}`);
+    }
 
     const moving = all.filter(r => r.motion && r.motion !== 'none');
     log(`   с движением: ${moving.length}${moving.length ? ' → ' + moving.map(r => `${r.id}:${r.motion}`).slice(0, 8).join(', ') + (moving.length > 8 ? ' …' : '') : ''}`);
