@@ -10,7 +10,6 @@ import fs from 'fs';
 import path from 'path';
 import { loadConfigs, createLogger } from '../config_loader.js';
 import { mergeLayerMaps } from './layer_map.js';
-import { DEFAULT_ORDER } from './layer_channels.js';
 import { runLint } from './lint.js';
 import { buildFlatHost } from './flat_host.js';
 
@@ -37,11 +36,12 @@ try {
     // На кадр не влияет — только фиксирует, что и куда собралось.
     mergeLayerMaps(compDir, log);
 
-    // Порядок слоёв задаётся списком каналов, а не числами (CHANNELS_PLAN.md).
-    const channelOrder = Array.isArray(director.layerOrder) && director.layerOrder.length
-        ? director.layerOrder
-        : DEFAULT_ORDER;
-    log(`📚 Каналы (снизу вверх): ${channelOrder.join(' → ')}`);
+    // Порядок слоёв задаётся списком каналов в конфиге, а не числами и не кодом.
+    // Имена каналов (stone, words, frame) — сценарий клипа, поэтому в движке их нет.
+    if (!Array.isArray(director.layerOrder) || !director.layerOrder.length) {
+        throw new Error('director-config.json: отсутствует layerOrder — порядок слоёв обязан быть в конфиге');
+    }
+    log(`📚 Каналы (снизу вверх): ${director.layerOrder.join(' → ')}`);
 
     // Проверки (карта + разметка) запускаются НИЖЕ, после сборки единого хоста:
     // иначе линтер читает файлы от предыдущей сборки и ругается на уже исправленное.

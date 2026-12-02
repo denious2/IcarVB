@@ -259,7 +259,9 @@ const log = createLogger(rootDir);
                 motion: ov.motion || 'none',
                 animIn: ov.animIn || '',
                 className: ov.extraClass || '',
-                channel: ov.channel || 'front.words'
+                // Канал оверлея обязан быть в конфиге. Подстановок по умолчанию нет:
+                // оверлей без канала попадёт в «без канала» и его поймает линтер.
+                channel: ov.channel || ''
             }));
         }
 
