@@ -381,7 +381,7 @@ export function generateVisualGroupHTML(clip) {
     const loopAttr = clip.loop === true || clip.poolLoop === true ? " loop" : "";
     mediaTag = `<video id="${mediaId}" src="../${clip.path}" class="video-asset-layer clip"${dataAttributes({ zone: clip.zone || "overlay", clipId: path.basename(clip.path, path.extname(clip.path)), sectionId: clip.sectionId })} ${mediaStartAttr} data-out="${durStr}" data-start="${startStr}" data-hf-media-start-basis="global" data-duration="${durStr}" data-track-index="${clip.z}" style="z-index: ${clip.z}; mix-blend-mode: ${clip.blend}; opacity: ${initialOpacity}; ${animCss}" autoplay muted${loopAttr} playsinline></video>`;
   } else {
-    mediaTag = `<div id="${mediaId}" class="visual-layer clip" data-in="0" data-out="${durStr}" data-start="${startStr}" data-duration="${durStr}" data-track-index="${clip.z}" style="z-index: ${clip.z}; background-image: url('../${clip.path}'); mix-blend-mode: ${clip.blend}; opacity: ${initialOpacity}; ${animCss}"></div>`;
+    mediaTag = `<div id="${mediaId}" class="visual-layer clip"${dataAttributes({ zone: clip.zone || "overlay", clipId: path.basename(clip.path, path.extname(clip.path)), sectionId: clip.sectionId })} data-in="0" data-out="${durStr}" data-start="${startStr}" data-duration="${durStr}" data-track-index="${clip.z}" style="z-index: ${clip.z}; background-image: url('../${clip.path}'); mix-blend-mode: ${clip.blend}; opacity: ${initialOpacity}; ${animCss}"></div>`;
   }
 
   // z-index ставим и на обёртку: реакторы вешают на неё transform, а трансформ создаёт
