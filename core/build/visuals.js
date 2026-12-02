@@ -145,7 +145,8 @@ const log = createLogger(rootDir);
                 opacity: clip.opacity,
                 motion: clip.motion,
                 animIn: clip.animIn || '',
-                pool: clip.poolName
+                pool: clip.poolName,
+                layerClass: (activeAssetPools[clip.poolName] || {}).class || 'atmosphere'
             }));
         }
 
@@ -255,7 +256,8 @@ const log = createLogger(rootDir);
                 opacity: ov.opacity !== undefined ? ov.opacity : 1,
                 motion: ov.motion || 'none',
                 animIn: ov.animIn || '',
-                className: ov.extraClass || ''
+                className: ov.extraClass || '',
+                layerClass: 'text'
             }));
         }
 

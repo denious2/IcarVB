@@ -143,7 +143,8 @@ const log = createLogger(rootDir);
                 animIn: animIn || '',
                 className: className || '',
                 sectionId: sectionIdAt(clip.start),
-                pool: clip.poolName
+                pool: clip.poolName,
+                layerClass: (narrativePools[clip.poolName] || {}).class || 'narrative'
             }));
         };
         
