@@ -39,13 +39,15 @@ export function makeRecord({
     animOut = '',
     className = '',
     sectionId = '',
-    pool = ''
+    pool = '',
+    channel = ''
 }) {
     return {
         id,
         kind,
         file: String(file || '').replace(/\\/g, '/'),
         zone,
+        channel,
         z,
         depth,
         window: { start: Number(start.toFixed ? start.toFixed(3) : start), end: Number(end.toFixed ? end.toFixed(3) : end) },
@@ -115,6 +117,19 @@ export function mergeLayerMaps(compDir, log = console.log) {
     const byZone = {};
     for (const r of all) byZone[r.zone] = (byZone[r.zone] || 0) + 1;
     log(`   по зонам: ${Object.entries(byZone).map(([z, n]) => `${z}=${n}`).join(', ')}`);
+
+    // Каналы — единый порядок слоёв (CHANNELS_PLAN.md). Пока только отчёт:
+    // z по-прежнему считается прежним способом (этап Ш9.0 ничего не меняет в картинке).
+    const byChannel = {};
+    for (const r of all) {
+        const key = r.channel || 'без канала';
+        byChannel[key] = (byChannel[key] || 0) + 1;
+    }
+    log(`   по каналам: ${Object.entries(byChannel).map(([c, n]) => `${c}=${n}`).join(', ')}`);
+    const noChannel = all.filter(r => !r.channel);
+    if (noChannel.length) {
+        log(`   ⚠️ без канала: ${noChannel.map(r => r.id).slice(0, 12).join(', ')}`);
+    }
 
     const moving = all.filter(r => r.motion && r.motion !== 'none');
     log(`   с движением: ${moving.length}${moving.length ? ' → ' + moving.map(r => `${r.id}:${r.motion}`).slice(0, 8).join(', ') + (moving.length > 8 ? ' …' : '') : ''}`);

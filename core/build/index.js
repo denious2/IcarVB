@@ -10,6 +10,7 @@ import fs from 'fs';
 import path from 'path';
 import { loadConfigs, createLogger } from '../config_loader.js';
 import { mergeLayerMaps } from './layer_map.js';
+import { DEFAULT_ORDER } from './layer_channels.js';
 import { runLint } from './lint.js';
 import { buildFlatHost } from './flat_host.js';
 
@@ -35,6 +36,12 @@ try {
     // ЭТАП 0 объектной модели: сводим карту слоёв из пасов в один отчёт.
     // На кадр не влияет — только фиксирует, что и куда собралось.
     mergeLayerMaps(compDir, log);
+
+    // Порядок слоёв задаётся списком каналов, а не числами (CHANNELS_PLAN.md).
+    const channelOrder = Array.isArray(director.layerOrder) && director.layerOrder.length
+        ? director.layerOrder
+        : DEFAULT_ORDER;
+    log(`📚 Каналы (снизу вверх): ${channelOrder.join(' → ')}`);
 
     // Проверки (карта + разметка) запускаются НИЖЕ, после сборки единого хоста:
     // иначе линтер читает файлы от предыдущей сборки и ругается на уже исправленное.

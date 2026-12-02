@@ -1,5 +1,21 @@
 {
   "_README": "Режиссёрский конфиг проекта Dense-BQ-Grave",
+  "_layerOrderNote": "Единый порядок слоёв сверху вниз. Каждый элемент этого списка — канал; z выводится из позиции канала, а не задаётся числом. Слой, которого нет ни в одном канале, не рендерится. Подробно — CHANNELS_PLAN.md.",
+  "layerOrder": [
+    "under",
+    "frames",
+    "over-frames",
+    "shadow",
+    "flash",
+    "color-grade",
+    "accents",
+    "subs",
+    "front.stone",
+    "front.words",
+    "front.frame",
+    "front.title",
+    "flash.black"
+  ],
   "layers": {
     "0_audio": "Аудио трек (скрытый слой, track -1)",
     "20_narrative": "Сюжет: сцена bar-11 (изображения/видео + параллакс-слои), #host-images",
@@ -197,6 +213,17 @@
       "blend": "normal",
       "baseOpacity": 1.0,
       "frontDepthFrom": -2,
+      "channel": "frames",
+      "_depthChannelNote": "Канал слоя по его глубине из имени файла. Заменяет правило «глубина ≤ -2 → фронт», которое было в коде.",
+      "depthChannel": {
+        "-3": "front.frame",
+        "-2": "front.stone",
+        "-1": "frames",
+        "0": "frames",
+        "1": "frames",
+        "2": "frames",
+        "3": "frames"
+      },
       "parallax": false,
       "layerMotion": {
         "bar-11.png": "push_in_out_2x",
@@ -361,6 +388,7 @@
       "enabled": true,
       "class": "atmosphere",
       "layerIndex": 70,
+      "channel": "over-frames",
       "path": "media/sfx/Down-fire",
       "persistent": true,
       "loop": true,
@@ -381,6 +409,7 @@
       "motion": "none",
       "extraClass": "title-word",
       "jitter": true,
+      "channel": "front.title",
       "z": 10090
     },
     { "file": "media/Scenes/titles/t-11.png", "absStart": 0.2,   "absEnd": 3.8,  "blend": "normal", "opacity": 1.0, "animIn": "title_word_right", "animOut": "", "motion": "none", "extraClass": "title-word", "jitter": true, "z": 10030 },

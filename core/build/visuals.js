@@ -145,7 +145,10 @@ const log = createLogger(rootDir);
                 opacity: clip.opacity,
                 motion: clip.motion,
                 animIn: clip.animIn || '',
-                pool: clip.poolName
+                pool: clip.poolName,
+                // Канал эффекта берётся из конфига пула, а не выводится из бленда:
+                // бленд отвечает за смешивание, канал — за порядок.
+                channel: (activeAssetPools[clip.poolName] || {}).channel || 'over-frames'
             }));
         }
 
@@ -252,7 +255,8 @@ const log = createLogger(rootDir);
                 opacity: ov.opacity !== undefined ? ov.opacity : 1,
                 motion: ov.motion || 'none',
                 animIn: ov.animIn || '',
-                className: ov.extraClass || ''
+                className: ov.extraClass || '',
+                channel: ov.channel || 'front.words'
             }));
         }
 
