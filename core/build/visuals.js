@@ -243,7 +243,10 @@ const log = createLogger(rootDir);
             else if (overlayBlend === "screen") visualScreenOverlayHTML += overlayChunk;
             else visualFrontHTML += overlayChunk;
 
-            visualRecords.push(makeRecord({
+            // Оверлеи, пришедшие из сцен (камень, рамка), уже записаны images.js —
+            // там у них есть глубина и канал из таблицы depthChannel. Второй раз не пишем,
+            // иначе карта удваивает эти слои и портит счёт по каналам.
+            if (!ov.preShifted) visualRecords.push(makeRecord({
                 id: String(ov.file).replace(/\\/g, '/').split('/').pop().replace(/\.(png|webp|jpe?g|webm|mp4|mov)$/i, ''),
                 kind: 'frontOverlay',
                 file: ov.file,
