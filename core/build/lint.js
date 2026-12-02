@@ -106,6 +106,9 @@ export function lintLayerMap({ records, library = {}, totalDuration = 0, log = c
     const sceneBases = records.filter(r => r.kind === 'scene');
     for (const r of records) {
         if (r.kind === 'scene') continue;
+        // Записи зоны 'index' живут в index.html и меряются другой шкалой z:
+        // сравнивать их порядок с визуальным документом нельзя.
+        if (r.zone === 'index') continue;
         if ((r.depth || 0) > 0) continue;
         const sameHostLower = sceneBases.some(b =>
             b.zone === r.zone && b.z > r.z && overlaps(b, r)

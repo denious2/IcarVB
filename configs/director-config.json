@@ -89,6 +89,11 @@
       "style": "lamp_spot_blow",
       "target": "#lamp-layer",
       "z": 98,
+      "_note": "Как у виньетки: есть source, значит прозрачностью управляет реакция (base + drums). Явный opacity здесь не задавать — иначе он перебьёт реакцию.",
+      "source": "drums",
+      "base": 0.35,
+      "strength": 0.55,
+      "decay": 0.3,
       "enabled": true
     },
     "screenFlash": {

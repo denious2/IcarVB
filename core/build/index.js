@@ -47,7 +47,7 @@ try {
                 id,
                 kind: 'overlay',
                 file: id,
-                zone: 'overlay',
+                zone: 'index',
                 z: cfg.z ?? extra.z ?? 0,
                 start: 0,
                 end: duration,
@@ -285,7 +285,7 @@ ${cameraShakeCss}
             <div id="host-beats" data-composition-id="beats_scene" class="composition-layer clip" style="mix-blend-mode: ${flashBlendMode}; z-index: 95; pointer-events: none;" data-start="0" data-duration="${duration}" data-track-index="45" data-composition-src="compositions/beats_scene.html"></div>
             
             ${vignetteCfg?.enabled ? `<div id="vignette-layer" class="fullscreen-overlay clip" style="z-index: ${vignetteCfg.z ?? 96}; ${vignetteCss}" data-start="0" data-duration="${duration}"></div>` : ''}
-            ${lampCfg?.enabled ? `<div id="lamp-layer" class="fullscreen-overlay clip" style="z-index: ${lampCfg.z ?? 98}; ${lampCss}" data-start="0" data-duration="${duration}"></div>` : ''}
+            ${lampCfg?.enabled ? `<div id="lamp-layer" class="fullscreen-overlay clip" style="z-index: ${lampCfg.z ?? 98}; ${lampCfg.source ? '' : `opacity: ${lampCfg.opacity ?? 1}; `}${lampCss}" data-start="0" data-duration="${duration}"></div>` : ''}
             ${grainCfg?.enabled ? `<div id="grain-layer" class="fullscreen-overlay clip" style="z-index: ${grainCfg.z ?? 97}; opacity: ${grainCfg.opacity ?? 0.07}; ${grainCss}" data-start="0" data-duration="${duration}"></div>` : ''}
             
             <div id="shadow-crush-overlay" class="fullscreen-overlay clip" data-start="0" data-duration="${duration}"></div>
