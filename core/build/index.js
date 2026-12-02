@@ -10,6 +10,7 @@ import fs from 'fs';
 import path from 'path';
 import { loadConfigs, createLogger } from '../config_loader.js';
 import { mergeLayerMaps } from './layer_map.js';
+import { validateLayerRegistry } from './layer_registry.js';
 import { runLint } from './lint.js';
 import { buildFlatHost } from './flat_host.js';
 
@@ -35,6 +36,9 @@ try {
     // ЭТАП 0 объектной модели: сводим карту слоёв из пасов в один отчёт.
     // На кадр не влияет — только фиксирует, что и куда собралось.
     mergeLayerMaps(compDir, log);
+
+    // Реестр слоёв: каждый пул должен быть объявлен с человеческим описанием и классом.
+    validateLayerRegistry(director, log);
 
     // Проверки (карта + разметка) запускаются НИЖЕ, после сборки единого хоста:
     // иначе линтер читает файлы от предыдущей сборки и ругается на уже исправленное.
