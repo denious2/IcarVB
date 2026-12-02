@@ -259,6 +259,20 @@ const log = createLogger(rootDir);
         saveComposition(path.join(rootDir, 'compositions'), styleBlock, visualScreenHTML + visualScreenOverlayHTML, 'visuals_screen_scene', config.project.resolution, totalDuration, mergedConfig);
         saveComposition(path.join(rootDir, 'compositions'), styleBlock, visualFrontHTML, 'visuals_front_scene', config.project.resolution, totalDuration, mergedConfig);
         writeLayerMapPart(path.join(rootDir, 'compositions'), 'visuals', visualRecords, log);
+
+        // Для единого визуального хоста: чанки по источникам (см. flat_host.js)
+        if (config.singleVisualHost === true) {
+            const chunkDir = path.join(rootDir, 'compositions');
+            const writeChunk = (name, body) => fs.writeFileSync(
+                path.join(chunkDir, name),
+                JSON.stringify({ css: styleBlock, body, svg: '' }),
+                'utf8'
+            );
+            writeChunk('_chunk_bg.json', visualBgHTML);
+            writeChunk('_chunk_fg.json', visualFgHTML);
+            writeChunk('_chunk_mul.json', visualMulHTML + visualMulOverlayHTML);
+            writeChunk('_chunk_screen.json', visualScreenHTML + visualScreenOverlayHTML);
+        }
         log(`🪨 Фронт-слой: ${sceneFrontOverlays.length} из сцен + ${(frontOverlays.length - sceneFrontOverlays.length)} глобальных`);
         
         log(`✅ УСПЕХ! Визуальные эффекты собраны (Semantic Roles). Клипов: ${vfxTimeline.length}`);

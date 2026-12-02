@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<style>
+    body { margin: 0; background: #101014; }
+    #root {
+        position: relative; width: 720px; height: 1280px; overflow: hidden;
+        background:
+            repeating-linear-gradient(45deg, #24313f 0 40px, #2e3f50 40px 80px);
+    }
+    .host { position: absolute; inset: 0; }
+    .label {
+        position: absolute; left: 24px; color: #fff; font: 700 26px/1.2 system-ui, sans-serif;
+        text-shadow: 0 2px 6px #000; z-index: 50;
+    }
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="probe_root" data-width="720" data-height="1280" data-duration="3">
+
+    <!-- 1. ДВЕ СУБ-КОМПОЗИЦИИ С ОДИНАКОВЫМ id У SVG-ФИЛЬТРА -->
+    <div id="probe_a" class="host" style="z-index: 10;"
+         data-composition-id="probe_a"
+         data-composition-src="compositions/probe-a.html"
+         data-start="0" data-duration="3" data-track-index="1"
+         data-width="720" data-height="1280"></div>
+
+    <div id="probe_b" class="host" style="z-index: 20;"
+         data-composition-id="probe_b"
+         data-composition-src="compositions/probe-b.html"
+         data-start="0" data-duration="3" data-track-index="2"
+         data-width="720" data-height="1280"></div>
+
+    <!-- 2. BACKDROP-FILTER: размывает ли capture то, что под слоем -->
+    <div style="position: absolute; left: 60px; top: 900px; width: 600px; height: 260px;
+                z-index: 30; backdrop-filter: blur(14px);
+                border: 2px solid rgba(255,255,255,.55); border-radius: 18px;
+                background: rgba(255,255,255,.06);"></div>
+    <div class="label" style="top: 940px; left: 84px;">3. backdrop-filter</div>
+    <div class="label" style="top: 982px; left: 84px; font-size: 18px; font-weight: 400;">
+        если текст и полосы под плашкой размыты — работает
+    </div>
+
+    <div class="label" style="top: 210px; left: 84px;">1. фильтр A (слева)</div>
+    <div class="label" style="top: 250px; left: 400px;">2. фильтр B (справа)</div>
+
+</div>
+</body>
+</html>

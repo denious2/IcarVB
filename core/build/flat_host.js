@@ -1,0 +1,137 @@
+/**
+ * Файл: core/build/flat_host.js
+ * Версия: 1.0.0
+ * Описание: Сборка единого визуального документа из чанков пасов images/visuals.
+ *
+ * Зачем: host-слот имеет position+z-index, то есть создаёт stacking context — группу.
+ * Слои в разных хостах друг друга не видят, поэтому блендинг между ними невозможен.
+ * Чтобы mix-blend-mode работал на каждом слое, все визуальные слои должны лежать
+ * в одном документе. Фронт (камень/рамка/слова/титр) остаётся отдельным — он выше субтитров.
+ *
+ * Что делает:
+ *  1. читает чанки, которые пасы положили рядом (css + body + svg);
+ *  2. находит id, повторяющиеся в разных чанках, и префиксует их (плюс url(#id));
+ *  3. разводит z-index по диапазонам источников, чтобы порядок между ними сохранился;
+ *  4. пишет compositions/visuals_flat.html.
+ */
+
+import fs from 'fs';
+import path from 'path';
+
+// Порядок источников = прежний порядок хостов: bg 10 → images 20 → fg 30 → mul 40 → screen 41.
+// Каждому источнику даём свой диапазон z, иначе внутренние z слоёв конфликтуют между источниками.
+const SOURCES = [
+    { key: 'bg', file: '_chunk_bg.json', zBase: 0 },
+    { key: 'images', file: '_chunk_images.json', zBase: 1000 },
+    { key: 'fg', file: '_chunk_fg.json', zBase: 2000 },
+    { key: 'mul', file: '_chunk_mul.json', zBase: 3000 },
+    { key: 'screen', file: '_chunk_screen.json', zBase: 4000 }
+];
+
+function escapeRegExp(text) {
+    return text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
+export function buildFlatHost({ compDir, config, log = console.log }) {
+    const chunks = [];
+
+    for (const source of SOURCES) {
+        const file = path.join(compDir, source.file);
+        if (!fs.existsSync(file)) continue;
+        try {
+            const data = JSON.parse(fs.readFileSync(file, 'utf8'));
+            chunks.push({
+                key: source.key,
+                zBase: source.zBase,
+                css: data.css || '',
+                body: data.body || '',
+                svg: data.svg || ''
+            });
+        } catch (e) {
+            log(`⚠️ flat: не читается ${source.file} — ${e.message}`);
+        }
+    }
+
+    if (chunks.length === 0) {
+        log('⚠️ flat: чанки не найдены, единый хост не собран');
+        return null;
+    }
+
+    // id, встречающиеся больше чем в одном чанке, нужно развести — клонирования не будет
+    const owners = new Map();
+    const idRe = /\bid="([^"]+)"/g;
+    for (const chunk of chunks) {
+        for (const src of [chunk.body, chunk.svg]) {
+            idRe.lastIndex = 0;
+            let match;
+            while ((match = idRe.exec(src)) !== null) {
+                const id = match[1];
+                if (!owners.has(id)) owners.set(id, new Set());
+                owners.get(id).add(chunk.key);
+            }
+        }
+    }
+    const duplicated = new Set(
+        [...owners.entries()].filter(([, keys]) => keys.size > 1).map(([id]) => id)
+    );
+
+    const applyPrefix = (text, chunk) => {
+        let out = text;
+        for (const id of duplicated) {
+            const safe = escapeRegExp(id);
+            const next = `${chunk.key}__${id}`;
+            out = out.replace(new RegExp(`\\bid="${safe}"`, 'g'), `id="${next}"`);
+            out = out.replace(new RegExp(`url\\(\\s*["']?#${safe}["']?\\s*\\)`, 'g'), `url(#${next})`);
+        }
+        return out;
+    };
+
+    // z-index внутри источника сдвигаем в его диапазон, сохраняя внутренний порядок
+    const offsetZ = (text, chunk) =>
+        text.replace(/z-index:\s*(-?\d+)/g, (_, value) => `z-index: ${Number(value) + chunk.zBase}`);
+
+    let cssParts = [];
+    let svgParts = [];
+    let bodyParts = [];
+
+    for (const chunk of chunks) {
+        cssParts.push(applyPrefix(chunk.css, chunk));
+        if (chunk.svg) svgParts.push(applyPrefix(chunk.svg, chunk));
+        bodyParts.push(offsetZ(applyPrefix(chunk.body, chunk), chunk));
+    }
+
+    const resolution = config.project?.resolution || { width: 1080, height: 1920 };
+    const isTest = config.testMode && config.testMode.enabled;
+    const total = isTest ? config.testMode.duration : config.project.totalDuration;
+
+    const html = `<!DOCTYPE html>
+<html>
+<head>
+<style>
+    body { margin: 0; background: transparent; overflow: hidden; }
+    #root { position: absolute; width: 100vw; height: 100vh; pointer-events: none; }
+${cssParts.join('\n')}
+</style>
+</head>
+<body>
+    <div id="root" data-composition-id="visuals_flat" data-width="${resolution.width}" data-height="${resolution.height}" data-duration="${total}">
+${svgParts.join('\n')}
+${bodyParts.join('\n')}
+    </div>
+    <script>
+        window.__timelines = window.__timelines || {};
+        window.__timelines["visuals_flat"] = document.querySelector('#root');
+    </script>
+</body>
+</html>`;
+
+    const outPath = path.join(compDir, 'visuals_flat.html');
+    fs.writeFileSync(outPath, html, 'utf8');
+
+    log(`🧩 Единый визуальный хост собран: ${chunks.length} источников (${chunks.map(c => c.key).join(' + ')})`);
+    if (duplicated.size > 0) {
+        log(`🧩 Разведены дубли id: ${[...duplicated].join(', ')}`);
+    }
+
+    return outPath;
+}

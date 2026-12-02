@@ -1,0 +1,25 @@
+<!doctype html>
+<html>
+<head></head>
+<body>
+<template>
+    <style>
+        #root { position: absolute; inset: 0; }
+        .half { position: absolute; top: 300px; width: 300px; height: 300px; }
+    </style>
+
+    <div id="root" data-composition-id="probe_b" data-width="720" data-height="1280">
+
+        <!-- ФИЛЬТР С ТЕМ ЖЕ ИМЕНЕМ dup: здесь — инверсия цвета -->
+        <svg style="position: absolute; width: 0; height: 0;" xmlns="http://www.w3.org/2000/svg">
+            <filter id="dup">
+                <feColorMatrix type="matrix"
+                    values="-1 0 0 0 1  0 -1 0 0 1  0 0 -1 0 1  0 0 0 1 0" />
+            </filter>
+        </svg>
+
+        <div class="half" style="left: 380px; background: #34c759; filter: url(#dup);"></div>
+    </div>
+</template>
+</body>
+</html>

@@ -11,6 +11,7 @@ import path from 'path';
 import { loadConfigs, createLogger } from '../config_loader.js';
 import { mergeLayerMaps } from './layer_map.js';
 import { runLint } from './lint.js';
+import { buildFlatHost } from './flat_host.js';
 
 try {
     const rootDir = process.cwd();
@@ -23,8 +24,7 @@ try {
     const resW = config.project.resolution.width;
     const resH = config.project.resolution.height;
     const isTest = config.testMode && config.testMode.enabled;
-    const duration = isTest ? config.testMode.duration : config.project.totalDuration;
-    const testStart = isTest ? config.testMode.start : 0;
+    const duration = isTest ? config.testMode.duration : config.project.totalDuration;    const testStart = isTest ? config.testMode.start : 0;
     
     const renderOffset = testStart;
     const renderEnd = renderOffset + duration;
@@ -112,6 +112,25 @@ try {
             console.warn(`⚠️ Не удалось прочитать flash_cuts.json: ${e.message}`);
         }
     }
+
+    // Единый визуальный хост (config.singleVisualHost): все слои сцены и эффектов в одном
+    // документе, бленд ставится на каждый слой. Иначе — прежние четыре хоста с блендом
+    // на контейнере. Host-слот с z-index сам создаёт группу, поэтому блендинг между
+    // разными хостами невозможен — только внутри одного.
+    const flatHostPath = config.singleVisualHost === true
+        ? buildFlatHost({ compDir, config, log })
+        : null;
+    const useFlatHost = Boolean(flatHostPath) && fs.existsSync(flatHostPath);
+
+    const visualHostsHtml = useFlatHost
+        ? `<div id="host-visuals-flat" data-composition-id="visuals_flat" class="composition-layer clip ${shakeClass}" style="mix-blend-mode: normal; z-index: 10;" data-in="${renderOffset}" data-out="${renderEnd}" data-start="0" data-duration="${duration}" data-track-index="1" data-composition-src="compositions/visuals_flat.html"></div>`
+        : [
+            `<div id="host-visuals-bg" data-composition-id="visuals_bg_scene" class="composition-layer clip ${shakeClass}" style="mix-blend-mode: ${bgBlend}; z-index: 10;" data-in="${renderOffset}" data-out="${renderEnd}" data-start="0" data-duration="${duration}" data-track-index="1" data-composition-src="compositions/visuals_bg_scene.html"></div>`,
+            `<div id="host-images" data-composition-id="images_scene" class="composition-layer clip ${shakeClass}" style="mix-blend-mode: ${imagesBlend}; z-index: 20;" data-in="${renderOffset}" data-out="${renderEnd}" data-start="0" data-duration="${duration}" data-track-index="2" data-composition-src="compositions/images_scene.html"></div>`,
+            `<div id="host-visuals-fg" data-composition-id="visuals_fg_scene" class="composition-layer clip ${shakeClass}" style="mix-blend-mode: ${fgBlend}; z-index: 30;" data-in="${renderOffset}" data-out="${renderEnd}" data-start="0" data-duration="${duration}" data-track-index="3" data-composition-src="compositions/visuals_fg_scene.html"></div>`,
+            `<div id="host-visuals-mul" data-composition-id="visuals_mul_scene" class="composition-layer clip ${shakeClass}" style="mix-blend-mode: ${mulBlend}; z-index: 40;" data-in="${renderOffset}" data-out="${renderEnd}" data-start="0" data-duration="${duration}" data-track-index="43" data-composition-src="compositions/visuals_mul_scene.html"></div>`,
+            `<div id="host-visuals-screen" data-composition-id="visuals_screen_scene" class="composition-layer clip ${shakeClass}" style="mix-blend-mode: ${screenBlend}; z-index: 41;" data-in="${renderOffset}" data-out="${renderEnd}" data-start="0" data-duration="${duration}" data-track-index="44" data-composition-src="compositions/visuals_screen_scene.html"></div>`
+        ].join('\n            ');
 
     let subsHtmlLayer = "";
     const subPathConfig = config.media?.subtitlesFile;
@@ -207,11 +226,7 @@ ${cameraShakeCss}
         <div id="universe">
             <div id="host-audio" data-composition-id="audio_scene" class="composition-layer clip" data-in="${renderOffset}" data-out="${renderEnd}" data-start="0" data-duration="${duration}" data-track-index="-1" data-composition-src="compositions/audio_scene.html"></div>
             
-            <div id="host-visuals-bg" data-composition-id="visuals_bg_scene" class="composition-layer clip ${shakeClass}" style="mix-blend-mode: ${bgBlend}; z-index: 10;" data-in="${renderOffset}" data-out="${renderEnd}" data-start="0" data-duration="${duration}" data-track-index="1" data-composition-src="compositions/visuals_bg_scene.html"></div>
-            <div id="host-images" data-composition-id="images_scene" class="composition-layer clip ${shakeClass}" style="mix-blend-mode: ${imagesBlend}; z-index: 20;" data-in="${renderOffset}" data-out="${renderEnd}" data-start="0" data-duration="${duration}" data-track-index="2" data-composition-src="compositions/images_scene.html"></div>
-            <div id="host-visuals-fg" data-composition-id="visuals_fg_scene" class="composition-layer clip ${shakeClass}" style="mix-blend-mode: ${fgBlend}; z-index: 30;" data-in="${renderOffset}" data-out="${renderEnd}" data-start="0" data-duration="${duration}" data-track-index="3" data-composition-src="compositions/visuals_fg_scene.html"></div>
-            <div id="host-visuals-mul" data-composition-id="visuals_mul_scene" class="composition-layer clip ${shakeClass}" style="mix-blend-mode: ${mulBlend}; z-index: 40;" data-in="${renderOffset}" data-out="${renderEnd}" data-start="0" data-duration="${duration}" data-track-index="43" data-composition-src="compositions/visuals_mul_scene.html"></div>
-            <div id="host-visuals-screen" data-composition-id="visuals_screen_scene" class="composition-layer clip ${shakeClass}" style="mix-blend-mode: ${screenBlend}; z-index: 41;" data-in="${renderOffset}" data-out="${renderEnd}" data-start="0" data-duration="${duration}" data-track-index="44" data-composition-src="compositions/visuals_screen_scene.html"></div>
+            ${visualHostsHtml}
             
             <div id="host-dust" data-composition-id="dust_scene" class="composition-layer clip ${shakeClass}" style="mix-blend-mode: ${dustBlend}; z-index: 90;" data-in="${renderOffset}" data-out="${renderEnd}" data-start="0" data-duration="${duration}" data-track-index="4" data-composition-src="compositions/dust_scene.html"></div>
             

@@ -1,0 +1,79 @@
+{
+  "version": 1,
+  "historyId": "022fc5e4-8214-4f20-9264-1dfe9f927eb5",
+  "currentRevision": null,
+  "pendingChanges": false,
+  "files": {
+    "README.md": {
+      "hash": "df17ca7eeb7b0e54ea8f28dd91cd91a564269871ed3cf6a5dd64968871fbd875",
+      "content": "C:\\Users\\webpr\\.cache\\hyperframes\\history\\022fc5e4-8214-4f20-9264-1dfe9f927eb5\\blobs\\df\\df17ca7eeb7b0e54ea8f28dd91cd91a564269871ed3cf6a5dd64968871fbd875"
+    },
+    "compositions/probe-a.html": {
+      "hash": "77a2cfd27d4fcec52b0fd30b4b4091f3a8b0de1d9e209c79e8197f9597d04ab2",
+      "content": "C:\\Users\\webpr\\.cache\\hyperframes\\history\\022fc5e4-8214-4f20-9264-1dfe9f927eb5\\blobs\\77\\77a2cfd27d4fcec52b0fd30b4b4091f3a8b0de1d9e209c79e8197f9597d04ab2"
+    },
+    "compositions/probe-b.html": {
+      "hash": "0d5aa989298e3441672ca5f9b1396ff6c159cc0e6ea96b303100737f93041520",
+      "content": "C:\\Users\\webpr\\.cache\\hyperframes\\history\\022fc5e4-8214-4f20-9264-1dfe9f927eb5\\blobs\\0d\\0d5aa989298e3441672ca5f9b1396ff6c159cc0e6ea96b303100737f93041520"
+    },
+    "index.html": {
+      "hash": "b36b1507d9c4dc8a0b01d10e49eba9b675f2d74bc2ffc4946e86d5b908a4776a",
+      "content": "C:\\Users\\webpr\\.cache\\hyperframes\\history\\022fc5e4-8214-4f20-9264-1dfe9f927eb5\\blobs\\b3\\b36b1507d9c4dc8a0b01d10e49eba9b675f2d74bc2ffc4946e86d5b908a4776a"
+    }
+  },
+  "revisions": {},
+  "checks": {
+    "latest": null,
+    "revisions": {},
+    "unversioned": []
+  },
+  "snapshots": {
+    "latest": {
+      "revision": null,
+      "id": "c34ce64c-1b39-4ecb-8c0b-70b47e9ec85e-1"
+    },
+    "revisions": {},
+    "unversioned": [
+      {
+        "scope": "full",
+        "id": "c34ce64c-1b39-4ecb-8c0b-70b47e9ec85e-0",
+        "image": "D:\\WorkArea\\Dense-BQ\\tools\\hf-probe\\.hyperframes\\artifacts\\snapshots\\39e8c0f9-7a13-4f09-9dd7-cfbf6b684563\\frame-00-at-1s.png",
+        "time": 1,
+        "metadata": {
+          "width": 720,
+          "height": 1280,
+          "zoomScale": 1,
+          "browserGpuMode": "auto",
+          "warnings": [],
+          "partial": false
+        },
+        "createdAt": 1796226059128,
+        "contentHash": "50341b50d268ee6e197109de117b8a31081fffb99b4c7e2b5620d5805248eaf6",
+        "revision": null,
+        "inputFingerprint": "28b849a1219c5bc40c6f46adbe13c5ddcc4d43427edc85667c3f098ce7a82532",
+        "inputScope": "local-project-files",
+        "attribution": "unversioned"
+      },
+      {
+        "scope": "full",
+        "id": "c34ce64c-1b39-4ecb-8c0b-70b47e9ec85e-1",
+        "image": "D:\\WorkArea\\Dense-BQ\\tools\\hf-probe\\.hyperframes\\artifacts\\snapshots\\39e8c0f9-7a13-4f09-9dd7-cfbf6b684563\\frame-01-at-2.91s.png",
+        "time": 2.91,
+        "metadata": {
+          "width": 720,
+          "height": 1280,
+          "zoomScale": 1,
+          "browserGpuMode": "auto",
+          "warnings": [],
+          "partial": false
+        },
+        "createdAt": 1796226059128,
+        "contentHash": "50341b50d268ee6e197109de117b8a31081fffb99b4c7e2b5620d5805248eaf6",
+        "revision": null,
+        "inputFingerprint": "28b849a1219c5bc40c6f46adbe13c5ddcc4d43427edc85667c3f098ce7a82532",
+        "inputScope": "local-project-files",
+        "attribution": "unversioned"
+      }
+    ]
+  }
+}
