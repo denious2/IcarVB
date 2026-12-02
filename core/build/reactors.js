@@ -10,6 +10,7 @@ import fs from 'fs';
 import path from 'path';
 import { loadConfigs, createLogger } from '../config_loader.js';
 import { compileSubtitlesStyles } from './subtitles_compiler.js';
+import { expandOverlayNodes } from './overlay_reactors.js';
 
 const rootDir = process.cwd();
 const log = createLogger(rootDir);
@@ -93,51 +94,10 @@ try {
     if (beatsData) { fillFrames(beatsData, frames.beat, beatDecay); log(`🥁 Сигнал подключен: [audio.beat] (Decay: ${beatDecay})`); }
     if (drumsData) { fillFrames(drumsData, frames.drums, drumsDecay); log(`🥁 Сигнал подключен: [audio.drums] (Decay: ${drumsDecay})`); }
 
-    // Полноэкранные оверлеи сами объявляют, от какого сигнала они реагируют, с какой силой
-    // и как быстро гаснут. Узел реакции строится здесь, чтобы сила/затухание/источник жили
-    // в настройке объекта, а не в формуле внутри audioReactors (иначе это хардкод эффекта).
-    // Источники — те же имена, что у сигналов: bass, melody, vocal, beat, drums.
-    // Никаких префиксов: это не «функция из библиотеки», а конкретный стем трека.
-    const SIGNAL_VARS = {
-        bass: '--bass',
-        melody: '--melody',
-        vocal: '--vocal',
-        beat: '--beat',
-        drums: '--drums'
-    };
-    if (director.audioReactors && director.overlays) {
-        director.audioReactors.nodes = director.audioReactors.nodes || [];
-        for (const [key, ov] of Object.entries(director.overlays)) {
-            if (!ov || typeof ov !== 'object' || !ov.target || !ov.source) continue;
-            if (ov.enabled === false) continue;
-            const keyName = String(ov.source || '').trim();
-            // В настройке объекта пишется ИМЯ сигнала (beat, drums…), без CSS-префикса.
-            // Два дефиса — синтаксис CSS-переменной, в конфиге они лишние; обрезаем и сообщаем.
-            if (keyName.startsWith('--')) {
-                log(`⚠️ Оверлей «${key}»: source "${keyName}" написан как CSS-переменная — нужен имя сигнала (например "${keyName.slice(2)}"). Префикс убран.`);
-            }
-            const signalName = keyName.replace(/^--/, '');
-            const cssVar = SIGNAL_VARS[signalName];
-            if (!cssVar) {
-                log(`⚠️ Оверлей «${key}»: неизвестный источник ${ov.source}. Доступны: ${Object.keys(SIGNAL_VARS).join(', ')}`);
-                continue;
-            }
-            const strength = Number(ov.strength ?? 0.2);
-            const decay = Number(ov.decay ?? 0.2);
-            const base = Number.isFinite(Number(ov.base)) ? Number(ov.base) : null;
-            const formula = base === null
-                ? `calc(var(${cssVar}) * ${strength})`
-                : `calc(${base} + var(${cssVar}) * ${strength})`;
-            director.audioReactors.nodes.push({
-                name: `Оверлей ${key} ← ${ov.source} (${strength}, затухание ${decay}s)`,
-                target: ov.target,
-                cssProperty: 'opacity',
-                formulaParts: [{ code: formula, note: 'Значение из настройки объекта' }],
-                transition: `opacity ${decay}s ease-out`,
-                __auto: true
-            });
-        }
-    }
+    // Оверлеи объявляют свою реакцию сами: источник сигнала, сила, затухание.
+    // Общий модуль — чтобы те же узлы видела и проверка целей в index.js.
+    const autoNodes = expandOverlayNodes(director, log);
+    if (autoNodes) log(`🎚️ Автоматических узлов от оверлеев: ${autoNodes}`);
 
     // СТРОГИЙ СБОР ТАЙМ-ГЕЙТОВ (сквозная индексация только для активных гейтов)
     const activeGates = [];

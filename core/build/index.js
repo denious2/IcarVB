@@ -12,6 +12,7 @@ import { loadConfigs, createLogger } from '../config_loader.js';
 import { mergeLayerMaps } from './layer_map.js';
 import { validateLayerRegistry } from './layer_registry.js';
 import { checkReactorTargets } from './reactor_targets.js';
+import { expandOverlayNodes } from './overlay_reactors.js';
 import { runLint } from './lint.js';
 import { buildFlatHost } from './flat_host.js';
 
@@ -270,6 +271,9 @@ ${cameraShakeCss}
 
     // Проверка целей реакторов: селектор, который ничего не нашёл, молчит —
     // сборка проходит, а слой не реагирует на звук. Ловим это здесь.
+    // Автоматические узлы оверлеев добавляем тем же модулем, что и reactors.js,
+    // иначе проверка видела бы только ручные узлы.
+    expandOverlayNodes(director, log);
     checkReactorTargets({ director, rootDir, log });
 } catch (e) {
     console.error("❌ Ошибка в build_index.js:", e.message);
