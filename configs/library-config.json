@@ -35,7 +35,7 @@
   },
   "textStyles": {
     "base_box": {
-      "font": "Jura",
+      "font": "OpenSansBold",
       "fontSize": "68px",
       "fontWeight": "normal",
       "color": "#b0b0b0",
@@ -53,7 +53,7 @@
       }
     },
     "retro_sepia": {
-      "font": "Montserrat",
+      "font": "OpenSansBold",
       "fontSize": "64px",
       "fontWeight": "bold",
       "color": "#f2f0eb",
@@ -68,7 +68,7 @@
       "stroke": { "width": "0px", "color": "transparent" }
     },
     "retro_camp": {
-      "font": "Montserrat",
+      "font": "OpenSansBold",
       "fontSize": "64px",
       "fontWeight": "bold",
       "color": "#f2f0eb",
@@ -83,7 +83,7 @@
       "stroke": { "width": "0px", "color": "transparent" }
     },
     "retro_mono": {
-      "font": "Montserrat",
+      "font": "OpenSansBold",
       "fontSize": "64px",
       "fontWeight": "bold",
       "color": "#ffffff",
@@ -98,7 +98,7 @@
       "stroke": { "width": "0px", "color": "transparent" }
     },
     "retro_color": {
-      "font": "Montserrat",
+      "font": "OpenSansBold",
       "fontSize": "64px",
       "fontWeight": "bold",
       "color": "#fffdfa",
@@ -113,7 +113,7 @@
       "stroke": { "width": "0px", "color": "transparent" }
     },
     "chorus_impact": {
-      "font": "Russo One",
+      "font": "CaslonAntique",
       "fontSize": "74px",
       "fontWeight": "bold",
       "color": "#ffffff",
@@ -131,7 +131,7 @@
       }
     },
     "hook_glitch": {
-      "font": "Anton",
+      "font": "CaslonAntique",
       "fontSize": "80px",
       "fontWeight": "bold",
       "color": "#00ffcc",
