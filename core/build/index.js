@@ -60,13 +60,10 @@ try {
     }
 
     // --- 2. СБОРКА СТИЛЕЙ СЛОЕВ И ОВЕРЛЕЕВ ---
+    // Бленд пыли — единственное, что осталось от таблицы блендов по хостам.
+    // Бленды слоёв живут на самих слоях (flat_host), хостов bg/images/fg/mul/screen больше нет.
     const layerBlends = director.layerBlendModes || config.layerBlendModes || {};
-    const bgBlend = layerBlends["host-visuals-bg"] || "normal";
-    const imagesBlend = layerBlends["host-images"] || "normal";
-    const fgBlend = layerBlends["host-visuals-fg"] || "normal";
     const dustBlend = layerBlends["host-dust"] || "screen";
-    const mulBlend = layerBlends["host-visuals-mul"] || "multiply";
-    const screenBlend = layerBlends["host-visuals-screen"] || "screen";
 
     const colorGradeKey = config.effects?.colorGrade || "none";
     const colorGradeCss = library.effectsPool?.colorGrading?.[colorGradeKey] || "display: none;";

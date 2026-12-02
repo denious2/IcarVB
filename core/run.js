@@ -26,6 +26,17 @@ if (versionArg) {
     console.log(`🏷️ Версия для коммита: ${versionArg}`);
 }
 
+// debug_log.txt — журнал ТОЛЬКО текущей сборки, а не бесконечная хроника.
+// Чистим перед стартом и пишем шапку: агент должен мочь прочитать результат сборки
+// сам, без пересылки вывода в чат.
+const logPath = path.join(rootDir, 'debug_log.txt');
+fs.writeFileSync(
+    logPath,
+    `=== СБОРКА ${versionArg || '(без версии)'} — ${new Date().toISOString()} ===\n` +
+    `проект: ${config.project.name} · ${config.project.resolution.width}x${config.project.resolution.height} · ${config.project.totalDuration}s\n`,
+    'utf8'
+);
+
 const resW = config.project.resolution.width;
 const resH = config.project.resolution.height;
 const safeProjectName = config.project.name.replace(/[:\\/*?"<>|]/g, '-');

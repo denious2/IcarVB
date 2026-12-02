@@ -97,12 +97,17 @@ export function checkReactorTargets({ director, rootDir, log = console.log }) {
 
     let ok = 0;
     const dead = [];
+    const optionalMissing = [];
 
     for (const node of nodes) {
         const target = node.target;
         const res = matchesSelector(texts, target);
         if (res.found > 0) {
             ok += 1;
+        } else if (node.optional === true) {
+            // Узел навешен на слой, который в этой сборке отключён (например, субтитры).
+            // Это не ошибка, но и не «всё хорошо» — фиксируем отдельно.
+            optionalMissing.push(node.name || target);
         } else {
             dead.push({ name: node.name || target, target });
             log(`⚠️ Реактор «${node.name || target}»: цель ${target} не найдена ни в одной композиции — реакция не сработает`);
@@ -110,7 +115,10 @@ export function checkReactorTargets({ director, rootDir, log = console.log }) {
     }
 
     if (dead.length === 0) {
-        log(`🎯 Реакторы: ${nodes.length} узлов, все цели найдены в разметке`);
+        const opt = optionalMissing.length
+            ? ` (необязательных без слоя: ${optionalMissing.length})`
+            : '';
+        log(`🎯 Реакторы: ${nodes.length} узлов, все обязательные цели найдены в разметке${opt}`);
     } else {
         log(`🎯 Реакторы: ${ok} из ${nodes.length} целей найдены, ${dead.length} без совпадений`);
     }
