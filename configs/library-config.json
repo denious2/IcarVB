@@ -202,6 +202,9 @@
     },
     "lighting": {
       "static_lamp": "background: linear-gradient(135deg, rgba(255, 245, 230, 0.15) 0%, rgba(30, 20, 10, 0.5) 100%); mix-blend-mode: overlay;",
+      "lamp_spot": "background: radial-gradient(ellipse 55% 45% at 38% 22%, rgba(255, 214, 160, 0.38) 0%, rgba(255, 214, 160, 0.20) 38%, rgba(255, 214, 160, 0.06) 62%, rgba(255, 214, 160, 0) 78%); mix-blend-mode: screen;",
+      "lamp_spot_wide": "background: radial-gradient(ellipse 70% 60% at 45% 18%, rgba(255, 220, 175, 0.30) 0%, rgba(255, 220, 175, 0.14) 45%, rgba(255, 220, 175, 0) 80%); mix-blend-mode: screen;",
+      "lamp_spot_sway": "background: radial-gradient(ellipse 55% 45% at 38% 22%, rgba(255, 214, 160, 0.38) 0%, rgba(255, 214, 160, 0.20) 38%, rgba(255, 214, 160, 0.06) 62%, rgba(255, 214, 160, 0) 78%); mix-blend-mode: screen; animation: lamp_sway 18s ease-in-out infinite alternate;",
       "dynamic_lamp": "background: radial-gradient(circle at 50% 50%, rgba(255, 240, 220, 0.25) 0%, rgba(10, 15, 20, 0.8) 60%); mix-blend-mode: overlay; animation: swingingLamp 14s ease-in-out infinite alternate; /* ВНИМАНИЕ: infinite — известное отступление от правил HF (детерминизм). Стиль сейчас не используется (lightingStyle: none). Если включишь — проверь кадр и, при необходимости, замени на конечное число повторов. */",
       "white_radial_flash": "background: radial-gradient(circle, rgba(255,255,255,0.9) 0%, rgba(255,255,255,0) 70%); mix-blend-mode: screen;"
     },
@@ -261,6 +264,7 @@
       "parallax_soft_3": "0% { transform: scale(1.1) translate(0%, 0%); } 100% { transform: scale(1.1) translate(0.8%, 1.3%); }",
       "plank_letter_jitter": "0%, 100% { transform: translate(0, 0) rotate(0deg); } 20% { transform: translate(-0.5px, 0.4px) rotate(-0.15deg); } 45% { transform: translate(0.6px, -0.3px) rotate(0.12deg); } 70% { transform: translate(-0.3px, -0.5px) rotate(-0.08deg); } 85% { transform: translate(0.4px, 0.3px) rotate(0.1deg); }",
       "swingingLamp": "0% { transform: rotate(-1.2deg) translateX(-0.6%); } 50% { transform: rotate(1.2deg) translateX(0.6%); } 100% { transform: rotate(-1.2deg) translateX(-0.6%); }",
+      "lamp_sway": "0% { transform: translate(-8%, 0); } 50% { transform: translate(8%, -2%); } 100% { transform: translate(-8%, 0); }",
       "stop_motion_jitter": "0%, 100% { transform: translate(0,0) rotate(0deg); } 25% { transform: translate(-2px, 1px) rotate(-0.5deg); } 50% { transform: translate(1px, -2px) rotate(0.5deg); } 75% { transform: translate(2px, 2px) rotate(-0.2deg); }",
       "ribbon_flow": "0%, 100% { transform: scale(1.1) translateY(0) skewX(0); } 50% { transform: scale(1.15) translateY(-2%) skewX(-2deg); }",
       "textSway": "0% { transform: rotate(-3deg) translateY(10px); } 100% { transform: rotate(3deg) translateY(-10px); }",

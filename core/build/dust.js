@@ -27,6 +27,7 @@ try {
     const colorGradingCSS = library.effectsPool?.colorGrading?.[activeColorGrade] || "";
     const noiseCSS = library.effectsPool?.noiseStyles?.[activeNoise] || "";
     const swingingLampKeyframes = library.effectsPool?.movements?.swingingLamp || "";
+    const lampSwayKeyframes = library.effectsPool?.movements?.lamp_sway || "";
 
     // Подтягиваем SVG-фильтры
     let svgFiltersHTML = `<svg style="position: absolute; width: 0; height: 0;" xmlns="http://www.w3.org/2000/svg">
@@ -63,6 +64,10 @@ try {
 
         @keyframes swingingLamp {
             ${swingingLampKeyframes}
+        }
+
+        @keyframes lamp_sway {
+            ${lampSwayKeyframes}
         }
 
         .noise-layer {
