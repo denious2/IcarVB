@@ -190,7 +190,7 @@ export function lintCompositionHtml({ compDir }) {
             const tag = match[0];
             if (!/\bclass\s*=\s*"[^"]*\bclip\b/i.test(tag)) continue;
 
-            const idMatch = tag.match(/\bid\s*=\s*"([^"]*)"/i);
+            const idMatch = tag.match(/[<\s]id\s*=\s*"([^"]*)"/i);
             if (!idMatch || idMatch[1].trim() === '') {
                 const snippet = tag.slice(0, 90).replace(/\s+/g, ' ');
                 findings.push({
@@ -217,8 +217,10 @@ export function lintCompositionHtml({ compDir }) {
 
         // Дубли id по ВСЕЙ разметке файла, а не только у clip-элементов.
         // Такой случай уже был: персистентный пул давал один id на все свои отрезки.
+        // ВАЖНО: [<\s] перед id обязателен — иначе регулярка цепляет `id="..."` внутри
+        // `data-composition-id="..."` и даёт ложные дубли.
         const allIds = new Map();
-        const anyIdRe = /\bid\s*=\s*"([^"]+)"/g;
+        const anyIdRe = /[<\s]id\s*=\s*"([^"]+)"/g;
         let anyMatch;
         while ((anyMatch = anyIdRe.exec(html)) !== null) {
             const id = anyMatch[1].trim();

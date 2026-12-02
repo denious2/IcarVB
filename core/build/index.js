@@ -36,16 +36,8 @@ try {
     // На кадр не влияет — только фиксирует, что и куда собралось.
     mergeLayerMaps(compDir, log);
 
-    // Проверки по карте: слой под непрозрачным кадром, пустые окна, дубли баз,
-    // отсутствующие ключевые кадры. При director.lint.strict=true — останавливают сборку.
-    runLint({
-        rootDir,
-        compDir,
-        library,
-        totalDuration: duration,
-        strict: director.lint?.strict === true,
-        log
-    });
+    // Проверки (карта + разметка) запускаются НИЖЕ, после сборки единого хоста:
+    // иначе линтер читает файлы от предыдущей сборки и ругается на уже исправленное.
 
     // --- 1. ИМПОРТ ВСЕХ АНИМАЦИЙ (@KEYFRAMES) ИЗ БИБЛИОТЕКИ ---
     let cssLibrary = "/* --- LIBRARY KEYFRAMES --- */\n";
@@ -121,6 +113,16 @@ try {
         ? buildFlatHost({ compDir, config, log })
         : null;
     const useFlatHost = Boolean(flatHostPath) && fs.existsSync(flatHostPath);
+
+    // Проверки — после сборки единого хоста, по свежим файлам этой сборки
+    runLint({
+        rootDir,
+        compDir,
+        library,
+        totalDuration: duration,
+        strict: director.lint?.strict === true,
+        log
+    });
 
     const visualHostsHtml = useFlatHost
         ? `<div id="host-visuals-flat" data-composition-id="visuals_flat" class="composition-layer clip ${shakeClass}" style="mix-blend-mode: normal; z-index: 10;" data-in="${renderOffset}" data-out="${renderEnd}" data-start="0" data-duration="${duration}" data-track-index="1" data-composition-src="compositions/visuals_flat.html"></div>`
