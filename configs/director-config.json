@@ -51,8 +51,34 @@
     "host-dust": "normal"
   },
   "overlays": {
-    "shadowCrush": "shadow_crush_default",
+    "_note": "Полноэкранные оверлеи. В source пишется ИМЯ сигнала (bass, melody, vocal, beat, drums) — без CSS-префикса «--». Движок сам превращает его в var(--beat). Сила, затухание и базовый уровень задаются здесь, узел реакции строится автоматически.",
+    "shadowCrush": {
+      "style": "shadow_crush_default",
+      "target": "#shadow-crush-overlay",
+      "source": "drums",
+      "strength": 0.18,
+      "decay": 0.22,
+      "enabled": true
+    },
+    "vignette": {
+      "style": "vignette_soft",
+      "target": "#vignette-layer",
+      "z": 96,
+      "source": "drums",
+      "base": 0.55,
+      "strength": 0.35,
+      "decay": 0.25,
+      "enabled": true
+    },
+    "grain": {
+      "style": "grain_svg",
+      "target": "#grain-layer",
+      "z": 97,
+      "opacity": 0.07,
+      "enabled": true
+    },
     "screenFlash": "screen_flash_white",
+    "globalFilterZ": 10080,
     "blackFlash": { "animation": "black_flash_cut", "duration": 0.4, "z": 10100 }
   },
   "subtitlesConfig": {
@@ -183,16 +209,6 @@
             { "x": 1.0, "y": 0 }
           ]
         }
-      },
-      {
-        "name": "Затемнение на бит (shadow crush)",
-        "description": "Полноэкранный чёрный слой с multiply: на удар кадр коротко придавливается в тень и сразу возвращается. Не влияет на движение слоёв — только плотность тени.",
-        "target": "#shadow-crush-overlay",
-        "cssProperty": "opacity",
-        "formulaParts": [
-          { "code": "calc(var(--beat) * 0.32)", "note": "0 в покое, до 0.32 на ударе" }
-        ],
-        "transition": "opacity 0.08s ease-out"
       },
       {
         "name": "Опыт: огонь дышит по басу (адресация по атрибуту)",

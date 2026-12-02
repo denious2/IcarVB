@@ -80,10 +80,20 @@ try {
         ? `\n            <!-- 4.6 АКЦЕНТЫ -->\n            <div id="host-accents" data-composition-id="accents_scene" class="composition-layer clip" style="z-index: 9999; pointer-events: none; mix-blend-mode: ${accentsBlendMode};" data-start="0" data-duration="${duration}" data-track-index="46" data-composition-src="compositions/accents_scene.html"></div>` 
         : '';
 
-    const shadowKey = director.overlays?.shadowCrush || "shadow_crush_default";
+    // Оверлей «придавливания теней»: строка или объект с настройками.
+    // Настройки (источник, сила, затухание) читает reactors.js, здесь нужен только стиль.
+    const shadowCrushCfg = director.overlays?.shadowCrush;
+    const shadowKey = (typeof shadowCrushCfg === 'string' ? shadowCrushCfg : shadowCrushCfg?.style) || "shadow_crush_default";
     const flashKey = director.overlays?.screenFlash || "screen_flash_white";
     const shadowCss = library.effectsPool?.overlayStyles?.[shadowKey] || "background: #000000; mix-blend-mode: multiply;";
     const flashCss = library.effectsPool?.overlayStyles?.[flashKey] || "background: #ffffff; mix-blend-mode: screen;";
+
+    // Виньетка и зерно — обычные полноэкранные слои. Плотность виньетки задаёт реактор
+    // (см. director.overlays.vignette: base + strength), поэтому inline-opacity здесь нет.
+    const vignetteCfg = director.overlays?.vignette || null;
+    const grainCfg = director.overlays?.grain || null;
+    const vignetteCss = library.effectsPool?.overlayStyles?.[vignetteCfg?.style] || "";
+    const grainCss = library.effectsPool?.overlayStyles?.[grainCfg?.style] || "";
 
     // Чёрные вспышки на стыках кадров: точки приходят из images.js (конец клипа с flashOutOn).
     // Живут НАД всем (z 10100), иначе камень/рамка/титр из фронт-хоста останутся видны.
@@ -164,7 +174,10 @@ try {
             
             if (blockDur > 0) {
                 const renderStart = isTest ? (start - testStart) : start;
-                globalFilterLayers += `\n            <!-- ГЛОБАЛЬНЫЙ ФИЛЬТР (${block.name}) -->\n            <div id="global-filter-${i}" class="composition-layer clip" style="z-index: 9999; pointer-events: none; ${filterCss}" data-start="${renderStart.toFixed(3)}" data-duration="${blockDur.toFixed(3)}" data-track-index="10"></div>\n`;
+                // Временно: слой фильтра должен лежать выше верхнего документа (камень, надписи),
+                // иначе гамма на них не действует. Число живёт в конфиге оверлеев до Ш10.1,
+                // когда слои станут одним документом и номер будет у каждого объекта.
+                globalFilterLayers += `\n            <!-- ГЛОБАЛЬНЫЙ ФИЛЬТР (${block.name}) -->\n            <div id="global-filter-${i}" class="composition-layer clip" style="z-index: ${director.overlays?.globalFilterZ || 10080}; pointer-events: none; ${filterCss}" data-start="${renderStart.toFixed(3)}" data-duration="${blockDur.toFixed(3)}" data-track-index="10"></div>\n`;
             }
         }
     }
@@ -227,6 +240,9 @@ ${cameraShakeCss}
             <div id="host-dust" data-composition-id="dust_scene" class="composition-layer clip ${shakeClass}" style="mix-blend-mode: ${dustBlend}; z-index: 90;" data-start="0" data-duration="${duration}" data-track-index="4" data-composition-src="compositions/dust_scene.html"></div>
             
             <div id="host-beats" data-composition-id="beats_scene" class="composition-layer clip" style="mix-blend-mode: ${flashBlendMode}; z-index: 95; pointer-events: none;" data-start="0" data-duration="${duration}" data-track-index="45" data-composition-src="compositions/beats_scene.html"></div>
+            
+            ${vignetteCfg?.enabled ? `<div id="vignette-layer" class="fullscreen-overlay clip" style="z-index: ${vignetteCfg.z ?? 96}; ${vignetteCss}" data-start="0" data-duration="${duration}"></div>` : ''}
+            ${grainCfg?.enabled ? `<div id="grain-layer" class="fullscreen-overlay clip" style="z-index: ${grainCfg.z ?? 97}; opacity: ${grainCfg.opacity ?? 0.07}; ${grainCss}" data-start="0" data-duration="${duration}"></div>` : ''}
             
             <div id="shadow-crush-overlay" class="fullscreen-overlay clip" data-start="0" data-duration="${duration}"></div>
             <div id="screen-flash-overlay" class="fullscreen-overlay clip" data-start="0" data-duration="${duration}"></div>
