@@ -284,9 +284,9 @@ export function generateGroupHTML(params) {
     });
 
     if (isVideoPath(layer.path)) {
-      groupHTML += `    <video id="vid-${clip.id}-${layer.id}" src="../${layer.path}" class="video-layer clip ${depthClass}"${layerAttrs} data-in="0" data-out="${durStr}" data-start="${startStr}" data-hf-media-start-basis="global" data-duration="${durStr}" data-track-index="${finalZ}" style="z-index: ${layer.zIndex}; mix-blend-mode: ${layerBlend}; ${layerFilterCss} --base-opacity: ${clip.opacity}; ${opacityCss} ${animCss} ${layer.styleCss || ""}" autoplay muted playsinline></video>\n`;
+      groupHTML += `    <video id="vid-${clip.id}-${layer.id}" src="../${layer.path}" class="video-layer clip ${depthClass}"${layerAttrs} data-start="${startStr}" data-hf-media-start-basis="global" data-duration="${durStr}" data-track-index="${finalZ}" style="z-index: ${layer.zIndex}; mix-blend-mode: ${layerBlend}; ${layerFilterCss} --base-opacity: ${clip.opacity}; ${opacityCss} ${animCss} ${layer.styleCss || ""}" autoplay muted playsinline></video>\n`;
     } else {
-      groupHTML += `    <div id="img-${clip.id}-${layer.id}" class="image-layer clip ${depthClass}"${layerAttrs} data-in="0" data-out="${durStr}" data-start="${startStr}" data-duration="${durStr}" data-track-index="${finalZ}" style="z-index: ${layer.zIndex}; background-image: url('../${layer.path}'); mix-blend-mode: ${layerBlend}; ${layerFilterCss} ${layer.transformOrigin ? `transform-origin: ${layer.transformOrigin}; ` : ""}--base-opacity: ${clip.opacity}; ${opacityCss} ${animCss} ${layer.styleCss || ""}"></div>\n`;
+      groupHTML += `    <div id="img-${clip.id}-${layer.id}" class="image-layer clip ${depthClass}"${layerAttrs} data-start="${startStr}" data-duration="${durStr}" data-track-index="${finalZ}" style="z-index: ${layer.zIndex}; background-image: url('../${layer.path}'); mix-blend-mode: ${layerBlend}; ${layerFilterCss} ${layer.transformOrigin ? `transform-origin: ${layer.transformOrigin}; ` : ""}--base-opacity: ${clip.opacity}; ${opacityCss} ${animCss} ${layer.styleCss || ""}"></div>\n`;
     }
   });
 
@@ -327,9 +327,9 @@ export function generateVisualGroupHTML(clip) {
       // Цикл только если явно разрешён в конфиге (loop: true у пула/оверлея).
       // Для слоёв сцены цикл запрещён всегда — кадр не должен повторяться.
       const loopAttr = clip.loop === true || clip.poolLoop === true ? " loop" : "";
-      mediaTag = `<video id="${mediaId}" src="../${clip.path}" class="persistent-asset video-asset-layer clip"${dataAttributes({ zone: "vfx", pool: clip.poolName })} data-in="0" data-out="${durStr}" data-start="${startStr}" data-hf-media-start-basis="global" data-duration="${durStr}" data-track-index="${clip.z}" style="opacity: 1; ${motionCss}" autoplay muted${loopAttr} playsinline></video>`;
+      mediaTag = `<video id="${mediaId}" src="../${clip.path}" class="persistent-asset video-asset-layer clip"${dataAttributes({ zone: "vfx", pool: clip.poolName })} data-start="${startStr}" data-hf-media-start-basis="global" data-duration="${durStr}" data-track-index="${clip.z}" style="opacity: 1; ${motionCss}" autoplay muted${loopAttr} playsinline></video>`;
     } else {
-      mediaTag = `<div id="${mediaId}" class="persistent-asset visual-layer clip"${dataAttributes({ zone: "vfx", pool: clip.poolName })} data-in="0" data-out="${durStr}" data-start="${startStr}" data-duration="${durStr}" style="background-image: url('../${clip.path}'); opacity: 1; ${motionCss}"></div>`;
+      mediaTag = `<div id="${mediaId}" class="persistent-asset visual-layer clip"${dataAttributes({ zone: "vfx", pool: clip.poolName })} data-start="${startStr}" data-duration="${durStr}" style="background-image: url('../${clip.path}'); opacity: 1; ${motionCss}"></div>`;
     }
 
     return `\n<div id="${wrapperId}" class="anim-wrapper ${poolClass} ${clip.extraClass || ""}" style="z-index: ${clip.z}; mix-blend-mode: ${clip.blend}; opacity: ${clip.opacity};">\n    ${mediaTag}\n</div>`;
@@ -366,12 +366,14 @@ export function generateVisualGroupHTML(clip) {
 
   let mediaTag = "";
 
-  let mediaStartAttr = 'data-in="0"';
+  // Legacy-пара data-in/data-out больше не генерируется: видимость задают
+  // канонические data-start + data-duration (см. AGENTS.md, «Тайминги и порядок слоёв»).
+  let mediaStartAttr = '';
   if (
     clip.mediaStartOffsetRatio !== null &&
     clip.mediaStartOffsetRatio !== undefined
   ) {
-    mediaStartAttr = `data-in="0" data-media-start-ratio="${clip.mediaStartOffsetRatio}"`;
+    mediaStartAttr = `data-media-start-ratio="${clip.mediaStartOffsetRatio}"`;
   }
 
   const initialOpacity = isStrobe ? 1 : 0;
@@ -386,9 +388,9 @@ export function generateVisualGroupHTML(clip) {
   if (isVideoPath(clip.path)) {
     // Цикл — только по конфигу: пул атмосферы обычно зациклен, оверлей-переход нет
     const loopAttr = clip.loop === true || clip.poolLoop === true ? " loop" : "";
-    mediaTag = `<video id="${mediaId}" src="../${clip.path}" class="video-asset-layer clip"${dataAttributes({ zone: clip.zone || "overlay", clipId: overlayClipId, sectionId: clip.sectionId })} ${mediaStartAttr} data-out="${durStr}" data-start="${startStr}" data-hf-media-start-basis="global" data-duration="${durStr}" data-track-index="${clip.z}" style="z-index: ${clip.z}; mix-blend-mode: ${clip.blend}; opacity: ${initialOpacity}; ${animCss}" autoplay muted${loopAttr} playsinline></video>`;
+    mediaTag = `<video id="${mediaId}" src="../${clip.path}" class="video-asset-layer clip"${dataAttributes({ zone: clip.zone || "overlay", clipId: overlayClipId, sectionId: clip.sectionId })} ${mediaStartAttr} data-start="${startStr}" data-hf-media-start-basis="global" data-duration="${durStr}" data-track-index="${clip.z}" style="z-index: ${clip.z}; mix-blend-mode: ${clip.blend}; opacity: ${initialOpacity}; ${animCss}" autoplay muted${loopAttr} playsinline></video>`;
   } else {
-    mediaTag = `<div id="${mediaId}" class="visual-layer clip"${dataAttributes({ zone: clip.zone || "overlay", clipId: overlayClipId, sectionId: clip.sectionId })} data-in="0" data-out="${durStr}" data-start="${startStr}" data-duration="${durStr}" data-track-index="${clip.z}" style="z-index: ${clip.z}; background-image: url('../${clip.path}'); mix-blend-mode: ${clip.blend}; opacity: ${initialOpacity}; ${animCss}"></div>`;
+    mediaTag = `<div id="${mediaId}" class="visual-layer clip"${dataAttributes({ zone: clip.zone || "overlay", clipId: overlayClipId, sectionId: clip.sectionId })} data-start="${startStr}" data-duration="${durStr}" data-track-index="${clip.z}" style="z-index: ${clip.z}; background-image: url('../${clip.path}'); mix-blend-mode: ${clip.blend}; opacity: ${initialOpacity}; ${animCss}"></div>`;
   }
 
   // z-index ставим и на обёртку: реакторы вешают на неё transform, а трансформ создаёт

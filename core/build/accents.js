@@ -169,7 +169,7 @@ const log = createLogger(rootDir);
                     const chunkEnd = chunkStart + vidDuration;
                     const vidId = `glitch-vid-${index}`;
 
-                    htmlClips += `  <video id="${vidId}" class="clip" data-in="0" data-out="${vidDuration.toFixed(3)}" src="../${vidCfg.file}#t=${chunkStart.toFixed(3)},${chunkEnd.toFixed(3)}" data-start="${renderStart.toFixed(3)}" data-hf-media-start-basis="global" data-duration="${vidDuration.toFixed(3)}" muted playsinline style="position: absolute; width: 100%; height: 100%; object-fit: cover; mix-blend-mode: ${vidCfg.blendMode || 'screen'}; ${customCss}"></video>\n`;
+                    htmlClips += `  <video id="${vidId}" class="clip" src="../${vidCfg.file}#t=${chunkStart.toFixed(3)},${chunkEnd.toFixed(3)}" data-start="${renderStart.toFixed(3)}" data-hf-media-start-basis="global" data-duration="${vidDuration.toFixed(3)}" muted playsinline style="position: absolute; width: 100%; height: 100%; object-fit: cover; mix-blend-mode: ${vidCfg.blendMode || 'screen'}; ${customCss}"></video>\n`;
                 }
             }
         });

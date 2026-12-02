@@ -66,12 +66,9 @@ try {
     activeBeats.forEach((time, index) => {
         const renderStart = isTest ? (time - testStart) : time;
         if (renderStart < 0 || renderStart > totalDuration) return;
-        const renderOut = renderStart + flashDuration;
 
         beatsHTML += `
         <div id="flash-clip-${index}" class="clip" 
-            data-in="${renderStart.toFixed(3)}" 
-            data-out="${renderOut.toFixed(3)}" 
             data-start="${renderStart.toFixed(3)}" 
             data-duration="${flashDuration.toFixed(3)}">
             <div class="beat-flash"></div>

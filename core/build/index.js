@@ -75,7 +75,7 @@ try {
     const accentsBlendMode = director.accents?.videoGlitches?.blendMode || "screen";
 
     const accentsHtmlLayer = fs.existsSync(accentsHtmlPath) 
-        ? `\n            <!-- 4.6 АКЦЕНТЫ -->\n            <div id="host-accents" data-composition-id="accents_scene" class="composition-layer clip" style="z-index: 9999; pointer-events: none; mix-blend-mode: ${accentsBlendMode};" data-in="${renderOffset}" data-out="${renderEnd}" data-start="0" data-duration="${duration}" data-track-index="46" data-composition-src="compositions/accents_scene.html"></div>` 
+        ? `\n            <!-- 4.6 АКЦЕНТЫ -->\n            <div id="host-accents" data-composition-id="accents_scene" class="composition-layer clip" style="z-index: 9999; pointer-events: none; mix-blend-mode: ${accentsBlendMode};" data-start="0" data-duration="${duration}" data-track-index="46" data-composition-src="compositions/accents_scene.html"></div>` 
         : '';
 
     const shadowKey = director.overlays?.shadowCrush || "shadow_crush_default";
@@ -97,7 +97,7 @@ try {
             const flashCuts = JSON.parse(fs.readFileSync(flashCutsPath, 'utf8'));
             blackFlashHtml = (flashCuts || []).map((cutTime, i) => {
                 const delay = Math.max(0, cutTime - FLASH_CUT_DURATION / 2);
-                return `\n            <div id="black-flash-${i}" class="fullscreen-overlay clip" style="z-index: ${FLASH_CUT_Z}; background: #000000; animation: ${FLASH_CUT_ANIMATION} ${FLASH_CUT_DURATION}s linear ${delay.toFixed(3)}s forwards;" data-in="${renderOffset}" data-out="${renderEnd}" data-start="0" data-duration="${duration}"></div>`;
+                return `\n            <div id="black-flash-${i}" class="fullscreen-overlay clip" style="z-index: ${FLASH_CUT_Z}; background: #000000; animation: ${FLASH_CUT_ANIMATION} ${FLASH_CUT_DURATION}s linear ${delay.toFixed(3)}s forwards;" data-start="0" data-duration="${duration}"></div>`;
             }).join("");
             if (flashCuts.length) log(`⚫ Чёрных вспышек: ${flashCuts.length}`);
         } catch (e) {
@@ -124,21 +124,21 @@ try {
         log
     });
 
-    const visualHostsHtml = `<div id="host-visuals-flat" data-composition-id="visuals_flat" class="composition-layer clip ${shakeClass}" style="mix-blend-mode: normal; z-index: 10;" data-in="${renderOffset}" data-out="${renderEnd}" data-start="0" data-duration="${duration}" data-track-index="1" data-composition-src="compositions/visuals_flat.html"></div>`;
+    const visualHostsHtml = `<div id="host-visuals-flat" data-composition-id="visuals_flat" class="composition-layer clip ${shakeClass}" style="mix-blend-mode: normal; z-index: 10;" data-start="0" data-duration="${duration}" data-track-index="1" data-composition-src="compositions/visuals_flat.html"></div>`;
 
     let subsHtmlLayer = "";
     const subPathConfig = config.media?.subtitlesFile;
     const subsCompositionPath = path.join(compDir, 'subs_scene.html');
     
     if (subPathConfig && subPathConfig.trim() !== '' && fs.existsSync(path.join(rootDir, subPathConfig)) && fs.existsSync(subsCompositionPath)) {
-        subsHtmlLayer = `\n            <div id="host-subs" data-composition-id="subs_scene" class="composition-layer clip ${subsShakeClass}" style="z-index: 10000;" data-in="${renderOffset}" data-out="${renderEnd}" data-start="0" data-duration="${duration}" data-track-index="5" data-composition-src="compositions/subs_scene.html"></div>`;
+        subsHtmlLayer = `\n            <div id="host-subs" data-composition-id="subs_scene" class="composition-layer clip ${subsShakeClass}" style="z-index: 10000;" data-start="0" data-duration="${duration}" data-track-index="5" data-composition-src="compositions/subs_scene.html"></div>`;
         log("📝 Слой субтитров успешно подключен.");
     }
 
     // Фронт-слой ВЫШЕ субтитров: камень и финальный титр должны перекрывать текст.
     const frontCompositionPath = path.join(compDir, 'visuals_front_scene.html');
     const frontHtmlLayer = fs.existsSync(frontCompositionPath)
-        ? `\n            <div id="host-visuals-front" data-composition-id="visuals_front_scene" class="composition-layer clip" style="z-index: 10050; pointer-events: none;" data-in="${renderOffset}" data-out="${renderEnd}" data-start="0" data-duration="${duration}" data-track-index="47" data-composition-src="compositions/visuals_front_scene.html"></div>`
+        ? `\n            <div id="host-visuals-front" data-composition-id="visuals_front_scene" class="composition-layer clip" style="z-index: 10050; pointer-events: none;" data-start="0" data-duration="${duration}" data-track-index="47" data-composition-src="compositions/visuals_front_scene.html"></div>`
         : '';
 
     const structure = (director.songStructure || config.songStructure).sort((a, b) => a.time - b.time);
@@ -162,7 +162,7 @@ try {
             
             if (blockDur > 0) {
                 const renderStart = isTest ? (start - testStart) : start;
-                globalFilterLayers += `\n            <!-- ГЛОБАЛЬНЫЙ ФИЛЬТР (${block.name}) -->\n            <div id="global-filter-${i}" class="composition-layer clip" style="z-index: 9999; pointer-events: none; ${filterCss}" data-in="0" data-out="${blockDur.toFixed(3)}" data-start="${renderStart.toFixed(3)}" data-duration="${blockDur.toFixed(3)}" data-track-index="10"></div>\n`;
+                globalFilterLayers += `\n            <!-- ГЛОБАЛЬНЫЙ ФИЛЬТР (${block.name}) -->\n            <div id="global-filter-${i}" class="composition-layer clip" style="z-index: 9999; pointer-events: none; ${filterCss}" data-start="${renderStart.toFixed(3)}" data-duration="${blockDur.toFixed(3)}" data-track-index="10"></div>\n`;
             }
         }
     }
@@ -180,7 +180,7 @@ try {
             if (labelDur <= 0.1) return;
             const boxStyle = "position: absolute; inset: 0; z-index: 10001; pointer-events: none; border: 6px solid rgba(255, 210, 120, 0.85); box-sizing: border-box;";
             const textStyle = "position: absolute; left: 2%; top: 3%; z-index: 10002; pointer-events: none; font-family: sans-serif; font-size: 26px; letter-spacing: 1px; color: #ffd479; background: rgba(0, 0, 0, 0.6); padding: 8px 14px; border-radius: 4px;";
-            labelParts.push(`\n            <!-- ТЕСТ: ${blk.name} -->\n            <div class="clip" style="${boxStyle}" data-in="0" data-out="${labelDur.toFixed(3)}" data-start="${start.toFixed(3)}" data-duration="${labelDur.toFixed(3)}"></div>\n            <div class="clip" style="${textStyle}" data-in="0" data-out="${labelDur.toFixed(3)}" data-start="${start.toFixed(3)}" data-duration="${labelDur.toFixed(3)}">${blk.name}</div>`);
+            labelParts.push(`\n            <!-- ТЕСТ: ${blk.name} -->\n            <div class="clip" style="${boxStyle}" data-start="${start.toFixed(3)}" data-duration="${labelDur.toFixed(3)}"></div>\n            <div class="clip" style="${textStyle}" data-start="${start.toFixed(3)}" data-duration="${labelDur.toFixed(3)}">${blk.name}</div>`);
         });
         testOverlay = labelParts.join('');
     }
@@ -218,21 +218,21 @@ ${cameraShakeCss}
 <body>
     <div id="root" data-composition-id="root_scene" data-width="${resW}" data-height="${resH}" data-duration="${duration}">
         <div id="universe">
-            <div id="host-audio" data-composition-id="audio_scene" class="composition-layer clip" data-in="${renderOffset}" data-out="${renderEnd}" data-start="0" data-duration="${duration}" data-track-index="-1" data-composition-src="compositions/audio_scene.html"></div>
+            <div id="host-audio" data-composition-id="audio_scene" class="composition-layer clip" data-start="0" data-duration="${duration}" data-track-index="-1" data-composition-src="compositions/audio_scene.html"></div>
             
             ${visualHostsHtml}
             
-            <div id="host-dust" data-composition-id="dust_scene" class="composition-layer clip ${shakeClass}" style="mix-blend-mode: ${dustBlend}; z-index: 90;" data-in="${renderOffset}" data-out="${renderEnd}" data-start="0" data-duration="${duration}" data-track-index="4" data-composition-src="compositions/dust_scene.html"></div>
+            <div id="host-dust" data-composition-id="dust_scene" class="composition-layer clip ${shakeClass}" style="mix-blend-mode: ${dustBlend}; z-index: 90;" data-start="0" data-duration="${duration}" data-track-index="4" data-composition-src="compositions/dust_scene.html"></div>
             
-            <div id="host-beats" data-composition-id="beats_scene" class="composition-layer clip" style="mix-blend-mode: ${flashBlendMode}; z-index: 95; pointer-events: none;" data-in="${renderOffset}" data-out="${renderEnd}" data-start="0" data-duration="${duration}" data-track-index="45" data-composition-src="compositions/beats_scene.html"></div>
+            <div id="host-beats" data-composition-id="beats_scene" class="composition-layer clip" style="mix-blend-mode: ${flashBlendMode}; z-index: 95; pointer-events: none;" data-start="0" data-duration="${duration}" data-track-index="45" data-composition-src="compositions/beats_scene.html"></div>
             
-            <div id="shadow-crush-overlay" class="fullscreen-overlay clip" data-in="${renderOffset}" data-out="${renderEnd}" data-start="0" data-duration="${duration}"></div>
-            <div id="screen-flash-overlay" class="fullscreen-overlay clip" data-in="${renderOffset}" data-out="${renderEnd}" data-start="0" data-duration="${duration}"></div>
+            <div id="shadow-crush-overlay" class="fullscreen-overlay clip" data-start="0" data-duration="${duration}"></div>
+            <div id="screen-flash-overlay" class="fullscreen-overlay clip" data-start="0" data-duration="${duration}"></div>
             ${blackFlashHtml}
             
             ${subsHtmlLayer}
             ${frontHtmlLayer}
-            <div id="host-color-grade" class="composition-layer clip" style="z-index: 9998; pointer-events: none; ${colorGradeCss}" data-in="${renderOffset}" data-out="${renderEnd}" data-start="0" data-duration="${duration}" data-track-index="6"></div>
+            <div id="host-color-grade" class="composition-layer clip" style="z-index: 9998; pointer-events: none; ${colorGradeCss}" data-start="0" data-duration="${duration}" data-track-index="6"></div>
 
             ${testOverlay}
             ${accentsHtmlLayer}

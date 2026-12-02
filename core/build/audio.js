@@ -75,7 +75,7 @@ try {
 <body>
     <div id="root" data-composition-id="audio_scene">
         ${audioSrc
-            ? `<audio id="main-audio" class="clip" src="${audioSrc}" data-in="${dataIn}" data-out="${dataIn + duration}" data-start="0" data-duration="${duration}"></audio>` 
+            ? `<audio id="main-audio" class="clip" src="${audioSrc}" data-start="0" data-duration="${duration}"></audio>` 
             : ``
         }
     </div>

@@ -305,7 +305,7 @@ try {
                 }
 
                 subsHTML += `
-<div id="${subId}" class="clip subtitle-wrapper" data-in="${renderStart.toFixed(3)}" data-out="${renderEnd.toFixed(3)}" data-start="${renderStart.toFixed(3)}" data-duration="${duration.toFixed(3)}" data-track-index="6">
+<div id="${subId}" class="clip subtitle-wrapper" data-start="${renderStart.toFixed(3)}" data-duration="${duration.toFixed(3)}" data-track-index="6">
     <div class="subtitle-animator" style="animation: ${animationString};">
         <span class="subtitle-text-inline ${styleData.styleClass}">${processedHtmlText}</span>
     </div>
