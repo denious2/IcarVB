@@ -79,6 +79,12 @@
       "opacity": 0.3,
       "enabled": false
     },
+    "lamp": {
+      "style": "lamp_spot_sway",
+      "target": "#lamp-layer",
+      "z": 98,
+      "enabled": true
+    },
     "screenFlash": "screen_flash_white",
     "globalFilterZ": 10080,
     "blackFlash": { "animation": "black_flash_cut", "duration": 0.4, "z": 10100 }

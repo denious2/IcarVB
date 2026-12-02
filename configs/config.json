@@ -47,7 +47,7 @@
     "minImageDuration": 4.5,
     "videoDuration": 5.3,
     "safeMargin": 0.3,
-    "lightingStyle": "lamp_spot_sway",
+    "lightingStyle": "none",
     "vignette": "none",
     "colorGrade": "none",
     "noiseStyle": "soft_white",

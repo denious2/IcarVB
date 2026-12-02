@@ -108,6 +108,13 @@ try {
     const vignetteCss = library.effectsPool?.overlayStyles?.[vignetteCfg?.style] || "";
     const grainCss = library.effectsPool?.overlayStyles?.[grainCfg?.style] || "";
 
+    // Лампа — источник света в кадре: тот же приём, что виньетка и зерно, отдельным слоем.
+    // Стиль берётся из lighting (там градиент и анимация качания) либо из overlayStyles.
+    const lampCfg = director.overlays?.lamp || null;
+    const lampCss = library.effectsPool?.lighting?.[lampCfg?.style]
+        || library.effectsPool?.overlayStyles?.[lampCfg?.style]
+        || "";
+
     // Чёрные вспышки на стыках кадров: точки приходят из images.js (конец клипа с flashOutOn).
     // Живут НАД всем (z 10100), иначе камень/рамка/титр из фронт-хоста останутся видны.
     // Имя анимации и её длительность — из конфига (overlays.blackFlash), не из кода.
@@ -247,6 +254,7 @@ ${cameraShakeCss}
             <div id="host-beats" data-composition-id="beats_scene" class="composition-layer clip" style="mix-blend-mode: ${flashBlendMode}; z-index: 95; pointer-events: none;" data-start="0" data-duration="${duration}" data-track-index="45" data-composition-src="compositions/beats_scene.html"></div>
             
             ${vignetteCfg?.enabled ? `<div id="vignette-layer" class="fullscreen-overlay clip" style="z-index: ${vignetteCfg.z ?? 96}; ${vignetteCss}" data-start="0" data-duration="${duration}"></div>` : ''}
+            ${lampCfg?.enabled ? `<div id="lamp-layer" class="fullscreen-overlay clip" style="z-index: ${lampCfg.z ?? 98}; ${lampCss}" data-start="0" data-duration="${duration}"></div>` : ''}
             ${grainCfg?.enabled ? `<div id="grain-layer" class="fullscreen-overlay clip" style="z-index: ${grainCfg.z ?? 97}; opacity: ${grainCfg.opacity ?? 0.07}; ${grainCss}" data-start="0" data-duration="${duration}"></div>` : ''}
             
             <div id="shadow-crush-overlay" class="fullscreen-overlay clip" data-start="0" data-duration="${duration}"></div>
