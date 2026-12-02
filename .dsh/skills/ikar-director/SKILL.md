@@ -10,6 +10,7 @@ whenToUse: Использовать при создании нового кли�
 - **Художественная логика (Мишель Шион, Верналлис, Эйзенштейн/Мёрч, 7 объектов, матрица Звук → Эффект):** `references/audiovision.md`
 - **Монтаж и слои (`songStructure`, `allowedLayers`, `assetPools`, `directorOverrides`):** `references/config_timeline.md`
 - **DOM и реактивность (селекторы, `audioReactors`, субтитры, `accents`):** `references/dom_and_reactors.md`
+- **Переходы на стыках (модель расчёта: вспышка, кроссфейд, бленд, наплыв):** `references/transitions.md` — читать перед любым переходом, свои формулы не придумывать
 
 ## Алгоритм работы с проектом
 Не пиши финальный JSON вслепую — иди строго по 4 шагам:

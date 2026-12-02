@@ -11,9 +11,12 @@
   - *Критично:* если в `directorOverrides.sections` на секцию `"3"` повешен переход со слоем `30`, число `30` обязано быть в `allowedLayers` секции `"3"`.
 
 ## `layerBlendModes` и `overlays`
-- `screen` для `host-visuals-bg`, `host-images`, `host-visuals-fg` — делает чёрный фон стоковых VFX прозрачным.
-- `multiply` для `host-dust` — убирает белый фон текстур бумаги/шума.
-- `overlays`: `shadowCrush` подключает стиль виньетки из `library-config.json`; `screenFlash: "none"` отключает белую вспышку, если цвет `#screen-flash-overlay` задаётся вручную в `audioReactors`.
+- **С v5.67 визуальные слои живут в одном документе (`#host-visuals-flat`), и бленд ставится
+  на СЛОЙ, а не на контейнер.** Хостов `visuals-bg`/`images`/`visuals-fg`/`visuals-mul`/`visuals-screen`
+  больше нет, поэтому строки `layerBlendModes` про них не действуют. Фон слоя убирается полем
+  `blend` записи: `screen` — чёрный, `multiply` — белый, `normal` — если фон уже вырезан в альфу.
+- `multiply` для `host-dust` — убирает белый фон текстур бумаги/шума (этот хост остался).
+- `overlays`: `shadowCrush` подключает стиль виньетки из `library-config.json`; `screenFlash: "none"` отключает белую вспышку, если цвет `#screen-flash-overlay` задаётся вручную в `audioReactors`; `blackFlash` задаёт имя анимации, длительность и z чёрных вспышек на стыках.
 
 ## `directorOverrides`
 Высший приоритет над Rhythm Magnet и общими настройками пулов.

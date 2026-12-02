@@ -171,6 +171,8 @@ const log = createLogger(rootDir);
             // только один раз, иначе в отчёте появляется два id на один файл.
             // Якорь для реакторов (layer-depth-*) движок выводит из глубины слоя в имени файла.
             const frontPaths = new Set((stack.front || []).map((f) => f.path));
+            // Секция нужна и записям карты, и атрибутам разметки (data-section)
+            clip.sectionId = sectionIdAt(clip.start);
             for (const l of stack.layers) {
                 if (frontPaths.has(l.path)) continue;
                 recordLayer(clip, l.path, 'images', l.zIndex, l.blend, l.motion, l.motionCycle, l.transformOrigin, '', '');

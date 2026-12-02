@@ -225,6 +225,7 @@ const log = createLogger(rootDir);
                 jitter: ov.jitter === true,
                 jitterAnimation: ov.jitterAnimation || director.jitterAnimation || "",
                 style: ov.style || "",
+                zone: ov.preShifted ? "front" : "overlay",
                 opacity: ov.opacity !== undefined ? ov.opacity : 1,
                 start: clipStart,
                 duration: clipDur,
