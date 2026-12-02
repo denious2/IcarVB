@@ -378,7 +378,10 @@ export function generateVisualGroupHTML(clip) {
 
   // Для слоёв из папки prlx имя базы берём до суффикса -prlx-bN:
   // иначе камень и рамка не попали бы под тот же data-clip, что и сам кадр.
-  const overlayClipId = path.basename(clip.path, path.extname(clip.path)).replace(/-prlx-b-?\d+$/i, "");
+  // У глобальных оверлеев (титр bar-11-prlx-b-1.png) суффикс НЕ отрезаем: иначе титр
+  // попал бы под data-clip="bar-11" и случайно стилизовался бы вместе с кадром.
+  const rawClipId = path.basename(clip.path, path.extname(clip.path));
+  const overlayClipId = clip.zone === "front" ? rawClipId.replace(/-prlx-b-?\d+$/i, "") : rawClipId;
 
   if (isVideoPath(clip.path)) {
     // Цикл — только по конфигу: пул атмосферы обычно зациклен, оверлей-переход нет
