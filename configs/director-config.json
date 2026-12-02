@@ -35,9 +35,9 @@
   ],
   "sectionTypeRules": {
     "intro_calm": { "allowedLayers": [20, 50, 60, 65, 68, 70], "blackout": false, "globalFilter": "none" },
-    "male_hook": { "allowedLayers": [20, 50, 60, 61, 65, 68, 70], "blackout": false, "globalFilter": "none" },
+    "male_hook": { "allowedLayers": [20, 50, 60, 61, 65, 68, 70], "blackout": false, "globalFilter": "invert_neon_blue" },
     "drop": { "allowedLayers": [20, 50, 60, 62, 63, 66, 67, 70], "blackout": false, "globalFilter": "none" },
-    "female_verse": { "allowedLayers": [20, 50, 60, 61, 63, 65, 69, 70], "blackout": false, "globalFilter": "none" },
+    "female_verse": { "allowedLayers": [20, 50, 60, 61, 63, 65, 69, 70], "blackout": false, "globalFilter": "color_burn_effect2" },
     "build_quiet": { "allowedLayers": [20, 60, 64, 70], "blackout": false, "globalFilter": "none" },
     "instr_heavy": { "allowedLayers": [20, 60, 61, 62, 63, 64, 66, 67, 70], "blackout": false, "globalFilter": "none" },
     "outro": { "allowedLayers": [20, 60, 64, 65, 70], "blackout": false, "globalFilter": "none" }
