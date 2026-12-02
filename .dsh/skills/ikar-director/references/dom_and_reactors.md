@@ -33,7 +33,7 @@
 
 ### Вложенные селекторы для `audioReactors`
 - **Сюжет:** `.image-layer` (только фото/PNG!), `.video-layer` (только `.mp4`!). Для фото+видео вместе: `#host-images .visual-layer, #host-images .video-layer`. Для параллакса (`prlx/`): `.layer-bg`, `.layer-hero`, `.layer-fg`.
-- **VFX (persistent: true):** `#host-vfx-<poolName>` (напр. `#host-vfx-bg1`, `#host-vfx-Sheer-veil`). Цепляет все отрезки пула сразу.
+- **VFX (persistent: true):** `.pool-<poolName>` (напр. `.pool-down_fire`). Персистентный пул режется на отрезок на каждую секцию, поэтому `id` у отрезков уникальный (`host-vfx-<pool>-<start>`), а общий якорь — класс.
 - **VFX (persistent: false / переходы):** `[id^='wrap-vfx-<poolName>']` (напр. `[id^='wrap-vfx-Leafs-splash']`). Обязательно префиксный селектор `^=`, т.к. движок добавляет `_local_1`, `_local_2`.
 - **Субтитры:** `#host-subs`, `.subtitle-text-inline`, `.word`, `.char`.
 - **Сигналы (CSS-переменные):** `var(--beat)`, `var(--bass)`, `var(--melody)`, `var(--drums)`, `var(--vocal)` (от `0` до `1`), а также `var(--gate, 0)` / `var(--gate-0, 0)` (только в узлах с `activeFrom` и `activeDuration`).

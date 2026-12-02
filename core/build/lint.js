@@ -214,6 +214,26 @@ export function lintCompositionHtml({ compDir }) {
                 });
             }
         }
+
+        // Дубли id по ВСЕЙ разметке файла, а не только у clip-элементов.
+        // Такой случай уже был: персистентный пул давал один id на все свои отрезки.
+        const allIds = new Map();
+        const anyIdRe = /\bid\s*=\s*"([^"]+)"/g;
+        let anyMatch;
+        while ((anyMatch = anyIdRe.exec(html)) !== null) {
+            const id = anyMatch[1].trim();
+            if (!id) continue;
+            allIds.set(id, (allIds.get(id) || 0) + 1);
+        }
+        for (const [id, count] of allIds) {
+            if (count > 1) {
+                findings.push({
+                    severity: SEVERITY_ERROR,
+                    id,
+                    message: `id повторяется ${count} раз в ${name} — невалидная разметка`
+                });
+            }
+        }
     }
 
     return findings;

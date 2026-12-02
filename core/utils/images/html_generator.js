@@ -278,7 +278,11 @@ export function generateVisualGroupHTML(clip) {
   // АРХИТЕКТУРА PERSISTENT: Отрезки фонов, привязанные к таймлайну
   // ---------------------------------------------------------
   if (clip.isPersistent) {
-    const wrapperId = `host-vfx-${clip.poolName}`;
+    // Персистентный пул режется на отрезок на каждую секцию, поэтому id обязан быть
+    // уникальным для отрезка. Для реакторов, которым нужны все отрезки сразу,
+    // есть общий класс pool-<имя>: класс — это «все элементы пула», id — один элемент.
+    const wrapperId = `host-vfx-${clip.poolName}-${String(clip.start).replace('.', '_')}`;
+    const poolClass = `pool-${clip.poolName}`;
     const mediaId = `vid-vfx-${clip.id}`;
 
     let motionName = "none";
@@ -303,7 +307,7 @@ export function generateVisualGroupHTML(clip) {
       mediaTag = `<div id="${mediaId}" class="persistent-asset visual-layer clip" data-in="0" data-out="${durStr}" data-start="${startStr}" data-duration="${durStr}" style="background-image: url('../${clip.path}'); opacity: 1; ${motionCss}"></div>`;
     }
 
-    return `\n<div id="${wrapperId}" class="anim-wrapper ${clip.extraClass || ""}" style="z-index: ${clip.z}; mix-blend-mode: ${clip.blend}; opacity: ${clip.opacity};">\n    ${mediaTag}\n</div>`;
+    return `\n<div id="${wrapperId}" class="anim-wrapper ${poolClass} ${clip.extraClass || ""}" style="z-index: ${clip.z}; mix-blend-mode: ${clip.blend}; opacity: ${clip.opacity};">\n    ${mediaTag}\n</div>`;
   }
 
   // ---------------------------------------------------------
