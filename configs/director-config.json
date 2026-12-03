@@ -203,8 +203,8 @@
       "slices": 8,
       "sequence": [2, "none", 3, "none", 5, "none", 3, 8, "none", 4],
       "style": "none",
-      "sections": ["intro_calm", "outro"],
-      "_note": "Вставки только в первой и последней частях песни. skipTolerance — минимальный интервал между вставками в секундах."
+      "sections": ["male_hook", "drop", "female_verse", "build_quiet", "instr_heavy"],
+      "_note": "Акценты найдены только в средних частях трека (9.5–34.8 с), поэтому intro и outro здесь нет: там детектор не нашёл ни одного акцента."
     }
   },
   "audioReactors": {
