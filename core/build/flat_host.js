@@ -26,7 +26,8 @@ export const SOURCE_Z_BASE = {
     fg: 2000,
     mul: 3000,
     screen: 4000,
-    beats: 5000
+    beats: 5000,
+    accents: 6000
 };
 
 const SOURCES = [
@@ -37,7 +38,10 @@ const SOURCES = [
     { key: 'screen', file: '_chunk_screen.json', zBase: SOURCE_Z_BASE.screen },
     // Вспышки по битам переехали из отдельного хоста: в общем документе они лежат
     // выше эффектов и ниже фронт-слоёв (камень, слова) по своим внутренним z.
-    { key: 'beats', file: '_chunk_beats.json', zBase: SOURCE_Z_BASE.beats }
+    { key: 'beats', file: '_chunk_beats.json', zBase: SOURCE_Z_BASE.beats },
+    // Акценты (видео-вставки на глитчах) переехали из отдельного хоста: в общем
+    // документе они лежат выше вспышек и ниже фронт-слоёв.
+    { key: 'accents', file: '_chunk_accents.json', zBase: SOURCE_Z_BASE.accents }
 ];
 
 function escapeRegExp(text) {

@@ -4,6 +4,7 @@ import { getVideoDurationInSeconds } from 'get-video-duration';
 import ffprobe from 'ffprobe-static';
 import { createLogger, loadConfigs } from '../config_loader.js';
 import { makeRecord, writeLayerMapPart } from './layer_map.js';
+import { SOURCE_Z_BASE } from './flat_host.js';
 
 const rootDir = process.cwd();
 const log = createLogger(rootDir);
@@ -119,7 +120,9 @@ const log = createLogger(rootDir);
         }
 
         if (useVideo) {
-            htmlClips += `<div id="host-video-accents" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; mix-blend-mode: ${vidCfg.blendMode || 'screen'}; z-index: 9999;">\n`;
+            // z берётся из базы источника: в общем документе номер обязателен,
+            // иначе элемент рисуется под кадром (уже случалось с битами).
+            htmlClips += `<div id="host-video-accents" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; mix-blend-mode: ${vidCfg.blendMode || 'screen'}; z-index: ${SOURCE_Z_BASE.accents + 1};">\n`;
         }
 
         let chunkIndex = 0;
@@ -201,8 +204,8 @@ const log = createLogger(rootDir);
                         id: vidId,
                         kind: 'accent',
                         file: vidCfg.file,
-                        zone: 'index',
-                        z: 9999,
+                        zone: 'accents',
+                        z: SOURCE_Z_BASE.accents + 1,
                         start: renderStart,
                         end: renderStart + vidDuration,
                         depth: 0,
@@ -247,6 +250,18 @@ ${htmlClips}    </div>
         if (!fs.existsSync(compDir)) fs.mkdirSync(compDir, { recursive: true });
         fs.writeFileSync(path.join(compDir, 'accents_scene.html'), html, 'utf8');
         fs.writeFileSync(path.join(compDir, 'accents_camera.css'), keyframesCSS + counterCSS, 'utf8');
+
+        // Чанк для единого визуального хоста: вставки становятся слоями visuals_flat.
+        // CSS без обёртки <style> — flat_host сам заворачивает всё в один блок.
+        {
+            const chunkDir = path.join(compDir, '_chunks');
+            if (!fs.existsSync(chunkDir)) fs.mkdirSync(chunkDir, { recursive: true });
+            fs.writeFileSync(
+                path.join(chunkDir, '_chunk_accents.json'),
+                JSON.stringify({ css: 'body { margin: 0; background: transparent; } #root { position: absolute; width: 100vw; height: 100vh; }', body: htmlClips, svg: '' }),
+                'utf8'
+            );
+        }
         if (accentRecords.length) writeLayerMapPart(compDir, 'accents', accentRecords, log);
 
         log(`✅ УСПЕХ! Акценты собраны (Степ-секвенсор заряжен + видео жестко клипается).`);

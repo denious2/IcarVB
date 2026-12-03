@@ -118,9 +118,11 @@ try {
         accentsHasClips = /data-start\s*=\s*"/i.test(fs.readFileSync(accentsHtmlPath, 'utf8'));
     } catch { accentsHasClips = false; }
 
-    const accentsHtmlLayer = accentsHasClips
+    // Акценты переехали в общий визуальный документ (чанк accents).
+    // Вернуть отдельный хост: director.flat.keepAccentsHost = true
+    const accentsHtmlLayer = (accentsHasClips && director.flat?.keepAccentsHost === true)
         ? `\n            <!-- 4.6 АКЦЕНТЫ -->\n            <div id="host-accents" data-composition-id="accents_scene" class="composition-layer clip" style="z-index: 9999; pointer-events: none; mix-blend-mode: ${accentsBlendMode};" data-start="0" data-duration="${duration}" data-track-index="46" data-composition-src="compositions/accents_scene.html"></div>` 
-        : '<!-- акценты: глитч-вставок нет (в конфиге не заданы видео), хост не монтируется -->';
+        : (accentsHasClips ? '<!-- акценты перенесены в общий визуальный документ -->' : '<!-- акценты: глитч-вставок нет (в конфиге не заданы видео), хост не монтируется -->');
 
     // Оверлей «придавливания теней»: строка или объект с настройками.
     // Настройки (источник, сила, затухание) читает reactors.js, здесь нужен только стиль.
