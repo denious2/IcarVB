@@ -20,15 +20,24 @@ import path from 'path';
 
 // Порядок источников = прежний порядок хостов: bg 10 → images 20 → fg 30 → mul 40 → screen 41.
 // Каждому источнику даём свой диапазон z, иначе внутренние z слоёв конфликтуют между источниками.
+export const SOURCE_Z_BASE = {
+    bg: 0,
+    images: 1000,
+    fg: 2000,
+    mul: 3000,
+    screen: 4000,
+    beats: 5000
+};
+
 const SOURCES = [
-    { key: 'bg', file: '_chunk_bg.json', zBase: 0 },
-    { key: 'images', file: '_chunk_images.json', zBase: 1000 },
-    { key: 'fg', file: '_chunk_fg.json', zBase: 2000 },
-    { key: 'mul', file: '_chunk_mul.json', zBase: 3000 },
-    { key: 'screen', file: '_chunk_screen.json', zBase: 4000 },
+    { key: 'bg', file: '_chunk_bg.json', zBase: SOURCE_Z_BASE.bg },
+    { key: 'images', file: '_chunk_images.json', zBase: SOURCE_Z_BASE.images },
+    { key: 'fg', file: '_chunk_fg.json', zBase: SOURCE_Z_BASE.fg },
+    { key: 'mul', file: '_chunk_mul.json', zBase: SOURCE_Z_BASE.mul },
+    { key: 'screen', file: '_chunk_screen.json', zBase: SOURCE_Z_BASE.screen },
     // Вспышки по битам переехали из отдельного хоста: в общем документе они лежат
     // выше эффектов и ниже фронт-слоёв (камень, слова) по своим внутренним z.
-    { key: 'beats', file: '_chunk_beats.json', zBase: 5000 }
+    { key: 'beats', file: '_chunk_beats.json', zBase: SOURCE_Z_BASE.beats }
 ];
 
 function escapeRegExp(text) {
