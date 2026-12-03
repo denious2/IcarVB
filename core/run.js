@@ -46,6 +46,19 @@ const appendLog = (text) => {
     } catch { /* журнал не критичен для рендера */ }
 };
 
+// Полный вывод рендера (включая находки линтера HF с номерами строк) пишем отдельно:
+// в debug_log.txt попадала только сводка «N errors», по которой ничего не найти.
+const renderLogPath = path.join(rootDir, 'render_log.txt');
+try {
+    fs.writeFileSync(renderLogPath, `=== РЕНДЕР ${versionArg || ''} — ${new Date().toISOString()} ===\n`, 'utf8');
+} catch { /* не критично */ }
+
+const appendRenderLog = (text) => {
+    try {
+        fs.appendFileSync(renderLogPath, text.endsWith('\n') ? text : text + '\n', 'utf8');
+    } catch { /* не критично */ }
+};
+
 const resW = config.project.resolution.width;
 const resH = config.project.resolution.height;
 const safeProjectName = config.project.name.replace(/[:\\/*?"<>|]/g, '-');
@@ -136,6 +149,7 @@ async function runPipeline() {
 
             const filterOutput = (data) => {
                 const text = data.toString();
+                appendRenderLog(text);
 
                 // Итог линтера HF — единственная строка рендера, которую важно сохранить в журнале
                 if (/Lint:\s*\d+\s*error/.test(text)) {

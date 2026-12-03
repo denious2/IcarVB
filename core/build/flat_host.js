@@ -57,7 +57,10 @@ export function buildFlatHost({ compDir, config, log = console.log }) {
             chunks.push({
                 key: source.key,
                 zBase: source.zBase,
-                css: data.css || '',
+                // Чанки кладут CSS вместе с обёрткой <style>…</style>. Внутри общего
+                // <style> это недопустимо: первый </style> закрывает блок, и весь
+                // следующий CSS оказывается ТЕКСТОМ на экране, а правила не работают.
+                css: String(data.css || '').replace(/<\/?style[^>]*>/gi, ''),
                 body: data.body || '',
                 svg: data.svg || ''
             });
