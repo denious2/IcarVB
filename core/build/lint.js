@@ -60,8 +60,7 @@ export function lintLayerMap({ records, library = {}, totalDuration = 0, log = c
     const findings = [];
     const add = (severity, id, message) => findings.push({ severity, id, message });
 
-    if (!Array.isArray(records) || records.length === 0) {
-        log('🧹 ЛИНТ: карта слоёв пуста — проверять нечего.');
+    if (!Array.isArray(records) || records.length === 0) {        log('🧹 ЛИНТ: карта слоёв пуста — проверять нечего.');
         return findings;
     }
 
@@ -72,6 +71,16 @@ export function lintLayerMap({ records, library = {}, totalDuration = 0, log = c
             add(SEVERITY_ERROR, r.id, 'идентификатор встречается дважды (два слоя с одним id)');
         } else {
             seen.set(r.id, r);
+        }
+    }
+
+    // 1б. Слой без z-index в общем документе рисуется ПОД кадрами (у них z 1000+)
+    // и становится невидимым независимо от яркости. Это уже случалось с битами.
+    for (const r of records) {
+        if (r.zone === 'index') continue; // у них своя шкала, см. раздел 4
+        const z = Number(r.z);
+        if (!Number.isFinite(z) || z === 0) {
+            add(SEVERITY_ERROR, r.id, 'нет z-index — в общем документе слой окажется под кадром и не будет виден');
         }
     }
 

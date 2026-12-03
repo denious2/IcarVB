@@ -175,8 +175,8 @@
     "type": "solid",
     "dynamics": "soft",
     "color": "#000000",
-    "intensity": 0.35,
-    "duration": 0.14,
+    "intensity": 0.75,
+    "duration": 0.18,
     "blendMode": "multiply"
   },
   "bass": { "enabled": true, "sourceFile": "bass.json", "decay": 0.28 },

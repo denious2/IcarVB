@@ -404,7 +404,9 @@
             
             <div id="host-dust" data-composition-id="dust_scene" class="composition-layer clip global-shake-active" style="mix-blend-mode: normal; z-index: 90;" data-start="0" data-duration="44.005" data-track-index="4" data-composition-src="compositions/dust_scene.html"></div>
             
-            <div id="host-beats" data-composition-id="beats_scene" class="composition-layer clip" style="mix-blend-mode: multiply; z-index: 95; pointer-events: none;" data-start="0" data-duration="44.005" data-track-index="45" data-composition-src="compositions/beats_scene.html"></div>
+            <!-- Вспышки по битам переехали в общий визуальный документ (чанк beats),
+                 отдельный хост больше не нужен. Вернуть: director.flat.keepBeatsHost = true -->
+            
             
             <div id="vignette-layer" class="fullscreen-overlay clip" style="z-index: 96; background: radial-gradient(ellipse 78% 68% at 50% 44%, rgba(0,0,0,0) 42%, rgba(0,0,0,0.55) 72%, rgba(0,0,0,0.96) 100%);" data-start="0" data-duration="44.005"></div>
             <div id="lamp-layer" class="fullscreen-overlay clip" style="z-index: 98; left: -50%; top: -50%; width: 200%; height: 200%; background: radial-gradient(ellipse 55% 45% at 38% 22%, rgba(255, 236, 200, 1) 0%, rgba(255, 214, 160, 0.9) 30%, rgba(255, 200, 140, 0.45) 60%, rgba(255, 190, 120, 0) 85%); mix-blend-mode: screen; animation: lamp_sway 18s ease-in-out infinite alternate;" data-start="0" data-duration="44.005"></div>

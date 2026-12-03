@@ -1,6 +1,7 @@
 import fs from 'fs';
 import path from 'path';
 import { createLogger, loadConfigs, loadBeats } from '../config_loader.js';
+import { makeRecord, writeLayerMapPart } from './layer_map.js';
 
 const rootDir = process.cwd();
 const log = createLogger(rootDir);
@@ -93,7 +94,9 @@ try {
         body { margin: 0; background: transparent; overflow: hidden; }
         #root { position: absolute; width: 100vw; height: 100vh; }
 
-        .clip { position: absolute; top: 0; left: 0; width: 100%; height: 100%; }
+        /* z-index обязателен: в общем документе элементы без него рисуются под
+           слоями кадров (у тех z 1000+). flat_host прибавит к этому числу базу источника. */
+        .clip { position: absolute; top: 0; left: 0; width: 100%; height: 100%; z-index: 1; }
 
         .beat-flash {
             width: 100%; height: 100%;
@@ -141,6 +144,24 @@ ${beatsHTML}    </div>
     );
 
     log(`✅ УСПЕХ! Вспышки скомпилированы. Множитель: ${flashMultiplier}, Цвет: ${flashColor}`);
+
+    // Записи в карту слоёв: без них линтер не видит вспышки и не может проверить их порядок.
+    // z = база источника beats в flat_host (5000) + 1 из .clip.
+    const beatRecords = activeBeats.map((t, i) => makeRecord({
+        id: `flash-clip-${i}`,
+        kind: 'accent',
+        file: 'beats',
+        zone: 'beats',
+        z: 5001,
+        start: t,
+        end: t + flashDuration,
+        depth: 0,
+        blend: flashBlendMode,
+        opacity: flashIntensity,
+        layerClass: 'accent',
+        pool: 'beats'
+    }));
+    writeLayerMapPart(compDir, 'beats', beatRecords, log);
 } catch (e) { 
     log(`❌ Ошибка в beats.js: ${e.message}`); 
 }
