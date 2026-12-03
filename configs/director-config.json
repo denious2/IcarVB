@@ -73,7 +73,8 @@
       "source": "drums",
       "strength": 0.18,
       "decay": 0.22,
-      "enabled": true
+      "enabled": false,
+      "_note": "Выключено: чёрное затемнение читалось как грязь. Включить обратно — enabled: true"
     },
     "vignette": {
       "style": "vignette_soft",
@@ -174,10 +175,10 @@
     "multiplier": 0.5,
     "type": "solid",
     "dynamics": "soft",
-    "color": "#000000",
-    "intensity": 0.75,
-    "duration": 0.18,
-    "blendMode": "multiply"
+    "color": "#ffffff",
+    "intensity": 0.5,
+    "duration": 0.09,
+    "blendMode": "screen"
   },
   "bass": { "enabled": true, "sourceFile": "bass.json", "decay": 0.28 },
   "melody": { "enabled": true, "sourceFile": "melody.json", "decay": 0.2 },
