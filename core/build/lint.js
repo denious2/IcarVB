@@ -25,8 +25,9 @@ const ZONE_BANDS = {
     'fg': 30,
     'mul': 40,
     'screen': 41,
+    'beats': 51,
+    'accents': 60,
     'dust': 90,
-    'beats': 95,
     'front': 10050
 };
 
