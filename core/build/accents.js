@@ -3,6 +3,7 @@ import path from 'path';
 import { getVideoDurationInSeconds } from 'get-video-duration';
 import ffprobe from 'ffprobe-static';
 import { createLogger, loadConfigs } from '../config_loader.js';
+import { makeRecord, writeLayerMapPart } from './layer_map.js';
 
 const rootDir = process.cwd();
 const log = createLogger(rootDir);
@@ -35,6 +36,15 @@ const log = createLogger(rootDir);
         }
 
         const activeAccents = accentsData.filter(time => isTest ? (time >= testStart && time <= testEnd) : (time <= totalDuration));
+
+        // Какая часть песни идёт в момент t — нужно, чтобы включать вставки не везде,
+        // а только там, где их просил режиссёр (videoGlitches.sections).
+        const structureSorted = (director.songStructure || config.songStructure || []).slice().sort((a, b) => a.time - b.time);
+        const sectionIdAt = (t) => {
+            let id = '';
+            for (const s of structureSorted) if (t + 0.001 >= s.time) id = s.type;
+            return id;
+        };
 
         // --- НАСТРОЙКИ САБ-МОДУЛЕЙ ---
         const shakesCfg = accentsCfg.shakes || { enabled: false };
@@ -113,6 +123,11 @@ const log = createLogger(rootDir);
         }
 
         let chunkIndex = 0;
+        let lastVideoStart = null;
+        const accentRecords = [];
+        const skipTolerance = Number(vidCfg.skipTolerance) > 0 ? Number(vidCfg.skipTolerance) : 0;
+        const sectionFilter = Array.isArray(vidCfg.sections) && vidCfg.sections.length ? vidCfg.sections : null;
+        if (sectionFilter) log(`🎯 Видео-вставки только в частях: ${sectionFilter.join(', ')}`);
 
         activeAccents.forEach((time, index) => {
             const renderStart = isTest ? (time - testStart) : time;
@@ -163,13 +178,39 @@ const log = createLogger(rootDir);
 
                 chunkIndex++;
 
+                // Фильтр по частям песни: вставка только там, где разрешено.
+                if (sectionFilter && !sectionFilter.includes(sectionIdAt(time))) skip = true;
+
+                // Минимальный интервал между вставками, чтобы не сыпались подряд.
+                if (!skip && skipTolerance > 0 && lastVideoStart !== null && (renderStart - lastVideoStart) < skipTolerance) {
+                    skip = true;
+                }
+
                 if (!skip) {
+                    lastVideoStart = renderStart;
                     const safeSliceIdx = sliceIdx % slices;
                     const chunkStart = safeSliceIdx * gridStep;
                     const chunkEnd = chunkStart + vidDuration;
                     const vidId = `glitch-vid-${index}`;
+                    const opacityCss = vidCfg.opacity !== undefined ? `opacity: ${vidCfg.opacity};` : '';
 
-                    htmlClips += `  <video id="${vidId}" class="clip" src="../${vidCfg.file}#t=${chunkStart.toFixed(3)},${chunkEnd.toFixed(3)}" data-start="${renderStart.toFixed(3)}" data-hf-media-start-basis="global" data-duration="${vidDuration.toFixed(3)}" muted playsinline style="position: absolute; width: 100%; height: 100%; object-fit: cover; mix-blend-mode: ${vidCfg.blendMode || 'screen'}; ${customCss}"></video>\n`;
+                    htmlClips += `  <video id="${vidId}" class="clip" src="../${vidCfg.file}#t=${chunkStart.toFixed(3)},${chunkEnd.toFixed(3)}" data-start="${renderStart.toFixed(3)}" data-hf-media-start-basis="global" data-duration="${vidDuration.toFixed(3)}" muted playsinline style="position: absolute; width: 100%; height: 100%; object-fit: cover; mix-blend-mode: ${vidCfg.blendMode || 'screen'}; ${opacityCss} ${customCss}"></video>\n`;
+
+                    // Карта слоёв: без записи линтер не видит вставки (та же дыра, что была у битов)
+                    accentRecords.push(makeRecord({
+                        id: vidId,
+                        kind: 'accent',
+                        file: vidCfg.file,
+                        zone: 'index',
+                        z: 9999,
+                        start: renderStart,
+                        end: renderStart + vidDuration,
+                        depth: 0,
+                        blend: vidCfg.blendMode || 'screen',
+                        opacity: vidCfg.opacity ?? 1,
+                        layerClass: 'transition',
+                        pool: vidCfg.name || 'videoGlitches'
+                    }));
                 }
             }
         });
@@ -206,6 +247,7 @@ ${htmlClips}    </div>
         if (!fs.existsSync(compDir)) fs.mkdirSync(compDir, { recursive: true });
         fs.writeFileSync(path.join(compDir, 'accents_scene.html'), html, 'utf8');
         fs.writeFileSync(path.join(compDir, 'accents_camera.css'), keyframesCSS + counterCSS, 'utf8');
+        if (accentRecords.length) writeLayerMapPart(compDir, 'accents', accentRecords, log);
 
         log(`✅ УСПЕХ! Акценты собраны (Степ-секвенсор заряжен + видео жестко клипается).`);
     } catch (e) { 

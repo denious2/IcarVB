@@ -193,13 +193,18 @@
       "pool": ["capcut_shake_v1"]
     },
     "videoGlitches": {
-      "enabled": false,
-      "duration": 0.28,
+      "name": "accents_vertlines_glitches",
+      "enabled": true,
+      "duration": 0.75,
+      "opacity": 0.7,
+      "skipTolerance": 0.6,
       "file": "media/sfx/vert-lines/vert-lines-11.mp4",
       "blendMode": "multiply",
       "slices": 8,
-      "sequence": [2, "none", 3, "none", 5, "none", 3],
-      "style": "none"
+      "sequence": [2, "none", 3, "none", 5, "none", 3, 8, "none", 4],
+      "style": "none",
+      "sections": ["intro_calm", "outro"],
+      "_note": "Вставки только в первой и последней частях песни. skipTolerance — минимальный интервал между вставками в секундах."
     }
   },
   "audioReactors": {
