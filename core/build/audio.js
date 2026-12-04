@@ -64,9 +64,20 @@ try {
 
     // Звук как список дорожек: трек, эффекты, голос — каждая со своей громкостью
     // и фейдами. Если список не задан, работает один трек из project.audioFile.
-    const tracksCfg = Array.isArray(dir.audioTracks) && dir.audioTracks.length
+    let tracksCfg = Array.isArray(dir.audioTracks) && dir.audioTracks.length
         ? dir.audioTracks.filter(t => t && t.enabled !== false && t.file)
         : null;
+
+    // Защита от потери музыки: если список задан, но базового трека проекта в нём нет,
+    // подставляем его сами. Иначе добавление эффекта молча убирало бы музыку.
+    if (tracksCfg && dir.audio?.includeBaseTrack !== false) {
+        const baseFile = String(config.project.audioFile || '').replace(/\\/g, '/');
+        const hasBase = tracksCfg.some(t => String(t.file).replace(/\\/g, '/') === baseFile);
+        if (!hasBase) {
+            tracksCfg = [{ file: config.project.audioFile, role: 'music', volume: 1 }, ...tracksCfg];
+            console.log(`ℹ️ Базовый трек добавлен автоматически: ${baseFile} (в списке его не было)`);
+        }
+    }
 
     const trackMarkup = tracksCfg
         ? tracksCfg.map((t, i) => {
@@ -77,7 +88,11 @@ try {
                 Number(t.fadeIn) > 0 ? `data-fade-in="${Number(t.fadeIn)}"` : '',
                 Number(t.fadeOut) > 0 ? `data-fade-out="${Number(t.fadeOut)}"` : ''
             ].filter(Boolean).join(' ');
-            return `        <audio id="track-${i}-${t.role || 'audio'}" class="clip" src="../${t.file}" data-start="${start.toFixed(3)}" data-duration="${dur.toFixed(3)}" data-volume="${volume}"${fades ? ' ' + fades : ''}></audio>`;
+            // В тестовом режиме базовый трек играем нарезанным файлом (audioSrc),
+            // иначе тест играл бы полный трек с начала.
+            const isBase = String(t.file).replace(/\\/g, '/') === String(config.project.audioFile).replace(/\\/g, '/');
+            const src = (isTest && isBase && audioSrc) ? audioSrc : `../${t.file}`;
+            return `        <audio id="track-${i}-${t.role || 'audio'}" class="clip" src="${src}" data-start="${start.toFixed(3)}" data-duration="${dur.toFixed(3)}" data-volume="${volume}"${fades ? ' ' + fades : ''}></audio>`;
         }).join('\n')
         : (audioSrc ? `        <audio id="main-audio" class="clip" src="${audioSrc}" data-start="0" data-duration="${duration}"></audio>` : '');
 
