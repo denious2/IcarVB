@@ -21,7 +21,7 @@
         }
         
         #shadow-crush-overlay { z-index: 9950; background: #000000; mix-blend-mode: multiply; }
-        #screen-flash-overlay { z-index: 9960; background: #ffffff; mix-blend-mode: screen; }
+        #accent-glow { z-index: 9960; background: #ffffff; mix-blend-mode: screen; }
         #host-subs { text-align: center; }
 
 /* --- LIBRARY KEYFRAMES --- */
@@ -98,6 +98,8 @@
         @keyframes hold_visible { 0%, 100% { opacity: var(--base-opacity, 1); } }
         @keyframes title_stamp { 0% { opacity: 0; filter: blur(6px) contrast(200%); transform: scale(1.12); } 8% { opacity: var(--base-opacity, 1); filter: blur(0px) contrast(100%); transform: scale(1); } 12% { transform: scale(1.03); } 16% { transform: scale(1); } 92% { opacity: var(--base-opacity, 1); } 100% { opacity: 0; transform: scale(1.02); } }
         @keyframes black_flash_cut { 0% { opacity: 0; } 45% { opacity: 1; } 55% { opacity: 1; } 100% { opacity: 0; } }
+        @keyframes cut_fade { 0% { opacity: 0; } 45% { opacity: 1; } 55% { opacity: 1; } 100% { opacity: 0; } }
+        @keyframes cut_fade_sharp { 0% { opacity: 0; } 6% { opacity: 1; } 88% { opacity: 1; } 100% { opacity: 0; } }
         @keyframes push_in_out_2x { 0% { transform: scale(1) translateX(0); } 25% { transform: scale(1.04) translateX(-0.8%); } 50% { transform: scale(1) translateX(0); } 75% { transform: scale(1.04) translateX(-0.8%); } 100% { transform: scale(1) translateX(0); } }
         @keyframes turn_in_place { 0% { transform: perspective(1400px) rotateY(-2.2deg) scale(1.03); } 50% { transform: perspective(1400px) rotateY(2.2deg) scale(1.03); } 100% { transform: perspective(1400px) rotateY(-2.2deg) scale(1.03); } }
         @keyframes bottom_pivot_sway { 0% { transform: rotate(-0.55deg); } 50% { transform: rotate(0.55deg); } 100% { transform: rotate(-0.55deg); } }
@@ -416,13 +418,13 @@
             <div id="grain-layer" data-overlay="grain" class="fullscreen-overlay clip" style="z-index: 97; opacity: 0.3; mix-blend-mode: screen; animation: grain_drift 6s steps(24) infinite; background-image: url(&quot;data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='240' height='240'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.45' numOctaves='3' stitchTiles='stitch'/></filter><rect width='240' height='240' filter='url(%23n)' opacity='0.55'/></svg>&quot;); background-size: 240px 240px;" data-start="0.000" data-duration="44.005"></div>
             
             <div id="shadow-crush-overlay" class="fullscreen-overlay clip" data-start="0" data-duration="44.005"></div>
-            <div id="screen-flash-overlay" class="fullscreen-overlay clip" data-start="0" data-duration="44.005"></div>
+            <div id="accent-glow" data-overlay="accentGlow" class="fullscreen-overlay clip" data-start="0" data-duration="44.005"></div>
             
             
             
-            <div id="auto-transition-0" class="fullscreen-overlay clip" style="z-index: 10100; background: #000000; animation: black_flash_cut 0.4s linear 33.550s forwards;" data-start="0" data-duration="44.005"></div>
-            <div id="cut-transition-0" class="fullscreen-overlay clip" style="z-index: 10200; background: #ffffff; mix-blend-mode: screen; animation: black_flash_cut 0.8s linear 8.400s forwards;" data-start="0" data-duration="44.005"></div>
-            <div id="cut-transition-1" class="fullscreen-overlay clip" style="z-index: 10200; background: #ffcf4d; mix-blend-mode: screen; animation: black_flash_cut 0.8s linear 18.200s forwards;" data-start="0" data-duration="44.005"></div>
+            <div id="auto-transition-0" class="fullscreen-overlay clip" style="z-index: 10100; background: #000000; animation: cut_fade 0.4s linear 33.550s forwards;" data-start="0" data-duration="44.005"></div>
+            <div id="cut-transition-0" class="fullscreen-overlay clip" style="z-index: 10200; background: #ffffff; mix-blend-mode: screen; animation: cut_fade 0.8s linear 8.400s forwards;" data-start="0" data-duration="44.005"></div>
+            <div id="cut-transition-1" class="fullscreen-overlay clip" style="z-index: 10200; background: #ffcf4d; mix-blend-mode: screen; animation: cut_fade 0.8s linear 18.200s forwards;" data-start="0" data-duration="44.005"></div>
             
             
             <!-- верхний слой перенесён в общий визуальный документ -->
