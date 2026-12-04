@@ -106,6 +106,7 @@ try {
     };
 
     const defaults = { intensity: flashIntensity, color: flashColor, duration: flashDuration, blend: flashBlendMode };
+    let beatsHTML = '';
     let placed = 0;
 
     activeBeats.forEach((time, index) => {
