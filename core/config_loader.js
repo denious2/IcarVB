@@ -28,10 +28,21 @@ export function loadConfigs(rootDir) {
     if (!fs.existsSync(libraryPath)) throw new Error(`library-config.json не найден по пути: ${libraryPath}`);
 
     const config = JSON.parse(fs.readFileSync(configPath, 'utf8'));
+    const director = JSON.parse(fs.readFileSync(directorPath, 'utf8'));
+
+    // ЕДИНСТВЕННЫЙ ИСТОЧНИК НОМЕРА СЛОЯ — реестр layers.
+    // В assetPools номера больше не пишутся: пул получает его здесь, при загрузке.
+    // Так номер объявлен один раз, а пасы продолжают читать pool.layerIndex как раньше.
+    if (director.assetPools) {
+        for (const [poolName, pool] of Object.entries(director.assetPools)) {
+            const regZ = Number(director.layers?.[poolName]?.layerIndex);
+            if (Number.isFinite(regZ)) pool.layerIndex = regZ;
+        }
+    }
 
     return {
         config,
-        director: JSON.parse(fs.readFileSync(directorPath, 'utf8')),
+        director,
         library: JSON.parse(fs.readFileSync(libraryPath, 'utf8'))
     };
 }

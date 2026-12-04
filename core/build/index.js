@@ -349,8 +349,8 @@ try {
         .fullscreen-overlay { position: absolute; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; }
         /* Базовая видимость: если реактор не сработает, накладка всё равно видна.
            Правила через атрибут, чтобы реакторы могли перебить их своим значением. */
-        [data-overlay="vignette"] { opacity: ${vignetteCfg?.opacity ?? 0.55}; }
-        [data-overlay="lamp"] { opacity: ${lampCfg?.opacity ?? 1}; }
+        [data-overlay="vignette"] { opacity: ${vignetteCfg?.opacity ?? vignetteCfg?.base ?? 0.55}; }
+        [data-overlay="lamp"] { opacity: ${lampCfg?.opacity ?? lampCfg?.base ?? 1}; }
         [data-overlay="accentGlow"] { opacity: 0; }
         #shadow-crush-overlay { z-index: ${ovZ.shadow}; ${shadowCss} }
         #accent-glow { z-index: ${ovZ.glow}; ${flashCss} }`;

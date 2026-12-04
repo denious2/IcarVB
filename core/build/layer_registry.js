@@ -33,21 +33,10 @@ export function validateLayerRegistry(director, log = console.log) {
         if (!entry || !entry.title) log(`⚠️ Реестр слоёв: у «${key}» нет человеческого описания (title)`);
         if (!entry || !entry.class) log(`⚠️ Реестр слоёв: у «${key}» не указан класс (class)`);
         if (!entry || !entry.document) log(`⚠️ Реестр слоёв: у «${key}» не указан документ (document)`);
-        // У пулов номер объявлен дважды: здесь (для отчёта) и в assetPools.layerIndex
-        // (его читают пасы). Два источника допустимы только при равенстве — иначе
-        // отчёт и кадр разойдутся. Ловим это сразу.
-        if (entry && !isPool && !Number.isFinite(Number(entry.layerIndex))) {
+        // Номер слоя объявлен РОВНО ОДИН РАЗ — здесь. Пул получает его при загрузке
+        // конфига (config_loader), поэтому расхождения между реестром и кадром быть не может.
+        if (entry && !Number.isFinite(Number(entry.layerIndex))) {
             log(`⚠️ Реестр слоёв: у «${key}» не указан номер слоя (layerIndex)`);
-        }
-        if (entry && isPool && pools[key]) {
-            const regZ = Number(entry.layerIndex);
-            const poolZ = Number(pools[key].layerIndex);
-            if (Number.isFinite(regZ) && Number.isFinite(poolZ) && regZ !== poolZ) {
-                log(`⚠️ Реестр слоёв: у пула «${key}» номер ${regZ} в реестре и ${poolZ} в assetPools — расхождение`);
-            }
-            if (!Number.isFinite(regZ)) {
-                log(`⚠️ Реестр слоёв: у пула «${key}» не указан номер слоя (layerIndex)`);
-            }
         }
         const cls = (entry && entry.class) || 'без класса';
         byClass[cls] = (byClass[cls] || 0) + 1;
