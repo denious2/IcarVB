@@ -435,7 +435,8 @@
       "layerStyle": {},
       "cutOn": [],
       "motion": ["none"],
-      "defaultAppearance": "hard_cut"
+      "defaultAppearance": "hard_cut",
+      "_note": "Утро-город-метроном-21.jpg — изображение-заглушка (не титр), позже заменить видео. subtle_zoom нужен только статичной картинке: когда появится видео, строку layerMotion убрать."
     },
     "particles": {
       "enabled": true,

@@ -2,10 +2,10 @@
   "_AI_DIRECTOR_MANUAL": "Проект SG-511. Вертикальный клип 9:16 о взрослении городской девочки и дружбе с подругой. Медиа разложено по папкам частей песни: 1-Intro, 2-Verse-1-Детство, 3-Verse-2-Школа, 4-Verse-3-Юность, 5-Outro. Кадры — готовые видео и два статичных JPG (утро-метроном / утро-город). Субтитры не нужны. Стиль: естественные цвета с романтичной кинематографичной гаммой (цвет задаётся colorFilters в режиссёрском конфиге). Кадр 5.1 с, минимум 3.5 с.",
   "project": {
     "name": "SG-511",
-    "totalDuration": 119.667,
+    "totalDuration": 120,
     "resolution": {
-      "width": 1080,
-      "height": 1920
+      "width": 1920,
+      "height": 1080
     },
     "audioFile": "media/Do-zavtra-11s.mp3"
   },
@@ -14,9 +14,9 @@
     "logPasses": true
   },
   "testMode": {
-    "enabled": false,
+    "enabled": true,
     "start": 0,
-    "duration": 15
+    "duration": 120
   },
   "render": {
     "_options_quality": [
@@ -24,7 +24,7 @@
       "standard",
       "high"
     ],
-    "quality": "standard",
+    "quality": "draft",
     "hideDebugLogs": true,
     "fps": 15
   },
