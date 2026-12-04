@@ -151,19 +151,23 @@ export function buildNarrativePass(ctx) {
             slotDuration = target;
         }
 
-        // Если материал короче нужного — честно говорим об этом в лог.
-        if (rem > 0 && mediaLimit < rem - minDur && slotDuration < rem) {
-            const leftover = rem - slotDuration;
-            if (leftover < minDur) {
-                console.log(`⚠️ Материал короче секции: «${baseFileName}» живёт ${mediaDuration.toFixed(2)}s, ` +
-                    `нужно ${rem.toFixed(2)}s → остаток ${leftover.toFixed(2)}s короче минимума ${minDur}s. ` +
-                    `Нужен клип длиннее или второй кадр в секции.`);
-            }
+        if (isDebugEnabled) {
+            console.log(`[КАДР] ${baseFileName} | секция до ${currentBlockEnd.toFixed(2)}s | ` +
+                `остаток ${rem.toFixed(2)}s | мин ${minDur} | файл ${Number.isFinite(mediaLimit) ? mediaLimit.toFixed(2) + 's' : '∞'} | ` +
+                `слот ${slotDuration.toFixed(2)}s`);
         }
 
+        // Если материал короче нужного — честно говорим об этом в лог.
         const absEnd = Math.min(currentTime + slotDuration, totalDuration);
         const actualDuration = absEnd - absStart;
         if (actualDuration <= 0) break;
+
+        // Короткий кадр из-за длины файла: движок не может растянуть видео.
+        // Говорим прямо, какой файл виноват и сколько он живёт.
+        if (isVideoFile && mediaLimit < Infinity && actualDuration < minDur - 0.01 && actualDuration > 0) {
+            console.log(`⚠️ Короткий кадр: «${baseFileName}» живёт ${mediaDuration.toFixed(2)}s, ` +
+                `а минимум ${minDur.toFixed(2)}s. Либо заменить файл длиннее, либо снизить minImageDuration.`);
+        }
 
         const isTest = testMode && testMode.enabled;
         const testStart = testMode?.start || 0;
