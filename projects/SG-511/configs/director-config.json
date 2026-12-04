@@ -224,11 +224,11 @@
     "type": "solid",
     "dynamics": "soft",
     "color": "#ffffff",
-    "intensity": 0.5,
+    "intensity": 0.12,
     "duration": 0.09,
     "blendMode": "screen",
     "scopes": [
-      { "scope": "section", "value": "drop", "intensity": 0.62 },
+      { "scope": "section", "value": "drop", "intensity": 0.16 },
       { "scope": "all" }
     ],
     "_scopesNote": "В припеве вспышки чуть сильнее, в остальных частях — базовая сила. Первая подходящая запись задаёт параметры, all замыкает список."
