@@ -9,11 +9,11 @@ import path from 'path';
 import { fileURLToPath } from 'url';
 import { spawn } from 'child_process';
 import ffmpegStatic from 'ffmpeg-static';
-import { createLogger, loadConfigs, resolveAudioFile } from '../config_loader.js';
+import { createLogger, loadConfigs, resolveAudioFile, resolveProjectCwd } from '../config_loader.js';
 
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = path.dirname(__filename);
-const rootDir = path.resolve(__dirname, '../../');
+// Рабочая папка — клип, а не ядро: иначе анализатор ищет config.json в корне
+// и падает, когда клип живёт в projects/<имя>.
+const rootDir = resolveProjectCwd(import.meta.url, 'drums');
 
 const log = createLogger(rootDir);
 

@@ -1,0 +1,82 @@
+{
+  "_AI_DIRECTOR_MANUAL": "Проект SG-511. Вертикальный клип 9:16 о взрослении городской девочки и дружбе с подругой. Медиа разложено по папкам частей песни: 1-Intro, 2-Verse-1-Детство, 3-Verse-2-Школа, 4-Verse-3-Юность, 5-Outro. Кадры — готовые видео и два статичных JPG (утро-метроном / утро-город). Субтитры не нужны. Стиль: естественные цвета с романтичной кинематографичной гаммой (цвет задаётся colorFilters в режиссёрском конфиге). Кадр 5.1 с, минимум 3.5 с.",
+  "project": {
+    "name": "SG-511",
+    "totalDuration": 119.667,
+    "resolution": {
+      "width": 1080,
+      "height": 1920
+    },
+    "audioFile": "media/Do-zavtra-11s.mp3"
+  },
+  "debugMode": {
+    "enabled": true,
+    "logPasses": true
+  },
+  "testMode": {
+    "enabled": false,
+    "start": 0,
+    "duration": 15
+  },
+  "render": {
+    "_options_quality": [
+      "draft",
+      "standard",
+      "high"
+    ],
+    "quality": "standard",
+    "hideDebugLogs": true,
+    "fps": 15
+  },
+  "media": {
+    "audioFile": "media/Do-zavtra-11s.mp3",
+    "subtitlesFile": "",
+    "imagesFolder": "media"
+  },
+  "chromaKey": {
+    "_note": "Значения по умолчанию для tools/chroma_key.js (npm run chroma-key). Любой параметр можно перебить в командной строке: npm run chroma-key -- <вход> [выход] [цвет] [сила]. Папка во входе — обработает все видео внутри.",
+    "input": "media/Scenes/chromakey",
+    "output": "media/Scenes/chromakey",
+    "color": "0x1cd434",
+    "similarity": 0.15,
+    "blend": 0.02,
+    "quality": "4M"
+  },
+  "effects": {
+    "_note": "Здесь только тайминги монтажа. Всё, что про вид кадра (свет, шум, виньетка, цвет, вспышки), живёт в режиссёрском конфиге: это решения режиссёра, а не движка.",
+    "imageDuration": 5.1,
+    "minImageDuration": 3.5,
+    "videoDuration": 5.1,
+    "safeMargin": 0.3
+  },
+  "audioAnalysis": {
+    "_note": "Значения фиксируют текущие фильтры экстракторов (core/utils/generate_*.js): бас lowpass 120 Гц, друм-огибающая highpass 30 Гц, мелодия 500–6000 Гц, вокал 300–3000 Гц. Порог акцентов экстрактор берёт из director-config.json -> accents.threshold, поле ниже — документирующее.",
+    "accents": {
+      "threshold": 0.8,
+      "cooldownMs": 250,
+      "targetMin": 15,
+      "targetMax": 50
+    },
+    "beats": {
+      "minBpm": 70,
+      "maxBpm": 230,
+      "targetMinBeats": 30
+    },
+    "bass": {
+      "lowpassHz": 120
+    },
+    "drums": {
+      "highpassHz": 30,
+      "smoothWindow": 2
+    },
+    "melody": {
+      "highpassHz": 500,
+      "lowpassHz": 6000,
+      "smoothWindow": 5
+    },
+    "vocal": {
+      "highpassHz": 300,
+      "lowpassHz": 3000
+    }
+  }
+}

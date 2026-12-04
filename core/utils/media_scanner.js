@@ -8,11 +8,27 @@
 
 import fs from 'fs';
 import path from 'path';
+import { fileURLToPath } from 'url';
 import { execSync } from 'child_process';
 import { createLogger, resolveAudioFile } from '../config_loader.js';
 import ffprobe from 'ffprobe-static';
 
-const rootDir = process.cwd();
+// Клип выбирается флагом --project <имя>: сканируем media клипа и пишем его манифест.
+// Без флага работаем с текущей папкой (старая схема).
+const engineDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
+const cliArgs = process.argv.slice(2);
+const projectFlagIndex = cliArgs.indexOf('--project');
+const projectArg = projectFlagIndex >= 0 ? cliArgs[projectFlagIndex + 1] : null;
+
+let rootDir = process.cwd();
+if (projectArg) {
+    const candidate = path.join(engineDir, 'projects', projectArg);
+    if (!fs.existsSync(candidate)) {
+        console.error(`❌ Клип «${projectArg}» не найден: нет папки ${candidate}`);
+        process.exit(1);
+    }
+    rootDir = candidate;
+}
 const log = createLogger(rootDir);
 
 function getAllFilesRecursive(dirPath, arrayOfFiles) {

@@ -1,0 +1,58 @@
+{
+  "_README": "Версия: 2.4.2. Глобальный манифест медиа-файлов проекта. Генерируется автоматически скриптом media_scanner.js. Содержит структуру пулов и умные режимы наложения SFX.",
+  "scannedAt": "2026-12-04T19:25:52.331Z",
+  "audioTracks": [
+    {
+      "fileName": "Do-zavtra-11s.mp3",
+      "path": "media/Do-zavtra-11s.mp3",
+      "sizeBytes": 4786676,
+      "isMainCandidate": true,
+      "durationSeconds": 119.667
+    }
+  ],
+  "scenes": [],
+  "sfx": [
+    {
+      "file": "b-wd-11.mp4",
+      "path": "media/sfx/Bokeh-white-dots/b-wd-11.mp4",
+      "background": "dark",
+      "recommendedBlendMode": "screen"
+    },
+    {
+      "file": "fgrtx-11.mp4",
+      "path": "media/sfx/Film-grain-texture/fgrtx-11.mp4",
+      "background": "dark",
+      "recommendedBlendMode": "screen"
+    },
+    {
+      "file": "glyp-11.mp4",
+      "path": "media/sfx/Glowing-yellow-particles/glyp-11.mp4",
+      "background": "dark",
+      "recommendedBlendMode": "screen"
+    },
+    {
+      "file": "Light_dust.mp4",
+      "path": "media/sfx/Light-dust/Light_dust.mp4",
+      "background": "dark",
+      "recommendedBlendMode": "screen"
+    },
+    {
+      "file": "vert-lines-11.mp4",
+      "path": "media/sfx/Vert-lines/vert-lines-11.mp4",
+      "background": "light",
+      "recommendedBlendMode": "multiply"
+    },
+    {
+      "file": "Vertical_fireflies-11.mp4",
+      "path": "media/sfx/Vertical-fireflies/Vertical_fireflies-11.mp4",
+      "background": "dark",
+      "recommendedBlendMode": "screen"
+    },
+    {
+      "file": "vert-fr-11.mp4",
+      "path": "media/sfx/Vertical-fractures/vert-fr-11.mp4",
+      "background": "dark",
+      "recommendedBlendMode": "screen"
+    }
+  ]
+}

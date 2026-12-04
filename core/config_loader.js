@@ -41,6 +41,27 @@ export function dataPath(projectDir, name) {
     return path.join(projectDir, name);
 }
 
+/**
+ * Рабочая папка клипа для отдельного скрипта.
+ * Приоритет: --project <имя> → текущая папка (если в ней есть configs/config.json).
+ * Нужна тем утилитам, которые раньше вычисляли корень от своего файла и потому
+ * всегда смотрели в ядро, игнорируя клип.
+ */
+export function resolveProjectCwd(importMetaUrl, label = 'скрипт') {
+    const engineDir = path.resolve(path.dirname(fileURLToPath(importMetaUrl)), '../..');
+    const args = process.argv.slice(2);
+    const idx = args.indexOf('--project');
+    if (idx >= 0 && args[idx + 1]) {
+        const candidate = path.join(engineDir, 'projects', args[idx + 1]);
+        if (!fs.existsSync(candidate)) {
+            console.error(`❌ Клип «${args[idx + 1]}» не найден: ${candidate}`);
+            process.exit(1);
+        }
+        return candidate;
+    }
+    return process.cwd();
+}
+
 export function loadConfigs(rootDir) {
     const configPath = path.join(rootDir, 'configs', 'config.json');
     const directorPath = path.join(rootDir, 'configs', 'director-config.json');

@@ -26,10 +26,17 @@ export async function scanPools(config, director, rootDir, log) {
         const isNarrative = pool.class === "narrative" || pool.role === "narrative";
 
         if (pool.enabled && isNarrative) {
+            // Одна часть песни — одна папка. Подпапки (кроме prlx со слоями) не
+            // анализируются: там лежат запасные файлы, а не кадры монтажа.
             const scenesPath = path.join(rootDir, pool.path);
-            if (!fs.existsSync(scenesPath)) continue;
+            if (!fs.existsSync(scenesPath)) {
+                log(`⚠️ Пул '${poolName}': нет папки ${pool.path}`);
+                continue;
+            }
 
-            const rawFiles = fs.readdirSync(scenesPath)
+            const rawFiles = fs.readdirSync(scenesPath, { withFileTypes: true })
+                .filter(e => e.isFile())
+                .map(e => e.name)
                 .filter(f => [...IMAGE_EXTENSIONS, ...VIDEO_EXTENSIONS].includes(path.extname(f).toLowerCase()))
                 .filter(f => !f.toLowerCase().includes('-prlx-'));
 
