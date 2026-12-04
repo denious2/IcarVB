@@ -169,6 +169,25 @@
       "outro": {}
     }
   },
+  "audioTracks": [
+    {
+      "file": "media/Scenes/grave-s-11.mp3",
+      "role": "music",
+      "volume": 1,
+      "enabled": true
+    },
+    {
+      "file": "media/sfx/sfx-example.mp3",
+      "role": "sfx",
+      "volume": 0.6,
+      "start": 10,
+      "duration": 2,
+      "fadeIn": 0.1,
+      "fadeOut": 0.2,
+      "enabled": false,
+      "_note": "Пример второй дорожки. Включить: enabled true и указать свой файл."
+    }
+  ],
   "beatsConfig": {
     "_note": "Вспышки по битам. Настройки принадлежат режиссёру, поэтому живут здесь, а не в config.json (там была копия, которую движок не читал).",
     "enabled": true,

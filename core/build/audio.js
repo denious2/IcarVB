@@ -7,7 +7,7 @@ import { loadConfigs } from '../config_loader.js';
 try {
     console.log("=== СТАРТ ГЕНЕРАЦИИ AUDIO_SCENE.HTML ===");
     const rootDir = process.cwd();
-    const { config } = loadConfigs(rootDir);
+    const { config, director: dir } = loadConfigs(rootDir);
     
     const isTest = config.testMode && config.testMode.enabled;
     const duration = isTest ? config.testMode.duration : config.project.totalDuration;
@@ -62,6 +62,30 @@ try {
         }
     }
 
+    // Звук как список дорожек: трек, эффекты, голос — каждая со своей громкостью
+    // и фейдами. Если список не задан, работает один трек из project.audioFile.
+    const tracksCfg = Array.isArray(dir.audioTracks) && dir.audioTracks.length
+        ? dir.audioTracks.filter(t => t && t.enabled !== false && t.file)
+        : null;
+
+    const trackMarkup = tracksCfg
+        ? tracksCfg.map((t, i) => {
+            const start = Number(t.start ?? 0);
+            const dur = Number(t.duration ?? (duration - start));
+            const volume = Number(t.volume ?? 1);
+            const fades = [
+                Number(t.fadeIn) > 0 ? `data-fade-in="${Number(t.fadeIn)}"` : '',
+                Number(t.fadeOut) > 0 ? `data-fade-out="${Number(t.fadeOut)}"` : ''
+            ].filter(Boolean).join(' ');
+            return `        <audio id="track-${i}-${t.role || 'audio'}" class="clip" src="../${t.file}" data-start="${start.toFixed(3)}" data-duration="${dur.toFixed(3)}" data-volume="${volume}"${fades ? ' ' + fades : ''}></audio>`;
+        }).join('\n')
+        : (audioSrc ? `        <audio id="main-audio" class="clip" src="${audioSrc}" data-start="0" data-duration="${duration}"></audio>` : '');
+
+    if (tracksCfg) {
+        console.log(`🎚️ Звуковых дорожек: ${tracksCfg.length} → ${tracksCfg.map(t => t.role || 'audio').join(', ')}`);
+        if (isTest) console.log('⚠️ Тестовый режим: дорожки не режутся, играют от нуля клипа');
+    }
+
     const html = `<!DOCTYPE html>
 <html>
 <head>
@@ -69,15 +93,12 @@ try {
     <style>
         body { margin: 0; background: transparent; overflow: hidden; }
         #root { position: absolute; width: 100%; height: 100%; }
-        #main-audio { position: absolute; width: 0; height: 0; opacity: 0; pointer-events: none; }
+        #root audio { position: absolute; width: 0; height: 0; opacity: 0; pointer-events: none; }
     </style>
 </head>
 <body>
     <div id="root" data-composition-id="audio_scene">
-        ${audioSrc
-            ? `<audio id="main-audio" class="clip" src="${audioSrc}" data-start="0" data-duration="${duration}"></audio>` 
-            : ``
-        }
+${trackMarkup}
     </div>
     <script>
         window.__timelines = window.__timelines || {};
