@@ -135,7 +135,15 @@ async function runPipeline() {
         if (isTest) {
             console.log(`🧪 ТЕСТОВЫЙ РЕЖИМ: Старт с ${testStart}s, Длительность ${testDuration}s`);
         }
-        
+
+        // Флаги вида --lint-verbose пробрасываются в hyperframes как есть:
+        // npm start -- v5.180 --lint-verbose
+        const passThroughFlags = process.argv.slice(2).filter(a => a.startsWith('--'));
+        if (passThroughFlags.length) {
+            renderArgs.push(...passThroughFlags);
+            console.log(`🔎 Флаги рендера: ${passThroughFlags.join(' ')}`);
+        }
+
         renderArgs.push('-o', outputFileName);
 
         console.log(`⏳ Идет рендер файла: "${outputFileName}". Технический мусор скрыт, ожидайте прогресс...\n`);
