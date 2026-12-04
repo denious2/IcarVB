@@ -22,6 +22,7 @@ try {
     const flashConfig = director.beatsConfig || config.effects?.flashes || {};
     // Бленд вспышки: раньше его задавал хост в index.html, теперь — сам элемент.
     const flashBlendMode = flashConfig.blendMode || "multiply";
+    const flashDuration = flashConfig.duration || 0.08;
 
     // === ПРОВЕРКА ФЛАГА ENABLED (Исправляет проблему с выключением) ===
     if (flashConfig.enabled === false) {
@@ -64,20 +65,74 @@ try {
         activeBeats = baseBeats;
     }
 
-    let beatsHTML = '';
-	const flashDuration = flashConfig.duration || 0.08; 
+    // Области действия: биты могут звучать/показываться по-разному в разных местах.
+    //   "scopes": [
+    //     { "scope": "all" },
+    //     { "scope": "section", "value": "drop", "intensity": 0.7, "color": "#ffffff" },
+    //     { "scope": "frame",   "value": "bar-51", "intensity": 0.2 },
+    //     { "scope": "range",   "from": 29, "to": 34, "intensity": 0.6 }
+    //   ]
+    // Первая подходящая запись задаёт параметры вспышки. Нет совпадений — бит не показывается.
+    const structureB = (director.songStructure || config.songStructure || []).slice().sort((a, b) => a.time - b.time);
+    const sectionOf = (t) => {
+        let id = '';
+        for (const s of structureB) if (t + 0.001 >= s.time) id = s.type;
+        return id;
+    };
+    let frameWins = [];
+    try {
+        const raw = JSON.parse(fs.readFileSync(path.join(compDir, 'front_from_scenes.json'), 'utf8'));
+        frameWins = raw.map(e => ({
+            base: path.basename(e.file).replace(/-prlx-b-?\d+/i, '').replace(/\.[^.]+$/, ''),
+            start: e.absStart,
+            end: e.absEnd
+        }));
+    } catch { /* расписания нет — область frame не сработает */ }
+
+    const scopes = Array.isArray(flashConfig.scopes) && flashConfig.scopes.length
+        ? flashConfig.scopes
+        : [{ scope: 'all' }];
+
+    const matchScope = (t) => {
+        for (const s of scopes) {
+            if (s.enabled === false) continue;
+            const kind = s.scope || 'all';
+            if (kind === 'all') return s;
+            if (kind === 'section' && sectionOf(t) === s.value) return s;
+            if (kind === 'frame' && frameWins.some(w => w.base === s.value && t >= w.start - 0.001 && t <= w.end + 0.001)) return s;
+            if (kind === 'range' && t >= Number(s.from ?? 0) - 0.001 && t <= Number(s.to ?? totalDuration) + 0.001) return s;
+        }
+        return null;
+    };
+
+    const defaults = { intensity: flashIntensity, color: flashColor, duration: flashDuration, blend: flashBlendMode };
+    let placed = 0;
 
     activeBeats.forEach((time, index) => {
         const renderStart = isTest ? (time - testStart) : time;
         if (renderStart < 0 || renderStart > totalDuration) return;
 
+        const sc = matchScope(time);
+        if (!sc) return;
+
+        const intensity = sc.intensity ?? defaults.intensity;
+        const color = sc.color ?? defaults.color;
+        const dur = sc.duration ?? defaults.duration;
+        const blend = sc.blend ?? defaults.blend;
+        const bg = flashType === 'vignette'
+            ? `background: radial-gradient(circle, transparent 20%, ${color} 120%);`
+            : `background-color: ${color};`;
+
         beatsHTML += `
         <div id="flash-clip-${index}" class="clip" 
             data-start="${renderStart.toFixed(3)}" 
-            data-duration="${flashDuration.toFixed(3)}">
-            <div class="beat-flash"></div>
+            data-duration="${dur.toFixed(3)}">
+            <div class="beat-flash" style="--beat-peak: ${intensity}; ${bg} mix-blend-mode: ${blend}; animation-duration: ${dur}s;"></div>
         </div>\n`;
+        placed += 1;
     });
+
+    log(`⚡ Вспышек по областям: ${placed} из ${activeBeats.length}`);
 
     let backgroundStyle = `background-color: ${flashColor};`;
     if (flashType === 'vignette') {
@@ -102,15 +157,13 @@ try {
 
         .beat-flash {
             width: 100%; height: 100%;
-            ${backgroundStyle}
-            mix-blend-mode: ${flashBlendMode};
             opacity: 0; pointer-events: none;
             animation: pulseVignette ${flashDuration}s ease-out forwards;
         }
 
         @keyframes pulseVignette {
             0% { opacity: 0; }
-            ${peakPercent} { opacity: ${flashIntensity}; }
+            ${peakPercent} { opacity: var(--beat-peak, ${flashIntensity}); }
             100% { opacity: 0; }
         }
     `;

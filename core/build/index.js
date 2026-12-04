@@ -188,11 +188,35 @@ try {
         || library.effectsPool?.overlayStyles?.[lampCfg?.style]
         || "";
 
-    // Чёрные вспышки на стыках кадров: точки приходят из images.js (конец клипа с flashOutOn).
+    // Белые вспышки-ПЕРЕХОДЫ: по элементу на каждый стык, центрированы на нём.
+    // Это не то же самое, что screenFlash (один слой с огибающей на весь клип):
+    // здесь событие привязано к точке монтажа, как у чёрной вспышки.
+    let whiteFlashHtml = "";
+    const whiteFlashCfg = director.overlays?.whiteFlash || {};
+    if (whiteFlashCfg.enabled && Array.isArray(whiteFlashCfg.cuts) && whiteFlashCfg.cuts.length) {
+        const wfDur = Number(whiteFlashCfg.duration) > 0 ? Number(whiteFlashCfg.duration) : 0.3;
+        const wfZ = whiteFlashCfg.z ?? 10200;
+        const wfStyle = library.effectsPool?.overlayStyles?.[whiteFlashCfg.style || "screen_flash_white"]
+            || "background: #ffffff; mix-blend-mode: screen;";
+        const wfAnim = whiteFlashCfg.animation || "black_flash_cut";
+        whiteFlashHtml = whiteFlashCfg.cuts.map((cut, i) => {
+            const at = Number(cut);
+            if (!Number.isFinite(at)) return '';
+            const start = Math.max(0, at - wfDur / 2);
+            if (isTest && (at < testStart || at > testEnd)) return '';
+            const delay = (isTest ? start - testStart : start).toFixed(3);
+            return `\n            <div id="white-flash-${i}" class="fullscreen-overlay clip" style="z-index: ${wfZ}; ${wfStyle} animation: ${wfAnim} ${wfDur}s linear ${delay}s forwards;" data-start="0" data-duration="${duration}"></div>`;
+        }).filter(Boolean).join('');
+        log(`⚪ Белых вспышек-переходов: ${whiteFlashCfg.cuts.length}`);
+    }
+
+
     // Живут НАД всем (z 10100), иначе камень/рамка/титр из фронт-хоста останутся видны.
     // Имя анимации и её длительность — из конфига (overlays.blackFlash), не из кода.
     let blackFlashHtml = "";
     const flashCutsPath = path.join(compDir, 'flash_cuts.json');
+    // Чёрные вспышки на стыках кадров: точки приходят из images.js (конец клипа с flashOutOn).
+    // Живут НАД всем (z 10100), иначе камень/рамка/титр останутся видны.
     const blackFlashCfg = director.overlays?.blackFlash || {};
     const FLASH_CUT_ANIMATION = blackFlashCfg.style || blackFlashCfg.animation || "black_flash_cut";
     const FLASH_CUT_DURATION = Number(blackFlashCfg.duration) > 0 ? Number(blackFlashCfg.duration) : 0.4;
@@ -394,6 +418,7 @@ ${cameraShakeCss}
             <div id="shadow-crush-overlay" class="fullscreen-overlay clip" data-start="0" data-duration="${duration}"></div>
             <div id="screen-flash-overlay" class="fullscreen-overlay clip" data-start="0" data-duration="${duration}"></div>
             ${blackFlashHtml}
+            ${whiteFlashHtml}
             
             ${subsHtmlLayer}
             ${frontHtmlLayer}

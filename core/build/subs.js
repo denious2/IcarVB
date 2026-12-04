@@ -113,6 +113,8 @@ try {
 
         return {
             styleClass: `sub-style-${sectionOverride?.style || defaultStyle}`,
+            plateStyle: sectionOverride?.plate || subsConfig.plate?.style || 'stone_slab',
+            plateEnabled: (sectionOverride?.plate === 'none') ? false : (subsConfig.plate?.enabled === true),
             animIn: sectionOverride?.animation?.entrance || subsConfig.defaultAnimIn || "fly_up_fade",
             animOut: sectionOverride?.animation?.exit || subsConfig.defaultAnimOut || "none",
             motion: sectionOverride?.animation?.motion || subsConfig.defaultMotion || "micro_jitter",
@@ -313,8 +315,8 @@ try {
                 let plateOpen = "";
                 let plateClose = "";
                 let counterStyle = "";
-                if (plateCfg.enabled) {
-                    const plateStyle = plateCfg.style || "stone_slab";
+                if (plateCfg.enabled && styleData.plateEnabled) {
+                    const plateStyle = styleData.plateStyle || plateCfg.style || "stone_slab";
                     const motionCss = (m) => {
                         if (!m || !m.keyframes) return "";
                         return `animation: ${m.keyframes} ${m.duration ?? 7}s ${m.timing || 'ease-in-out'} ${m.iterations ?? 'infinite'};`;
