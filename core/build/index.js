@@ -203,7 +203,10 @@ try {
         if (!Number.isFinite(at)) return '';
         const dur = Number(isObj && cut.duration > 0 ? cut.duration : baseCfg.duration) || 0.3;
         const styleKey = (isObj && cut.style) || baseCfg.style || "screen_flash_white";
-        const styleCss = library.effectsPool?.overlayStyles?.[styleKey] || styleKey;
+        const libStyles = library.effectsPool?.overlayStyles || {};
+        // Если пресета нет, нельзя подставлять имя как CSS: получится невидимый переход.
+        if (!libStyles[styleKey]) log(`⚠️ Переход на ${at}с: пресет «${styleKey}» не найден в library.overlayStyles — использую белый`);
+        const styleCss = libStyles[styleKey] || libStyles.screen_flash_white || "background: #ffffff; mix-blend-mode: screen;";
         const anim = (isObj && cut.animation) || baseCfg.animation || "black_flash_cut";
         const z = isObj && cut.z !== undefined ? cut.z : (baseCfg.z ?? 10200);
         const start = Math.max(0, at - dur / 2);

@@ -113,15 +113,16 @@
       "style": "screen_flash_white",
       "animation": "black_flash_cut",
       "auto": {
-        "style": "black_flash_cut",
+        "style": "flash_black",
+        "animation": "black_flash_cut",
         "duration": 0.4,
         "z": 10100,
         "enabled": true,
-        "_note": "Авто — переходы на стыках, помеченных в пуле через flashOutOn (пишет images.js в flash_cuts.json). Сейчас это стык bar-61 → bar-71 на 33.75 с."
+        "_note": "Авто — переходы на стыках, помеченных в пуле через flashOutOn (пишет images.js в flash_cuts.json). style — заливка, animation — кривая. Сейчас это стык bar-61 → bar-71 на 33.75 с."
       },
       "cuts": [
-        { "at": 8.8, "style": "screen_flash_white", "duration": 0.3 },
-        { "at": 18.6, "style": "flash_yellow", "duration": 0.3 }
+        { "at": 8.8, "style": "screen_flash_white", "duration": 0.8 },
+        { "at": 18.6, "style": "flash_yellow", "duration": 0.8 }
       ],
       "_note": "ПЕРЕХОД НА СТЫКЕ — один механизм, разные пресеты. auto берёт точки из монтажа, cuts задаёт вручную (число или объект: at/style/duration/animation/z). Центрируется автоматически: половина до стыка, половина после."
     },
