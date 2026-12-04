@@ -74,8 +74,8 @@
       "strength": 0.4,
       "decay": 0.2,
       "source": "drums",
-      "enabled": false,
-      "_note": "Проверено (v5.199): видна всегда (0.45), на бочке темнеет до 0.85. Выключено на время проверки лампы."
+      "enabled": true,
+      "_note": "Проверено (v5.199): видна всегда (0.45), на бочке темнеет до 0.85."
     },
     "grain_overlay": {
       "style": "grain_svg",
@@ -84,16 +84,20 @@
       "opacity": 0.3,
       "blend": "screen",
       "motion": { "keyframes": "grain_drift", "duration": 6, "timing": "steps(24)", "iterations": "infinite" },
-      "enabled": false,
-      "_note": "Проверено (v5.197): рисуется. Выключено на время проверки лампы."
+      "enabled": true,
+      "_note": "Проверено (v5.197): рисуется, крупа светлая. 0.3 — плёночная пыль."
     },
     "lamp": {
-      "style": "lamp_debug",
+      "style": "lamp_spot_blow",
       "target": "[data-overlay=\"lamp\"]",
       "z": 98,
       "scope": "all",
+      "source": "drums",
+      "base": 0.5,
+      "strength": 0.5,
+      "decay": 0.35,
       "enabled": true,
-      "_note": "ПРОВЕРКА (v5.201): зелёная заливка 50%, без звука. Если кадр позеленел — лампа рисуется, дело в её градиенте. Если нет — слой лампы не доходит до кадра."
+      "_note": "Проверено (v5.201): слой рисуется (зелёная метка покрыла кадр). Основа 0.5, чтобы пятно было видно всегда; на бочке до 1.0."
     },
     "cutTransition": {
       "enabled": true,
