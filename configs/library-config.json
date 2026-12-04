@@ -198,6 +198,7 @@
     },
     "_plateStylesNote": "Плашки под текст — ОТДЕЛЬНЫЕ слои, не псевдоэлементы. У каждой свой дизайн, фильтры, SVG-оформление и независимое движение от текста.",
     "plateStyles": {
+      "stone_slab": "position: absolute; left: 50%; top: 56%; width: 78%; height: 26%; transform: translateX(-50%); background: linear-gradient(174deg, #9a9184 0%, #7c7568 38%, #635c50 70%, #4a4438 100%); box-shadow: inset 0 0.6vw 1.2vw rgba(255,255,255,0.10), inset 0 -0.8vw 1.6vw rgba(0,0,0,0.45), 0 0 0 0.26vw #2a2119, 0 0 0 0.46vw #0b0805, 0 1.3vw 2.6vw rgba(0,0,0,0.6); filter: url(#plate-rough); opacity: 0.96;",
       "ink_slab": "position: absolute; left: 50%; top: 58%; width: 76%; height: 24%; transform: translateX(-50%); background: linear-gradient(178deg, #211610 0%, #120b07 55%, #1c120c 100%); box-shadow: 0 0 0 0.22vw #3b2a1b, 0 0 0 0.42vw #0a0705, 0 1.4vw 2.8vw rgba(0,0,0,0.55); filter: url(#plate-rough); opacity: 0.92;",
       "clean_plate": "position: absolute; left: 50%; top: 58%; width: 72%; height: 22%; transform: translateX(-50%); background: rgba(10, 8, 6, 0.78); border: 0.25vw solid #c9a227; box-shadow: 0 1vw 2vw rgba(0,0,0,0.5);"
     },

@@ -357,10 +357,11 @@ try {
         position: absolute;
         z-index: 1;
         pointer-events: none;
-        ${Object.entries(library.effectsPool?.plateStyles || {})
-            .map(([key, css]) => `.plate-${key} { ${css} }`)
-            .join('\n    ')}
     }
+
+    ${Object.entries(library.effectsPool?.plateStyles || {})
+        .map(([key, css]) => `.plate-${key} { ${css} }`)
+        .join('\n    ')}
 
     .subtitle-text-inline {
         white-space: normal; 
