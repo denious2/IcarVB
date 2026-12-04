@@ -194,26 +194,28 @@ const log = createLogger(rootDir);
                 let sliceIdx = 0;
                 let skip = false;
 
-                if (sequence.length > 0) {
-                    const seqItem = sequence[chunkIndex % sequence.length];
-                    if (seqItem === "none" || seqItem === null || seqItem === "null") {
-                        skip = true;
-                    } else {
-                        sliceIdx = parseInt(seqItem, 10);
-                        if (isNaN(sliceIdx)) skip = true;
-                    }
-                } else {
-                    sliceIdx = chunkIndex % slices;
-                }
-
-                chunkIndex++;
-
-                // Фильтр по частям песни: вставка только там, где разрешено.
+                // Сначала фильтры: часть песни, кадр, интервал.
                 if (sectionFilter && !sectionFilter.includes(sectionIdAt(time))) skip = true;
-
-                // Фильтр по конкретным кадрам и произвольным интервалам времени.
                 if (frameFilter && !inFrame(time)) skip = true;
                 if (rangeFilter && !inRange(time)) skip = true;
+
+                // Секвенция считается ТОЛЬКО по прошедшим фильтр кандидатам.
+                // Раньше она прокручивалась по всем акцентам, включая отфильтрованные,
+                // и «none» съедал вставку там, где она была разрешена.
+                if (!skip) {
+                    if (sequence.length > 0) {
+                        const seqItem = sequence[chunkIndex % sequence.length];
+                        if (seqItem === "none" || seqItem === null || seqItem === "null") {
+                            skip = true;
+                        } else {
+                            sliceIdx = parseInt(seqItem, 10);
+                            if (isNaN(sliceIdx)) skip = true;
+                        }
+                    } else {
+                        sliceIdx = chunkIndex % slices;
+                    }
+                    chunkIndex++;
+                }
 
                 // Минимальный интервал между вставками, чтобы не сыпались подряд.
                 if (!skip && skipTolerance > 0 && lastVideoStart !== null && (renderStart - lastVideoStart) < skipTolerance) {
@@ -249,6 +251,49 @@ const log = createLogger(rootDir);
             }
         });
 
+        // ВСТАВКИ ПО ВРЕМЕНИ — без привязки к звуку. Нужны, когда полосы должны идти
+        // ритмично в заданном окне, а акцентов там нет или их мало.
+        //   "timed": [{ "from": 13.6, "to": 18.6, "every": 1.8, "slice": 3 }]
+        // Добавляются ВНУТРЬ того же контейнера, что и звуковые вставки (тот же бленд и z).
+        if (useVideo && Array.isArray(vidCfg.timed)) {
+            let timedIndex = 0;
+            for (const block of vidCfg.timed) {
+                const from = Number(block.from ?? 0);
+                const to = Number(block.to ?? totalDuration);
+                const every = Number(block.every) > 0 ? Number(block.every) : 2;
+                for (let t = from; t + vidDuration <= to + 0.001; t += every) {
+                    const renderStart = isTest ? (t - testStart) : t;
+                    if (renderStart < 0 || renderStart > totalDuration) continue;
+                    const sliceIdx = Number.isFinite(Number(block.slice)) ? Number(block.slice) : timedIndex;
+                    const safeSliceIdx = ((sliceIdx % slices) + slices) % slices;
+                    const chunkStart = safeSliceIdx * gridStep;
+                    const chunkEnd = chunkStart + vidDuration;
+                    const vidId = `glitch-vid-timed-${timedIndex}`;
+                    const opacityCss = vidCfg.opacity !== undefined ? `opacity: ${vidCfg.opacity};` : "";
+
+                    htmlClips += `  <video id="${vidId}" class="clip" src="../${vidCfg.file}#t=${chunkStart.toFixed(3)},${chunkEnd.toFixed(3)}" data-start="${renderStart.toFixed(3)}" data-hf-media-start-basis="global" data-duration="${vidDuration.toFixed(3)}" muted playsinline style="position: absolute; width: 100%; height: 100%; object-fit: cover; mix-blend-mode: ${vidCfg.blendMode || 'screen'}; ${opacityCss} ${customCss}"></video>\n`;
+
+                    accentRecords.push(makeRecord({
+                        id: vidId,
+                        kind: 'accent',
+                        file: vidCfg.file,
+                        zone: 'accents',
+                        z: SOURCE_Z_BASE.accents + 1,
+                        start: renderStart,
+                        end: renderStart + vidDuration,
+                        depth: 0,
+                        blend: vidCfg.blendMode || 'screen',
+                        opacity: vidCfg.opacity ?? 1,
+                        layerClass: 'transition',
+                        pool: `${vidCfg.name || 'videoGlitches'}:timed`
+                    }));
+                    timedIndex += 1;
+                }
+            }
+            if (timedIndex) log(`⏱️ Вставок по времени (без звука): ${timedIndex}`);
+        }
+
+        // Контейнер закрываем один раз: внутри и звуковые вставки, и те, что по времени.
         if (useVideo) htmlClips += `</div>\n`;
 
         keyframesCSS += `  100% { transform: translate(0px, 0px) scale(1); }\n}\n`;
