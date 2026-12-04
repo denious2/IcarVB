@@ -174,6 +174,43 @@ try {
     // на каждый слой. Host-слот с z-index сам создаёт группу, поэтому блендинг между
     // разными хостами невозможен — только внутри одного. Прежняя разводка на четыре хоста
     // удалена (v5.67), флаг singleVisualHost больше не нужен.
+    // Глобальный фильтр по частям песни теперь живёт ВНУТРИ общего документа,
+    // иначе он остаётся снаружи и снова требует специального числа. Считаем заранее
+    // и пишем чанком до сборки хоста.
+    const structure = (director.songStructure || config.songStructure).sort((a, b) => a.time - b.time);
+    const sectionRulesMap = director.sectionTypeRules || config.sectionTypeRules || {};
+    let globalFilterLayers = "";
+
+    for (let i = 0; i < structure.length; i++) {
+        const block = structure[i];
+        const rules = sectionRulesMap[block.type];
+        if (rules && rules.globalFilter) {
+            const filterKey = rules.globalFilter;
+            const filterCss = library.effectsPool?.globalFilters?.[filterKey] || filterKey;
+            const absStart = block.time;
+            const absEnd = (i < structure.length - 1) ? structure[i + 1].time : config.project.totalDuration;
+            if (isTest && (absEnd <= testStart || absStart >= testEnd)) continue;
+
+            const start = isTest ? Math.max(absStart, testStart) : absStart;
+            const end = isTest ? Math.min(absEnd, testEnd) : absEnd;
+            const blockDur = end - start;
+            if (blockDur > 0) {
+                const renderStart = isTest ? (start - testStart) : start;
+                globalFilterLayers += `\n            <!-- ГЛОБАЛЬНЫЙ ФИЛЬТР (${block.name}) -->\n            <div id="global-filter-${i}" class="clip" style="position: absolute; inset: 0; z-index: ${director.overlays?.globalFilter?.z ?? 10080}; pointer-events: none; ${filterCss}" data-start="${renderStart.toFixed(3)}" data-duration="${blockDur.toFixed(3)}"></div>\n`;
+            }
+        }
+    }
+
+    {
+        const chunkDir = path.join(compDir, '_chunks');
+        if (!fs.existsSync(chunkDir)) fs.mkdirSync(chunkDir, { recursive: true });
+        fs.writeFileSync(
+            path.join(chunkDir, '_chunk_filter.json'),
+            JSON.stringify({ css: '', body: globalFilterLayers, svg: '' }),
+            'utf8'
+        );
+    }
+
     const flatHostPath = buildFlatHost({ compDir, config, log });
     if (!flatHostPath || !fs.existsSync(flatHostPath)) {
         throw new Error('Единый визуальный хост не собран: нет compositions/visuals_flat.html');
@@ -194,38 +231,14 @@ try {
 
     // Фронт-слой ВЫШЕ субтитров: камень и финальный титр должны перекрывать текст.
     const frontCompositionPath = path.join(compDir, 'visuals_front_scene.html');
-    const frontHtmlLayer = fs.existsSync(frontCompositionPath)
+    // Верхний слой (камень, рамка, слова, титр) перенесён в общий документ.
+    // Вернуть отдельный хост: director.flat.keepFrontHost = true
+    const frontHtmlLayer = (fs.existsSync(frontCompositionPath) && director.flat?.keepFrontHost === true)
         ? `\n            <div id="host-visuals-front" data-composition-id="visuals_front_scene" class="composition-layer clip" style="z-index: 10050; pointer-events: none;" data-start="0" data-duration="${duration}" data-track-index="47" data-composition-src="compositions/visuals_front_scene.html"></div>`
-        : '';
+        : '<!-- верхний слой перенесён в общий визуальный документ -->';
 
-    const structure = (director.songStructure || config.songStructure).sort((a, b) => a.time - b.time);
-    const sectionRulesMap = director.sectionTypeRules || config.sectionTypeRules || {};
-    let globalFilterLayers = "";
-
-    for (let i = 0; i < structure.length; i++) {
-        const block = structure[i];
-        const rules = sectionRulesMap[block.type];
-        if (rules && rules.globalFilter) {
-            const filterKey = rules.globalFilter;
-            const filterCss = library.effectsPool?.globalFilters?.[filterKey] || filterKey;
-            const absStart = block.time;
-            const absEnd = (i < structure.length - 1) ? structure[i + 1].time : config.project.totalDuration;
-            
-            if (isTest && (absEnd <= testStart || absStart >= testEnd)) continue;
-            
-            const start = isTest ? Math.max(absStart, testStart) : absStart;
-            const end = isTest ? Math.min(absEnd, testEnd) : absEnd;
-            const blockDur = end - start;
-            
-            if (blockDur > 0) {
-                const renderStart = isTest ? (start - testStart) : start;
-                // Временно: слой фильтра должен лежать выше верхнего документа (камень, надписи),
-                // иначе гамма на них не действует. Число живёт в конфиге оверлеев до Ш10.1,
-                // когда слои станут одним документом и номер будет у каждого объекта.
-                globalFilterLayers += `\n            <!-- ГЛОБАЛЬНЫЙ ФИЛЬТР (${block.name}) -->\n            <div id="global-filter-${i}" class="composition-layer clip" style="z-index: ${director.overlays?.globalFilter?.z ?? 10080}; pointer-events: none; ${filterCss}" data-start="${renderStart.toFixed(3)}" data-duration="${blockDur.toFixed(3)}" data-track-index="10"></div>\n`;
-            }
-        }
-    }
+    // (фильтр по частям считается выше, до сборки хоста)
+    let globalFilterLayersLegacy = "";
 
     // ТЕСТОВЫЙ РЕЖИМ: рамка на входе секции + её название в углу
     let testOverlay = "";
@@ -302,7 +315,7 @@ ${cameraShakeCss}
 
             ${testOverlay}
             ${accentsHtmlLayer}
-            ${globalFilterLayers}
+            ${globalFilterLayersLegacy}
         </div>
     </div>
     <script>

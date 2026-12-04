@@ -1,6 +1,6 @@
 {
   "_README": "Версия: 2.4.2. Глобальный манифест медиа-файлов проекта. Генерируется автоматически скриптом media_scanner.js. Содержит структуру пулов и умные режимы наложения SFX.",
-  "scannedAt": "2026-11-26T16:19:38.843Z",
+  "scannedAt": "2026-12-04T02:14:34.810Z",
   "audioTracks": [
     {
       "fileName": "grave-s-11.mp3",
@@ -16,10 +16,6 @@
       "file": "bar-11.png",
       "path": "media/Scenes/bar-11.png",
       "layers": [
-        {
-          "file": "bar-11-prlx-b-1.png",
-          "path": "media/Scenes/prlx/bar-11-prlx-b-1.png"
-        },
         {
           "file": "bar-11-prlx-b-1.webm",
           "path": "media/Scenes/prlx/bar-11-prlx-b-1.webm"
@@ -251,6 +247,12 @@
       "name": "t-52",
       "file": "t-52.png",
       "path": "media/Scenes/titles/t-52.png",
+      "layers": []
+    },
+    {
+      "name": "title-final",
+      "file": "title-final.png",
+      "path": "media/Scenes/titles/title-final.png",
       "layers": []
     }
   ],

@@ -2,7 +2,7 @@
   "_AI_DIRECTOR_MANUAL": "Проект Dense-BQ-Grave. Вертикальный short 9:16, death-metal: юмористическая зарисовка о приготовлении барбекю. ТЕКСТОВЫЕ СУБТИТРЫ ОТКЛЮЧЕНЫ: вместо них графические слова media/Scenes/titles (t-11..t-52). Сцена — 6 кадров bar-11..bar-61 в media/Scenes: крайние (bar-11.png, bar-51.png) статичные, середина — WebM с вырезанным хромакеем; у каждого свой комплект слоёв в media/Scenes/prlx. Слот кадра 5 с (imageDuration + minImageDuration + videoDuration), смена жёсткая, движение слоёв сцены отключено (parallax: false). Движение только от аудио: дрожь кадра по драмзу, джиттер камня по биту, дрожь графических слов по драмзу+биту. Засветка на 17 с — огибающая на #screen-flash-overlay.",
   "project": {
     "name": "Dense-BQ-Grave",
-    "totalDuration": 44.005,
+    "totalDuration": 42.005,
     "resolution": {
       "width": 1080,
       "height": 1920

@@ -41,7 +41,12 @@ const SOURCES = [
     { key: 'beats', file: '_chunk_beats.json', zBase: SOURCE_Z_BASE.beats },
     // Акценты (видео-вставки на глитчах) переехали из отдельного хоста: в общем
     // документе они лежат выше вспышек и ниже фронт-слоёв.
-    { key: 'accents', file: '_chunk_accents.json', zBase: SOURCE_Z_BASE.accents }
+    { key: 'accents', file: '_chunk_accents.json', zBase: SOURCE_Z_BASE.accents },
+    // Верхний слой: камень, рамка, слова, титр. Их номера уже в диапазоне 10000+,
+    // поэтому база 0 — числа остаются как есть.
+    { key: 'front', file: '_chunk_front.json', zBase: 0 },
+    // Глобальный цвет по частям песни: живёт внутри общего документа и лежит выше верхнего слоя.
+    { key: 'filter', file: '_chunk_filter.json', zBase: 0 }
 ];
 
 function escapeRegExp(text) {

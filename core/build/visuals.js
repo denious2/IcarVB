@@ -280,6 +280,8 @@ const log = createLogger(rootDir);
             writeChunk('_chunk_fg.json', visualFgHTML);
             writeChunk('_chunk_mul.json', visualMulHTML + visualMulOverlayHTML);
             writeChunk('_chunk_screen.json', visualScreenHTML + visualScreenOverlayHTML);
+            // Верхний слой (камень, рамка, слова, титр) — теперь тоже чанк общего документа.
+            writeChunk('_chunk_front.json', visualFrontHTML);
         }
         log(`🪨 Фронт-слой: ${sceneFrontOverlays.length} из сцен + ${(frontOverlays.length - sceneFrontOverlays.length)} глобальных`);
         
