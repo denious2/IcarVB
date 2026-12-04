@@ -7,6 +7,7 @@
 
 import path from 'path';
 import { logDebugReport } from './debug_inspector.js';
+import { motionForFile } from './motion_for_file.js';
 
 export function buildFreeVfxPass(ctx) {
     const { directorOverrides, totalDuration, testMode, mediaManifest, initializedVfxPools, config } = ctx;
@@ -89,7 +90,7 @@ export function buildFreeVfxPass(ctx) {
                 duration: effectDur,
                 animIn: overlay.animIn || targetPool.animIn || "fade_in_base",
                 animOut: overlay.animOut || targetPool.animOut || "hard_cut",
-                motion: overlay.motion || (Array.isArray(targetPool.motion) ? targetPool.motion[0] : targetPool.motion) || "none",
+                motion: overlay.motion || motionForFile(targetPool, safeVfxPath, "none"),
                 mediaStartOffsetRatio: null,
                 poolLoop: isLoop
             });

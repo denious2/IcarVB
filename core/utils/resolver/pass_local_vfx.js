@@ -7,6 +7,7 @@
 
 import path from 'path';
 import { logDebugReport } from './debug_inspector.js';
+import { motionForFile } from './motion_for_file.js';
 
 // Детерминированный разбор random(min, max): берём середину диапазона.
 // Math.random() запрещён — HyperFrames требует, чтобы сборка воспроизводилась бит в бит.
@@ -59,8 +60,9 @@ function createVfxEvents(targetPool, poolName, targetStart, overrideEffect, fall
     const finalAnimIn = (overrideEffect && (overrideEffect.animIn || overrideEffect.appearance)) || targetPool.animIn || targetPool.defaultAppearance || "fade_in_base";
     const finalAnimOut = (overrideEffect && (overrideEffect.animOut || overrideEffect.exit)) || targetPool.animOut || targetPool.defaultExit || "hard_cut";
     
-    // НОРМАЛИЗАЦИЯ MOTION: Защита от ошибки массива vs строки (спасает от бага первой буквы "h")
-    let finalMotion = (overrideEffect && (overrideEffect.motion || overrideEffect.movement)) || targetPool.motion || "none";
+    // Движение: сначала по имени файла (pool.layerMotion), затем общее для пула.
+    let finalMotion = (overrideEffect && (overrideEffect.motion || overrideEffect.movement))
+        || motionForFile(targetPool, safeVfxPath, "none");
     if (Array.isArray(finalMotion)) {
         finalMotion = finalMotion.length > 0 ? finalMotion[0] : "none";
     }

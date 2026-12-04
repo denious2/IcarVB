@@ -7,6 +7,7 @@
 
 import path from 'path';
 import { logDebugReport } from './debug_inspector.js';
+import { motionForFile } from './motion_for_file.js';
 
 export function buildGlobalVfxPass(ctx) {
     const { structure, sectionRulesMap, totalDuration, testMode, mediaManifest, initializedVfxPools, config } = ctx;
@@ -56,10 +57,6 @@ export function buildGlobalVfxPass(ctx) {
                     // Защита от бесконечного цикла, если chunkDur случайно оказался 0
                     if (chunkDur <= 0.1) chunkDur = 6.0;
                     
-                    // НОРМАЛИЗАЦИЯ MOTION: Защита от ошибки массива vs строки (спасает от бага первой буквы "h")
-                    const rawMotion = vfxState.motion;
-                    const resolvedMotion = Array.isArray(rawMotion) ? (rawMotion[0] || "none") : (rawMotion || "none");
-                    
                     let loopTime = blockStart;
                     while (loopTime < blockEnd) {
                         let slotDur = Math.min(chunkDur, blockEnd - loopTime);
@@ -75,6 +72,9 @@ export function buildGlobalVfxPass(ctx) {
                             
                             const safeVfxPath = vfxFileObj.path || vfxFileObj.file || "";
                             const safeVfxFileName = path.basename(safeVfxPath);
+
+                            // Движение: сначала по имени файла (vfxState.layerMotion), затем общее для пула.
+                            const resolvedMotion = motionForFile(vfxState, safeVfxPath, "none");
 
                             let smartBlend = vfxState.blend || vfxState.blendMode || 'screen';
                             if (mediaManifest?.sfx) {
