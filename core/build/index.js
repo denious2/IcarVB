@@ -342,7 +342,16 @@ try {
             glow: layerZ(director, 'screen_flash', 10150)
         };
         const ovCss = `
-        .fullscreen-overlay { position: absolute; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; opacity: 0; }
+        /* reactors.css подключён к документу ради правил накладок (прозрачность по --drums).
+           Его правило #root гасим: общая тряска кадра живёт в index.html, иначе она
+           применилась бы дважды — к index и к этому документу. */
+        #root { animation: none !important; transform: none !important; filter: none !important; }
+        .fullscreen-overlay { position: absolute; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; }
+        /* Базовая видимость: если реактор не сработает, накладка всё равно видна.
+           Правила через атрибут, чтобы реакторы могли перебить их своим значением. */
+        [data-overlay="vignette"] { opacity: ${vignetteCfg?.opacity ?? 0.55}; }
+        [data-overlay="lamp"] { opacity: ${lampCfg?.opacity ?? 1}; }
+        [data-overlay="accentGlow"] { opacity: 0; }
         #shadow-crush-overlay { z-index: ${ovZ.shadow}; ${shadowCss} }
         #accent-glow { z-index: ${ovZ.glow}; ${flashCss} }`;
 
