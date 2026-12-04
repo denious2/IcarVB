@@ -127,7 +127,9 @@ const log = createLogger(rootDir);
             const role = isBase ? 'base' : (match ? `b${match[1]}` : path.basename(layerPath, path.extname(layerPath)));
             const baseId = path.basename(clip.path, path.extname(clip.path));
             layerRecords.push(makeRecord({
-                id: `${baseId}.${role}`,
+                // Один и тот же файл может стоять в монтаже несколько раз, поэтому
+                // к id добавляется время появления: иначе линтер видит дубль.
+                id: `${baseId}.${role}@${Number(clip.start).toFixed(2)}`,
                 kind: isBase ? 'scene' : 'parallax',
                 file: layerPath,
                 zone,
@@ -176,7 +178,9 @@ const log = createLogger(rootDir);
             clip.sectionId = sectionIdAt(clip.start);
             for (const l of stack.layers) {
                 if (frontPaths.has(l.path)) continue;
-                recordLayer(clip, l.path, 'images', l.zIndex, l.blend, l.motion, l.motionCycle, l.transformOrigin, '', '');
+                // Движение слоя: сначала своё (по имени файла), иначе общее движение клипа.
+                // В отчёт должно попадать именно то, что реально поедет в кадре.
+                recordLayer(clip, l.path, 'images', l.zIndex, l.blend, l.motion || clip.motion, l.motionCycle, l.transformOrigin, '', '');
             }
             for (const f of (stack.front || [])) {
                 recordLayer(clip, f.path, 'front', f.z, f.blend, 'none', 0, '',

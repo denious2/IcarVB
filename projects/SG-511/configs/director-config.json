@@ -279,8 +279,9 @@
       },
       {
         "name": "Дрожь камня (Бит)",
-        "description": "Камень — и только он — дрожит в ритм биту. Якорь выводится из глубины слоя: −2 = камень (layer-depth-n2).",
+        "description": "Выключено: в этом клипе нет камня и передних слоёв (frontDepthFrom не срабатывает).",
         "target": ".layer-depth-n2",
+        "enabled": false,
         "cssProperty": "transform",
         "formulaParts": [
           { "code": "translate(calc(var(--beat) * 1.4px), calc(var(--beat) * -1px)) ", "note": "Точечный сдвиг на бит" },
@@ -290,8 +291,9 @@
       },
       {
         "name": "Дрожь титров (Драм + Бит)",
-        "description": "Графические слова дрожат влево-вправо: основной толчок от барабанов, добивка на бите.",
+        "description": "Выключено: в SG-511 нет графических слов и титров.",
         "target": ".title-word",
+        "enabled": false,
         "cssProperty": "transform",
         "formulaParts": [
           { "code": "translateX(calc(var(--drums) * -7px + var(--beat) * 5px)) ", "note": "Горизонтальная дрожь" },
@@ -301,8 +303,10 @@
       },
       {
         "name": "Засветка на слове flesh (17.8 c)",
-        "description": "Экран вспыхивает на слове flesh и медленно гаснет: белая засветка со screen-блендом, кривая задана огибающей.",
+        "name": "Засветка-акцент (выключена)",
+        "description": "Выключено вместе с оверлеем accentGlow: в этом клипе акцентной засветки нет.",
         "target": "[data-overlay=\"accentGlow\"]",
+        "enabled": false,
         "cssProperty": "opacity",
         "formulaParts": [
           { "code": "var(--env)", "note": "0 -> 1 за 0.02 s, затем плавный спад к 20 с" }
@@ -322,12 +326,12 @@
         }
       },
       {
-        "name": "Опыт: огонь дышит по басу (адресация по атрибуту)",
-        "description": "Проверка перед Ш10.1: реактор целится не в хост и не в класс обёртки, а в конкретный слой по data-pool. Огонь должен мягко раздуваться на басу, кадр и персонажи — не двигаться, блендинг огня — остаться чистым.",
-        "target": "[data-pool=\"down_fire\"]",
+        "name": "Боке дышат по басу",
+        "description": "Слой частиц мягко раздувается на басу: кадр и персонажи не двигаются, блендинг частиц остаётся чистым.",
+        "target": "[data-pool=\"particles\"]",
         "cssProperty": "transform",
         "formulaParts": [
-          { "code": "scale(calc(1 + var(--bass) * 0.05))", "note": "Дыхание пламени на басу" }
+          { "code": "scale(calc(1 + var(--bass) * 0.05))", "note": "Дыхание частиц на басу" }
         ],
         "transition": "transform 0.06s ease-out"
       },
