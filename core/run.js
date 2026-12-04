@@ -174,9 +174,12 @@ async function runPipeline() {
             console.log(`🧪 ТЕСТОВЫЙ РЕЖИМ: Старт с ${testStart}s, Длительность ${testDuration}s`);
         }
 
-        // Флаги вида --lint-verbose пробрасываются в hyperframes как есть:
-        // npm start -- v5.180 --lint-verbose
-        const passThroughFlags = process.argv.slice(2).filter(a => a.startsWith('--'));
+        // Флаги вида --lint-verbose пробрасываются в hyperframes как есть.
+        // Наши собственные флаги (--project, --build-only) пробрасывать нельзя:
+        // HyperFrames их не знает и падает с «Unknown flag».
+        const OWN_FLAGS = new Set(['--project', '--build-only']);
+        const passThroughFlags = process.argv.slice(2)
+            .filter(a => a.startsWith('--') && !OWN_FLAGS.has(a));
         if (passThroughFlags.length) {
             renderArgs.push(...passThroughFlags);
             console.log(`🔎 Флаги рендера: ${passThroughFlags.join(' ')}`);
