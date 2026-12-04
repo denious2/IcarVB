@@ -8,12 +8,12 @@
     "beats": { "title": "Вспышки по битам", "class": "accent" },
     "accents": { "title": "Видео-вставки на акцентах (глитч)", "class": "transition" },
     "grade": { "title": "Цветокор и затемнение по частям песни", "class": "grade" },
-    "flash_cut": { "title": "Чёрная вспышка на стыке кадров", "class": "transition" },
+    "flash_cut": { "title": "Переход на стыке кадров", "class": "transition" },
     "vignette": { "title": "Виньетка (затемнение краёв)", "class": "grade" },
     "grain_layer": { "title": "Плёночное зерно/пыль (отдельный слой)", "class": "grade" },
     "lamp": { "title": "Лампа: источник света в кадре", "class": "grade" },
     "shadow_crush": { "title": "Придавливание теней", "class": "grade" },
-    "screen_flash": { "title": "Белая засветка кадра", "class": "grade" },
+    "screen_flash": { "title": "Засветка-акцент внутри кадра", "class": "grade" },
     "global_filter": { "title": "Цветокор по частям песни", "class": "grade" },
 
     "scene_main": { "title": "Сюжет: кадры сцены и их параллакс", "class": "narrative", "pool": true },
@@ -110,27 +110,28 @@
       "enabled": true,
       "duration": 0.3,
       "z": 10200,
-      "style": "screen_flash_white",
-      "animation": "black_flash_cut",
+      "style": "cut_white",
+      "animation": "cut_fade",
       "auto": {
-        "style": "flash_black",
-        "animation": "black_flash_cut",
+        "style": "cut_black",
+        "animation": "cut_fade",
         "duration": 0.4,
         "z": 10100,
         "enabled": true,
-        "_note": "Авто — переходы на стыках, помеченных в пуле через flashOutOn (пишет images.js в flash_cuts.json). style — заливка, animation — кривая. Сейчас это стык bar-61 → bar-71 на 33.75 с."
+        "_note": "Авто — переходы на стыках, помеченных в пуле через cutOn (пишет images.js в cut_points.json). style — заливка, animation — кривая."
       },
       "cuts": [
-        { "at": 8.8, "style": "screen_flash_white", "duration": 0.8 },
-        { "at": 18.6, "style": "flash_yellow", "duration": 0.8 }
+        { "at": 8.8, "style": "cut_white", "duration": 0.8 },
+        { "at": 18.6, "style": "cut_yellow", "duration": 0.8 }
       ],
-      "_note": "ПЕРЕХОД НА СТЫКЕ — один механизм, разные пресеты. auto берёт точки из монтажа, cuts задаёт вручную (число или объект: at/style/duration/animation/z). Центрируется автоматически: половина до стыка, половина после."
+      "_note": "ПЕРЕХОД НА СТЫКЕ — один механизм, разные пресеты (cut_white, cut_yellow, cut_black, cut_warm, cut_red). auto берёт точки из монтажа, cuts задаёт вручную (число или объект: at/style/duration/animation/z). Центрируется: половина до стыка, половина после."
     },
-    "screenFlash": {
+    "accentGlow": {
       "style": "screen_flash_white",
-      "target": "#screen-flash-overlay",
+      "target": "#accent-glow",
       "z": 9960,
-      "enabled": true
+      "enabled": true,
+      "_note": "Засветка-АКЦЕНТ внутри кадра: один слой на весь клип, яркость ведёт огибающая (пик на слове flesh ≈17.8 с). Не путать с cutTransition — тот рубит на стыке."
     },
     "blackFlash": {
       "style": "black_flash_cut",
@@ -301,9 +302,9 @@
         "transition": "transform 0.04s linear"
       },
       {
-        "name": "Засветка на слове flesh (17 c)",
-        "description": "Экран вспыхивает на слове flesh и медленно гаснет: белый оверлей со screen-блендом, кривая задана огибающей.",
-        "target": "#screen-flash-overlay",
+        "name": "Засветка на слове flesh (17.8 c)",
+        "description": "Экран вспыхивает на слове flesh и медленно гаснет: белая засветка со screen-блендом, кривая задана огибающей.",
+        "target": "[data-overlay=\"accentGlow\"]",
         "cssProperty": "opacity",
         "formulaParts": [
           { "code": "var(--env)", "note": "0 -> 1 за 0.02 s, затем плавный спад к 20 с" }
@@ -373,7 +374,7 @@
         "bar-71.png": "50% 100%"
       },
       "layerStyle": {},
-      "flashOutOn": ["bar-61.webm"],
+      "cutOn": ["bar-61.webm"],
       "motion": ["push_in_out_2x", "turn_in_place", "bottom_pivot_sway"],
       "defaultAppearance": "hard_cut"
     },

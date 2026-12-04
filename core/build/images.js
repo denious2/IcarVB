@@ -183,7 +183,7 @@ const log = createLogger(rootDir);
                     f.depthClass || '', 'hold_visible');
             }
 
-            // Чёрная вспышка на стыке: запоминаем точный конец клипа, помеченного flashOutOn
+            // Переход на стыке: запоминаем точный конец клипа, помеченного cutOn
             if (clip.flashOut) flashCuts.push(Number((clip.start + clip.duration).toFixed(3)));
 
             imagesHTML += generateGroupHTML({
@@ -222,9 +222,9 @@ const log = createLogger(rootDir);
         log(`🪨 Фронт-слои из сцен: ${frontFromScenes.length} (камень/рамка каждого кадра)`);
 
         // Точки чёрных вспышек на стыках — index.js поставит по ним оверлеи
-        const flashCutsPath = path.join(compDirPath, 'flash_cuts.json');
+        const flashCutsPath = path.join(compDirPath, 'cut_points.json');
         fs.writeFileSync(flashCutsPath, JSON.stringify(flashCuts, null, 2), 'utf8');
-        if (flashCuts.length) log(`⚫ Чёрные вспышки на стыках: ${flashCuts.map(t => t.toFixed(2) + 's').join(', ')}`);
+        if (flashCuts.length) log(`⚫ Переходы на стыках: ${flashCuts.map(t => t.toFixed(2) + 's').join(', ')}`);
 
         writeLayerMapPart(compDirPath, 'scene', layerRecords, log);
 

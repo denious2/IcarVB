@@ -96,8 +96,8 @@ export function buildNarrativePass(ctx) {
 
         const mediaOverride = (fileOverride && fileOverride.media) ? fileOverride.media : {};
 
-        // Чёрная вспышка на стыке: список файлов задаётся в пуле (flashOutOn)
-        const flashOutList = activeNarPool.flashOutOn || [];
+        // Переход на стыке: список файлов задаётся в пуле (cutOn)
+        const flashOutList = activeNarPool.cutOn || activeNarPool.flashOutOn || [];
         const flashOut = flashOutList.some(n => {
             const k = String(n).toLowerCase();
             return k === baseFileName.toLowerCase() || k === baseFileNameNoExt.toLowerCase();

@@ -122,7 +122,8 @@ try {
     const shadowCrushCfg = director.overlays?.shadowCrush;
     const shadowKey = (typeof shadowCrushCfg === 'string' ? shadowCrushCfg : shadowCrushCfg?.style) || "shadow_crush_default";
     // Оверлеи объявлены объектами: style + z + enabled. Строку тоже принимаем (старый формат).
-    const flashCfg = director.overlays?.screenFlash;
+    // ЗАСВЕТКА-АКЦЕНТ (не переход!): один слой, яркость ведёт огибающая из реакторов.
+    const flashCfg = director.overlays?.accentGlow || director.overlays?.screenFlash;
     const flashKey = (typeof flashCfg === 'string' ? flashCfg : flashCfg?.style) || "screen_flash_white";
     const shadowCss = library.effectsPool?.overlayStyles?.[shadowKey] || "background: #000000; mix-blend-mode: multiply;";
     const flashCss = library.effectsPool?.overlayStyles?.[flashKey] || "background: #ffffff; mix-blend-mode: screen;";
@@ -190,11 +191,11 @@ try {
 
     // ПЕРЕХОДЫ НА СТЫКАХ. Один механизм, разные пресеты (чёрный, белый, жёлтый…).
     // Точки бывают двух родов:
-    //   auto  — стыки, помеченные в пуле (flashOutOn) → их пишет images.js в flash_cuts.json;
+    //   auto  — стыки, помеченные в пуле (cutOn) → их пишет images.js в cut_points.json;
     //   cuts  — заданные руками: число или объект { at, style, duration, animation, z }.
     // Переход всегда центрируется: половина длительности до стыка, половина после.
     let cutTransitionHtml = "";
-    const flashCutsPath = path.join(compDir, 'flash_cuts.json');
+    const flashCutsPath = path.join(compDir, 'cut_points.json');
     const cutTransitionCfgs = director.overlays?.cutTransition || null;
 
     const buildCutElements = (cuts, baseCfg, prefix) => cuts.map((cut, i) => {
@@ -223,7 +224,7 @@ try {
                     const cuts = JSON.parse(fs.readFileSync(flashCutsPath, 'utf8')) || [];
                     cutTransitionHtml += buildCutElements(cuts, autoCfg, 'auto-transition');
                     if (cuts.length) log(`⚫ Переходов на стыках (авто): ${cuts.length}`);
-                } catch (e) { log(`⚠️ Не удалось прочитать flash_cuts.json: ${e.message}`); }
+                } catch (e) { log(`⚠️ Не удалось прочитать cut_points.json: ${e.message}`); }
             }
         }
         if (Array.isArray(cutTransitionCfgs.cuts) && cutTransitionCfgs.cuts.length) {
@@ -395,7 +396,7 @@ try {
         }
         
         #shadow-crush-overlay { z-index: 9950; ${shadowCss} }
-        #screen-flash-overlay { z-index: 9960; ${flashCss} }
+        #accent-glow { z-index: 9960; ${flashCss} }
         #host-subs { text-align: center; }
 
 ${cssLibrary}
@@ -420,7 +421,7 @@ ${cameraShakeCss}
             ${overlayMarkup('grain', grainCfg, grainCss, `opacity: ${grainCfg?.opacity ?? 0.07}; ${grainCfg?.blend ? `mix-blend-mode: ${grainCfg.blend}; ` : ''}${overlayMotionCss(grainCfg)}`)}
             
             <div id="shadow-crush-overlay" class="fullscreen-overlay clip" data-start="0" data-duration="${duration}"></div>
-            <div id="screen-flash-overlay" class="fullscreen-overlay clip" data-start="0" data-duration="${duration}"></div>
+            <div id="accent-glow" data-overlay="accentGlow" class="fullscreen-overlay clip" data-start="0" data-duration="${duration}"></div>
             ${blackFlashHtml}
             ${whiteFlashHtml}
             ${cutTransitionHtml}
