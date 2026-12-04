@@ -366,15 +366,16 @@ const log = createLogger(rootDir);
         let outputText = `=== 🎬 РЕЖИССЕРСКИЙ ЛИСТ (CUE SHEET) — ${isTest ? "ТЕСТОВЫЙ РЕЖИМ" : "ПОЛНЫЙ РЕНДЕР"} ===\n`;
         outputText += `Общая длительность: ${totalDuration} сек | Окно Магнита: [${MIN_IMG_DURATION}s - ${MAX_IMG_DURATION}s]\n\n`;
         
-        // --- НОВЫЙ БЛОК: АТМОСФЕРА И LUT ---
-        const activeLighting = config.effects?.lightingStyle || "static_lamp";
-        const activeColorGrade = config.effects?.colorGrade || "none";
-        const activeNoise = config.effects?.noiseStyle || "soft_white";
-        
+        // --- АТМОСФЕРА: значения берём из оверлеев режиссёра ---
+        const ovCfg = director.overlays || {};
+        const activeLighting = ovCfg.lamp?.enabled ? (ovCfg.lamp.style || 'lamp') : 'none';
+        const activeColorGrade = ovCfg.colorGrade?.enabled ? (ovCfg.colorGrade.style || 'on') : 'none';
+        const activeGrain = ovCfg.grain?.enabled ? (ovCfg.grain.style || 'on') : 'none';
+
         outputText += `=== 🎨 ГЛОБАЛЬНАЯ АТМОСФЕРА ===\n`;
         outputText += ` Цветокоррекция (LUT): ${activeColorGrade}\n`;
         outputText += ` Освещение:          ${activeLighting}\n`;
-        outputText += ` Пленочный шум:      ${activeNoise}\n\n`;
+        outputText += ` Зерно:              ${activeGrain}\n\n`;
 
         // --- НОВЫЙ БЛОК: НОДЫ AUDIO REACTORS ---
         const audioReactors = director.audioReactors || config.audioReactors || { enabled: false, nodes: [] };

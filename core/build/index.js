@@ -90,14 +90,7 @@ try {
     }
 
     // --- 2. СБОРКА СТИЛЕЙ СЛОЕВ И ОВЕРЛЕЕВ ---
-    // Бленд пыли — единственное, что осталось от таблицы блендов по хостам.
-    // Бленды слоёв живут на самих слоях (flat_host), хостов bg/images/fg/mul/screen больше нет.
-    const layerBlends = director.layerBlendModes || config.layerBlendModes || {};
-    const dustBlend = layerBlends["host-dust"] || "screen";
-
-    // Пыль — отдельный хост, который теперь ничего не рисует: виньетка и зерно стали
-    // самостоятельными слоями (director.overlays). Оставляем переключатель на случай возврата.
-    const dustEnabled = director.dust?.enabled === true;
+    // Пыль удалена как механизм: виньетка, шум, лампа и цветокор — отдельные слои.
 
     const colorGradeKey = config.effects?.colorGrade || "none";
     const colorGradeCss = library.effectsPool?.colorGrading?.[colorGradeKey] || "display: none;";
@@ -137,9 +130,21 @@ try {
     // Виньетка и зерно — обычные полноэкранные слои. Плотность виньетки задаёт реактор
     // (см. director.overlays.vignette: base + strength), поэтому inline-opacity здесь нет.
     const vignetteCfg = director.overlays?.vignette || null;
-    const grainCfg = director.overlays?.grain || null;
+    const grainCfg = director.overlays?.grain_overlay || null;
     const vignetteCss = library.effectsPool?.overlayStyles?.[vignetteCfg?.style] || "";
     const grainCss = library.effectsPool?.overlayStyles?.[grainCfg?.style] || "";
+
+    // Движение оверлея задаётся настройкой, а не кодом:
+    //   "motion": { "keyframes": "grain_drift", "duration": 6, "timing": "steps(24)", "iterations": "infinite" }
+    // Ключевые кадры берутся из library.effectsPool.movements и уже присутствуют в документе.
+    const overlayMotionCss = (cfg) => {
+        const m = cfg?.motion;
+        if (!m || !m.keyframes) return '';
+        const dur = m.duration ?? 6;
+        const timing = m.timing || 'linear';
+        const iter = m.iterations ?? 'infinite';
+        return `animation: ${m.keyframes} ${dur}s ${timing} ${iter}; `;
+    };
 
     // Лампа — источник света в кадре: тот же приём, что виньетка и зерно, отдельным слоем.
     // Стиль берётся из lighting (там градиент и анимация качания) либо из overlayStyles.
@@ -295,7 +300,7 @@ ${cameraShakeCss}
             
             ${visualHostsHtml}
             
-            ${dustEnabled ? `<div id="host-dust" data-composition-id="dust_scene" class="composition-layer clip ${shakeClass}" style="mix-blend-mode: ${dustBlend}; z-index: 90;" data-start="0" data-duration="${duration}" data-track-index="4" data-composition-src="compositions/dust_scene.html"></div>` : '<!-- пыль отключена: виньетка и зерно теперь отдельные слои (director.overlays) -->'}
+            <!-- Пыль удалена: виньетка, шум, лампа и цветокор стали отдельными слоями -->
             
             <!-- Вспышки по битам переехали в общий визуальный документ (чанк beats),
                  отдельный хост больше не нужен. Вернуть: director.flat.keepBeatsHost = true -->
@@ -303,7 +308,7 @@ ${cameraShakeCss}
             
             ${vignetteCfg?.enabled ? `<div id="vignette-layer" class="fullscreen-overlay clip" style="z-index: ${vignetteCfg.z ?? 96}; ${vignetteCss}" data-start="0" data-duration="${duration}"></div>` : ''}
             ${lampCfg?.enabled ? `<div id="lamp-layer" class="fullscreen-overlay clip" style="z-index: ${lampCfg.z ?? 98}; ${lampCfg.source ? '' : `opacity: ${lampCfg.opacity ?? 1}; `}${lampCss}" data-start="0" data-duration="${duration}"></div>` : ''}
-            ${grainCfg?.enabled ? `<div id="grain-layer" class="fullscreen-overlay clip" style="z-index: ${grainCfg.z ?? 97}; opacity: ${grainCfg.opacity ?? 0.07}; ${grainCss}" data-start="0" data-duration="${duration}"></div>` : ''}
+            ${grainCfg?.enabled ? `<div id="grain-layer" class="fullscreen-overlay clip" style="z-index: ${grainCfg.z ?? 97}; opacity: ${grainCfg.opacity ?? 0.07}; ${grainCfg.blend ? `mix-blend-mode: ${grainCfg.blend}; ` : ''}${overlayMotionCss(grainCfg)}${grainCss}" data-start="0" data-duration="${duration}"></div>` : ''}
             
             <div id="shadow-crush-overlay" class="fullscreen-overlay clip" data-start="0" data-duration="${duration}"></div>
             <div id="screen-flash-overlay" class="fullscreen-overlay clip" data-start="0" data-duration="${duration}"></div>

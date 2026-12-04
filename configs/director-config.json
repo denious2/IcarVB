@@ -7,11 +7,10 @@
     "overlay": { "title": "Надписи поверх кадра: слова, камень, рамка, финальный титр", "class": "text" },
     "beats": { "title": "Вспышки по битам", "class": "accent" },
     "accents": { "title": "Видео-вставки на акцентах (глитч)", "class": "transition" },
-    "dust": { "title": "Плёночная пыль и зерно (атмосфера кадра)", "class": "atmosphere" },
     "grade": { "title": "Цветокор и затемнение по частям песни", "class": "grade" },
     "flash_cut": { "title": "Чёрная вспышка на стыке кадров", "class": "transition" },
     "vignette": { "title": "Виньетка (затемнение краёв)", "class": "grade" },
-    "grain": { "title": "Плёночное зерно", "class": "grade" },
+    "grain_layer": { "title": "Плёночное зерно/пыль (отдельный слой)", "class": "grade" },
     "lamp": { "title": "Лампа: источник света в кадре", "class": "grade" },
     "shadow_crush": { "title": "Придавливание теней", "class": "grade" },
     "screen_flash": { "title": "Белая засветка кадра", "class": "grade" },
@@ -57,14 +56,6 @@
     "host-dust": "normal"
   },
   "_note": "Общие правила композиции и оверлеи",
-  "dust": {
-    "enabled": true,
-    "_note": "Слои вида, которые рисуются поверх кадра. Перенесено из config.effects: это решения режиссёра.",
-    "lightingStyle": "lamp_spot_sway",
-    "noiseStyle": "soft_white",
-    "vignette": "none",
-    "colorGrade": "none"
-  },
   "overlays": {
     "_note": "Полноэкранные оверлеи. В source пишется ИМЯ сигнала (bass, melody, vocal, beat, drums) — без CSS-префикса «--». Движок сам превращает его в var(--beat). Сила, затухание и базовый уровень задаются здесь, узел реакции строится автоматически.",
     "shadowCrush": {
@@ -86,12 +77,15 @@
       "decay": 0.25,
       "enabled": true
     },
-    "grain": {
+    "grain_overlay": {
       "style": "grain_svg",
       "target": "#grain-layer",
       "z": 97,
       "opacity": 0.3,
-      "enabled": false
+      "blend": "screen",
+      "motion": { "keyframes": "grain_drift", "duration": 6, "timing": "steps(24)", "iterations": "infinite" },
+      "enabled": true,
+      "_note": "Крупа поверх кадра. blend: overlay — зерно, screen — плёночная пыль. motion — это и есть движение: имя ключевых кадров из library.movements плюс длительность и шаг. Для звуковых реакций вместо motion используется source (bass/beat/drums...)."
     },
     "lamp": {
       "style": "lamp_spot_blow",
