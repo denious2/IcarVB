@@ -36,7 +36,7 @@
     { "time": 109.0, "name": "06_Outro",               "type": "outro" }
   ],
   "colorFilters": [
-    { "scope": "all", "preset": "vintage_fade" }
+    { "scope": "all", "preset": "grade_warm_magic" }
   ],
   "_colorFiltersNote": "Романтичная кинематографичная гамма на весь клип. Точечно менять можно через scope: section | frame | range — порядок записей задаёт наложение.",
   "sectionTypeRules": {
@@ -77,9 +77,9 @@
       "target": "[data-overlay=\"vignette\"]",
       "z": 96,
       "scope": "all",
-      "base": 0.28,
+      "base": 0.42,
       "enabled": true,
-      "_note": "Лёгкое затемнение краёв: история светлая, тяжёлая виньетка тут не нужна."
+      "_note": "Заметная виньетка: держит взгляд в центре и добавляет глубины тёмным краям."
     },
     "grain_overlay": {
       "style": "grain_svg",
@@ -96,8 +96,9 @@
       "target": "[data-overlay=\"lamp\"]",
       "z": 98,
       "scope": "all",
-      "enabled": false,
-      "_note": "Выключено: тёплый прожектор из death-metal клипа этой истории не нужен. Включить — enabled: true и задать source/base/strength."
+      "base": 0.3,
+      "enabled": true,
+      "_note": "Тёплая жёлтая подсветка сверху слева, постоянная (без звука). 0.3 — мягкий свет, не прожектор."
     },
     "cutTransition": {
       "enabled": true,
