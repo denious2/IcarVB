@@ -91,9 +91,9 @@ try {
 
     // --- 2. СБОРКА СТИЛЕЙ СЛОЕВ И ОВЕРЛЕЕВ ---
     // Пыль удалена как механизм: виньетка, шум, лампа и цветокор — отдельные слои.
+    // Отдельный colorGrade удалён: цвет задаётся одним механизмом colorFilters
+    // (scope: all | section | frame | range), см. ниже.
 
-    const colorGradeKey = config.effects?.colorGrade || "none";
-    const colorGradeCss = library.effectsPool?.colorGrading?.[colorGradeKey] || "display: none;";
     const flashBlendMode = director.beatsConfig?.blendMode || "normal";
 
     const accentsCssPath = path.join(compDir, 'accents_camera.css');
@@ -179,32 +179,77 @@ try {
     // на каждый слой. Host-слот с z-index сам создаёт группу, поэтому блендинг между
     // разными хостами невозможен — только внутри одного. Прежняя разводка на четыре хоста
     // удалена (v5.67), флаг singleVisualHost больше не нужен.
-    // Глобальный фильтр по частям песни теперь живёт ВНУТРИ общего документа,
-    // иначе он остаётся снаружи и снова требует специального числа. Считаем заранее
-    // и пишем чанком до сборки хоста.
+    // ЦВЕТ: единый механизм с четырьмя областями. Один слой = один пресет + одно окно.
+    //   "colorFilters": [
+    //     { "scope": "all",     "preset": "grade_soft" },
+    //     { "scope": "section", "value": "drop",     "preset": "grade_cold" },
+    //     { "scope": "frame",   "value": "bar-31",   "preset": "grade_mono" },
+    //     { "scope": "range",   "from": 20, "to": 21.5, "preset": "vintage_fade" }
+    //   ]
+    // Прежний sectionTypeRules[часть].globalFilter поддерживается как сокращённая запись.
     const structure = (director.songStructure || config.songStructure).sort((a, b) => a.time - b.time);
     const sectionRulesMap = director.sectionTypeRules || config.sectionTypeRules || {};
+    const colorZ = director.overlays?.globalFilter?.z ?? 10080;
     let globalFilterLayers = "";
+    let filterIndex = 0;
 
-    for (let i = 0; i < structure.length; i++) {
-        const block = structure[i];
-        const rules = sectionRulesMap[block.type];
-        if (rules && rules.globalFilter) {
-            const filterKey = rules.globalFilter;
-            const filterCss = library.effectsPool?.globalFilters?.[filterKey] || filterKey;
-            const absStart = block.time;
-            const absEnd = (i < structure.length - 1) ? structure[i + 1].time : config.project.totalDuration;
+    const sectionWindow = (type) => {
+        const i = structure.findIndex(s => s.type === type);
+        if (i < 0) return null;
+        return { start: structure[i].time, end: i < structure.length - 1 ? structure[i + 1].time : config.project.totalDuration };
+    };
+
+    // Расписание кадров для области "frame"
+    let frameWindows = [];
+    try {
+        const raw = JSON.parse(fs.readFileSync(path.join(compDir, 'front_from_scenes.json'), 'utf8'));
+        frameWindows = raw.map(e => ({
+            base: path.basename(e.file).replace(/-prlx-b-?\d+/i, '').replace(/\.[^.]+$/, ''),
+            start: e.absStart,
+            end: e.absEnd
+        }));
+    } catch { /* расписания нет — область frame просто не сработает */ }
+
+    const colorEntries = Array.isArray(director.colorFilters) && director.colorFilters.length
+        ? director.colorFilters
+        : Object.entries(sectionRulesMap)
+            .filter(([, r]) => r && r.globalFilter && r.globalFilter !== 'none')
+            .map(([type, r]) => ({ scope: 'section', value: type, preset: r.globalFilter }));
+
+    for (const entry of colorEntries) {
+        if (entry && entry.enabled === false) continue;
+        const preset = entry.preset || entry.filter;
+        if (!preset || preset === 'none') continue;
+        const presetCss = library.effectsPool?.globalFilters?.[preset] || preset;
+
+        const windows = [];
+        if (entry.scope === 'all') {
+            windows.push({ start: 0, end: config.project.totalDuration, label: 'весь клип' });
+        } else if (entry.scope === 'section') {
+            const w = sectionWindow(entry.value);
+            if (w) windows.push({ ...w, label: `часть ${entry.value}` });
+            else log(`⚠️ Цвет: часть «${entry.value}» не найдена в структуре`);
+        } else if (entry.scope === 'frame') {
+            for (const w of frameWindows) if (w.base === entry.value) windows.push({ start: w.start, end: w.end, label: `кадр ${entry.value}` });
+            if (!windows.length) log(`⚠️ Цвет: кадр «${entry.value}» не найден в расписании`);
+        } else if (entry.scope === 'range') {
+            windows.push({ start: Number(entry.from ?? 0), end: Number(entry.to ?? config.project.totalDuration), label: `интервал ${entry.from}–${entry.to}` });
+        }
+
+        for (const w of windows) {
+            const absStart = w.start;
+            const absEnd = w.end;
             if (isTest && (absEnd <= testStart || absStart >= testEnd)) continue;
-
             const start = isTest ? Math.max(absStart, testStart) : absStart;
             const end = isTest ? Math.min(absEnd, testEnd) : absEnd;
             const blockDur = end - start;
-            if (blockDur > 0) {
-                const renderStart = isTest ? (start - testStart) : start;
-                globalFilterLayers += `\n            <!-- ГЛОБАЛЬНЫЙ ФИЛЬТР (${block.name}) -->\n            <div id="global-filter-${i}" class="clip" style="position: absolute; inset: 0; z-index: ${director.overlays?.globalFilter?.z ?? 10080}; pointer-events: none; ${filterCss}" data-start="${renderStart.toFixed(3)}" data-duration="${blockDur.toFixed(3)}"></div>\n`;
-            }
+            if (blockDur <= 0.05) continue;
+            const renderStart = isTest ? (start - testStart) : start;
+            globalFilterLayers += `\n            <!-- ЦВЕТ: ${w.label} ← ${preset} -->\n            <div id="color-filter-${filterIndex}" class="clip" style="position: absolute; inset: 0; z-index: ${colorZ + filterIndex}; pointer-events: none; ${presetCss}" data-start="${renderStart.toFixed(3)}" data-duration="${blockDur.toFixed(3)}"></div>\n`;
+            filterIndex += 1;
         }
     }
+    if (filterIndex) log(`🎨 Цветовых слоёв: ${filterIndex}`);
 
     {
         const chunkDir = path.join(compDir, '_chunks');
@@ -317,7 +362,7 @@ ${cameraShakeCss}
             
             ${subsHtmlLayer}
             ${frontHtmlLayer}
-            <div id="host-color-grade" class="composition-layer clip" style="z-index: 9998; pointer-events: none; ${colorGradeCss}" data-start="0" data-duration="${duration}" data-track-index="6"></div>
+            <!-- Цвет задаётся слоями color-filter-* внутри общего документа -->
 
             ${testOverlay}
             ${accentsHtmlLayer}

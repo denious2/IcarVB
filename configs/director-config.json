@@ -38,11 +38,18 @@
     { "time": 29.1, "name": "006_Heavy_Instr", "type": "instr_heavy" },
     { "time": 36.8, "name": "007_Outro", "type": "outro" }
   ],
+  "colorFilters": [
+    { "scope": "section", "value": "male_hook", "preset": "grade_cold" },
+    { "scope": "section", "value": "female_verse", "preset": "color_burn_effect2" },
+    { "scope": "frame", "value": "bar-71", "preset": "grade_mono", "enabled": false },
+    { "scope": "range", "from": 41.842, "to": 44.005, "preset": "vintage_fade", "enabled": false }
+  ],
+  "_colorFiltersNote": "Цвет одним механизмом: scope = all | section | frame | range. Для section — value = тип части; для frame — имя кадра без -prlx-bN; для range — from/to. Слои идут по порядку, поздние выше. enabled: false отключает запись.",
   "sectionTypeRules": {
     "intro_calm": { "allowedLayers": [20, 50, 60, 65, 68, 70], "blackout": false, "globalFilter": "none" },
-    "male_hook": { "allowedLayers": [20, 50, 60, 61, 65, 68, 70], "blackout": false, "globalFilter": "grade_cold" },
+    "male_hook": { "allowedLayers": [20, 50, 60, 61, 65, 68, 70], "blackout": false, "globalFilter": "none" },
     "drop": { "allowedLayers": [20, 50, 60, 62, 63, 66, 67, 70], "blackout": false, "globalFilter": "none" },
-    "female_verse": { "allowedLayers": [20, 50, 60, 61, 63, 65, 69, 70], "blackout": false, "globalFilter": "color_burn_effect2" },
+    "female_verse": { "allowedLayers": [20, 50, 60, 61, 63, 65, 69, 70], "blackout": false, "globalFilter": "none" },
     "build_quiet": { "allowedLayers": [20, 60, 64, 70], "blackout": false, "globalFilter": "none" },
     "instr_heavy": { "allowedLayers": [20, 60, 61, 62, 63, 64, 66, 67, 70], "blackout": false, "globalFilter": "none" },
     "outro": { "allowedLayers": [20, 60, 64, 65, 70], "blackout": false, "globalFilter": "none" }
@@ -111,9 +118,7 @@
       "enabled": true
     },
     "colorGrade": {
-      "style": "none",
-      "target": "#host-color-grade",
-      "z": 9998,
+      "_note": "УДАЛЕНО: цвет задаётся единым механизмом colorFilters (scope: all | section | frame | range). Запись оставлена, чтобы старые конфиги не падали.",
       "enabled": false
     },
     "globalFilter": {
