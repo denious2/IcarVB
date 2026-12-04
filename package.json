@@ -12,7 +12,7 @@
 	"backup:push": "node tools/backup.js --push",
 	"clean": "node core/utils/clean_demo.js",
 	"restore": "node core/utils/restore_demo.js",
-    "new-clip": "node core/init_clip.js",
+    "new-clip": "node tools/new-clip.js",
     "scan-media": "node core/utils/media_scanner.js",
     "stems": "node tools/stem_report.js",
     "tune": "node tools/serve.js",

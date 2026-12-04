@@ -141,6 +141,51 @@ audio → beats → accents → reactors → images → visuals → subs → inf
 Порядок менять нельзя: `index.js` читает `accents_camera.css`, который пишет `accents.js`,
 а `subs.js` — `reactors.css`, который пишет `reactors.js`.
 
+## Ядро и клипы: схема репозитория
+
+В репозитории живут **ядро** и **клипы**. Ядро общее, клип — папка.
+
+```
+Dense-BQ/                        ← корень репозитория = ЯДРО
+├─ core/  tools/  docs/          ← пасы, линтер, резолверы, инструменты
+├─ configs/library-config.json   ← пресеты (движения, фильтры, стили) — ОБЩИЕ
+├─ configs/library-pools.json    ← библиотека эффектов для будущих клипов
+├─ projects/
+│  └─ <клип>/
+│     ├─ configs/                ← config, director-config, media_manifest (в git)
+│     ├─ media/                  ← медиа клипа (в git НЕ идёт)
+│     ├─ data/                   ← beats/bass/melody/vocal/drums/accents (в git НЕ идёт)
+│     ├─ compositions/           ← сборка (в git НЕ идёт)
+│     ├─ index.html              ← точка входа рендера (в git НЕ идёт)
+│     └─ PROJECT_BRIEF.md        ← бриф клипа (в git)
+└─ package.json
+```
+
+**Правила схемы:**
+
+1. Корень ядра определяется по расположению `core/run.js`, а не по папке запуска.
+2. Клип выбирается флагом `--project <имя>`; без флага движок работает с текущей папкой
+   (так собирались клипы до перехода на `projects/`).
+3. Библиотека пресетов — только в ядре. Если у клипа есть свой `configs/library-config.json`,
+   он главнее: это запасной путь для старых клипов.
+4. Огибающие звука пишутся в `data/` клипа; читаются через `dataPath()` — сначала `data/`,
+   затем корень клипа.
+5. Рендер идёт **в папке клипа**, бинарник HyperFrames берётся из `node_modules` ядра.
+6. Медиа у каждого клипа своё. Общей библиотеки медиа нет.
+
+**Команды:**
+
+```
+npm run new-clip -- My-Clip                     # создать папку нового клипа
+npm run build -- --project <клип>               # пасы без рендера
+npm run snap  -- --project <клип> --at 20       # один кадр
+npm start -- vX.Y_имя --project <клип>          # сборка + рендер
+```
+
+**Как читать проект клипа:** `projects/<клип>/PROJECT_BRIEF.md` → `AGENTS.md` →
+`configs/library-config.json` (пресеты) → `projects/<клип>/configs/director-config.json` →
+`projects/<клип>/configs/media_manifest.json`.
+
 ## Рабочий цикл
 
 1. Правки в `configs/` или `core/`.
