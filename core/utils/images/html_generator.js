@@ -70,12 +70,20 @@ export function buildLayersStack(fileObj, file, activePool, isVideo, rootDir, ex
 
   const parallaxEnabled = activePool?.parallax !== false;
 
-  // Движение конкретного слоя: явное значение из layerMotion главнее флага parallax
-  // и клипового движения. "none" = слой статичен.
+  // Движение по умолчанию для всего пула: motion может быть строкой или массивом.
+  const poolMotion = (() => {
+    const m = activePool?.motion;
+    if (Array.isArray(m)) return m.length ? String(m[0]) : "";
+    return typeof m === "string" ? m : "";
+  })();
+
+  // Движение конкретного слоя: layerMotion главнее, затем движение пула.
+  // Это то же правило, что в motion_for_file.js: файл → пул → none.
   const motionFor = (relPath) => {
     const name = path.basename(relPath).toLowerCase();
     const hit = Object.keys(motionMap).find((k) => k.toLowerCase() === name);
     if (hit) return String(motionMap[hit]);
+    if (poolMotion) return poolMotion;
     return parallaxEnabled ? "" : "none";
   };
 

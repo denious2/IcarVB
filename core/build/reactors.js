@@ -104,6 +104,8 @@ try {
     if (director.audioReactors && director.audioReactors.enabled && director.audioReactors.nodes) {
         let gateCounter = 0;
         director.audioReactors.nodes.forEach((node) => {
+            // Выключенный узел не компилируем: его слоя может не быть в этом клипе.
+            if (node.enabled === false) return;
             if (node.activeFrom !== undefined && node.activeDuration !== undefined) {
                 node.__gateIndex = gateCounter++;
                 const gateName = `--gate-${node.__gateIndex}`;
@@ -171,6 +173,7 @@ try {
         const gateRegex = /var\(--gate(?:-\d+)?(?:\s*,\s*[^)]+)?\)/g;
         
         director.audioReactors.nodes.forEach((node) => {
+            if (node.enabled === false) return;
             if (!node.target || !node.cssProperty) return;
             
             if (!compiledMap[node.target]) {

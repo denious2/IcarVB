@@ -357,12 +357,12 @@
       "baseOpacity": 1.0,
       "frontDepthFrom": -2,
       "parallax": false,
-      "layerMotion": {},
+      "layerMotion": { "Утро-метроном-11.jpg": "subtle_zoom" },
       "layerStyle": {},
       "cutOn": [],
-      "motion": ["subtle_zoom"],
+      "motion": ["none"],
       "defaultAppearance": "hard_cut",
-      "_note": "Вступление и припев: в этой папке лежат и статичный кадр, и два видео (город / дома)."
+      "_note": "Вступление и припев. Видео идут без движения, а единственный статичный кадр (метроном) медленно наезжает — движение только там, где оно осмысленно."
     },
     "verse1_scene": {
       "enabled": true,
@@ -375,7 +375,7 @@
       "layerMotion": {},
       "layerStyle": {},
       "cutOn": [],
-      "motion": ["subtle_zoom"],
+      "motion": ["none"],
       "defaultAppearance": "hard_cut"
     },
     "verse2_scene": {
@@ -389,7 +389,7 @@
       "layerMotion": {},
       "layerStyle": {},
       "cutOn": [],
-      "motion": ["subtle_zoom"],
+      "motion": ["none"],
       "defaultAppearance": "hard_cut"
     },
     "verse3_scene": {
@@ -403,7 +403,7 @@
       "layerMotion": {},
       "layerStyle": {},
       "cutOn": [],
-      "motion": ["subtle_zoom"],
+      "motion": ["none"],
       "defaultAppearance": "hard_cut"
     },
     "outro_scene": {
@@ -414,10 +414,10 @@
       "baseOpacity": 1.0,
       "frontDepthFrom": -2,
       "parallax": false,
-      "layerMotion": {},
+      "layerMotion": { "Утро-город-метроном-21.jpg": "subtle_zoom" },
       "layerStyle": {},
       "cutOn": [],
-      "motion": ["subtle_zoom"],
+      "motion": ["none"],
       "defaultAppearance": "hard_cut"
     },
     "particles": {
@@ -437,10 +437,10 @@
       "path": "media/sfx/Glowing-yellow-particles",
       "persistent": true,
       "loop": true,
-      "opacity": 0.22,
-      "blend": "screen",
+      "opacity": 0.45,
+      "blend": "multiply",
       "motion": ["none"],
-      "_note": "Тёплые жёлтые частицы — припев."
+      "_note": "Тёплые жёлтые частицы — припев. Бленд multiply: на светлом рассветном небе screen не читался."
     },
     "film_grain": {
       "enabled": true,

@@ -100,6 +100,8 @@ export function checkReactorTargets({ director, rootDir, log = console.log }) {
     const optionalMissing = [];
 
     for (const node of nodes) {
+        // Выключенный узел не проверяем: его цель может отсутствовать намеренно.
+        if (node.enabled === false) continue;
         const target = node.target;
         const res = matchesSelector(texts, target);
         if (res.found > 0) {
