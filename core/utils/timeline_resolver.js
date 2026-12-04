@@ -9,6 +9,7 @@ import { buildNarrativePass } from './resolver/pass_narrative.js';
 import { buildGlobalVfxPass } from './resolver/pass_global_vfx.js';
 import { buildLocalVfxPass } from './resolver/pass_local_vfx.js';
 import { buildFreeVfxPass } from './resolver/pass_free_vfx.js';
+import { motionForFile } from './resolver/motion_for_file.js';
 
 export function resolveTimeline(params) {
     const {
@@ -68,12 +69,12 @@ export function resolveTimeline(params) {
             const rawZ = vfxState.z !== undefined ? vfxState.z : vfxState.layerIndex;
             const poolZ = typeof rawZ === 'string' ? parseInt(rawZ, 10) : (rawZ !== undefined ? rawZ : -1);
             
-            const rawMotion = vfxState.motion;
-            const resolvedMotion = Array.isArray(rawMotion) ? (rawMotion[0] || "none") : (rawMotion || "none");
-            
             const safePath = (vfxState.files && vfxState.files.length > 0) 
                 ? (vfxState.files[0].path || vfxState.files[0].file) 
                 : (vfxState.path || "");
+
+            // Движение: сначала по имени файла (layerMotion), затем общее для пула.
+            const resolvedMotion = motionForFile(vfxState, safePath, "none");
 
             // Пробегаем по секциям и создаем клипы только там, где слой разрешен
             for (let i = 0; i < structure.length; i++) {
