@@ -64,7 +64,7 @@
   },
   "_note": "Общие правила композиции и оверлеи",
   "overlays": {
-    "_note": "Полноэкранные оверлеи. В source пишется ИМЯ сигнала (bass, melody, vocal, beat, drums) — без CSS-префикса «--». Движок сам превращает его в var(--beat). Сила, затухание и базовый уровень задаются здесь, узел реакции строится автоматически.",
+    "_note": "Полноэкранные накладки. В source пишется ИМЯ сигнала (bass, melody, vocal, beat, drums) — без CSS-префикса «--». Область действия: scope = all | section (value) | frame (value) | range (from/to). Пример: \"scope\": \"section\", \"value\": \"drop\" — накладка только в части Drop.",
     "shadowCrush": {
       "style": "shadow_crush_default",
       "target": "#shadow-crush-overlay",
@@ -76,15 +76,15 @@
     },
     "vignette": {
       "style": "vignette_soft",
-      "target": "#vignette-layer",
+      "target": "[data-overlay=\"vignette\"]",
       "z": 96,
+      "scope": "all",
       "source": "drums",
       "base": 0.55,
       "strength": 0.35,
       "decay": 0.25,
       "enabled": true
-    },
-    "grain_overlay": {
+    },    "grain_overlay": {
       "style": "grain_svg",
       "target": "#grain-layer",
       "z": 97,
@@ -96,8 +96,9 @@
     },
     "lamp": {
       "style": "lamp_spot_blow",
-      "target": "#lamp-layer",
+      "target": "[data-overlay=\"lamp\"]",
       "z": 98,
+      "scope": "all",
       "_note": "Как у виньетки: есть source, значит прозрачностью управляет реакция (base + drums). Явный opacity здесь не задавать — иначе он перебьёт реакцию.",
       "source": "drums",
       "base": 0.35,

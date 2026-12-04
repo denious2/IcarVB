@@ -146,10 +146,45 @@ try {
         return `animation: ${m.keyframes} ${dur}s ${timing} ${iter}; `;
     };
 
-    // Лампа — источник света в кадре: тот же приём, что виньетка и зерно, отдельным слоем.
+    // Области действия оверлеев: та же модель, что у цвета.
+    //   "scope": "all" | "section" (value) | "frame" (value) | "range" (from/to)
+    // Возвращает список окон; на каждое окно создаётся отдельный элемент с data-overlay.
+    const overlayWindows = (cfg) => {
+        const scope = cfg?.scope || 'all';
+        if (scope === 'all') return [{ start: 0, end: config.project.totalDuration, label: 'весь клип' }];
+        if (scope === 'section') {
+            const w = sectionWindow(cfg.value);
+            if (!w) { log(`⚠️ Оверлей: часть «${cfg.value}» не найдена`); return []; }
+            return [{ ...w, label: `часть ${cfg.value}` }];
+        }
+        if (scope === 'frame') {
+            const ws = frameWindows.filter(w => w.base === cfg.value).map(w => ({ start: w.start, end: w.end, label: `кадр ${cfg.value}` }));
+            if (!ws.length) log(`⚠️ Оверлей: кадр «${cfg.value}» не найден в расписании`);
+            return ws;
+        }
+        if (scope === 'range') {
+            return [{ start: Number(cfg.from ?? 0), end: Number(cfg.to ?? config.project.totalDuration), label: `интервал ${cfg.from}–${cfg.to}` }];
+        }
+        return [{ start: 0, end: config.project.totalDuration, label: 'весь клип' }];
+    };
+
+    // Собирает элементы оверлея по его окнам. innerStyle — то, что относится к слою.
+    const overlayMarkup = (key, cfg, css, extraStyle = '') => {
+        if (!cfg || cfg.enabled === false) return '';
+        return overlayWindows(cfg).map((w, i) => {
+            const start = isTest ? Math.max(w.start, testStart) : w.start;
+            const end = isTest ? Math.min(w.end, testEnd) : w.end;
+            const dur = end - start;
+            if (dur <= 0.05) return '';
+            const renderStart = isTest ? (start - testStart) : start;
+            const id = i === 0 ? `${key}-layer` : `${key}-layer-${i}`;
+            return `<div id="${id}" data-overlay="${key}" class="fullscreen-overlay clip" style="z-index: ${cfg.z ?? 97}; ${extraStyle}${css}" data-start="${renderStart.toFixed(3)}" data-duration="${dur.toFixed(3)}"></div>`;
+        }).filter(Boolean).join('\n            ');
+    };
+
+
     // Стиль берётся из lighting (там градиент и анимация качания) либо из overlayStyles.
-    const lampCfg = director.overlays?.lamp || null;
-    const lampCss = library.effectsPool?.lighting?.[lampCfg?.style]
+    const lampCfg = director.overlays?.lamp || null;    const lampCss = library.effectsPool?.lighting?.[lampCfg?.style]
         || library.effectsPool?.overlayStyles?.[lampCfg?.style]
         || "";
 
@@ -352,9 +387,9 @@ ${cameraShakeCss}
                  отдельный хост больше не нужен. Вернуть: director.flat.keepBeatsHost = true -->
             ${director.flat?.keepBeatsHost === true ? `<div id="host-beats" data-composition-id="beats_scene" class="composition-layer clip" style="mix-blend-mode: ${flashBlendMode}; z-index: 95; pointer-events: none;" data-start="0" data-duration="${duration}" data-track-index="45" data-composition-src="compositions/beats_scene.html"></div>` : ''}
             
-            ${vignetteCfg?.enabled ? `<div id="vignette-layer" class="fullscreen-overlay clip" style="z-index: ${vignetteCfg.z ?? 96}; ${vignetteCss}" data-start="0" data-duration="${duration}"></div>` : ''}
-            ${lampCfg?.enabled ? `<div id="lamp-layer" class="fullscreen-overlay clip" style="z-index: ${lampCfg.z ?? 98}; ${lampCfg.source ? '' : `opacity: ${lampCfg.opacity ?? 1}; `}${lampCss}" data-start="0" data-duration="${duration}"></div>` : ''}
-            ${grainCfg?.enabled ? `<div id="grain-layer" class="fullscreen-overlay clip" style="z-index: ${grainCfg.z ?? 97}; opacity: ${grainCfg.opacity ?? 0.07}; ${grainCfg.blend ? `mix-blend-mode: ${grainCfg.blend}; ` : ''}${overlayMotionCss(grainCfg)}${grainCss}" data-start="0" data-duration="${duration}"></div>` : ''}
+            ${overlayMarkup('vignette', vignetteCfg, vignetteCss)}
+            ${overlayMarkup('lamp', lampCfg, lampCss, lampCfg?.source ? '' : `opacity: ${lampCfg?.opacity ?? 1}; `)}
+            ${overlayMarkup('grain', grainCfg, grainCss, `opacity: ${grainCfg?.opacity ?? 0.07}; ${grainCfg?.blend ? `mix-blend-mode: ${grainCfg.blend}; ` : ''}${overlayMotionCss(grainCfg)}`)}
             
             <div id="shadow-crush-overlay" class="fullscreen-overlay clip" data-start="0" data-duration="${duration}"></div>
             <div id="screen-flash-overlay" class="fullscreen-overlay clip" data-start="0" data-duration="${duration}"></div>
