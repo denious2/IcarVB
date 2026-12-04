@@ -198,9 +198,9 @@
     },
     "_plateStylesNote": "Плашки под текст — ОТДЕЛЬНЫЕ слои, не псевдоэлементы. У каждой свой дизайн, фильтры, SVG-оформление и независимое движение от текста.",
     "plateStyles": {
-      "stone_slab": "position: absolute; left: 50%; top: 56%; width: 78%; height: 26%; transform: translateX(-50%); background: linear-gradient(174deg, #9a9184 0%, #7c7568 38%, #635c50 70%, #4a4438 100%); box-shadow: inset 0 0.6vw 1.2vw rgba(255,255,255,0.10), inset 0 -0.8vw 1.6vw rgba(0,0,0,0.45), 0 0 0 0.26vw #2a2119, 0 0 0 0.46vw #0b0805, 0 1.3vw 2.6vw rgba(0,0,0,0.6); filter: url(#plate-rough); opacity: 0.96;",
-      "ink_slab": "position: absolute; left: 50%; top: 58%; width: 76%; height: 24%; transform: translateX(-50%); background: linear-gradient(178deg, #211610 0%, #120b07 55%, #1c120c 100%); box-shadow: 0 0 0 0.22vw #3b2a1b, 0 0 0 0.42vw #0a0705, 0 1.4vw 2.8vw rgba(0,0,0,0.55); filter: url(#plate-rough); opacity: 0.92;",
-      "clean_plate": "position: absolute; left: 50%; top: 58%; width: 72%; height: 22%; transform: translateX(-50%); background: rgba(10, 8, 6, 0.78); border: 0.25vw solid #c9a227; box-shadow: 0 1vw 2vw rgba(0,0,0,0.5);"
+      "stone_slab": "position: absolute; inset: -0.55em -0.95em -0.5em -0.95em; background: linear-gradient(174deg, #9a9184 0%, #7c7568 38%, #635c50 70%, #4a4438 100%); box-shadow: inset 0 0.12em 0.3em rgba(255,255,255,0.10), inset 0 -0.16em 0.4em rgba(0,0,0,0.45), 0 0 0 0.06em #2a2119, 0 0 0 0.11em #0b0805, 0 0.3em 0.6em rgba(0,0,0,0.6); filter: url(#plate-rough); opacity: 0.96;",
+      "ink_slab": "position: absolute; inset: -0.5em -0.9em; background: linear-gradient(178deg, #211610 0%, #120b07 55%, #1c120c 100%); box-shadow: 0 0 0 0.05em #3b2a1b, 0 0 0 0.1em #0a0705, 0 0.3em 0.6em rgba(0,0,0,0.55); filter: url(#plate-rough); opacity: 0.92;",
+      "clean_plate": "position: absolute; inset: -0.5em -0.9em; background: rgba(10, 8, 6, 0.78); border: 0.06em solid #c9a227; box-shadow: 0 0.25em 0.5em rgba(0,0,0,0.5);"
     },
     "noiseStyles": {
       "_note": "УДАЛЕНО: плёночный шум был тем же SVG-зерном, что и overlays.grain, только с блендом screen. Оставлен пустой контейнер, чтобы старые конфиги не падали."
@@ -274,7 +274,7 @@
       "swingingLamp": "0% { transform: rotate(-1.2deg) translateX(-0.6%); } 50% { transform: rotate(1.2deg) translateX(0.6%); } 100% { transform: rotate(-1.2deg) translateX(-0.6%); }",
       "lamp_sway": "0% { transform: translate(-8%, 0) scale(1.08); } 50% { transform: translate(8%, -2%) scale(1.08); } 100% { transform: translate(-8%, 0) scale(1.08); }",
       "grain_drift": "0% { background-position: 0 0; } 25% { background-position: 7px 11px; } 50% { background-position: -5px 6px; } 75% { background-position: 9px -4px; } 100% { background-position: 0 0; }",
-      "plate_sway": "0% { transform: translateX(-50%) rotate(-0.5deg) scale(1); } 50% { transform: translateX(-50%) rotate(0.6deg) scale(1.015); } 100% { transform: translateX(-50%) rotate(-0.5deg) scale(1); }",
+      "plate_sway": "0% { transform: rotate(-0.5deg) scale(1); } 50% { transform: rotate(0.6deg) scale(1.02); } 100% { transform: rotate(-0.5deg) scale(1); }",
       "title_jitter": "0%, 100% { transform: translate(0, 0) rotate(0deg); } 25% { transform: translate(-0.6px, 0.4px) rotate(-0.12deg); } 50% { transform: translate(0.5px, -0.5px) rotate(0.1deg); } 75% { transform: translate(-0.3px, -0.3px) rotate(-0.06deg); }",
       "stop_motion_jitter": "0%, 100% { transform: translate(0,0) rotate(0deg); } 25% { transform: translate(-2px, 1px) rotate(-0.5deg); } 50% { transform: translate(1px, -2px) rotate(0.5deg); } 75% { transform: translate(2px, 2px) rotate(-0.2deg); }",
       "ribbon_flow": "0%, 100% { transform: scale(1.1) translateY(0) skewX(0); } 50% { transform: scale(1.15) translateY(-2%) skewX(-2deg); }",

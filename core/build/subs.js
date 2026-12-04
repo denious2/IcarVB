@@ -304,8 +304,8 @@ try {
                     animationString += `, ${styleData.animOut} ${styleData.durOut}s linear ${delayOut}s forwards`;
                 }
 
-                // ПЛАШКА — отдельный слой под текстом: свой дизайн, свои фильтры,
-                // своё движение (независимое от анимации текста).
+                // ПЛАШКА — отдельный элемент под текстом, но ВНУТРИ него по размеру:
+                // отступы в em считаются от кегля текста, поэтому плашка облегает любую строку.
                 const plateCfg = subsConfig.plate || {};
                 let plateHTML = "";
                 if (plateCfg.enabled) {
@@ -314,14 +314,13 @@ try {
                     const plateAnim = plMotion && plMotion.keyframes
                         ? `animation: ${plMotion.keyframes} ${plMotion.duration ?? 7}s ${plMotion.timing || 'ease-in-out'} ${plMotion.iterations ?? 'infinite'};`
                         : "";
-                    plateHTML = `
-    <div id="${subId}-plate" class="clip sub-plate plate-${plateStyle}" data-start="${renderStart.toFixed(3)}" data-duration="${duration.toFixed(3)}" style="${plateAnim}"></div>`;
+                    plateHTML = `<span id="${subId}-plate" class="sub-plate plate-${plateStyle}" style="${plateAnim}"></span>`;
                 }
 
                 subsHTML += `
-<div id="${subId}" class="clip subtitle-wrapper" data-start="${renderStart.toFixed(3)}" data-duration="${duration.toFixed(3)}" data-track-index="6">${plateHTML}
+<div id="${subId}" class="clip subtitle-wrapper" data-start="${renderStart.toFixed(3)}" data-duration="${duration.toFixed(3)}" data-track-index="6">
     <div class="subtitle-animator" style="animation: ${animationString};">
-        <span class="subtitle-text-inline ${styleData.styleClass}">${processedHtmlText}</span>
+        <span class="subtitle-text-inline ${styleData.styleClass}">${plateHTML}${processedHtmlText}</span>
     </div>
 </div>`;
                 subIndex++;
