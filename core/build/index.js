@@ -188,47 +188,73 @@ try {
         || library.effectsPool?.overlayStyles?.[lampCfg?.style]
         || "";
 
-    // Белые вспышки-ПЕРЕХОДЫ: по элементу на каждый стык, центрированы на нём.
-    // Это не то же самое, что screenFlash (один слой с огибающей на весь клип):
-    // здесь событие привязано к точке монтажа, как у чёрной вспышки.
+    // ПЕРЕХОДЫ НА СТЫКАХ. Один механизм, разные пресеты (чёрный, белый, жёлтый…).
+    // Точки бывают двух родов:
+    //   auto  — стыки, помеченные в пуле (flashOutOn) → их пишет images.js в flash_cuts.json;
+    //   cuts  — заданные руками: число или объект { at, style, duration, animation, z }.
+    // Переход всегда центрируется: половина длительности до стыка, половина после.
+    let cutTransitionHtml = "";
+    const flashCutsPath = path.join(compDir, 'flash_cuts.json');
+    const cutTransitionCfgs = director.overlays?.cutTransition || null;
+
+    const buildCutElements = (cuts, baseCfg, prefix) => cuts.map((cut, i) => {
+        const isObj = cut && typeof cut === 'object';
+        const at = Number(isObj ? (cut.at ?? cut.time) : cut);
+        if (!Number.isFinite(at)) return '';
+        const dur = Number(isObj && cut.duration > 0 ? cut.duration : baseCfg.duration) || 0.3;
+        const styleKey = (isObj && cut.style) || baseCfg.style || "screen_flash_white";
+        const styleCss = library.effectsPool?.overlayStyles?.[styleKey] || styleKey;
+        const anim = (isObj && cut.animation) || baseCfg.animation || "black_flash_cut";
+        const z = isObj && cut.z !== undefined ? cut.z : (baseCfg.z ?? 10200);
+        const start = Math.max(0, at - dur / 2);
+        if (isTest && (at < testStart || at > testEnd)) return '';
+        const delay = (isTest ? start - testStart : start).toFixed(3);
+        return `\n            <div id="${prefix}-${i}" class="fullscreen-overlay clip" style="z-index: ${z}; ${styleCss} animation: ${anim} ${dur}s linear ${delay}s forwards;" data-start="0" data-duration="${duration}"></div>`;
+    }).filter(Boolean).join('');
+
+    if (cutTransitionCfgs) {
+        if (cutTransitionCfgs.auto && cutTransitionCfgs.auto.enabled !== false) {
+            const autoCfg = cutTransitionCfgs.auto;
+            if (fs.existsSync(flashCutsPath)) {
+                try {
+                    const cuts = JSON.parse(fs.readFileSync(flashCutsPath, 'utf8')) || [];
+                    cutTransitionHtml += buildCutElements(cuts, autoCfg, 'auto-transition');
+                    if (cuts.length) log(`⚫ Переходов на стыках (авто): ${cuts.length}`);
+                } catch (e) { log(`⚠️ Не удалось прочитать flash_cuts.json: ${e.message}`); }
+            }
+        }
+        if (Array.isArray(cutTransitionCfgs.cuts) && cutTransitionCfgs.cuts.length) {
+            cutTransitionHtml += buildCutElements(cutTransitionCfgs.cuts, cutTransitionCfgs, 'cut-transition');
+            log(`⚪ Переходов на стыках (заданных): ${cutTransitionCfgs.cuts.length}`);
+        }
+    }
+
+    // Совместимость со старым форматом: отдельные whiteFlash и blackFlash.
     let whiteFlashHtml = "";
-    const whiteFlashCfg = director.overlays?.whiteFlash || {};
-    if (whiteFlashCfg.enabled && Array.isArray(whiteFlashCfg.cuts) && whiteFlashCfg.cuts.length) {
-        const wfDur = Number(whiteFlashCfg.duration) > 0 ? Number(whiteFlashCfg.duration) : 0.3;
-        const wfZ = whiteFlashCfg.z ?? 10200;
-        const wfStyle = library.effectsPool?.overlayStyles?.[whiteFlashCfg.style || "screen_flash_white"]
-            || "background: #ffffff; mix-blend-mode: screen;";
-        const wfAnim = whiteFlashCfg.animation || "black_flash_cut";
-        whiteFlashHtml = whiteFlashCfg.cuts.map((cut, i) => {
-            const at = Number(cut);
-            if (!Number.isFinite(at)) return '';
-            const start = Math.max(0, at - wfDur / 2);
-            if (isTest && (at < testStart || at > testEnd)) return '';
-            const delay = (isTest ? start - testStart : start).toFixed(3);
-            return `\n            <div id="white-flash-${i}" class="fullscreen-overlay clip" style="z-index: ${wfZ}; ${wfStyle} animation: ${wfAnim} ${wfDur}s linear ${delay}s forwards;" data-start="0" data-duration="${duration}"></div>`;
-        }).filter(Boolean).join('');
-        log(`⚪ Белых вспышек-переходов: ${whiteFlashCfg.cuts.length}`);
+    if (!cutTransitionCfgs) {
+        const whiteFlashCfg = director.overlays?.whiteFlash || {};
+        if (whiteFlashCfg.enabled && Array.isArray(whiteFlashCfg.cuts) && whiteFlashCfg.cuts.length) {
+            whiteFlashHtml = buildCutElements(whiteFlashCfg.cuts, { ...whiteFlashCfg, z: whiteFlashCfg.z ?? 10200 }, 'white-flash');
+            log(`⚪ Белых вспышек-переходов (старый формат): ${whiteFlashCfg.cuts.length}`);
+        }
     }
 
 
-    // Живут НАД всем (z 10100), иначе камень/рамка/титр из фронт-хоста останутся видны.
-    // Имя анимации и её длительность — из конфига (overlays.blackFlash), не из кода.
+    // Совместимость со старым форматом: отдельный blackFlash (чёрные переходы из flashOutOn).
     let blackFlashHtml = "";
-    const flashCutsPath = path.join(compDir, 'flash_cuts.json');
-    // Чёрные вспышки на стыках кадров: точки приходят из images.js (конец клипа с flashOutOn).
-    // Живут НАД всем (z 10100), иначе камень/рамка/титр останутся видны.
-    const blackFlashCfg = director.overlays?.blackFlash || {};
-    const FLASH_CUT_ANIMATION = blackFlashCfg.style || blackFlashCfg.animation || "black_flash_cut";
-    const FLASH_CUT_DURATION = Number(blackFlashCfg.duration) > 0 ? Number(blackFlashCfg.duration) : 0.4;
-    const FLASH_CUT_Z = blackFlashCfg.z !== undefined ? blackFlashCfg.z : 10100;
-    if (fs.existsSync(flashCutsPath)) {
-        try {
-            const flashCuts = JSON.parse(fs.readFileSync(flashCutsPath, 'utf8'));
-            blackFlashHtml = (flashCuts || []).map((cutTime, i) => {
-                const delay = Math.max(0, cutTime - FLASH_CUT_DURATION / 2);
-                return `\n            <div id="black-flash-${i}" class="fullscreen-overlay clip" style="z-index: ${FLASH_CUT_Z}; background: #000000; animation: ${FLASH_CUT_ANIMATION} ${FLASH_CUT_DURATION}s linear ${delay.toFixed(3)}s forwards;" data-start="0" data-duration="${duration}"></div>`;
-            }).join("");
-            if (flashCuts.length) log(`⚫ Чёрных вспышек: ${flashCuts.length}`);
+    if (!cutTransitionCfgs) {
+        const blackFlashCfg = director.overlays?.blackFlash || {};
+        const FLASH_CUT_ANIMATION = blackFlashCfg.style || blackFlashCfg.animation || "black_flash_cut";
+        const FLASH_CUT_DURATION = Number(blackFlashCfg.duration) > 0 ? Number(blackFlashCfg.duration) : 0.4;
+        const FLASH_CUT_Z = blackFlashCfg.z !== undefined ? blackFlashCfg.z : 10100;
+        if (fs.existsSync(flashCutsPath)) {
+            try {
+                const flashCuts = JSON.parse(fs.readFileSync(flashCutsPath, 'utf8'));
+                blackFlashHtml = (flashCuts || []).map((cutTime, i) => {
+                    const delay = Math.max(0, cutTime - FLASH_CUT_DURATION / 2);
+                    return `\n            <div id="black-flash-${i}" class="fullscreen-overlay clip" style="z-index: ${FLASH_CUT_Z}; background: #000000; animation: ${FLASH_CUT_ANIMATION} ${FLASH_CUT_DURATION}s linear ${delay.toFixed(3)}s forwards;" data-start="0" data-duration="${duration}"></div>`;
+                }).join("");
+                if (flashCuts.length) log(`⚫ Чёрных вспышек (старый формат): ${flashCuts.length}`);
         } catch (e) {
             console.warn(`⚠️ Не удалось прочитать flash_cuts.json: ${e.message}`);
         }
@@ -419,6 +445,7 @@ ${cameraShakeCss}
             <div id="screen-flash-overlay" class="fullscreen-overlay clip" data-start="0" data-duration="${duration}"></div>
             ${blackFlashHtml}
             ${whiteFlashHtml}
+            ${cutTransitionHtml}
             
             ${subsHtmlLayer}
             ${frontHtmlLayer}

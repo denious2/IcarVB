@@ -106,14 +106,24 @@
       "decay": 0.3,
       "enabled": true
     },
-    "whiteFlash": {
+    "cutTransition": {
       "enabled": true,
       "duration": 0.3,
       "z": 10200,
       "style": "screen_flash_white",
       "animation": "black_flash_cut",
-      "cuts": [8.8, 18.6],
-      "_note": "Белая вспышка-ПЕРЕХОД: по элементу на каждый стык, центрируется автоматически (половина длительности до стыка). Не путать с screenFlash — тот один слой с огибающей на слове flesh."
+      "auto": {
+        "style": "black_flash_cut",
+        "duration": 0.4,
+        "z": 10100,
+        "enabled": true,
+        "_note": "Авто — переходы на стыках, помеченных в пуле через flashOutOn (пишет images.js в flash_cuts.json). Сейчас это стык bar-61 → bar-71 на 33.75 с."
+      },
+      "cuts": [
+        { "at": 8.8, "style": "screen_flash_white", "duration": 0.3 },
+        { "at": 18.6, "style": "flash_yellow", "duration": 0.3 }
+      ],
+      "_note": "ПЕРЕХОД НА СТЫКЕ — один механизм, разные пресеты. auto берёт точки из монтажа, cuts задаёт вручную (число или объект: at/style/duration/animation/z). Центрируется автоматически: половина до стыка, половина после."
     },
     "screenFlash": {
       "style": "screen_flash_white",
