@@ -372,7 +372,9 @@
       "loop": true,
       "opacity": 0.55,
       "blend": "screen",
-      "motion": ["none"]
+      "motion": ["none"],
+      "layerMotion": { "dwn-fr-11.mp4": "parallax_soft_2" },
+      "_note": "Проверка правила «движение на файл»: пул по умолчанию стоит (none), а конкретный файл огня покачивается."
     }
   },
   "frontOverlays": [
