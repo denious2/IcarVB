@@ -151,11 +151,11 @@ export function buildNarrativePass(ctx) {
             slotDuration = target;
         }
 
-        if (isDebugEnabled) {
-            console.log(`[КАДР] ${baseFileName} | секция до ${currentBlockEnd.toFixed(2)}s | ` +
-                `остаток ${rem.toFixed(2)}s | мин ${minDur} | файл ${Number.isFinite(mediaLimit) ? mediaLimit.toFixed(2) + 's' : '∞'} | ` +
-                `слот ${slotDuration.toFixed(2)}s`);
-        }
+        // Диагностика кадра: видно остаток секции, минимум, лимит файла и итоговый слот.
+        // Печатается всегда — именно по этим строкам проверяется монтаж по длинам.
+        console.log(`[КАДР] ${baseFileName} | секция до ${currentBlockEnd.toFixed(2)}s | ` +
+            `остаток ${rem.toFixed(2)}s | мин ${minDur} | файл ${Number.isFinite(mediaLimit) ? mediaLimit.toFixed(2) + 's' : '∞'} | ` +
+            `слот ${slotDuration.toFixed(2)}s`);
 
         // Если материал короче нужного — честно говорим об этом в лог.
         const absEnd = Math.min(currentTime + slotDuration, totalDuration);
