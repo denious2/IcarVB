@@ -26,6 +26,7 @@ projects/*/render_log.txt
 projects/*/*.mp4
 projects/*/.hyperframes/
 projects/*/VERSION.txt
+tools/hf-probe/.hyperframes/
 
 # Служебное
 node_modules/
