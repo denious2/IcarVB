@@ -118,6 +118,13 @@ async function runPipeline() {
             }
         });
 
+        // Быстрый цикл: собрать всё, но не рендерить. Дальше кадр снимается
+        // скриншотом: npx hyperframes snapshot --at 5 — секунды вместо минут.
+        if (process.argv.slice(2).includes('--build-only')) {
+            console.log(`[${getTime()}] ✅ СБОРКА БЕЗ РЕНДЕРА (--build-only). Кадр снять: npm run snap -- 5`);
+            return;
+        }
+
         console.log(`[${getTime()}] 🎬 ВСЕ СЦЕНЫ СОБРАНЫ. ЗАПУСКАЮ РЕНДЕР...`);
         
         // Шаг 2: Формируем динамический массив аргументов для hyperframes

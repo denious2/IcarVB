@@ -6,6 +6,8 @@
   "main": "build_all.js",
   "scripts": {
     "start": "node core/run.js",
+    "build": "node core/run.js --build-only",
+    "snap": "npx hyperframes snapshot",
 	"backup": "node tools/backup.js",
 	"backup:push": "node tools/backup.js --push",
 	"clean": "node core/utils/clean_demo.js",
