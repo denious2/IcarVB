@@ -109,7 +109,7 @@ const log = createLogger(rootDir);
         // Сюда собираются слои, которым место выше субтитров (камень, рамка).
         // Они привязаны к окну показа конкретного клипа, поэтому у каждого кадра свой комплект.
         const frontFromScenes = [];
-        const flashCuts = [];
+        const cutPoints = [];
         const layerRecords = [];
 
         // Секция для отчёта: та, что действует на момент старта клипа
@@ -184,7 +184,7 @@ const log = createLogger(rootDir);
             }
 
             // Переход на стыке: запоминаем точный конец клипа, помеченного cutOn
-            if (clip.flashOut) flashCuts.push(Number((clip.start + clip.duration).toFixed(3)));
+            if (clip.cutOn) cutPoints.push(Number((clip.start + clip.duration).toFixed(3)));
 
             imagesHTML += generateGroupHTML({
                 clip, 
@@ -222,9 +222,9 @@ const log = createLogger(rootDir);
         log(`🪨 Фронт-слои из сцен: ${frontFromScenes.length} (камень/рамка каждого кадра)`);
 
         // Точки чёрных вспышек на стыках — index.js поставит по ним оверлеи
-        const flashCutsPath = path.join(compDirPath, 'cut_points.json');
-        fs.writeFileSync(flashCutsPath, JSON.stringify(flashCuts, null, 2), 'utf8');
-        if (flashCuts.length) log(`⚫ Переходы на стыках: ${flashCuts.map(t => t.toFixed(2) + 's').join(', ')}`);
+        const cutPointsPath = path.join(compDirPath, 'cut_points.json');
+        fs.writeFileSync(cutPointsPath, JSON.stringify(cutPoints, null, 2), 'utf8');
+        if (cutPoints.length) log(`⚫ Переходы на стыках: ${cutPoints.map(t => t.toFixed(2) + 's').join(', ')}`);
 
         writeLayerMapPart(compDirPath, 'scene', layerRecords, log);
 

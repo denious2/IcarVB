@@ -241,9 +241,6 @@ try {
     }
 
     // Старые форматы whiteFlash/blackFlash удалены: их заменяет cutTransition.
-    // Если в конфиге остались старые ключи, они просто игнорируются.
-    const whiteFlashHtml = "";
-    const blackFlashHtml = "";
 
 
     // Единый визуальный хост: все слои сцены и эффектов в одном документе, бленд ставится
@@ -361,8 +358,6 @@ try {
             grainCfg?.enabled ? overlayMarkup('grain', { ...grainCfg, z: ovZ.grain }, grainCss, `opacity: ${grainCfg?.opacity ?? 0.07}; ${grainCfg?.blend ? `mix-blend-mode: ${grainCfg.blend}; ` : ''}${overlayMotionCss(grainCfg)}`) : '',
             shadowCrushEnabled ? `<div id="shadow-crush-overlay" data-overlay="shadow_crush" class="fullscreen-overlay clip" data-start="0" data-duration="${duration}"></div>` : '',
             accentGlowEnabled ? `<div id="accent-glow" data-overlay="accentGlow" class="fullscreen-overlay clip" data-start="0" data-duration="${duration}"></div>` : '',
-            blackFlashHtml,
-            whiteFlashHtml,
             cutTransitionHtml
         ].filter(Boolean).join('\n            ');
 

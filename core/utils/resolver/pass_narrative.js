@@ -96,9 +96,10 @@ export function buildNarrativePass(ctx) {
 
         const mediaOverride = (fileOverride && fileOverride.media) ? fileOverride.media : {};
 
-        // Переход на стыке: список файлов задаётся в пуле (cutOn)
-        const flashOutList = activeNarPool.cutOn || activeNarPool.flashOutOn || [];
-        const flashOut = flashOutList.some(n => {
+        // Переход на стыке: список файлов задаётся в пуле (cutOn). Старое имя flashOutOn
+        // читается как запасное, чтобы конфиги прошлых клипов не падали.
+        const cutOnList = activeNarPool.cutOn || activeNarPool.flashOutOn || [];
+        const cutOn = cutOnList.some(n => {
             const k = String(n).toLowerCase();
             return k === baseFileName.toLowerCase() || k === baseFileNameNoExt.toLowerCase();
         });
@@ -156,7 +157,7 @@ export function buildNarrativePass(ctx) {
                 motion: baseMove,
                 isFirst: absStart === 0,
                 isVideo: safeFilePath.toLowerCase().endsWith('.mp4'),
-                flashOut,
+                cutOn,
                 fileObj: typeof fileObj === 'string' ? { path: fileObj } : fileObj,
                 rawOverride: fileOverride || null,
                 allowedLayers: allowedLayers || []
