@@ -205,8 +205,9 @@
       "slices": 8,
       "sequence": [2, "none", 3, "none", 5, "none", 3, 8, "none", 4],
       "style": "none",
-      "sections": ["male_hook", "drop", "female_verse", "build_quiet", "instr_heavy"],
-      "_note": "Акценты найдены только в средних частях трека (9.5–34.8 с), поэтому intro и outro здесь нет: там детектор не нашёл ни одного акцента."
+      "sections": ["drop"],
+      "frames": ["bar-31"],
+      "_note": "Три фильтра, все необязательные: sections — части песни, frames — конкретные кадры (имя файла без -prlx-bN), ranges — произвольные интервалы времени [{from, to}]. Пустой список = без ограничения."
     }
   },
   "audioReactors": {

@@ -132,6 +132,33 @@ const log = createLogger(rootDir);
         const sectionFilter = Array.isArray(vidCfg.sections) && vidCfg.sections.length ? vidCfg.sections : null;
         if (sectionFilter) log(`🎯 Видео-вставки только в частях: ${sectionFilter.join(', ')}`);
 
+        // Фильтр по конкретным кадрам. Расписание кадров берём из front_from_scenes.json —
+        // его пишет пас кадров, поэтому имена и окна совпадают с фактическим монтажом.
+        const frameFilter = Array.isArray(vidCfg.frames) && vidCfg.frames.length ? vidCfg.frames : null;
+        let frameSchedule = [];
+        if (frameFilter) {
+            try {
+                const schedulePath = path.join(compDir, 'front_from_scenes.json');
+                const raw = JSON.parse(fs.readFileSync(schedulePath, 'utf8'));
+                frameSchedule = raw
+                    .map(entry => {
+                        const base = path.basename(entry.file).replace(/-prlx-b-?\d+/i, '').replace(/\.[^.]+$/, '');
+                        return { base, start: entry.absStart, end: entry.absEnd };
+                    })
+                    .filter(w => Number.isFinite(w.start) && Number.isFinite(w.end));
+            } catch (e) {
+                log(`⚠️ Не удалось прочитать расписание кадров: ${e.message} — фильтр по кадрам отключён`);
+            }
+            log(`🎯 Видео-вставки только на кадрах: ${frameFilter.join(', ')} (окон в расписании: ${frameSchedule.length})`);
+        }
+
+        // Произвольные интервалы: [{ "from": 13.6, "to": 15.0 }]
+        const rangeFilter = Array.isArray(vidCfg.ranges) && vidCfg.ranges.length ? vidCfg.ranges : null;
+        if (rangeFilter) log(`🎯 Видео-вставки только в интервалах: ${rangeFilter.map(r => `${r.from}–${r.to}`).join(', ')}`);
+
+        const inFrame = (t) => frameSchedule.some(w => frameFilter.includes(w.base) && t >= w.start - 0.001 && t <= w.end + 0.001);
+        const inRange = (t) => rangeFilter.some(r => t >= (r.from ?? 0) - 0.001 && t <= (r.to ?? Infinity) + 0.001);
+
         activeAccents.forEach((time, index) => {
             const renderStart = isTest ? (time - testStart) : time;
             if (renderStart < 0 || renderStart > totalDuration) return;
@@ -183,6 +210,10 @@ const log = createLogger(rootDir);
 
                 // Фильтр по частям песни: вставка только там, где разрешено.
                 if (sectionFilter && !sectionFilter.includes(sectionIdAt(time))) skip = true;
+
+                // Фильтр по конкретным кадрам и произвольным интервалам времени.
+                if (frameFilter && !inFrame(time)) skip = true;
+                if (rangeFilter && !inRange(time)) skip = true;
 
                 // Минимальный интервал между вставками, чтобы не сыпались подряд.
                 if (!skip && skipTolerance > 0 && lastVideoStart !== null && (renderStart - lastVideoStart) < skipTolerance) {
