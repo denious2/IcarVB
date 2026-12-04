@@ -261,7 +261,8 @@ const log = createLogger(rootDir);
                 const from = Number(block.from ?? 0);
                 const to = Number(block.to ?? totalDuration);
                 const every = Number(block.every) > 0 ? Number(block.every) : 2;
-                for (let t = from; t + vidDuration <= to + 0.001; t += every) {
+                // Старт должен попадать в окно; сам клип может чуть выйти за `to`.
+                for (let t = from; t < to - 0.001; t += every) {
                     const renderStart = isTest ? (t - testStart) : t;
                     if (renderStart < 0 || renderStart > totalDuration) continue;
                     const sliceIdx = Number.isFinite(Number(block.slice)) ? Number(block.slice) : timedIndex;
