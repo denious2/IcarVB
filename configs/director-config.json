@@ -125,7 +125,14 @@
     }
   },
   "subtitlesConfig": {
-    "enabled": false,
+    "enabled": true,
+    "_note": "Включено для проверки механизма (v5.154). В этом клипе текстовые субтитры не используются: вместо них графические слова media/Scenes/titles. После проверки вернуть enabled: false.",
+    "plate": {
+      "enabled": true,
+      "style": "ink_slab",
+      "motion": { "keyframes": "plate_sway", "duration": 7, "timing": "ease-in-out", "iterations": "infinite" },
+      "_note": "Плашка — отдельный слой со своим дизайном (library.plateStyles) и своим движением, независимым от текста."
+    },
     "defaultStyle": "grave_female",
     "defaultAnimIn": "drift_in",
     "defaultAnimOut": "drift_out",

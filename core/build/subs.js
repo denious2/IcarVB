@@ -304,8 +304,22 @@ try {
                     animationString += `, ${styleData.animOut} ${styleData.durOut}s linear ${delayOut}s forwards`;
                 }
 
+                // ПЛАШКА — отдельный слой под текстом: свой дизайн, свои фильтры,
+                // своё движение (независимое от анимации текста).
+                const plateCfg = subsConfig.plate || {};
+                let plateHTML = "";
+                if (plateCfg.enabled) {
+                    const plateStyle = plateCfg.style || "ink_slab";
+                    const plMotion = plateCfg.motion;
+                    const plateAnim = plMotion && plMotion.keyframes
+                        ? `animation: ${plMotion.keyframes} ${plMotion.duration ?? 7}s ${plMotion.timing || 'ease-in-out'} ${plMotion.iterations ?? 'infinite'};`
+                        : "";
+                    plateHTML = `
+    <div id="${subId}-plate" class="clip sub-plate plate-${plateStyle}" data-start="${renderStart.toFixed(3)}" data-duration="${duration.toFixed(3)}" style="${plateAnim}"></div>`;
+                }
+
                 subsHTML += `
-<div id="${subId}" class="clip subtitle-wrapper" data-start="${renderStart.toFixed(3)}" data-duration="${duration.toFixed(3)}" data-track-index="6">
+<div id="${subId}" class="clip subtitle-wrapper" data-start="${renderStart.toFixed(3)}" data-duration="${duration.toFixed(3)}" data-track-index="6">${plateHTML}
     <div class="subtitle-animator" style="animation: ${animationString};">
         <span class="subtitle-text-inline ${styleData.styleClass}">${processedHtmlText}</span>
     </div>
@@ -334,6 +348,18 @@ try {
     .subtitle-animator {
         width: 92vw;
         text-align: center;
+        position: relative;
+        z-index: 2;
+    }
+
+    /* Плашка: отдельный слой под текстом, со своим дизайном и своим движением */
+    .sub-plate {
+        position: absolute;
+        z-index: 1;
+        pointer-events: none;
+        ${Object.entries(library.effectsPool?.plateStyles || {})
+            .map(([key, css]) => `.plate-${key} { ${css} }`)
+            .join('\n    ')}
     }
 
     .subtitle-text-inline {
