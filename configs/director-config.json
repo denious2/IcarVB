@@ -70,30 +70,34 @@
       "target": "[data-overlay=\"vignette\"]",
       "z": 96,
       "scope": "all",
-      "base": 0.9,
-      "enabled": false,
-      "_note": "Проверено (v5.196): градиент виден, края затемнены. Выключено на время проверки зерна."
+      "base": 0.45,
+      "strength": 0.55,
+      "decay": 0.2,
+      "source": "drums",
+      "enabled": true,
+      "_note": "ПРОВЕРКА (v5.198): со звуком. Прозрачность = base + strength*drums, то есть от 0.45 (тихо) до 1.0 (удар). Края должны быть видны всегда, а на бочке — заметно темнее."
+    },
     },
     "grain_overlay": {
       "style": "grain_svg",
       "target": "#grain-layer",
       "z": 97,
-      "opacity": 1,
+      "opacity": 0.3,
       "blend": "screen",
       "motion": { "keyframes": "grain_drift", "duration": 6, "timing": "steps(24)", "iterations": "infinite" },
       "enabled": true,
-      "_note": "ПРОВЕРКА (v5.197): максимум, прозрачность 1.0, blend screen (светлая крупа). Если кадр станет рябым — слой жив, дальше подбираем силу."
-    },
+      "_note": "Проверено (v5.197): рисуется, крупа светлая. 1.0 — перебор (рябь забивает рисунок), 0.3 — плёночная пыль."
     "lamp": {
       "style": "lamp_spot_blow",
       "target": "[data-overlay=\"lamp\"]",
       "z": 98,
       "scope": "all",
       "source": "drums",
-      "base": 0.22,
-      "strength": 1.4,
+      "base": 0.2,
+      "strength": 1.5,
       "decay": 0.45,
-      "enabled": false
+      "enabled": true,
+      "_note": "ПРОВЕРКА (v5.199): на максимуме. Пятно света должно быть явно видно в левом верхнем углу и усиливаться на бочке."
     },
     "cutTransition": {
       "enabled": true,
