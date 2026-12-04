@@ -155,6 +155,21 @@ export function lintLayerMap({ records, library = {}, totalDuration = 0, log = c
         }
     }
 
+    // 7. Финал клипа. Если последний кадр кончается раньше общей длительности,
+    // значит totalDuration в конфиге не совпадает с монтажом — и хвост клипа обрезан.
+    // Именно так потерялись 2 секунды финала: в конфиге стояло 42.005 вместо 44.005.
+    const sceneRecords = records.filter(r => r.kind === 'scene');
+    if (totalDuration > 0 && sceneRecords.length) {
+        const lastEnd = Math.max(...sceneRecords.map(r => r.window?.end || 0));
+        if (lastEnd > 0 && Math.abs(lastEnd - totalDuration) > 0.05) {
+            add(
+                SEVERITY_ERROR,
+                'timeline',
+                `монтаж заканчивается на ${lastEnd.toFixed(3)} с, а клип длится ${Number(totalDuration).toFixed(3)} с — финал обрезан или остаётся пустота. Проверь project.totalDuration`
+            );
+        }
+    }
+
     // Печать
     const errors = findings.filter(f => f.severity === SEVERITY_ERROR);
     const warns = findings.filter(f => f.severity === SEVERITY_WARN);
