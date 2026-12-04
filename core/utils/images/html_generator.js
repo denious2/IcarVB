@@ -409,6 +409,18 @@ export function generateVisualGroupHTML(clip) {
 }
 
 // СОХРАНЕНИЕ КОМПОЗИЦИИ (С инжектом SVG-фильтров внутрь #root)
+// Старые отдельные композиции больше не монтируются: все слои живут в одном документе
+// visuals.html. Их файлы оставались на диске, и линтер HyperFrames справедливо ругался
+// на размер и плотность дорожек. Пишем их только по явному требованию.
+const LEGACY_COMPOSITIONS = new Set([
+  'visuals_bg_scene',
+  'visuals_fg_scene',
+  'visuals_mul_scene',
+  'visuals_screen_scene',
+  'visuals_front_scene',
+  'images_scene',
+]);
+
 export function saveComposition(
   compDir,
   styleBlock,
@@ -419,6 +431,7 @@ export function saveComposition(
   config = {},
   svgFiltersHTML = "",
 ) {
+  if (LEGACY_COMPOSITIONS.has(compositionId) && config?.flat?.keepLegacyCompositions !== true) return;
   if (!fs.existsSync(compDir)) fs.mkdirSync(compDir, { recursive: true });
 
   const htmlOutput = `<!DOCTYPE html>
