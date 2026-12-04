@@ -59,8 +59,11 @@ const log = createLogger(rootDir);
                 #root { position: absolute; width: 100vw; height: 100vh; pointer-events: none; }
                 .anim-wrapper { position: absolute; width: 100%; height: 100%; pointer-events: none; transform-origin: center; }
                 @keyframes wrapper_fade_in { 0% { opacity: 0.2; } 100% { opacity: 1; } }
-                .image-layer { position: absolute; top: 0; left: 0; width: 100vw; height: 100vh; background-size: cover; background-position: center; transform-origin: center center; }
-                .video-layer { position: absolute; top: 0; left: 0; width: 100vw; height: 100vh; object-fit: cover; transform-origin: center center; }
+                .image-layer { position: absolute; top: 0; left: 0; width: 100vw; height: 100vh; background-size: cover; background-position: var(--bg-position, center); transform-origin: center center; }
+                /* object-position можно задать для любого кадра через layerStyle:
+                   "layerStyle": { "файл.mp4": "--object-position: 30% 50%;" }
+                   Это лечит обрезку горизонтального видео, когда действие смещено вбок. */
+                .video-layer { position: absolute; top: 0; left: 0; width: 100vw; height: 100vh; object-fit: cover; object-position: var(--object-position, 50% 50%); transform-origin: center center; }
                 ${cssLibrary}
             </style>
         `;

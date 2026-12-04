@@ -44,9 +44,9 @@
   },
   "effects": {
     "_note": "Здесь только тайминги монтажа. Всё, что про вид кадра (свет, шум, виньетка, цвет, вспышки), живёт в режиссёрском конфиге: это решения режиссёра, а не движка.",
-    "imageDuration": 5.1,
+    "imageDuration": 5.9,
     "minImageDuration": 3.5,
-    "videoDuration": 5.1,
+    "videoDuration": 5.9,
     "safeMargin": 0.3
   },
   "audioAnalysis": {

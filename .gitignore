@@ -14,9 +14,10 @@
 !/docs/
 !/projects/
 
-# Клипы: конфиги и бриф версионируются, всё остальное — нет
+# Клипы: конфиги, бриф и версия версионируются, всё остальное — нет
 !/projects/*/configs/
 !/projects/*/PROJECT_BRIEF.md
+!/projects/*/VERSION.txt
 projects/*/media/
 projects/*/data/
 projects/*/compositions/
@@ -25,7 +26,6 @@ projects/*/debug_log.txt
 projects/*/render_log.txt
 projects/*/*.mp4
 projects/*/.hyperframes/
-projects/*/VERSION.txt
 tools/hf-probe/.hyperframes/
 
 # Служебное

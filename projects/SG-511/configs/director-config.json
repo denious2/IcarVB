@@ -17,6 +17,7 @@
     "screen_flash": { "title": "Засветка-акцент внутри кадра", "class": "grade", "document": "visuals", "layerIndex": 10150 },
     "flash_cut": { "title": "Переход на стыке кадров", "class": "transition", "document": "visuals", "layerIndex": 10160 },
     "intro_scene": { "title": "Вступление: утро, метроном", "class": "narrative", "pool": true, "document": "visuals", "layerIndex": 20 },
+    "chorus_scene": { "title": "Припев: парк, кот", "class": "narrative", "pool": true, "document": "visuals", "layerIndex": 25 },
     "verse1_scene": { "title": "Куплет 1: детство", "class": "narrative", "pool": true, "document": "visuals", "layerIndex": 21 },
     "verse2_scene": { "title": "Куплет 2: школа", "class": "narrative", "pool": true, "document": "visuals", "layerIndex": 22 },
     "verse3_scene": { "title": "Куплет 3: юность", "class": "narrative", "pool": true, "document": "visuals", "layerIndex": 23 },
@@ -40,7 +41,7 @@
   "_colorFiltersNote": "Романтичная кинематографичная гамма на весь клип. Точечно менять можно через scope: section | frame | range — порядок записей задаёт наложение.",
   "sectionTypeRules": {
     "intro_calm": { "allowedLayers": [20, 70, 72], "blackout": false, "globalFilter": "none" },
-    "chorus_1": { "allowedLayers": [20, 71], "blackout": false, "globalFilter": "none" },
+    "chorus_1": { "allowedLayers": [25, 71], "blackout": false, "globalFilter": "none" },
     "verse_1": { "allowedLayers": [21, 72], "blackout": false, "globalFilter": "none" },
     "verse_2": { "allowedLayers": [22, 72], "blackout": false, "globalFilter": "none" },
     "verse_3": { "allowedLayers": [23, 73], "blackout": false, "globalFilter": "none" },
@@ -352,7 +353,7 @@
     "intro_scene": {
       "enabled": true,
       "class": "narrative",
-      "path": "media/1-Intro",
+      "path": "media/0-Intro",
       "blend": "normal",
       "baseOpacity": 1.0,
       "frontDepthFrom": -2,
@@ -362,7 +363,23 @@
       "cutOn": [],
       "motion": ["none"],
       "defaultAppearance": "hard_cut",
-      "_note": "Вступление и припев. Видео идут без движения, а единственный статичный кадр (метроном) медленно наезжает — движение только там, где оно осмысленно."
+      "_note": "Вступление: метроном (статичный) и город. Кадрирование: исходники горизонтальные 1920×1080, движок режет в вертикаль по центру (object-fit: cover). Если действие смещено вбок — задай точку кадрирования для файла: layerStyle: { \"файл.mp4\": \"--object-position: 30% 50%;\" }, для картинок — \"--bg-position: 50% 35%;\".",
+      "_motionNote": "Видео идут без движения, единственный статичный кадр (метроном) медленно наезжает — движение только там, где оно осмысленно."
+    },
+    "chorus_scene": {
+      "enabled": true,
+      "class": "narrative",
+      "path": "media/1-Chorus",
+      "blend": "normal",
+      "baseOpacity": 1.0,
+      "frontDepthFrom": -2,
+      "parallax": false,
+      "layerMotion": {},
+      "layerStyle": {},
+      "cutOn": [],
+      "motion": ["none"],
+      "defaultAppearance": "hard_cut",
+      "_note": "Припев: своя папка. Раньше припев смотрел в папку интро, поэтому клипы повторялись."
     },
     "verse1_scene": {
       "enabled": true,
