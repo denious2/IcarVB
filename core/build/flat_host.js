@@ -12,7 +12,7 @@
  *  1. читает чанки, которые пасы положили рядом (css + body + svg);
  *  2. находит id, повторяющиеся в разных чанках, и префиксует их (плюс url(#id));
  *  3. разводит z-index по диапазонам источников, чтобы порядок между ними сохранился;
- *  4. пишет compositions/visuals_flat.html.
+ *  4. пишет compositions/visuals.html.
  */
 
 import fs from 'fs';
@@ -140,18 +140,18 @@ ${cssParts.join('\n')}
 </style>
 </head>
 <body>
-    <div id="root" data-composition-id="visuals_flat" data-width="${resolution.width}" data-height="${resolution.height}" data-duration="${total}">
+    <div id="root" data-composition-id="visuals" data-width="${resolution.width}" data-height="${resolution.height}" data-duration="${total}">
 ${svgParts.join('\n')}
 ${bodyParts.join('\n')}
     </div>
     <script>
         window.__timelines = window.__timelines || {};
-        window.__timelines["visuals_flat"] = document.querySelector('#root');
+        window.__timelines["visuals"] = document.querySelector('#root');
     </script>
 </body>
 </html>`;
 
-    const outPath = path.join(compDir, 'visuals_flat.html');
+    const outPath = path.join(compDir, 'visuals.html');
     fs.writeFileSync(outPath, html, 'utf8');
 
     // Убираем чанки старого формата, оставшиеся в корне compositions/ от прежних сборок

@@ -80,8 +80,10 @@ npx hyperframes docs examples
 `npm start` → `core/run.js` → строго по очереди:
 
 ```
-audio → beats → accents → reactors → images → visuals → dust → subs → info → index → hyperframes render
+audio → beats → accents → reactors → images → visuals → subs → info → index → hyperframes render
 ```
+
+Шага `dust` больше нет: его слои (виньетка, шум/зерно, лампа, цветокор) стали оверлеями в `index.js`.
 
 Порядок менять нельзя: `index.js` читает `accents_camera.css`, который пишет `accents.js`,
 а `subs.js` — `reactors.css`, который пишет `reactors.js`.
@@ -116,7 +118,7 @@ audio → beats → accents → reactors → images → visuals → dust → sub
 
 `config.json → testMode { enabled, start, duration }`:
 
-- сборка идёт только по окну (images/visuals/subs/beats/accents/dust/index);
+- сборка идёт только по окну (images/visuals/subs/beats/accents/index);
 - звук физически режется в `media/_test_*.m4a` через ffmpeg;
 - реакторы строятся на длительность окна, гейты пересчитываются со смещением;
 - в кадре рамка секции и её название (только в тесте).
@@ -126,7 +128,7 @@ audio → beats → accents → reactors → images → visuals → dust → sub
 **Порядок разбора любого «не видно / не играет / сломался эффект» — строго такой:**
 
 1. Открыть `compositions/layer_map.json` (собирается движком на каждой сборке) и найти слой по `id`.
-2. Проверить **зону** (`zone`: scene/parallax/vfx/frontOverlay) и **z**: не оказался ли слой ниже непрозрачного кадра. Визуальные слои живут в одном документе `visuals_flat`, адрес задаётся только `z`.
+2. Проверить **зону** (`zone`: scene/parallax/vfx/frontOverlay) и **z**: не оказался ли слой ниже непрозрачного кадра. Визуальные слои живут в одном документе `visuals`, адрес задаётся только `z`.
 3. Проверить **window**: не пустое ли окно, не короче ли минимума.
 4. Проверить **альфу**: у видео — рендером одного кадра, не через `ffprobe` (для VP9 в WebM он не показателен).
 5. И только потом смотреть анимации.
@@ -143,7 +145,7 @@ audio → beats → accents → reactors → images → visuals → dust → sub
 ## Особенности движка (проверено на практике, не выводить заново)
 
 - `configs/media_manifest.json` движком **не читается** — он для людей и агентов.
-- **Визуальные слои живут в одном документе** (`#host-visuals-flat`, `compositions/visuals_flat.html`,
+- **Визуальные слои живут в одном документе** (`#host-visuals`, `compositions/visuals.html`,
   собирается `core/build/flat_host.js` из чанков `images.js` + `visuals.js`). Бленд ставится на СЛОЙ,
   поэтому `screen`/`multiply` работают у каждого слоя отдельно и не требуют отдельного хоста.
   Прежние хосты `visuals-bg`/`images`/`visuals-fg`/`visuals-mul`/`visuals-screen` удалены в v5.67.

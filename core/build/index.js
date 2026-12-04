@@ -218,12 +218,13 @@ try {
 
     const flatHostPath = buildFlatHost({ compDir, config, log });
     if (!flatHostPath || !fs.existsSync(flatHostPath)) {
-        throw new Error('Единый визуальный хост не собран: нет compositions/visuals_flat.html');
+        throw new Error('Единый визуальный хост не собран: нет compositions/visuals.html');
     }
 
     // Проверки запускаются ПОСЛЕ записи index.html: линтеру нужно знать,
     // какие композиции реально смонтированы, а какие лежат как промежуточные файлы пасов.
-    const visualHostsHtml = `<div id="host-visuals-flat" data-composition-id="visuals_flat" class="composition-layer clip ${shakeClass}" style="mix-blend-mode: normal; z-index: 10;" data-start="0" data-duration="${duration}" data-track-index="1" data-composition-src="compositions/visuals_flat.html"></div>`;
+    // Имя без «flat»: «плоский» потеряло смысл, когда последний слой переехал внутрь.
+    const visualHostsHtml = `<div id="host-visuals" data-composition-id="visuals" class="composition-layer clip ${shakeClass}" style="mix-blend-mode: normal; z-index: 10;" data-start="0" data-duration="${duration}" data-track-index="1" data-composition-src="compositions/visuals.html"></div>`;
 
     let subsHtmlLayer = "";
     const subPathConfig = config.media?.subtitlesFile;
