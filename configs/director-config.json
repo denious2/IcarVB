@@ -77,7 +77,6 @@
       "enabled": true,
       "_note": "ПРОВЕРКА (v5.198): со звуком. Прозрачность = base + strength*drums, то есть от 0.45 (тихо) до 1.0 (удар). Края должны быть видны всегда, а на бочке — заметно темнее."
     },
-    },
     "grain_overlay": {
       "style": "grain_svg",
       "target": "#grain-layer",
@@ -87,6 +86,7 @@
       "motion": { "keyframes": "grain_drift", "duration": 6, "timing": "steps(24)", "iterations": "infinite" },
       "enabled": true,
       "_note": "Проверено (v5.197): рисуется, крупа светлая. 1.0 — перебор (рябь забивает рисунок), 0.3 — плёночная пыль."
+    },
     "lamp": {
       "style": "lamp_spot_blow",
       "target": "[data-overlay=\"lamp\"]",
