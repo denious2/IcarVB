@@ -325,7 +325,11 @@ ${htmlClips}    </div>
 </html>`;
 
         if (!fs.existsSync(compDir)) fs.mkdirSync(compDir, { recursive: true });
-        fs.writeFileSync(path.join(compDir, 'accents_scene.html'), html, 'utf8');
+        // Отдельная композиция акцентов больше не монтируется: вставки живут слоями
+        // в общем документе. Пишем файл только если режиссёр вернул старый хост.
+        if (director.flat?.keepAccentsHost === true || config.flat?.keepAccentsHost === true) {
+            fs.writeFileSync(path.join(compDir, 'accents_scene.html'), html, 'utf8');
+        }
         fs.writeFileSync(path.join(compDir, 'accents_camera.css'), keyframesCSS + counterCSS, 'utf8');
 
         // Чанк для единого визуального хоста: вставки становятся слоями visuals_flat.

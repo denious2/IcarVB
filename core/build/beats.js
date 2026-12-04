@@ -187,7 +187,12 @@ ${beatsHTML}    </div>
 </html>`;
 
     if (!fs.existsSync(compDir)) fs.mkdirSync(compDir, { recursive: true });
-    fs.writeFileSync(path.join(compDir, 'beats_scene.html'), html, 'utf8');
+    // Отдельная композиция битов больше не монтируется: вспышки живут слоями в общем
+    // документе. Файл пишем только если режиссёр явно вернул старый хост, иначе
+    // он оставался на диске и линтер HyperFrames справедливо ругался на его размер.
+    if (director.flat?.keepBeatsHost === true || config.flat?.keepBeatsHost === true) {
+        fs.writeFileSync(path.join(compDir, 'beats_scene.html'), html, 'utf8');
+    }
 
     // Чанк для единого визуального хоста: вспышки становятся обычными слоями
     // внутри visuals_flat, а не отдельной композицией.
