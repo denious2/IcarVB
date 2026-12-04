@@ -5,12 +5,14 @@
  */
 
 import path from 'path';
+import fs from 'fs';
 import { calculateMagnetDuration } from '../images/rhythm_magnet.js';
 import { logDebugReport } from './debug_inspector.js';
 
 export function buildNarrativePass(ctx) {
     const { structure, sectionRulesMap, limits, totalDuration, testMode, beats, subtitleStarts, directorOverrides, narrativePools, config } = ctx;
     const narrativeTimeline = [];
+    const frameLog = [];
     let currentTime = 0;
 
     const isDebugEnabled = config?.debugMode?.enabled && config?.debugMode?.logPasses;
@@ -151,11 +153,14 @@ export function buildNarrativePass(ctx) {
             slotDuration = target;
         }
 
-        // Диагностика кадра: видно остаток секции, минимум, лимит файла и итоговый слот.
-        // Печатается всегда — именно по этим строкам проверяется монтаж по длинам.
-        console.log(`[КАДР] ${baseFileName} | секция до ${currentBlockEnd.toFixed(2)}s | ` +
+        // Диагностика кадра: остаток секции, минимум, лимит файла и итоговый слот.
+        // Пишем в файл, а не только в консоль: console.log не попадает в debug_log.txt,
+        // поэтому проверять монтаж по длинам было нечем.
+        frameLog.push(
+            `[КАДР] ${baseFileName} | секция до ${currentBlockEnd.toFixed(2)}s | ` +
             `остаток ${rem.toFixed(2)}s | мин ${minDur} | файл ${Number.isFinite(mediaLimit) ? mediaLimit.toFixed(2) + 's' : '∞'} | ` +
-            `слот ${slotDuration.toFixed(2)}s`);
+            `слот ${slotDuration.toFixed(2)}s`
+        );
 
         // Если материал короче нужного — честно говорим об этом в лог.
         const absEnd = Math.min(currentTime + slotDuration, totalDuration);
@@ -207,5 +212,12 @@ export function buildNarrativePass(ctx) {
         activeNarPool.currentIndex++;
     }
     
+    // Пишем отчёт по кадрам в файл клипа: tools/логи читают именно его.
+    try {
+        const outPath = path.join(process.cwd(), 'compositions', 'frames_log.txt');
+        fs.mkdirSync(path.dirname(outPath), { recursive: true });
+        fs.writeFileSync(outPath, frameLog.join('\n') + '\n', 'utf8');
+    } catch { /* отчёт не критичен для рендера */ }
+
     return narrativeTimeline;
 }
