@@ -31,8 +31,8 @@
     { "time": 11.0,  "name": "02_Chorus_1",           "type": "chorus_1" },
     { "time": 28.0,  "name": "03_Verse_1_Childhood",   "type": "verse_1" },
     { "time": 47.0,  "name": "04_Verse_2_School",      "type": "verse_2" },
-    { "time": 84.0,  "name": "05_Verse_3_Youth",       "type": "verse_3" },
-    { "time": 110.0, "name": "06_Outro",               "type": "outro" }
+    { "time": 83.0,  "name": "05_Verse_3_Youth",       "type": "verse_3" },
+    { "time": 109.0, "name": "06_Outro",               "type": "outro" }
   ],
   "colorFilters": [
     { "scope": "all", "preset": "vintage_fade" }
@@ -255,7 +255,7 @@
       "slices": 8,
       "sequence": [2, "none", 3, "none", 5, "none", 3, 8, "none", 4],
       "style": "none",
-      "ranges": [{ "from": 84, "to": 110 }],
+      "ranges": [{ "from": 83, "to": 109 }],
       "timed": [
         { "from": 11, "to": 28, "every": 3.2, "slice": 2 }
       ],

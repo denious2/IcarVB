@@ -126,6 +126,41 @@ export function buildNarrativePass(ctx) {
             slotDuration = safeLimits.MIN_IMG_DURATION;
         }
 
+        // ДЛИНА СЛОТА ОГРАНИЧЕНА РЕАЛЬНОЙ ДЛИНОЙ ФАЙЛА.
+        // У видео есть конец: если слот длиннее клипа, кадр замрёт на последнем
+        // кадре. Статичная картинка запаса не имеет вовсе, но её можно тянуть.
+        const mediaDuration = Number(fileObj?.realDuration) || Number(fileObj?.duration) || 0;
+        const isVideoFile = /\.(mp4|mov|webm|m4v)$/i.test(safeFilePath);
+        const mediaLimit = (isVideoFile && mediaDuration > 0) ? Math.max(0.1, mediaDuration - 0.05) : Infinity;
+        if (Number.isFinite(mediaLimit) && slotDuration > mediaLimit) slotDuration = mediaLimit;
+
+        // ХВОСТ СЕКЦИИ НЕ ДОЛЖЕН БЫТЬ КОРОЧЕ МИНИМУМА.
+        // Иначе на стыке частей появляется «огрызок» в 2 с, который читается как
+        // случайное ускорение. Решение: оставить следующему кадру ровно минимум,
+        // а если остаток мал — отдать его текущему кадру. Но не больше, чем живёт файл.
+        const minDur = Number(safeLimits.MIN_IMG_DURATION) || 0;
+        const rem = currentBlockEnd - absStart;
+        if (rem > 0 && minDur > 0) {
+            let target = slotDuration;
+            if (rem <= minDur * 2) {
+                target = rem;
+            } else if (rem - slotDuration < minDur) {
+                target = rem - minDur;
+            }
+            target = Math.min(target, mediaLimit);
+            slotDuration = target;
+        }
+
+        // Если материал короче нужного — честно говорим об этом в лог.
+        if (rem > 0 && mediaLimit < rem - minDur && slotDuration < rem) {
+            const leftover = rem - slotDuration;
+            if (leftover < minDur) {
+                console.log(`⚠️ Материал короче секции: «${baseFileName}» живёт ${mediaDuration.toFixed(2)}s, ` +
+                    `нужно ${rem.toFixed(2)}s → остаток ${leftover.toFixed(2)}s короче минимума ${minDur}s. ` +
+                    `Нужен клип длиннее или второй кадр в секции.`);
+            }
+        }
+
         const absEnd = Math.min(currentTime + slotDuration, totalDuration);
         const actualDuration = absEnd - absStart;
         if (actualDuration <= 0) break;
