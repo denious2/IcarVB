@@ -5,8 +5,16 @@ import MusicTempo from 'music-tempo';
 import { loadConfigs } from '../config_loader.js';
 
 const rootDir = process.cwd();
-const bassPath = path.join(rootDir, 'bass.json');
-const beatsPath = path.join(rootDir, 'beats.json');
+// Огибающие живут в data/ клипа; корень читаем как запасное место для старых клипов.
+const dataDir = path.join(rootDir, 'data');
+const pick = (name) => {
+    const inData = path.join(dataDir, name);
+    return fs.existsSync(inData) ? inData : path.join(rootDir, name);
+};
+const bassPath = pick('bass.json');
+// Результат всегда кладём в data/ клипа, даже если читали из корня.
+fs.mkdirSync(dataDir, { recursive: true });
+const beatsPath = path.join(dataDir, 'beats.json');
 
 try {
     const bassData = JSON.parse(fs.readFileSync(bassPath, 'utf8'));

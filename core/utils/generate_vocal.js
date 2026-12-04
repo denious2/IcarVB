@@ -116,7 +116,9 @@ const log = createLogger(rootDir);
                 return parseFloat(normalized.toFixed(3));
             });
 
-            const outputPath = path.join(rootDir, 'vocal.json');
+            const outDir = path.join(rootDir, 'data');
+        fs.mkdirSync(outDir, { recursive: true });
+        const outputPath = path.join(outDir, 'vocal.json');
             fs.writeFileSync(outputPath, JSON.stringify({
                 sourceFile: audioFileName,
                 fps: FPS,

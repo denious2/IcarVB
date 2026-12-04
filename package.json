@@ -7,7 +7,7 @@
   "scripts": {
     "start": "node core/run.js",
     "build": "node core/run.js --build-only",
-    "snap": "npx hyperframes snapshot",
+    "snap": "node tools/snap.js",
 	"backup": "node tools/backup.js",
 	"backup:push": "node tools/backup.js --push",
 	"clean": "node core/utils/clean_demo.js",

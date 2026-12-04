@@ -1,21 +1,33 @@
 # В репозиторий попадает ТОЛЬКО код, конфиги, агентские файлы и документация.
-# Всё остальное (медиа, стемы, сгенерированные композиции, зависимости) — локально.
+# Медиа, сборка и данные клипов — локально.
 /*
 !/.gitignore
 !/.dsh/
 !/package.json
 !/package-lock.json
-!/VERSION.txt
-!/PROJECT_BRIEF.md
-!/AGENTS.md
-!/AGENTS_old.md
 !/README.md
+!/AGENTS.md
+!/ROADMAP.md
 !/core/
 !/configs/
 !/tools/
-!/tuning.html
+!/docs/
+!/projects/
 
-# Служебное внутри разрешённых папок
+# Клипы: конфиги и бриф версионируются, всё остальное — нет
+!/projects/*/configs/
+!/projects/*/PROJECT_BRIEF.md
+projects/*/media/
+projects/*/data/
+projects/*/compositions/
+projects/*/index.html
+projects/*/debug_log.txt
+projects/*/render_log.txt
+projects/*/*.mp4
+projects/*/.hyperframes/
+projects/*/VERSION.txt
+
+# Служебное
 node_modules/
 core/utils.rar
 

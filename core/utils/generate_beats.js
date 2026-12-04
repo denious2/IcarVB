@@ -84,7 +84,9 @@ try {
     log(`🥁 ИСТОЧНИК БИТОВ: выбран файл [${audioFileName}] (${searchStrategy})`);
 
     const audioPath = configuredAudio ? configuredAudio.abs : path.join(audioDir, audioFileName);
-    const outputPath = path.join(rootDir, 'beats.json');
+    const outDir = path.join(rootDir, 'data');
+    fs.mkdirSync(outDir, { recursive: true });
+    const outputPath = path.join(outDir, 'beats.json');
     const audioData = fs.readFileSync(audioPath);
     const context = new AudioContext();
 

@@ -9,20 +9,50 @@
 import { execSync, spawn } from 'child_process';
 import fs from 'fs';
 import path from 'path';
+import { fileURLToPath } from 'url';
 
-const rootDir = process.cwd();
+// Корень ЯДРА определяется по расположению этого файла (core/run.js → ..), а не по
+// текущей папке запуска. Благодаря этому движок можно запускать откуда угодно.
+const engineDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+
+// Клип выбирается флагом --project <имя>: папка projects/<имя>.
+// Без флага работаем как раньше — с текущей папкой (обратная совместимость).
+const cliArgs = process.argv.slice(2);
+const projectFlagIndex = cliArgs.indexOf('--project');
+const projectArg = projectFlagIndex >= 0 ? cliArgs[projectFlagIndex + 1] : null;
+
+const projectsDir = path.join(engineDir, 'projects');
+let rootDir = process.cwd();
+let projectName = null;
+
+if (projectArg) {
+    const candidate = path.join(projectsDir, projectArg);
+    if (!fs.existsSync(candidate)) {
+        console.error(`❌ Клип «${projectArg}» не найден: нет папки ${candidate}`);
+        console.error(`   Доступные клипы: ${fs.existsSync(projectsDir) ? fs.readdirSync(projectsDir).join(', ') : '(папки projects нет)'}`);
+        process.exit(1);
+    }
+    rootDir = candidate;
+    projectName = projectArg;
+}
+
 const configPath = path.join(rootDir, 'configs', 'config.json');
 
 if (!fs.existsSync(configPath)) {
-    console.error("❌ Ошибка: Файл config.json не найден в папке configs!");
+    console.error(`❌ Ошибка: Файл config.json не найден в ${path.dirname(configPath)}`);
     process.exit(1);
 }
 const config = JSON.parse(fs.readFileSync(configPath, 'utf8'));
 
 // Имя версии можно передать одной строкой: npm start -- v0.11_что-изменилось
-const versionArg = process.argv.slice(2).find(a => !a.startsWith('-'));
+const versionArg = cliArgs.find(a => !a.startsWith('-') && a !== projectArg);
 if (versionArg) {
+    // Версия пишется и клипу (он её носит с собой), и ядру: коммит делает backup.js
+    // из корня ядра, поэтому VERSION.txt нужен и там.
     fs.writeFileSync(path.join(rootDir, 'VERSION.txt'), versionArg + '\n', 'utf8');
+    if (rootDir !== engineDir) {
+        fs.writeFileSync(path.join(engineDir, 'VERSION.txt'), versionArg + '\n', 'utf8');
+    }
     console.log(`🏷️ Версия для коммита: ${versionArg}`);
 }
 
@@ -98,20 +128,21 @@ async function runPipeline() {
     console.log(`[${getTime()}] 🚀 ЗАПУСК ПАЙПЛАЙНА ГЕНЕРАЦИИ ВИДЕО: "${config.project.name}" (${resW}x${resH})\n`);
 
     // Снимок версии в git ДО сборки: если рендер что-то испортит, откат есть.
+    // Git-корень — это ЯДРО (engineDir), поэтому бэкап делаем там.
     try {
-        execSync('node tools/backup.js', { stdio: 'inherit', cwd: rootDir });
+        execSync(`node "${path.join(engineDir, 'tools', 'backup.js')}"`, { stdio: 'inherit', cwd: engineDir });
     } catch (e) {
         console.log('⚠️ Бэкап не сделан (git недоступен или ошибка) — продолжаю без снимка.');
     }
 
     try {
-        // Шаг 1: Сборка всех слоев
+        // Шаг 1: Сборка всех слоев. Скрипты берутся из ЯДРА, а рабочая папка — клип:
+        // пасы читают configs/media/data клипа и пишут его compositions/index.html.
         scripts.forEach(script => {
-            const fullScriptPath = path.join(rootDir, script);
+            const fullScriptPath = path.join(engineDir, script);
             if (fs.existsSync(fullScriptPath)) {
                 console.log(`[${getTime()}] --- Выполняется ${script} ---`);
-                // Важно: запускаем node относительно корня проекта
-                execSync(`node ${script}`, { stdio: 'inherit', cwd: rootDir });
+                execSync(`node "${fullScriptPath}"`, { stdio: 'inherit', cwd: rootDir });
                 console.log(""); 
             } else {
                 console.log(`⚠️ Пропущен ${script} (файл не найден в папке core/build)\n`);
@@ -157,9 +188,18 @@ async function runPipeline() {
         appendLog(`🎬 СТАРТ РЕНДЕРА: ${outputFileName} (quality=${renderQuality || 'default'}, fps=${renderFps || 'default'})`);
         const renderStartedAt = Date.now();
         
-        // Шаг 3: Запускаем рендер асинхронно через spawn с перехватом потока
+        // Шаг 3: Запускаем рендер асинхронно через перехват потока.
+        // Рендерим ПАПКУ КЛИПА (в ней index.html и compositions/), а бинарник HF берём
+        // из node_modules ЯДРА: в папке клипа своих зависимостей нет.
+        const hfBin = path.join(engineDir, 'node_modules', '.bin', process.platform === 'win32' ? 'hyperframes.cmd' : 'hyperframes');
+        const hfCommand = fs.existsSync(hfBin) ? hfBin : 'npx';
+        const hfArgs = fs.existsSync(hfBin) ? renderArgs.slice(1) : renderArgs; // без слова 'hyperframes'
         await new Promise((resolve, reject) => {
-            const renderProcess = spawn('npx', renderArgs, { shell: process.platform === 'win32', cwd: rootDir });
+            const renderProcess = spawn(hfCommand, hfArgs, {
+                shell: process.platform === 'win32',
+                cwd: rootDir,
+                env: { ...process.env, PATH: `${path.join(engineDir, 'node_modules', '.bin')}${path.delimiter}${process.env.PATH || ''}` }
+            });
 
             const filterOutput = (data) => {
                 const text = data.toString();

@@ -8,7 +8,7 @@ import fs from 'fs';
 import path from 'path';
 import { spawn } from 'child_process';
 import ffmpegStatic from 'ffmpeg-static';
-import { createLogger, loadConfigs, resolveAudioFile } from '../config_loader.js';
+import { createLogger, loadConfigs, resolveAudioFile, dataDir } from '../config_loader.js';
 
 const rootDir = process.cwd();
 const log = createLogger(rootDir);
@@ -147,7 +147,7 @@ const log = createLogger(rootDir);
                 return parseFloat(normalized.toFixed(3));
             });
 
-            const outputPath = path.join(rootDir, 'bass.json');
+            const outputPath = path.join(dataDir(rootDir), 'bass.json');
             fs.writeFileSync(outputPath, JSON.stringify({
                 sourceFile: audioFileName,
                 fps: FPS,

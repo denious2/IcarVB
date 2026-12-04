@@ -9,6 +9,12 @@
 
 import fs from 'fs';
 import path from 'path';
+import { fileURLToPath } from 'url';
+
+// Корень ЯДРА: config_loader лежит в core/, значит ядро — на уровень выше.
+// Библиотека пресетов принадлежит ядру, а не клипу: одна на все клипы.
+const ENGINE_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const ENGINE_LIBRARY = path.join(ENGINE_DIR, 'configs', 'library-config.json');
 
 export function createLogger(rootDir) {
     const logFile = path.join(rootDir, 'debug_log.txt');
@@ -18,14 +24,33 @@ export function createLogger(rootDir) {
     };
 }
 
+/** Папка данных клипа: сюда пишутся огибающие звука (beats, bass, drums…). */
+export function dataDir(projectDir) {
+    const dir = path.join(projectDir, 'data');
+    if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true });
+    return dir;
+}
+
+/**
+ * Путь к файлу данных клипа. Сначала data/, затем корень клипа (старая схема).
+ * Так пасы не знают, где именно лежит огибающая, и старые клипы продолжают работать.
+ */
+export function dataPath(projectDir, name) {
+    const inData = path.join(projectDir, 'data', name);
+    if (fs.existsSync(inData)) return inData;
+    return path.join(projectDir, name);
+}
+
 export function loadConfigs(rootDir) {
     const configPath = path.join(rootDir, 'configs', 'config.json');
     const directorPath = path.join(rootDir, 'configs', 'director-config.json');
-    const libraryPath = path.join(rootDir, 'configs', 'library-config.json');
-    
+    // Библиотека — из ядра; если клип держит свою (старая схема) — берём её.
+    const projectLibrary = path.join(rootDir, 'configs', 'library-config.json');
+    const libraryPath = fs.existsSync(projectLibrary) ? projectLibrary : ENGINE_LIBRARY;
+
     if (!fs.existsSync(configPath)) throw new Error(`config.json не найден по пути: ${configPath}`);
     if (!fs.existsSync(directorPath)) throw new Error(`director-config.json не найден по пути: ${directorPath}`);
-    if (!fs.existsSync(libraryPath)) throw new Error(`library-config.json не найден по пути: ${libraryPath}`);
+    if (!fs.existsSync(libraryPath)) throw new Error(`library-config.json не найден ни у клипа, ни в ядре: ${libraryPath}`);
 
     const config = JSON.parse(fs.readFileSync(configPath, 'utf8'));
     const director = JSON.parse(fs.readFileSync(directorPath, 'utf8'));
@@ -50,13 +75,15 @@ export function loadConfigs(rootDir) {
 export function loadBeats(rootDir, log) {
     let beats = [];
     try {
-        const beatsPath = path.join(rootDir, 'beats.json');
-        if (fs.existsSync(beatsPath)) {
+        // Новое место — data/ клипа; старое (корень) читаем как запасное.
+        const candidates = [path.join(rootDir, 'data', 'beats.json'), path.join(rootDir, 'beats.json')];
+        const beatsPath = candidates.find(p => fs.existsSync(p));
+        if (beatsPath) {
             const beatsData = JSON.parse(fs.readFileSync(beatsPath, 'utf8'));
-            beats = beatsData.beats || [];
-            log(`🎵 УСПЕХ: Загружено битов - ${beats.length}`);
+            beats = beatsData.beats || beatsData || [];
+            log(`🎵 УСПЕХ: Загружено битов - ${beats.length} (${path.relative(rootDir, beatsPath)})`);
         } else {
-            log(`ℹ️ Файл beats.json не найден по пути ${beatsPath}. Модуль пропущен.`);
+            log(`ℹ️ beats.json не найден (искал: data/beats.json и beats.json). Модуль пропущен.`);
         }
     } catch (e) {
         log(`⚠️ Ошибка чтения битов: ${e.message}`);

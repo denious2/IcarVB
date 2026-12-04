@@ -8,7 +8,7 @@
 
 import fs from 'fs';
 import path from 'path';
-import { loadConfigs, createLogger } from '../config_loader.js';
+import { loadConfigs, createLogger, dataPath } from '../config_loader.js';
 import { compileSubtitlesStyles } from './subtitles_compiler.js';
 import { expandOverlayNodes } from './overlay_reactors.js';
 
@@ -49,11 +49,11 @@ try {
     const vocalSrc = director.vocal?.sourceFile || 'vocal.json';
     const drumsSrc = director.drums?.sourceFile || 'drums.json';
 
-    const beatsData = loadSignal(beatSrc, 'beats');
-    const bassData = loadSignal(bassSrc, 'bass');
-    const melodyData = loadSignal(melodySrc, 'melody');
-    const vocalData = loadSignal(vocalSrc, 'vocal');
-    const drumsData = loadSignal(drumsSrc, 'drums');
+    const beatsData = loadSignal(dataPath(rootDir, beatSrc), 'beats');
+    const bassData = loadSignal(dataPath(rootDir, bassSrc), 'bass');
+    const melodyData = loadSignal(dataPath(rootDir, melodySrc), 'melody');
+    const vocalData = loadSignal(dataPath(rootDir, vocalSrc), 'vocal');
+    const drumsData = loadSignal(dataPath(rootDir, drumsSrc), 'drums');
 
     // Читаем ЗАТУХАНИЕ (Decay) из режиссерского конфига
     const beatDecay = director.beatsConfig?.decay !== undefined ? director.beatsConfig.decay : 0.82;

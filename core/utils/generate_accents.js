@@ -67,7 +67,9 @@ const log = createLogger(rootDir);
         log(`🎵 ИСТОЧНИК АКЦЕНТОВ: выбран файл [${audioFileName}] (${searchStrategy})`);
 
         const audioPath = configuredAudio ? configuredAudio.abs : path.join(audioDir, audioFileName);
-        const outputPath = path.join(rootDir, 'accents.json');
+        const accentOutDir = path.join(rootDir, 'data');
+        fs.mkdirSync(accentOutDir, { recursive: true });
+        const outputPath = path.join(accentOutDir, 'accents.json');
         const audioData = fs.readFileSync(audioPath);
         const context = new AudioContext();
 

@@ -2,7 +2,7 @@ import fs from 'fs';
 import path from 'path';
 import { getVideoDurationInSeconds } from 'get-video-duration';
 import ffprobe from 'ffprobe-static';
-import { createLogger, loadConfigs } from '../config_loader.js';
+import { createLogger, loadConfigs, dataPath } from '../config_loader.js';
 import { makeRecord, writeLayerMapPart } from './layer_map.js';
 import { layerZ } from './layer_z.js';
 
@@ -29,7 +29,7 @@ const log = createLogger(rootDir);
         const compDir = path.join(rootDir, 'compositions');
 
         let accentsData = [];
-        const sourceFile = path.join(rootDir, accentsCfg.sourceFile || 'accents.json');
+        const sourceFile = dataPath(rootDir, accentsCfg.sourceFile || 'accents.json');
         if (fs.existsSync(sourceFile)) {
             accentsData = JSON.parse(fs.readFileSync(sourceFile, 'utf8')).accents || [];
         } else {

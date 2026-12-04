@@ -10,7 +10,7 @@ import fs from 'fs';
 import path from 'path';
 import { getVideoDurationInSeconds } from 'get-video-duration';
 import ffprobe from 'ffprobe-static';
-import { createLogger, loadConfigs, loadBeats, loadSubtitlesStarts } from '../config_loader.js';
+import { createLogger, loadConfigs, loadBeats, loadSubtitlesStarts, dataPath } from '../config_loader.js';
 
 const rootDir = process.cwd();
 const log = createLogger(rootDir);
@@ -53,7 +53,7 @@ const log = createLogger(rootDir);
         const accentsCfg = director.accents || { enabled: false };
         
         if (accentsCfg.enabled) {
-            const sourceFile = accentsCfg.sourceFile || 'accents.json';
+            const sourceFile = dataPath(rootDir, accentsCfg.sourceFile || 'accents.json');
             try {
                 if (fs.existsSync(path.join(rootDir, sourceFile))) {
                     accentsData = JSON.parse(fs.readFileSync(path.join(rootDir, sourceFile), 'utf8')).accents || [];
