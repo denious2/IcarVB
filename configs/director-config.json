@@ -71,18 +71,18 @@
       "z": 96,
       "scope": "all",
       "base": 0.9,
-      "enabled": true,
-      "_note": "Проверено (v5.195): слой рисуется, красная метка покрыла кадр. Градиент сделан явным: прозрачно до 30%, к 82% уже 0.82 черноты."
+      "enabled": false,
+      "_note": "Проверено (v5.196): градиент виден, края затемнены. Выключено на время проверки зерна."
     },
     "grain_overlay": {
       "style": "grain_svg",
       "target": "#grain-layer",
       "z": 97,
-      "opacity": 0.5,
+      "opacity": 1,
       "blend": "screen",
       "motion": { "keyframes": "grain_drift", "duration": 6, "timing": "steps(24)", "iterations": "infinite" },
-      "enabled": false,
-      "_note": "Крупа поверх кадра. blend: screen — плёночная пыль (светлая), multiply — сажа (тёмная). motion — имя ключевых кадров из library.movements плюс длительность и шаг."
+      "enabled": true,
+      "_note": "ПРОВЕРКА (v5.197): максимум, прозрачность 1.0, blend screen (светлая крупа). Если кадр станет рябым — слой жив, дальше подбираем силу."
     },
     "lamp": {
       "style": "lamp_spot_blow",
