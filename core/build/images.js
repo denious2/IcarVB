@@ -165,7 +165,7 @@ const log = createLogger(rootDir);
                 poolSvgFilter = "";
             }
 
-            const stack = buildLayersStack(clip.fileObj, clip.path, narrativePools[clip.poolName], clip.isVideo, rootDir, stackExcludedPaths);
+            const stack = buildLayersStack(clip.fileObj, clip.path, narrativePools[clip.poolName], clip.isVideo, rootDir, stackExcludedPaths, director.layers || {});
 
             // Карта слоёв: что реально попало в кадр и куда.
             // Фронт-слои лежат в stack.layers и одновременно в stack.front — их пишем

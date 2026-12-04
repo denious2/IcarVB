@@ -2,14 +2,15 @@
  * Реестр слоёв.
  *
  * `director-config.json → layers` — единственное место, где перечислены все слои проекта:
- * ключ (имя пула или системного объекта), человеческое описание (`title`) и класс (`class`).
+ * ключ (имя пула или системного объекта), человеческое описание (`title`), класс (`class`)
+ * и номер слоя (`layerIndex`).
  *
  * Что даёт:
  * 1. Логи и отчёты говорят по-русски: «Огонь, падающий сверху», а не `down_fire`.
  * 2. Пул без записи в реестре или запись без пула — ошибка сборки, а не тихая забывчивость.
  * 3. Класс объявлен рядом с описанием: видно, что для чего.
- *
- * Положение слоя реестр НЕ задаёт: порядок — это номер у объекта (см. CHANNELS_PLAN.md, Ш10).
+ * 4. Порядок рисования задаётся здесь же: `layerIndex` — единственный источник номера слоя.
+ *    Пасы читают его через `layerZ()`, а не держат числа у себя.
  */
 
 /** Проверяет реестр против фактических пулов. Возвращает { ok, missing, orphans, byClass }. */
@@ -21,13 +22,33 @@ export function validateLayerRegistry(director, log = console.log) {
     const byClass = {};
 
     for (const [poolName, pool] of Object.entries(pools)) {
-        if (!registry[poolName]) missing.push(poolName);
+        // В реестре обязаны быть только ЖИВЫЕ пулы. Выключенный пул слоёв не даёт,
+        // поэтому его запись в реестре была бы обещанием, которого нет в кадре.
+        const isLive = pool && pool.enabled !== false;
+        if (isLive && !registry[poolName]) missing.push(poolName);
     }
     for (const [key, entry] of Object.entries(registry)) {
         const isPool = entry && entry.pool === true;
         if (isPool && !pools[key]) orphans.push(key);
         if (!entry || !entry.title) log(`⚠️ Реестр слоёв: у «${key}» нет человеческого описания (title)`);
         if (!entry || !entry.class) log(`⚠️ Реестр слоёв: у «${key}» не указан класс (class)`);
+        if (!entry || !entry.document) log(`⚠️ Реестр слоёв: у «${key}» не указан документ (document)`);
+        // У пулов номер объявлен дважды: здесь (для отчёта) и в assetPools.layerIndex
+        // (его читают пасы). Два источника допустимы только при равенстве — иначе
+        // отчёт и кадр разойдутся. Ловим это сразу.
+        if (entry && !isPool && !Number.isFinite(Number(entry.layerIndex))) {
+            log(`⚠️ Реестр слоёв: у «${key}» не указан номер слоя (layerIndex)`);
+        }
+        if (entry && isPool && pools[key]) {
+            const regZ = Number(entry.layerIndex);
+            const poolZ = Number(pools[key].layerIndex);
+            if (Number.isFinite(regZ) && Number.isFinite(poolZ) && regZ !== poolZ) {
+                log(`⚠️ Реестр слоёв: у пула «${key}» номер ${regZ} в реестре и ${poolZ} в assetPools — расхождение`);
+            }
+            if (!Number.isFinite(regZ)) {
+                log(`⚠️ Реестр слоёв: у пула «${key}» не указан номер слоя (layerIndex)`);
+            }
+        }
         const cls = (entry && entry.class) || 'без класса';
         byClass[cls] = (byClass[cls] || 0) + 1;
     }

@@ -2,7 +2,7 @@ import fs from 'fs';
 import path from 'path';
 import { createLogger, loadConfigs, loadBeats } from '../config_loader.js';
 import { makeRecord, writeLayerMapPart } from './layer_map.js';
-import { SOURCE_Z_BASE } from './flat_host.js';
+import { layerZ } from './layer_z.js';
 
 const rootDir = process.cwd();
 const log = createLogger(rootDir);
@@ -106,6 +106,8 @@ try {
     };
 
     const defaults = { intensity: flashIntensity, color: flashColor, duration: flashDuration, blend: flashBlendMode };
+    // Номер слоя — из реестра режиссёра, не из кода.
+    const beatZ = layerZ(director, 'beats', 5000);
     let beatsHTML = '';
     let placed = 0;
 
@@ -125,7 +127,7 @@ try {
             : `background-color: ${color};`;
 
         beatsHTML += `
-        <div id="flash-clip-${index}" class="clip" 
+        <div id="flash-clip-${index}" class="clip beat-clip" 
             data-start="${renderStart.toFixed(3)}" 
             data-duration="${dur.toFixed(3)}">
             <div class="beat-flash" style="--beat-peak: ${intensity}; ${bg} mix-blend-mode: ${blend}; animation-duration: ${dur}s;"></div>
@@ -154,7 +156,7 @@ try {
         /* z-index обязателен: в общем документе элементы без него рисуются под
            слоями кадров (у тех z 1000+). База берётся из flat_host, чтобы число
            не расходилось между модулями. */
-        .clip { position: absolute; top: 0; left: 0; width: 100%; height: 100%; z-index: ${SOURCE_Z_BASE.beats + 1}; }
+        .beat-clip { position: absolute; top: 0; left: 0; width: 100%; height: 100%; z-index: ${beatZ}; }
 
         .beat-flash {
             width: 100%; height: 100%;
@@ -207,13 +209,13 @@ ${beatsHTML}    </div>
     log(`✅ УСПЕХ! Вспышки скомпилированы. Множитель: ${flashMultiplier}, Цвет: ${flashColor}`);
 
     // Записи в карту слоёв: без них линтер не видит вспышки и не может проверить их порядок.
-    // z = база источника beats в flat_host (5000) + 1 из .clip.
+    // z берётся из реестра слоёв (director.layers.beats.layerIndex) — как и в разметке.
     const beatRecords = activeBeats.map((t, i) => makeRecord({
         id: `flash-clip-${i}`,
         kind: 'accent',
         file: 'beats',
         zone: 'beats',
-        z: SOURCE_Z_BASE.beats + 1,
+        z: beatZ,
         start: t,
         end: t + flashDuration,
         depth: 0,

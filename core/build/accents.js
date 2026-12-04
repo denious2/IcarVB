@@ -4,7 +4,7 @@ import { getVideoDurationInSeconds } from 'get-video-duration';
 import ffprobe from 'ffprobe-static';
 import { createLogger, loadConfigs } from '../config_loader.js';
 import { makeRecord, writeLayerMapPart } from './layer_map.js';
-import { SOURCE_Z_BASE } from './flat_host.js';
+import { layerZ } from './layer_z.js';
 
 const rootDir = process.cwd();
 const log = createLogger(rootDir);
@@ -119,10 +119,12 @@ const log = createLogger(rootDir);
             return out;
         }
 
+        // Номер слоя — из реестра режиссёра (director.layers.accents.layerIndex).
+        const accentsZ = layerZ(director, 'accents', 6000);
+
         if (useVideo) {
-            // z берётся из базы источника: в общем документе номер обязателен,
-            // иначе элемент рисуется под кадром (уже случалось с битами).
-            htmlClips += `<div id="host-video-accents" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; mix-blend-mode: ${vidCfg.blendMode || 'screen'}; z-index: ${SOURCE_Z_BASE.accents + 1};">\n`;
+            // z обязателен: в общем документе без номера элемент рисуется под кадром.
+            htmlClips += `<div id="host-video-accents" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; mix-blend-mode: ${vidCfg.blendMode || 'screen'}; z-index: ${accentsZ};">\n`;
         }
 
         let chunkIndex = 0;
@@ -238,7 +240,7 @@ const log = createLogger(rootDir);
                         kind: 'accent',
                         file: vidCfg.file,
                         zone: 'accents',
-                        z: SOURCE_Z_BASE.accents + 1,
+                        z: accentsZ,
                         start: renderStart,
                         end: renderStart + vidDuration,
                         depth: 0,
@@ -279,7 +281,7 @@ const log = createLogger(rootDir);
                         kind: 'accent',
                         file: vidCfg.file,
                         zone: 'accents',
-                        z: SOURCE_Z_BASE.accents + 1,
+                        z: accentsZ,
                         start: renderStart,
                         end: renderStart + vidDuration,
                         depth: 0,

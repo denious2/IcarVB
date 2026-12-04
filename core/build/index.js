@@ -15,6 +15,7 @@ import { checkReactorTargets } from './reactor_targets.js';
 import { expandOverlayNodes } from './overlay_reactors.js';
 import { runLint } from './lint.js';
 import { buildFlatHost } from './flat_host.js';
+import { layerZ } from './layer_z.js';
 
 try {
     const rootDir = process.cwd();
@@ -41,28 +42,32 @@ try {
     // ни в карту слоёв, ни в отчёт по классам. Регистрируем их как обычные записи.
     if (director.overlays) {
         const ovRecords = [];
-        const ovPush = (id, cfg, extra = {}) => {
-            if (!cfg || cfg.enabled === false) return;
+        // Номер и класс берутся из реестра слоёв: у каждой записи есть document и layerIndex.
+        // Если в самой настройке номер задан явно — он главнее (частный случай).
+        const ovPush = (registryKey, cfg, extra = {}) => {
+            const entry = director.layers?.[registryKey] || {};
+            const enabled = cfg ? cfg.enabled !== false : false;
+            if (!enabled) return;
             ovRecords.push(makeRecord({
-                id,
+                id: registryKey,
                 kind: 'overlay',
-                file: id,
+                file: registryKey,
                 zone: 'index',
-                z: cfg.z ?? extra.z ?? 0,
+                z: cfg?.z ?? entry.layerIndex ?? extra.z ?? 0,
                 start: 0,
                 end: duration,
                 blend: extra.blend || 'normal',
-                opacity: cfg.opacity ?? extra.opacity ?? 1,
-                layerClass: 'grade',
-                pool: id
+                opacity: cfg?.opacity ?? extra.opacity ?? 1,
+                layerClass: entry.class || 'grade',
+                pool: registryKey
             }));
         };
         ovPush('vignette', director.overlays.vignette);
-        ovPush('grain', director.overlays.grain);
+        ovPush('grain_layer', director.overlays.grain_overlay);
         ovPush('lamp', director.overlays.lamp);
-        ovPush('shadow_crush', director.overlays.shadowCrush, { z: 9950, blend: 'multiply' });
-        ovPush('screen_flash', { enabled: true }, { z: 9960, blend: 'screen', opacity: 0 });
-        ovPush('global_filter', director.overlays.globalFilter, { z: 10080 });
+        ovPush('shadow_crush', director.overlays.shadowCrush, { blend: 'multiply' });
+        ovPush('screen_flash', director.overlays.accentGlow, { blend: 'screen', opacity: 0 });
+        ovPush('color', director.overlays.colorGrade);
         writeLayerMapPart(compDir, 'overlays', ovRecords, log);
     }
 
@@ -125,6 +130,8 @@ try {
     // ЗАСВЕТКА-АКЦЕНТ (не переход!): один слой, яркость ведёт огибающая из реакторов.
     const flashCfg = director.overlays?.accentGlow || director.overlays?.screenFlash;
     const flashKey = (typeof flashCfg === 'string' ? flashCfg : flashCfg?.style) || "screen_flash_white";
+    const shadowCrushEnabled = !!shadowCrushCfg && shadowCrushCfg !== 'none' && shadowCrushCfg?.enabled !== false;
+    const accentGlowEnabled = !!flashCfg && flashCfg !== 'none' && flashCfg?.enabled !== false;
     const shadowCss = library.effectsPool?.overlayStyles?.[shadowKey] || "background: #000000; mix-blend-mode: multiply;";
     const flashCss = library.effectsPool?.overlayStyles?.[flashKey] || "background: #ffffff; mix-blend-mode: screen;";
 
@@ -253,7 +260,7 @@ try {
     // Прежний sectionTypeRules[часть].globalFilter поддерживается как сокращённая запись.
     const structure = (director.songStructure || config.songStructure).sort((a, b) => a.time - b.time);
     const sectionRulesMap = director.sectionTypeRules || config.sectionTypeRules || {};
-    const colorZ = director.overlays?.globalFilter?.z ?? 10080;
+    const colorZ = director.layers?.color?.layerIndex ?? director.overlays?.globalFilter?.z ?? 10080;
     let globalFilterLayers = "";
     let filterIndex = 0;
 
@@ -323,6 +330,42 @@ try {
             JSON.stringify({ css: '', body: globalFilterLayers, svg: '' }),
             'utf8'
         );
+    }
+
+    // НАКЛАДКИ — в общий документ. Один документ, один порядок, номера из реестра слоёв.
+    {
+        const ovZ = {
+            vignette: layerZ(director, 'vignette', 10110),
+            grain: layerZ(director, 'grain_layer', 10120),
+            lamp: layerZ(director, 'lamp', 10130),
+            shadow: layerZ(director, 'shadow_crush', 10140),
+            glow: layerZ(director, 'screen_flash', 10150)
+        };
+        const ovCss = `
+        .fullscreen-overlay { position: absolute; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; opacity: 0; }
+        #shadow-crush-overlay { z-index: ${ovZ.shadow}; ${shadowCss} }
+        #accent-glow { z-index: ${ovZ.glow}; ${flashCss} }`;
+
+        const ovBody = [
+            vignetteCfg?.enabled ? overlayMarkup('vignette', { ...vignetteCfg, z: ovZ.vignette }, vignetteCss) : '',
+            lampCfg?.enabled ? overlayMarkup('lamp', { ...lampCfg, z: ovZ.lamp }, lampCss, lampCfg?.source ? '' : `opacity: ${lampCfg?.opacity ?? 1}; `) : '',
+            grainCfg?.enabled ? overlayMarkup('grain', { ...grainCfg, z: ovZ.grain }, grainCss, `opacity: ${grainCfg?.opacity ?? 0.07}; ${grainCfg?.blend ? `mix-blend-mode: ${grainCfg.blend}; ` : ''}${overlayMotionCss(grainCfg)}`) : '',
+            shadowCrushEnabled ? `<div id="shadow-crush-overlay" data-overlay="shadow_crush" class="fullscreen-overlay clip" data-start="0" data-duration="${duration}"></div>` : '',
+            accentGlowEnabled ? `<div id="accent-glow" data-overlay="accentGlow" class="fullscreen-overlay clip" data-start="0" data-duration="${duration}"></div>` : '',
+            blackFlashHtml,
+            whiteFlashHtml,
+            cutTransitionHtml
+        ].filter(Boolean).join('\n            ');
+
+        const chunkDir = path.join(compDir, '_chunks');
+        if (!fs.existsSync(chunkDir)) fs.mkdirSync(chunkDir, { recursive: true });
+        fs.writeFileSync(
+            path.join(chunkDir, '_chunk_overlays.json'),
+            JSON.stringify({ css: ovCss, body: ovBody, svg: '' }),
+            'utf8'
+        );
+        const ovCount = [vignetteCfg?.enabled, lampCfg?.enabled, grainCfg?.enabled, shadowCrushEnabled, accentGlowEnabled].filter(Boolean).length;
+        log(`🧱 Накладок в общем документе: ${ovCount} (+ переходы)`);
     }
 
     const flatHostPath = buildFlatHost({ compDir, config, log });
@@ -395,8 +438,6 @@ try {
             pointer-events: none; opacity: 0;
         }
         
-        #shadow-crush-overlay { z-index: 9950; ${shadowCss} }
-        #accent-glow { z-index: 9960; ${flashCss} }
         #host-subs { text-align: center; }
 
 ${cssLibrary}
@@ -416,19 +457,11 @@ ${cameraShakeCss}
                  отдельный хост больше не нужен. Вернуть: director.flat.keepBeatsHost = true -->
             ${director.flat?.keepBeatsHost === true ? `<div id="host-beats" data-composition-id="beats_scene" class="composition-layer clip" style="mix-blend-mode: ${flashBlendMode}; z-index: 95; pointer-events: none;" data-start="0" data-duration="${duration}" data-track-index="45" data-composition-src="compositions/beats_scene.html"></div>` : ''}
             
-            ${overlayMarkup('vignette', vignetteCfg, vignetteCss)}
-            ${overlayMarkup('lamp', lampCfg, lampCss, lampCfg?.source ? '' : `opacity: ${lampCfg?.opacity ?? 1}; `)}
-            ${overlayMarkup('grain', grainCfg, grainCss, `opacity: ${grainCfg?.opacity ?? 0.07}; ${grainCfg?.blend ? `mix-blend-mode: ${grainCfg.blend}; ` : ''}${overlayMotionCss(grainCfg)}`)}
-            
-            <div id="shadow-crush-overlay" class="fullscreen-overlay clip" data-start="0" data-duration="${duration}"></div>
-            <div id="accent-glow" data-overlay="accentGlow" class="fullscreen-overlay clip" data-start="0" data-duration="${duration}"></div>
-            ${blackFlashHtml}
-            ${whiteFlashHtml}
-            ${cutTransitionHtml}
-            
             ${subsHtmlLayer}
             ${frontHtmlLayer}
             <!-- Цвет задаётся слоями color-filter-* внутри общего документа -->
+            <!-- Накладки (виньетка, зерно, лампа, затемнение, засветка, переходы) тоже внутри
+                 общего документа — чанк overlays. Здесь их больше нет. -->
 
             ${testOverlay}
             ${accentsHtmlLayer}

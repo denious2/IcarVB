@@ -38,10 +38,15 @@ const SOURCES = [
     { key: 'screen', file: '_chunk_screen.json', zBase: SOURCE_Z_BASE.screen },
     // Вспышки по битам переехали из отдельного хоста: в общем документе они лежат
     // выше эффектов и ниже фронт-слоёв (камень, слова) по своим внутренним z.
-    { key: 'beats', file: '_chunk_beats.json', zBase: SOURCE_Z_BASE.beats },
-    // Акценты (видео-вставки на глитчах) переехали из отдельного хоста: в общем
-    // документе они лежат выше вспышек и ниже фронт-слоёв.
-    { key: 'accents', file: '_chunk_accents.json', zBase: SOURCE_Z_BASE.accents },
+    // Вспышки по битам: номер приходит из реестра слоёв (director.layers.beats.layerIndex),
+    // поэтому канал НЕ сдвигает номера — иначе решение режиссёра перебивалось бы базой.
+    { key: 'beats', file: '_chunk_beats.json', zBase: 0 },
+    // Акценты — так же: номер из реестра (director.layers.accents.layerIndex).
+    { key: 'accents', file: '_chunk_accents.json', zBase: 0 },
+    // Накладки (виньетка, зерно, лампа, затемнение, засветка, переходы) — тоже слои
+    // общего документа. Отдельного index.html-уровня для них больше нет: один документ,
+    // один порядок, номера из реестра слоёв.
+    { key: 'overlays', file: '_chunk_overlays.json', zBase: 0 },
     // Верхний слой: камень, рамка, слова, титр. Их номера уже в диапазоне 10000+,
     // поэтому база 0 — числа остаются как есть.
     { key: 'front', file: '_chunk_front.json', zBase: 0 },

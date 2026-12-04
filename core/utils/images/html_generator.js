@@ -28,7 +28,7 @@ function dataAttributes({ zone, clipId, sectionId, depth, pool } = {}) {
 // Сборка слоев параллакса (-N .. hero .. +N) для сюжетных сцен.
 // Версия 4.5.0: работают видео-базы, пресет префикса (layerPresetBase), ручная глубина (layerDepth)
 // и per-layer blend (layerBlend) — нужен, когда у видео потеряна альфа и чёрный фон надо «съесть» screen'ом.
-export function buildLayersStack(fileObj, file, activePool, isVideo, rootDir, excludedPaths = []) {
+export function buildLayersStack(fileObj, file, activePool, isVideo, rootDir, excludedPaths = [], layerRegistry = {}) {
   const layersToRender = [];
   const frontLayers = [];
   let currentZIndex = 1;
@@ -176,12 +176,21 @@ export function buildLayersStack(fileObj, file, activePool, isVideo, rootDir, ex
     }),
   );
 
-  // Фронт-слои отдаём наружу: их рендерит отдельный хост, синхронно с окном показа этого клипа
+  // Фронт-слои отдаём наружу: они живут в общем документе и рисуются синхронно
+  // с окном показа этого клипа. Номер каждого берётся из реестра слоёв:
+  // камень — layers.stone.layerIndex, рамка — layers.frame.layerIndex,
+  // каждый следующий слой глубже — плюс шаг из layers.frontStep (по умолчанию 20).
   frontLayers.sort((a, b) => b.n - a.n);
+  const registry = layerRegistry || {};
+  const stoneZ = Number(registry.stone?.layerIndex);
+  const frameZ = Number(registry.frame?.layerIndex);
+  const stepZ = Number(registry.frontStep?.layerIndex) || 20;
+  const baseFrontZ = Number.isFinite(stoneZ) ? stoneZ : 10050;
   const front = frontLayers.map((layer, i) => ({
     path: layer.path,
     n: layer.n,
-    z: 10050 + i * 20,
+    // Первый слой — камень (по реестру), второй — рамка (по реестру), дальше шаг.
+    z: (i === 1 && Number.isFinite(frameZ)) ? frameZ : baseFrontZ + i * stepZ,
     blend: layer.blend,
     depthClass: layer.depthClass,
   }));
