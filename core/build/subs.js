@@ -304,23 +304,31 @@ try {
                     animationString += `, ${styleData.animOut} ${styleData.durOut}s linear ${delayOut}s forwards`;
                 }
 
-                // ПЛАШКА — отдельный элемент под текстом, но ВНУТРИ него по размеру:
-                // отступы в em считаются от кегля текста, поэтому плашка облегает любую строку.
+                // ПЛАШКА — это КОНТЕЙНЕР строки, а не отдельный блок рядом:
+                // плашка задаёт padding в em, текст физически лежит внутри, поэтому
+                // размеры совпадают всегда и без измерений в рантайме.
+                // Движение плашки живёт на контейнере; если нужен неподвижный текст,
+                // на сам текст навешивается обратное движение (counterMotion).
                 const plateCfg = subsConfig.plate || {};
-                let plateHTML = "";
+                let plateOpen = "";
+                let plateClose = "";
+                let counterStyle = "";
                 if (plateCfg.enabled) {
-                    const plateStyle = plateCfg.style || "ink_slab";
-                    const plMotion = plateCfg.motion;
-                    const plateAnim = plMotion && plMotion.keyframes
-                        ? `animation: ${plMotion.keyframes} ${plMotion.duration ?? 7}s ${plMotion.timing || 'ease-in-out'} ${plMotion.iterations ?? 'infinite'};`
-                        : "";
-                    plateHTML = `<span id="${subId}-plate" class="sub-plate plate-${plateStyle}" style="${plateAnim}"></span>`;
+                    const plateStyle = plateCfg.style || "stone_slab";
+                    const motionCss = (m) => {
+                        if (!m || !m.keyframes) return "";
+                        return `animation: ${m.keyframes} ${m.duration ?? 7}s ${m.timing || 'ease-in-out'} ${m.iterations ?? 'infinite'};`;
+                    };
+                    plateOpen = `<span id="${subId}-plate" class="sub-line plate-${plateStyle}" style="${motionCss(plateCfg.motion)}">`;
+                    plateClose = `</span>`;
+                    counterStyle = motionCss(plateCfg.counterMotion);
                 }
+                const textStyleAttr = counterStyle ? ` style="${counterStyle}"` : "";
 
                 subsHTML += `
 <div id="${subId}" class="clip subtitle-wrapper" data-start="${renderStart.toFixed(3)}" data-duration="${duration.toFixed(3)}" data-track-index="6">
     <div class="subtitle-animator" style="animation: ${animationString};">
-        <span class="subtitle-text-inline ${styleData.styleClass}">${plateHTML}${processedHtmlText}</span>
+        ${plateOpen}<span class="subtitle-text-inline ${styleData.styleClass}"${textStyleAttr}>${processedHtmlText}</span>${plateClose}
     </div>
 </div>`;
                 subIndex++;
@@ -351,11 +359,11 @@ try {
         z-index: 2;
     }
 
-    /* Плашка: отдельный слой под текстом, со своим дизайном и своим движением */
-    .sub-plate {
-        position: absolute;
-        z-index: 1;
-        pointer-events: none;
+    /* Плашка: КОНТЕЙНЕР строки. Padding задаёт поля между буквами и краем. */
+    .sub-line {
+        position: relative;
+        display: inline-block;
+        box-sizing: border-box;
     }
 
     ${Object.entries(library.effectsPool?.plateStyles || {})

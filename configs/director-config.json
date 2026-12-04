@@ -130,8 +130,9 @@
     "plate": {
       "enabled": true,
       "style": "stone_slab",
+      "_note": "Плашка — КОНТЕЙНЕР строки: padding в em задаёт поля между буквами и краем, поэтому текст всегда внутри. motion двигает контейнер; counterMotion навешивается на текст и гасит движение, если буквы должны стоять ровно.",
       "motion": { "keyframes": "plate_sway", "duration": 7, "timing": "ease-in-out", "iterations": "infinite" },
-      "_note": "Плашка — отдельный слой со своим дизайном (library.plateStyles) и своим движением, независимым от текста."
+      "counterMotion": { "keyframes": "plate_sway_counter", "duration": 7, "timing": "ease-in-out", "iterations": "infinite" }
     },
     "defaultStyle": "grave_female",
     "defaultAnimIn": "drift_in",
