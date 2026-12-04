@@ -178,7 +178,7 @@
     },
     "overlayStyles": {
       "shadow_crush_default": "background: #000000; mix-blend-mode: multiply;",
-      "vignette_soft": "background: radial-gradient(ellipse 78% 68% at 50% 44%, rgba(0,0,0,0) 42%, rgba(0,0,0,0.55) 72%, rgba(0,0,0,0.96) 100%);",
+      "vignette_soft": "background: radial-gradient(ellipse 96% 88% at 50% 46%, rgba(0,0,0,0) 18%, rgba(0,0,0,0.28) 45%, rgba(0,0,0,0.72) 72%, rgba(0,0,0,0.98) 100%);",
       "grain_svg": "background-image: url(&quot;data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='240' height='240'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.45' numOctaves='3' stitchTiles='stitch'/></filter><rect width='240' height='240' filter='url(%23n)' opacity='0.55'/></svg>&quot;); background-size: 240px 240px;",
       "shadow_crush_blood": "background: #330000; mix-blend-mode: color-burn;",
       "screen_flash_white": "background: #ffffff; mix-blend-mode: screen;",
@@ -215,7 +215,7 @@
       "lamp_spot": "background: radial-gradient(ellipse 55% 45% at 38% 22%, rgba(255, 214, 160, 0.38) 0%, rgba(255, 214, 160, 0.20) 38%, rgba(255, 214, 160, 0.06) 62%, rgba(255, 214, 160, 0) 78%); mix-blend-mode: screen;",
       "lamp_spot_wide": "background: radial-gradient(ellipse 70% 60% at 45% 18%, rgba(255, 220, 175, 0.30) 0%, rgba(255, 220, 175, 0.14) 45%, rgba(255, 220, 175, 0) 80%); mix-blend-mode: screen;",
       "lamp_spot_sway": "left: -50%; top: -50%; width: 200%; height: 200%; background: radial-gradient(ellipse 55% 45% at 38% 22%, rgba(255, 214, 160, 0.38) 0%, rgba(255, 214, 160, 0.20) 38%, rgba(255, 214, 160, 0.06) 62%, rgba(255, 214, 160, 0) 78%); mix-blend-mode: screen; animation: lamp_sway 18s ease-in-out infinite alternate;",
-      "lamp_spot_blow": "left: -50%; top: -50%; width: 200%; height: 200%; background: radial-gradient(ellipse 55% 45% at 38% 22%, rgba(255, 236, 200, 1) 0%, rgba(255, 214, 160, 0.9) 30%, rgba(255, 200, 140, 0.45) 60%, rgba(255, 190, 120, 0) 85%); mix-blend-mode: screen; animation: lamp_sway 18s ease-in-out infinite alternate;",
+      "lamp_spot_blow": "left: -50%; top: -50%; width: 200%; height: 200%; background: radial-gradient(ellipse 32% 26% at 34% 18%, rgba(255, 236, 200, 0.85) 0%, rgba(255, 214, 160, 0.55) 35%, rgba(255, 200, 140, 0.22) 62%, rgba(255, 190, 120, 0) 82%); mix-blend-mode: screen; animation: lamp_sway 18s ease-in-out infinite alternate;",
       "dynamic_lamp": "background: radial-gradient(circle at 50% 50%, rgba(255, 240, 220, 0.25) 0%, rgba(10, 15, 20, 0.8) 60%); mix-blend-mode: overlay; animation: swingingLamp 14s ease-in-out infinite alternate; /* ВНИМАНИЕ: infinite — известное отступление от правил HF (детерминизм). Стиль сейчас не используется (lightingStyle: none). Если включишь — проверь кадр и, при необходимости, замени на конечное число повторов. */",
       "white_radial_flash": "background: radial-gradient(circle, rgba(255,255,255,0.9) 0%, rgba(255,255,255,0) 70%); mix-blend-mode: screen;"
     },

@@ -71,15 +71,17 @@
       "z": 96,
       "scope": "all",
       "source": "drums",
-      "base": 0.55,
-      "strength": 0.35,
+      "base": 0.85,
+      "strength": 0.25,
       "decay": 0.25,
-      "enabled": true
-    },    "grain_overlay": {
+      "enabled": true,
+      "_note": "base — постоянная плотность краёв (0.85 = тёмные края видны всегда), strength — добавка от drums."
+    },
+    "grain_overlay": {
       "style": "grain_svg",
       "target": "#grain-layer",
       "z": 97,
-      "opacity": 0.3,
+      "opacity": 0.5,
       "blend": "screen",
       "motion": { "keyframes": "grain_drift", "duration": 6, "timing": "steps(24)", "iterations": "infinite" },
       "enabled": true,
@@ -92,9 +94,9 @@
       "scope": "all",
       "_note": "Как у виньетки: есть source, значит прозрачностью управляет реакция (base + drums). Явный opacity здесь не задавать — иначе он перебьёт реакцию.",
       "source": "drums",
-      "base": 0.35,
-      "strength": 0.55,
-      "decay": 0.3,
+      "base": 0.22,
+      "strength": 1.4,
+      "decay": 0.45,
       "enabled": true
     },
     "cutTransition": {
