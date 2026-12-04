@@ -229,36 +229,11 @@ try {
         }
     }
 
-    // Совместимость со старым форматом: отдельные whiteFlash и blackFlash.
-    let whiteFlashHtml = "";
-    if (!cutTransitionCfgs) {
-        const whiteFlashCfg = director.overlays?.whiteFlash || {};
-        if (whiteFlashCfg.enabled && Array.isArray(whiteFlashCfg.cuts) && whiteFlashCfg.cuts.length) {
-            whiteFlashHtml = buildCutElements(whiteFlashCfg.cuts, { ...whiteFlashCfg, z: whiteFlashCfg.z ?? 10200 }, 'white-flash');
-            log(`⚪ Белых вспышек-переходов (старый формат): ${whiteFlashCfg.cuts.length}`);
-        }
-    }
+    // Старые форматы whiteFlash/blackFlash удалены: их заменяет cutTransition.
+    // Если в конфиге остались старые ключи, они просто игнорируются.
+    const whiteFlashHtml = "";
+    const blackFlashHtml = "";
 
-
-    // Совместимость со старым форматом: отдельный blackFlash (чёрные переходы из flashOutOn).
-    let blackFlashHtml = "";
-    if (!cutTransitionCfgs) {
-        const blackFlashCfg = director.overlays?.blackFlash || {};
-        const FLASH_CUT_ANIMATION = blackFlashCfg.style || blackFlashCfg.animation || "black_flash_cut";
-        const FLASH_CUT_DURATION = Number(blackFlashCfg.duration) > 0 ? Number(blackFlashCfg.duration) : 0.4;
-        const FLASH_CUT_Z = blackFlashCfg.z !== undefined ? blackFlashCfg.z : 10100;
-        if (fs.existsSync(flashCutsPath)) {
-            try {
-                const flashCuts = JSON.parse(fs.readFileSync(flashCutsPath, 'utf8'));
-                blackFlashHtml = (flashCuts || []).map((cutTime, i) => {
-                    const delay = Math.max(0, cutTime - FLASH_CUT_DURATION / 2);
-                    return `\n            <div id="black-flash-${i}" class="fullscreen-overlay clip" style="z-index: ${FLASH_CUT_Z}; background: #000000; animation: ${FLASH_CUT_ANIMATION} ${FLASH_CUT_DURATION}s linear ${delay.toFixed(3)}s forwards;" data-start="0" data-duration="${duration}"></div>`;
-                }).join("");
-                if (flashCuts.length) log(`⚫ Чёрных вспышек (старый формат): ${flashCuts.length}`);
-        } catch (e) {
-            console.warn(`⚠️ Не удалось прочитать flash_cuts.json: ${e.message}`);
-        }
-    }
 
     // Единый визуальный хост: все слои сцены и эффектов в одном документе, бленд ставится
     // на каждый слой. Host-слот с z-index сам создаёт группу, поэтому блендинг между
