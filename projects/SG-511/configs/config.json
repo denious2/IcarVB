@@ -7,14 +7,14 @@
       "width": 1920,
       "height": 1080
     },
-    "audioFile": "media/ryb-11.mp3.mp3"
+    "audioFile": "media/tar-11.mp3"
   },
   "debugMode": {
     "enabled": true,
     "logPasses": true
   },
   "testMode": {
-    "enabled": true,
+    "enabled": false,
     "start": 0,
     "duration": 120
   },
@@ -29,7 +29,7 @@
     "fps": 15
   },
   "media": {
-    "audioFile": "media/ryb-11.mp3",
+    "audioFile": "media/tar-11.mp3",
     "subtitlesFile": "",
     "imagesFolder": "media"
   },
