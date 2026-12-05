@@ -29,11 +29,11 @@
   },
   "songStructure": [
     { "time": 0.0,   "name": "01_Intro",              "type": "intro_calm" },
-    { "time": 11.0,  "name": "02_Chorus_1",           "type": "chorus_1" },
-    { "time": 28.0,  "name": "03_Verse_1_Childhood",   "type": "verse_1" },
-    { "time": 47.0,  "name": "04_Verse_2_School",      "type": "verse_2" },
-    { "time": 83.0,  "name": "05_Verse_3_Youth",       "type": "verse_3" },
-    { "time": 109.0, "name": "06_Outro",               "type": "outro" }
+    { "time": 15.0,  "name": "02_Chorus_1",           "type": "chorus_1" },
+    { "time": 39.0,  "name": "03_Verse_1_Childhood",   "type": "verse_1" },
+    { "time": 63.0,  "name": "04_Verse_2_School",      "type": "verse_2" },
+    { "time": 81.0,  "name": "05_Verse_3_Youth",       "type": "verse_3" },
+    { "time": 105.0, "name": "06_Outro",               "type": "outro" }
   ],
   "colorFilters": [
     { "scope": "all", "preset": "grade_warm_magic" }
@@ -115,8 +115,8 @@
         "_note": "Авто — переходы на стыках, помеченных в пуле через cutOn (пишет images.js в cut_points.json). style — заливка, animation — кривая."
       },
       "cuts": [
-        { "at": 11.0, "style": "cut_white", "duration": 0.6 },
-        { "at": 28.0, "style": "cut_warm", "duration": 0.6 }
+        { "at": 15.0, "style": "cut_white", "duration": 0.6 },
+        { "at": 39.0, "style": "cut_warm", "duration": 0.6 }
       ],
       "_note": "ПЕРЕХОД НА СТЫКЕ — один механизм, разные пресеты (cut_white, cut_yellow, cut_black, cut_warm, cut_red). auto берёт точки из монтажа, cuts задаёт вручную (число или объект: at/style/duration/animation/z). Центрируется: половина до стыка, половина после."
     },
@@ -224,7 +224,7 @@
     "duration": 0.09,
     "blendMode": "screen",
     "scopes": [
-      { "scope": "section", "value": "drop", "intensity": 0.16 },
+      { "scope": "section", "value": "chorus_1", "intensity": 0.16 },
       { "scope": "all" }
     ],
     "_scopesNote": "В припеве вспышки чуть сильнее, в остальных частях — базовая сила. Первая подходящая запись задаёт параметры, all замыкает список."
@@ -252,11 +252,11 @@
       "slices": 8,
       "sequence": [2, "none", 3, "none", 5, "none", 3, 8, "none", 4],
       "style": "none",
-      "ranges": [{ "from": 83, "to": 109 }],
+      "ranges": [{ "from": 81, "to": 105 }],
       "timed": [
-        { "from": 11, "to": 28, "every": 3.2, "slice": 2 }
+        { "from": 15, "to": 39, "every": 3.2, "slice": 2 }
       ],
-      "_note": "Звуковые вставки — по акцентам в юности (84–110 с), вставки по времени — в припеве (11–28 с, каждые 3.2 с)."
+      "_note": "Звуковые вставки — по акцентам в юности (81–105 с), вставки по времени — в припеве (15–39 с, каждые 3.2 с)."
     }
   },
   "audioReactors": {
@@ -354,13 +354,12 @@
       "baseOpacity": 1.0,
       "frontDepthFrom": -2,
       "parallax": false,
-      "layerMotion": { "Утро-метроном-11.jpg": "subtle_zoom" },
-      "layerStyle": {},
+      "layerMotion": { "Утро-метроном-13.mp4": "subtle_zoom" },
+      "layerMotionCycle": { "Утро-метроном-13.mp4": 6.0 },
+      "layerStyle": { "Утро-метроном-13.mp4": "filter: grayscale(0.95) saturate(0.1);" },
       "cutOn": [],
       "motion": ["none"],
-      "defaultAppearance": "hard_cut",
-      "_note": "Вступление: метроном (статичный) и город. Кадрирование: исходники горизонтальные 1920×1080, движок режет в вертикаль по центру (object-fit: cover). Если действие смещено вбок — задай точку кадрирования для файла: layerStyle: { \"файл.mp4\": \"--object-position: 30% 50%;\" }, для картинок — \"--bg-position: 50% 35%;\".",
-      "_motionNote": "Видео идут без движения, единственный статичный кадр (метроном) медленно наезжает — движение только там, где оно осмысленно."
+      "defaultAppearance": "hard_cut"
     },
     "chorus_scene": {
       "enabled": true,
@@ -371,12 +370,12 @@
       "frontDepthFrom": -2,
       "parallax": false,
       "layerMotion": {
-        "Кот-11s11.mp4": "frame_sway_soft",
-        "Парк-21s11.mp4": "frame_sway_soft"
+        "10-Кот-11s11.mp4": "frame_sway_soft",
+        "20-Парк-11s11.mp4": "frame_sway_soft"
       },
       "layerMotionCycle": {
-        "Кот-11s11.mp4": 6.0,
-        "Парк-21s11.mp4": 7.0
+        "10-Кот-11s11.mp4": 6.0,
+        "20-Парк-11s11.mp4": 7.0
       },
       "layerStyle": {},
       "cutOn": [],
@@ -393,10 +392,10 @@
       "frontDepthFrom": -2,
       "parallax": false,
       "layerMotion": {
-        "Малышка-11s11.mp4": "frame_sway_soft"
+        "20-Пианино-21s11.mp4": "frame_sway_soft"
       },
       "layerMotionCycle": {
-        "Малышка-11s11.mp4": 7.5
+        "20-Пианино-21s11.mp4": 7.5
       },
       "layerStyle": {},
       "cutOn": [],
@@ -427,11 +426,11 @@
       "parallax": false,
       "layerMotion": {
         "Юность-Гимнастика-21s11.mp4": "frame_sway_soft",
-        "Юность-Подруги-11s11.mp4": "frame_sway_soft"
+        "Дочка-Родители-s11.mp4": "frame_sway_soft"
       },
       "layerMotionCycle": {
         "Юность-Гимнастика-21s11.mp4": 6.5,
-        "Юность-Подруги-11s11.mp4": 7.0
+        "Дочка-Родители-s11.mp4": 7.0
       },
       "layerStyle": {},
       "cutOn": [],
@@ -446,12 +445,11 @@
       "baseOpacity": 1.0,
       "frontDepthFrom": -2,
       "parallax": false,
-      "layerMotion": { "Утро-город-метроном-21.jpg": "subtle_zoom" },
-      "layerStyle": {},
+      "layerMotion": {},
+      "layerStyle": { "Утро-метроном-14.mp4": "filter: grayscale(0.95) saturate(0.1);" },
       "cutOn": [],
       "motion": ["none"],
-      "defaultAppearance": "hard_cut",
-      "_note": "Утро-город-метроном-21.jpg — изображение-заглушка (не титр), позже заменить видео. subtle_zoom нужен только статичной картинке: когда появится видео, строку layerMotion убрать."
+      "defaultAppearance": "hard_cut"
     },
     "particles": {
       "enabled": true,

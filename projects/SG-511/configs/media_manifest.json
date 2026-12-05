@@ -1,16 +1,206 @@
 {
   "_README": "Версия: 2.4.2. Глобальный манифест медиа-файлов проекта. Генерируется автоматически скриптом media_scanner.js. Содержит структуру пулов и умные режимы наложения SFX.",
-  "scannedAt": "2026-12-04T20:37:34.037Z",
+  "scannedAt": "2026-12-05T21:31:46.085Z",
   "audioTracks": [
     {
-      "fileName": "Do-zavtra-11s.mp3",
-      "path": "media/Do-zavtra-11s.mp3",
-      "sizeBytes": 4786676,
+      "fileName": "tar-11s.mp3",
+      "path": "media/tar-11s.mp3",
+      "sizeBytes": 4773093,
       "isMainCandidate": true,
-      "durationSeconds": 119.667
+      "durationSeconds": 119.327
     }
   ],
-  "scenes": [],
+  "scenes": [
+    {
+      "name": "Утро-город-11s11",
+      "file": "Утро-город-11s11.mp4",
+      "path": "media/0-Intro/Утро-город-11s11.mp4",
+      "folder": "0-Intro",
+      "layers": []
+    },
+    {
+      "name": "Утро-дома-21s11",
+      "file": "Утро-дома-21s11.mp4",
+      "path": "media/0-Intro/Утро-дома-21s11.mp4",
+      "folder": "0-Intro",
+      "layers": []
+    },
+    {
+      "name": "Утро-метроном-13",
+      "file": "Утро-метроном-13.mp4",
+      "path": "media/0-Intro/Утро-метроном-13.mp4",
+      "folder": "0-Intro",
+      "layers": []
+    },
+    {
+      "name": "10-Кот-11s11",
+      "file": "10-Кот-11s11.mp4",
+      "path": "media/1-Chorus/10-Кот-11s11.mp4",
+      "folder": "1-Chorus",
+      "layers": []
+    },
+    {
+      "name": "20-Парк-11s11",
+      "file": "20-Парк-11s11.mp4",
+      "path": "media/1-Chorus/20-Парк-11s11.mp4",
+      "folder": "1-Chorus",
+      "layers": []
+    },
+    {
+      "name": "33-ВПарке-s11",
+      "file": "33-ВПарке-s11.mp4",
+      "path": "media/1-Chorus/33-ВПарке-s11.mp4",
+      "folder": "1-Chorus",
+      "layers": []
+    },
+    {
+      "name": "40-Малышка-111s11",
+      "file": "40-Малышка-111s11.mp4",
+      "path": "media/1-Chorus/40-Малышка-111s11.mp4",
+      "folder": "1-Chorus",
+      "layers": []
+    },
+    {
+      "name": "С-коляской-36-s11",
+      "file": "С-коляской-36-s11.mp4",
+      "path": "media/1-Chorus/С-коляской-36-s11.mp4",
+      "folder": "1-Chorus",
+      "layers": []
+    },
+    {
+      "name": "20-Пианино-21s11",
+      "file": "20-Пианино-21s11.mp4",
+      "path": "media/2-Verse-1-Детство/20-Пианино-21s11.mp4",
+      "folder": "2-Verse-1-Детство",
+      "layers": []
+    },
+    {
+      "name": "50-Рисование-21s11",
+      "file": "50-Рисование-21s11.mp4",
+      "path": "media/2-Verse-1-Детство/50-Рисование-21s11.mp4",
+      "folder": "2-Verse-1-Детство",
+      "layers": []
+    },
+    {
+      "name": "Собака-40-21s11",
+      "file": "Собака-40-21s11.mp4",
+      "path": "media/2-Verse-1-Детство/Собака-40-21s11.mp4",
+      "folder": "2-Verse-1-Детство",
+      "layers": []
+    },
+    {
+      "name": "УхРадость-11s11",
+      "file": "УхРадость-11s11.mp4",
+      "path": "media/2-Verse-1-Детство/УхРадость-11s11.mp4",
+      "folder": "2-Verse-1-Детство",
+      "layers": []
+    },
+    {
+      "name": "Юность-Б-Рисование-21s11",
+      "file": "Юность-Б-Рисование-21s11.mp4",
+      "path": "media/2-Verse-1-Детство/Юность-Б-Рисование-21s11.mp4",
+      "folder": "2-Verse-1-Детство",
+      "layers": []
+    },
+    {
+      "name": "Школа-12",
+      "file": "Школа-12.mp4",
+      "path": "media/3-Verse-2-Школа/Школа-12.mp4",
+      "folder": "3-Verse-2-Школа",
+      "layers": []
+    },
+    {
+      "name": "Школа-21s11-На-урок",
+      "file": "Школа-21s11-На-урок.mp4",
+      "path": "media/3-Verse-2-Школа/Школа-21s11-На-урок.mp4",
+      "folder": "3-Verse-2-Школа",
+      "layers": []
+    },
+    {
+      "name": "Школа-31s11-Урок",
+      "file": "Школа-31s11-Урок.mp4",
+      "path": "media/3-Verse-2-Школа/Школа-31s11-Урок.mp4",
+      "folder": "3-Verse-2-Школа",
+      "layers": []
+    },
+    {
+      "name": "Школа-35s11-Чтение-31s11",
+      "file": "Школа-35s11-Чтение-31s11.mp4",
+      "path": "media/3-Verse-2-Школа/Школа-35s11-Чтение-31s11.mp4",
+      "folder": "3-Verse-2-Школа",
+      "layers": []
+    },
+    {
+      "name": "Школа-41s11-Чтение-31s11",
+      "file": "Школа-41s11-Чтение-31s11.mp4",
+      "path": "media/3-Verse-2-Школа/Школа-41s11-Чтение-31s11.mp4",
+      "folder": "3-Verse-2-Школа",
+      "layers": []
+    },
+    {
+      "name": "Школа-51s11-Подруги",
+      "file": "Школа-51s11-Подруги.mp4",
+      "path": "media/3-Verse-2-Школа/Школа-51s11-Подруги.mp4",
+      "folder": "3-Verse-2-Школа",
+      "layers": []
+    },
+    {
+      "name": "Дочка-Родители-s11",
+      "file": "Дочка-Родители-s11.mp4",
+      "path": "media/4-Verse-3-Юность/Дочка-Родители-s11.mp4",
+      "folder": "4-Verse-3-Юность",
+      "layers": []
+    },
+    {
+      "name": "Собака-11s11",
+      "file": "Собака-11s11.mp4",
+      "path": "media/4-Verse-3-Юность/Собака-11s11.mp4",
+      "folder": "4-Verse-3-Юность",
+      "layers": []
+    },
+    {
+      "name": "Юность-А-Подруги-35s11",
+      "file": "Юность-А-Подруги-35s11.mp4",
+      "path": "media/4-Verse-3-Юность/Юность-А-Подруги-35s11.mp4",
+      "folder": "4-Verse-3-Юность",
+      "layers": []
+    },
+    {
+      "name": "Юность-Гимнастика-11s11",
+      "file": "Юность-Гимнастика-11s11.mp4",
+      "path": "media/4-Verse-3-Юность/Юность-Гимнастика-11s11.mp4",
+      "folder": "4-Verse-3-Юность",
+      "layers": []
+    },
+    {
+      "name": "Юность-Гимнастика-21s11",
+      "file": "Юность-Гимнастика-21s11.mp4",
+      "path": "media/4-Verse-3-Юность/Юность-Гимнастика-21s11.mp4",
+      "folder": "4-Verse-3-Юность",
+      "layers": []
+    },
+    {
+      "name": "!0-Ноги-21s11",
+      "file": "!0-Ноги-21s11.mp4",
+      "path": "media/5-Outro/!0-Ноги-21s11.mp4",
+      "folder": "5-Outro",
+      "layers": []
+    },
+    {
+      "name": "Утро-дома-11s11",
+      "file": "Утро-дома-11s11.mp4",
+      "path": "media/5-Outro/Утро-дома-11s11.mp4",
+      "folder": "5-Outro",
+      "layers": []
+    },
+    {
+      "name": "Утро-метроном-14",
+      "file": "Утро-метроном-14.mp4",
+      "path": "media/5-Outro/Утро-метроном-14.mp4",
+      "folder": "5-Outro",
+      "layers": []
+    }
+  ],
   "sfx": [
     {
       "file": "b-wd-11.mp4",

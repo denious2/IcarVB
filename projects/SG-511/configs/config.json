@@ -7,7 +7,7 @@
       "width": 1920,
       "height": 1080
     },
-    "audioFile": "media/tar-11.mp3"
+    "audioFile": "media/tar-11s.mp3"
   },
   "debugMode": {
     "enabled": true,
@@ -73,5 +73,6 @@
       "highpassHz": 300,
       "lowpassHz": 3000
     }
-  }
+  },
+  "media": {}
 }

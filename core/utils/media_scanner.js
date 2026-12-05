@@ -192,29 +192,55 @@ function detectSfxProperties(filePath) {
                 
                 if (!currentConfig.media) currentConfig.media = {};
                 if (!currentConfig.project) currentConfig.project = {};
-                
-                currentConfig.media.audioFile = chosenAudio.path;
-                currentConfig.project.audioFile = chosenAudio.path; 
+
+                // Путь к треку — только в project.audioFile. В media его больше не дублируем.
+                currentConfig.project.audioFile = chosenAudio.path;
                 currentConfig.project.totalDuration = chosenAudio.durationSeconds;
-                
+
                 if (subtitlesFile) {
                     currentConfig.media.subtitlesFile = subtitlesFile;
                 }
-                
+
                 fs.writeFileSync(configPath, JSON.stringify(currentConfig, null, 2), 'utf8');
+                log(`⏱️ config.json: totalDuration = ${chosenAudio.durationSeconds}s, audioFile = ${chosenAudio.path}`);
             }
         }
         
         manifest.audioTracks = audioFiles;
 
-        const scenesDir = path.join(mediaDir, 'Scenes');
-        if (fs.existsSync(scenesDir)) {
+        // Папки кадров: каждая папка внутри media, кроме sfx и служебных.
+        // Манифест описывает ДИСК, а не конфиг: агент читает его и по нему пишет пулы.
+        // Обратная зависимость (читать director-config) неверна — конфига может ещё не быть.
+        const sceneDirs = fs.readdirSync(mediaDir, { withFileTypes: true })
+            .filter(e => e.isDirectory())
+            .map(e => e.name)
+            .filter(name => !['sfx', 'no-use'].includes(name.toLowerCase()) && !name.startsWith('.'))
+            .map(name => path.join(mediaDir, name));
+
+        log(`📁 ПАПКИ КАДРОВ: найдено ${sceneDirs.length}`);
+
+        for (const scenesDir of sceneDirs) {
+            const folderName = path.basename(scenesDir);
+            // Берём ТОЛЬКО файлы самой папки: подпапки (например «21s») — запасные,
+            // движок их в монтаж не берёт, значит и в манифесте им не место.
+            // Исключение — prlx: там лежат слои кадра, их собираем отдельно.
             const allSceneFiles = getAllFilesRecursive(scenesDir);
-            
+
             const baseAssets = allSceneFiles.filter(f => {
                 const ext = path.extname(f).toLowerCase();
-                return !f.includes('-prlx-') && ['.png', '.jpg', '.jpeg', '.mp4'].includes(ext);
+                const isDirect = path.dirname(f) === scenesDir;
+                return isDirect && !f.includes('-prlx-') && ['.png', '.jpg', '.jpeg', '.mp4'].includes(ext);
             });
+
+            // Показываем папку и её боевые файлы: так видно, что именно попало в манифест.
+            if (baseAssets.length === 0) {
+                log(`   📁 ${folderName}: файлов нет — папка пропущена`);
+                continue;
+            }
+            const nested = allSceneFiles.filter(f =>
+                path.dirname(f) !== scenesDir && !f.includes(`${path.sep}prlx${path.sep}`));
+            log(`   📁 ${folderName} (${baseAssets.length}):`);
+            if (nested.length) log(`      … в подпапках, в монтаж не берутся: ${nested.length}`);
 
             baseAssets.forEach(fullPath => {
                 const baseName = path.basename(fullPath, path.extname(fullPath));
@@ -226,6 +252,7 @@ function detectSfxProperties(filePath) {
                     name: baseName,
                     file: fileName,
                     path: relPath,
+                    folder: path.basename(scenesDir),
                     layers: []
                 };
 
@@ -242,6 +269,7 @@ function detectSfxProperties(filePath) {
                 });
 
                 manifest.scenes.push(assetEntry);
+                log(`      • ${fileName}${assetEntry.layers.length ? ` + слоёв ${assetEntry.layers.length}` : ''}`);
             });
         }
         
@@ -276,6 +304,8 @@ function detectSfxProperties(filePath) {
         const manifestPath = path.join(configsDir, 'media_manifest.json');
         fs.writeFileSync(manifestPath, JSON.stringify(manifest, null, 2), 'utf8');
 
+        log(`📊 ИТОГО: папок ${sceneDirs.length}, кадров ${manifest.scenes.length}, ` +
+            `sfx ${manifest.sfx.length}, аудио ${manifest.audioTracks.length}`);
         log(`✅ Сканирование завершено. Манифест записан в configs/media_manifest.json`);
 
     } catch (e) {
