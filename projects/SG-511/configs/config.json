@@ -7,7 +7,7 @@
       "width": 1920,
       "height": 1080
     },
-    "audioFile": "media/ryb-11.mp3"
+    "audioFile": "media/tar-11.mp3"
   },
   "debugMode": {
     "enabled": true,
@@ -27,11 +27,6 @@
     "quality": "draft",
     "hideDebugLogs": true,
     "fps": 15
-  },
-  "media": {
-    "_note": "Путь к треку живёт ТОЛЬКО в project.audioFile. Здесь его нет, чтобы не было двух источников правды.",
-    "subtitlesFile": "",
-    "imagesFolder": "media"
   },
   "chromaKey": {
     "_note": "Значения по умолчанию для tools/chroma_key.js (npm run chroma-key). Любой параметр можно перебить в командной строке: npm run chroma-key -- <вход> [выход] [цвет] [сила]. Папка во входе — обработает все видео внутри.",
