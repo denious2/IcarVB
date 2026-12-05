@@ -505,7 +505,13 @@
   "directorOverrides": {
     "sections": {},
     "freeOverlays": [],
-    "files": {}
+    "files": {
+      "Утро-метроном-14.mp4": {
+        "media": {
+          "animOut": "fade_out_tail"
+        }
+      }
+    }
   },
   "debugMode": {
     "enabled": true,

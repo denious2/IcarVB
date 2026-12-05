@@ -345,6 +345,7 @@
       "textFade": "0% { opacity: 0; transform: scale(0.9); } 15% { opacity: 0.95; transform: scale(1); } 85% { opacity: 0.95; transform: scale(1.02); } 100% { opacity: 0; transform: scale(1.1); }",
       "fly_up_out": "0% { opacity: 0; transform: translateY(40px); } 10% { opacity: 1; transform: translateY(0); } 90% { opacity: 1; transform: translateY(0); } 100% { opacity: 0; transform: translateY(-20px); }",
       "fade_in_out": "0% { opacity: 0; } 10% { opacity: var(--base-opacity, 1); } 90% { opacity: var(--base-opacity, 1); } 100% { opacity: 0; }",
+      "fade_out_tail": "0% { opacity: var(--base-opacity, 1); } 62% { opacity: var(--base-opacity, 1); } 100% { opacity: 0; }",
       "burn_out": "0% { opacity: 0; filter: brightness(1); } 10% { opacity: var(--base-opacity, 1); filter: brightness(1); } 85% { opacity: var(--base-opacity, 1); filter: brightness(1) contrast(1); } 100% { opacity: 0; filter: brightness(3) contrast(200%); }",
       "glitch_in_out": "0% { opacity: 0; filter: invert(100%); } 5% { opacity: 1; filter: invert(0%); } 95% { opacity: 1; filter: invert(0%); transform: translateX(0); } 100% { opacity: 0; filter: invert(100%); transform: translateX(-10px); }",
       "reveal_from_black": "0% { opacity: 0; } 100% { opacity: var(--base-opacity, 1); }",

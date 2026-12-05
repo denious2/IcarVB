@@ -210,9 +210,19 @@ export function buildLayersStack(fileObj, file, activePool, isVideo, rootDir, ex
 export function generateGroupHTML(params) {
   const { clip, layersToRender, OVERLAP, svgFilter } = params;
 
-  const requiresFade =
-    clip.animIn && clip.animIn !== "hard_cut" && clip.animIn !== "none";
-  const actualOverlap = requiresFade ? OVERLAP : 0;
+  // Появление включаем, когда задано animIn (кроме hard_cut/none).
+  // Уход (animOut) работает и сам по себе: кадр может войти жёстко, а уйти плавно —
+  // иначе на стыке появляется тёмное пятно от лишнего входа.
+  const hasFadeIn =
+    Boolean(clip.animIn) && clip.animIn !== "hard_cut" && clip.animIn !== "none";
+  const hasFadeOut = Boolean(clip.animOut);
+  const requiresFade = hasFadeIn || hasFadeOut;
+  // Длительность наложения: своя у кадра (overlap в directorOverrides), иначе общая.
+  // Так crossfade можно сделать длиннее стандартных 0.25 с — например 0.8 с.
+  const requestedOverlap = Number(clip.overlap) > 0 ? Number(clip.overlap) : OVERLAP;
+  const actualOverlap = hasFadeIn
+    ? Math.max(0, Math.min(requestedOverlap, clip.start || 0))
+    : 0;
 
   let renderStart = clip.isFirst
     ? clip.start
@@ -224,7 +234,7 @@ export function generateGroupHTML(params) {
 
   const activeSvgFilter = svgFilter || clip.svgFilter || "";
   const fadeCss =
-    clip.isFirst || !requiresFade
+    clip.isFirst || !hasFadeIn || actualOverlap <= 0
       ? ""
       : `animation: wrapper_fade_in ${actualOverlap}s ease-out forwards;`;
   const filterCss = activeSvgFilter ? `filter: url(#${activeSvgFilter});` : "";
@@ -277,7 +287,9 @@ export function generateGroupHTML(params) {
         animParts.push(`${clip.animIn} ${durStr}s linear forwards`);
       if (clip.animOut)
         animParts.push(`${clip.animOut} ${durStr}s linear forwards`);
-      if (!clip.isFirst) opacityCss = "opacity: 0;";
+      // Стартовую прозрачность обнуляем только при плавном входе: без него
+      // кадр должен быть виден сразу, иначе он не появится вовсе.
+      if (hasFadeIn && !clip.isFirst) opacityCss = "opacity: 0;";
     }
 
     const animCss = `animation: ${animParts.join(", ")};`;

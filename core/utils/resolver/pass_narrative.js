@@ -198,6 +198,8 @@ export function buildNarrativePass(ctx) {
                 duration: actualDuration,
                 animIn: mediaOverride.animIn || mediaOverride.entrance || activeNarPool.animIn || activeNarPool.defaultAppearance || "soft_fade",
                 animOut: mediaOverride.animOut || mediaOverride.exit || activeNarPool.animOut || activeNarPool.defaultExit || null,
+                // Длительность наложения с предыдущим кадром (crossfade), если задана.
+                overlap: Number(mediaOverride.overlap) > 0 ? Number(mediaOverride.overlap) : null,
                 motion: baseMove,
                 isFirst: absStart === 0,
                 isVideo: safeFilePath.toLowerCase().endsWith('.mp4'),
