@@ -85,11 +85,11 @@
       "style": "grain_svg",
       "target": "#grain-layer",
       "z": 97,
-      "opacity": 0.16,
-      "blend": "screen",
+      "opacity": 0.32,
+      "blend": "multiply",
       "motion": { "keyframes": "grain_drift", "duration": 6, "timing": "steps(24)", "iterations": "infinite" },
-      "enabled": false,
-      "_note": "Выключено: плёнку теперь даёт настоящая текстура (пул film_grain). Две крупы сразу — грязь."
+      "enabled": true,
+      "_note": "ЗЕРНИСТОСТЬ: ровная крупа по всему кадру, blend multiply — тёмная, как на старой пленке. Работает вместе с film_grain, который дает царапины и точки."
     },
     "lamp": {
       "style": "lamp_spot_travel",
@@ -462,10 +462,11 @@
       "path": "media/sfx/Film-grain-texture",
       "persistent": true,
       "loop": true,
-      "opacity": 0.2,
+      "opacity": 0.22,
       "blend": "screen",
       "motion": ["none"],
-      "_note": "Настоящая плёночная текстура вместо процедурного зерна; работает там, где нет глитчей."
+      "enabled": true,
+      "_note": "АРТЕФАКТЫ: видео-текстура дает пробегающие царапины и светлые точки. Зернистость дает grain_overlay — эти два слоя не дублируют, а дополняют друг друга."
     },
     "fireflies": {
       "enabled": true,
