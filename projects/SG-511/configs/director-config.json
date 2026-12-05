@@ -85,7 +85,7 @@
       "style": "grain_svg_fine",
       "target": "#grain-layer",
       "z": 97,
-      "opacity": 0.45,
+      "opacity": 0.7,
       "blend": "overlay",
       "motion": { "keyframes": "grain_drift", "duration": 6, "timing": "steps(24)", "iterations": "infinite" },
       "enabled": true,
