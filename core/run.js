@@ -6,7 +6,7 @@
  * а затем вызывает CLI-рендер HyperFrames с фильтрацией логов.
  */
 
-import { execSync, spawn } from 'child_process';
+import { execSync, spawn, spawnSync } from 'child_process';
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
@@ -43,6 +43,13 @@ if (!fs.existsSync(configPath)) {
     process.exit(1);
 }
 const config = JSON.parse(fs.readFileSync(configPath, 'utf8'));
+
+// Умолчания публикации из библиотеки ядра: клип их перебивает своими полями.
+let enginePublishDefaults = {};
+try {
+    const lib = JSON.parse(fs.readFileSync(path.join(engineDir, 'configs', 'library-config.json'), 'utf8'));
+    enginePublishDefaults = lib.publishDefaults || {};
+} catch { /* библиотеки может не быть */ }
 
 // Имя версии можно передать одной строкой: npm start -- v0.11_что-изменилось
 const versionArg = cliArgs.find(a => !a.startsWith('-') && a !== projectArg);
@@ -177,7 +184,7 @@ async function runPipeline() {
         // Флаги вида --lint-verbose пробрасываются в hyperframes как есть.
         // Наши собственные флаги (--project, --build-only) пробрасывать нельзя:
         // HyperFrames их не знает и падает с «Unknown flag».
-        const OWN_FLAGS = new Set(['--project', '--build-only']);
+        const OWN_FLAGS = new Set(['--project', '--build-only', '--no-publish', '--publish']);
         const passThroughFlags = process.argv.slice(2)
             .filter(a => a.startsWith('--') && !OWN_FLAGS.has(a));
         if (passThroughFlags.length) {
@@ -245,6 +252,26 @@ async function runPipeline() {
         });
 
         console.log(`\n[${getTime()}] ✅ УСПЕХ! Рендер завершен. Видео сохранено как: ${outputFileName}`);
+
+        // Публикация сразу после успешного рендера: файл уезжает в облако сам.
+        // Переключатели: --no-publish (пропустить), --publish (заставить);
+        // без флагов решает publish.auto у клипа, затем publishDefaults.auto у ядра.
+        const publishAuto = cliArgs.includes('--no-publish')
+            ? false
+            : (cliArgs.includes('--publish') ? true : (config.publish?.auto ?? enginePublishDefaults?.auto));
+        const canPublish = Boolean(config.publish?.dir || config.publish?.rcloneRemote);
+        if (publishAuto && canPublish) {
+            console.log(`[${getTime()}] 📤 Публикую рендер в облако...`);
+            const pubResult = spawnSync(process.execPath, [path.join(engineDir, 'tools', 'publish.js'), '--project', projectName], {
+                cwd: rootDir,
+                stdio: 'inherit',
+            });
+            if (pubResult.status !== 0) {
+                appendLog('⚠️ Публикация не удалась — файл остался в папке клипа');
+            }
+        } else if (cliArgs.includes('--no-publish')) {
+            console.log(`[${getTime()}] ⏭️ Публикация пропущена (--no-publish)`);
+        }
     } catch (error) {
         appendLog(`❌ ПАЙПЛАЙН ОСТАНОВЛЕН: ${error.message}`);
         console.error(`\n[${getTime()}] ❌ ПРОЦЕСС ПРЕРВАН ИЗ-ЗА ОШИБКИ:`);

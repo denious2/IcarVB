@@ -36,7 +36,7 @@
     { "time": 105.0, "name": "06_Outro",               "type": "outro" }
   ],
   "colorFilters": [
-    { "scope": "all", "preset": "grade_warm_magic" }
+    { "scope": "all", "preset": "grade_beige" }
   ],
   "_colorFiltersNote": "Романтичная кинематографичная гамма на весь клип. Точечно менять можно через scope: section | frame | range — порядок записей задаёт наложение.",
   "sectionTypeRules": {
@@ -82,14 +82,14 @@
       "_note": "Плотная виньетка: затемнение начинается раньше и доходит до чёрного по краям."
     },
     "grain_overlay": {
-      "style": "grain_svg_coarse",
+      "style": "grain_svg_fine",
       "target": "#grain-layer",
       "z": 97,
-      "opacity": 0.5,
-      "blend": "multiply",
+      "opacity": 0.45,
+      "blend": "overlay",
       "motion": { "keyframes": "grain_drift", "duration": 6, "timing": "steps(24)", "iterations": "infinite" },
       "enabled": true,
-      "_note": "ЗЕРНИСТОСТЬ: крупная крупа (160px, базовая частота 0.62), blend multiply — тёмная. 0.5 — заметно на светлых участках."
+      "_note": "Зернистость: мелкая крупа, blend overlay — работает и в светах, и в тенях, не съедая яркость как multiply."
     },
     "lamp": {
       "style": "lamp_spot_travel",
@@ -268,9 +268,9 @@
         "target": "#root",
         "cssProperty": "transform",
         "formulaParts": [
-          { "code": "scale(1.02) ", "note": "Запас под сдвиг, чтобы не оголялись края" },
-          { "code": "translate(calc(var(--drums) * -0.6%), calc(var(--drums) * 0.45%)) ", "note": "Вздрагивание на бочке" },
-          { "code": "rotate(calc(var(--drums) * 0.18deg))", "note": "Микро-крен" }
+          { "code": "scale(1.004) ", "note": "Запас под сдвиг, чтобы не оголялись края" },
+          { "code": "translate(calc(var(--drums) * -0.12%), calc(var(--drums) * 0.09%)) ", "note": "Вздрагивание на бочке" },
+          { "code": "rotate(calc(var(--drums) * 0.036deg))", "note": "Микро-крен" }
         ],
         "transition": "transform 0.05s ease-out"
       },
@@ -356,7 +356,7 @@
       "parallax": false,
       "layerMotion": { "Утро-метроном-13.mp4": "subtle_zoom" },
       "layerMotionCycle": { "Утро-метроном-13.mp4": 6.0 },
-      "layerStyle": { "Утро-метроном-13.mp4": "filter: grayscale(0.95) saturate(0.1);" },
+      "layerStyle": {},
       "cutOn": [],
       "motion": ["none"],
       "defaultAppearance": "hard_cut"
@@ -397,7 +397,10 @@
       "layerMotionCycle": {
         "20-Пианино-21s11.mp4": 7.5
       },
-      "layerStyle": {},
+      "layerStyle": {
+        "20-Пианино-21s11.mp4": "filter: sepia(0.55) saturate(0.35) contrast(0.92) brightness(0.9);",
+        "50-Рисование-21s11.mp4": "filter: sepia(0.55) saturate(0.35) contrast(0.92) brightness(0.9);"
+      },
       "cutOn": [],
       "motion": ["none"],
       "defaultAppearance": "hard_cut"
@@ -446,7 +449,7 @@
       "frontDepthFrom": -2,
       "parallax": false,
       "layerMotion": {},
-      "layerStyle": { "Утро-метроном-14.mp4": "filter: grayscale(0.95) saturate(0.1);" },
+      "layerStyle": {},
       "cutOn": [],
       "motion": ["none"],
       "defaultAppearance": "hard_cut"

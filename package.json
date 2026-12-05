@@ -13,6 +13,7 @@
 	"clean": "node core/utils/clean_demo.js",
 	"restore": "node core/utils/restore_demo.js",
     "new-clip": "node tools/new-clip.js",
+    "publish": "node tools/publish.js",
     "scan-media": "node core/utils/media_scanner.js",
     "analyze": "node tools/stems.js",
     "stems": "node tools/stem_report.js",

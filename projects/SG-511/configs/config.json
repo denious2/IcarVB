@@ -74,5 +74,9 @@
       "lowpassHz": 3000
     }
   },
+  "publish": {
+    "dir": "G:\\Мой диск\\Icar",
+    "keep": 5
+  },
   "media": {}
 }
