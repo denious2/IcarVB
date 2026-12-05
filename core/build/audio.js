@@ -62,24 +62,25 @@ try {
         }
     }
 
-    // Звук как список дорожек: трек, эффекты, голос — каждая со своей громкостью
-    // и фейдами. Если список не задан, работает один трек из project.audioFile.
-    let tracksCfg = Array.isArray(dir.audioTracks) && dir.audioTracks.length
-        ? dir.audioTracks.filter(t => t && t.enabled !== false && t.file)
-        : null;
+    // ГЛАВНЫЙ ТРЕК ЖИВЁТ ТОЛЬКО В project.audioFile. Один клип — один трек, одно место.
+    // audioTracks — это ТОЛЬКО дополнительные дорожки (эффекты, голос). Если в списке
+    // случайно окажется тот же файл, он игнорируется: иначе музыка играла бы дважды,
+    // а при переименовании файла рендер падал бы на несуществующем источнике.
+    const normPath = (p) => String(p || '').replace(/\\/g, '/');
+    const baseFile = normPath(config.project.audioFile);
+    const extras = (Array.isArray(dir.audioTracks) ? dir.audioTracks : [])
+        .filter(t => t && t.enabled !== false && t.file && normPath(t.file) !== baseFile);
 
-    // Защита от потери музыки: если список задан, но базового трека проекта в нём нет,
-    // подставляем его сами. Иначе добавление эффекта молча убирало бы музыку.
-    if (tracksCfg && dir.audio?.includeBaseTrack !== false) {
-        const baseFile = String(config.project.audioFile || '').replace(/\\/g, '/');
-        const hasBase = tracksCfg.some(t => String(t.file).replace(/\\/g, '/') === baseFile);
-        if (!hasBase) {
-            tracksCfg = [{ file: config.project.audioFile, role: 'music', volume: 1 }, ...tracksCfg];
-            console.log(`ℹ️ Базовый трек добавлен автоматически: ${baseFile} (в списке его не было)`);
-        }
+    const tracksCfg = [];
+    if (baseFile && dir.audio?.includeBaseTrack !== false) {
+        tracksCfg.push({ file: config.project.audioFile, role: 'music', volume: Number(dir.audio?.musicVolume ?? 1) });
+    }
+    tracksCfg.push(...extras);
+    if (extras.length) {
+        console.log(`🎚️ Дополнительных дорожек: ${extras.length} → ${extras.map(t => t.role || 'audio').join(', ')}`);
     }
 
-    const trackMarkup = tracksCfg
+    const trackMarkup = tracksCfg.length
         ? tracksCfg.map((t, i) => {
             const start = Number(t.start ?? 0);
             const dur = Number(t.duration ?? (duration - start));
@@ -95,8 +96,7 @@ try {
             return `        <audio id="track-${i}-${t.role || 'audio'}" class="clip" src="${src}" data-start="${start.toFixed(3)}" data-duration="${dur.toFixed(3)}" data-volume="${volume}"${fades ? ' ' + fades : ''}></audio>`;
         }).join('\n')
         : (audioSrc ? `        <audio id="main-audio" class="clip" src="${audioSrc}" data-start="0" data-duration="${duration}"></audio>` : '');
-
-    if (tracksCfg) {
+    if (tracksCfg.length) {
         console.log(`🎚️ Звуковых дорожек: ${tracksCfg.length} → ${tracksCfg.map(t => t.role || 'audio').join(', ')}`);
         if (isTest) console.log('⚠️ Тестовый режим: дорожки не режутся, играют от нуля клипа');
     }
