@@ -29,7 +29,7 @@
     "fps": 15
   },
   "media": {
-    "audioFile": "media/tar-11.mp3",
+    "_note": "Путь к треку живёт ТОЛЬКО в project.audioFile. Здесь его нет, чтобы не было двух источников правды.",
     "subtitlesFile": "",
     "imagesFolder": "media"
   },
