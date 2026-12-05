@@ -82,14 +82,14 @@
       "_note": "Плотная виньетка: затемнение начинается раньше и доходит до чёрного по краям."
     },
     "grain_overlay": {
-      "style": "grain_svg",
+      "style": "grain_svg_coarse",
       "target": "#grain-layer",
       "z": 97,
-      "opacity": 0.32,
+      "opacity": 0.5,
       "blend": "multiply",
       "motion": { "keyframes": "grain_drift", "duration": 6, "timing": "steps(24)", "iterations": "infinite" },
       "enabled": true,
-      "_note": "ЗЕРНИСТОСТЬ: ровная крупа по всему кадру, blend multiply — тёмная, как на старой пленке. Работает вместе с film_grain, который дает царапины и точки."
+      "_note": "ЗЕРНИСТОСТЬ: крупная крупа (160px, базовая частота 0.62), blend multiply — тёмная. 0.5 — заметно на светлых участках."
     },
     "lamp": {
       "style": "lamp_spot_travel",
@@ -370,12 +370,19 @@
       "baseOpacity": 1.0,
       "frontDepthFrom": -2,
       "parallax": false,
-      "layerMotion": {},
+      "layerMotion": {
+        "Кот-11s11.mp4": "frame_sway_soft",
+        "Парк-21s11.mp4": "frame_sway_soft"
+      },
+      "layerMotionCycle": {
+        "Кот-11s11.mp4": 6.0,
+        "Парк-21s11.mp4": 7.0
+      },
       "layerStyle": {},
       "cutOn": [],
       "motion": ["none"],
       "defaultAppearance": "hard_cut",
-      "_note": "Припев: своя папка. Раньше припев смотрел в папку интро, поэтому клипы повторялись."
+      "_note": "Припев: своя папка. Два кадра мягко покачиваются (frame_sway_soft): сдвиг долей процента и наклон до 0.22 градуса, чтобы не читалось как дрожь."
     },
     "verse1_scene": {
       "enabled": true,
@@ -385,7 +392,12 @@
       "baseOpacity": 1.0,
       "frontDepthFrom": -2,
       "parallax": false,
-      "layerMotion": {},
+      "layerMotion": {
+        "Малышка-11s11.mp4": "frame_sway_soft"
+      },
+      "layerMotionCycle": {
+        "Малышка-11s11.mp4": 7.5
+      },
       "layerStyle": {},
       "cutOn": [],
       "motion": ["none"],
@@ -413,7 +425,14 @@
       "baseOpacity": 1.0,
       "frontDepthFrom": -2,
       "parallax": false,
-      "layerMotion": {},
+      "layerMotion": {
+        "Юность-Гимнастика-21s11.mp4": "frame_sway_soft",
+        "Юность-Подруги-11s11.mp4": "frame_sway_soft"
+      },
+      "layerMotionCycle": {
+        "Юность-Гимнастика-21s11.mp4": 6.5,
+        "Юность-Подруги-11s11.mp4": 7.0
+      },
       "layerStyle": {},
       "cutOn": [],
       "motion": ["none"],
