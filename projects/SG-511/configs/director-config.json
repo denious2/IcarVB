@@ -77,7 +77,7 @@
       "target": "[data-overlay=\"vignette\"]",
       "z": 96,
       "scope": "all",
-      "base": 0.6,
+      "base": 0.75,
       "enabled": true,
       "_note": "Плотная виньетка: затемнение начинается раньше и доходит до чёрного по краям."
     },
@@ -117,7 +117,7 @@
       },
       "cuts": [
         { "at": 15.0, "style": "cut_white", "duration": 0.35 },
-        { "at": 39.0, "style": "cut_warm", "duration": 0.35 }
+        { "at": 39.0, "style": "cut_beige", "duration": 0.35 }
       ],
       "_note": "ПЕРЕХОД НА СТЫКЕ — один механизм, разные пресеты (cut_white, cut_yellow, cut_black, cut_warm, cut_red). auto берёт точки из монтажа, cuts задаёт вручную (число или объект: at/style/duration/animation/z). Центрируется: половина до стыка, половина после."
     },
@@ -255,7 +255,7 @@
       "style": "none",
       "ranges": [{ "from": 81, "to": 105 }],
       "timed": [
-        { "from": 15, "to": 39, "every": 3.2, "slice": 2 }
+        { "from": 15, "to": 39, "every": 3.478, "slice": 2 }
       ],
       "_note": "Звуковые вставки — по акцентам в юности (81–105 с), вставки по времени — в припеве (15–39 с, каждые 3.2 с)."
     }
@@ -475,7 +475,7 @@
       "path": "media/sfx/Glowing-yellow-particles",
       "persistent": true,
       "loop": true,
-      "opacity": 0.45,
+      "opacity": 0.22,
       "blend": "multiply",
       "motion": ["none"],
       "_note": "Тёплые жёлтые частицы — припев. Бленд multiply: на светлом рассветном небе screen не читался."
