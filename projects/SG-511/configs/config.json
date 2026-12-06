@@ -26,7 +26,7 @@
     ],
     "quality": "standard",
     "hideDebugLogs": true,
-    "fps": 15
+    "fps": 30
   },
   "chromaKey": {
     "_note": "Значения по умолчанию для tools/chroma_key.js (npm run chroma-key). Любой параметр можно перебить в командной строке: npm run chroma-key -- <вход> [выход] [цвет] [сила]. Папка во входе — обработает все видео внутри.",

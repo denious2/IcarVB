@@ -12,7 +12,16 @@ import fs from 'fs';
 import path from 'path';
 import { loadConfigs } from '../core/config_loader.js';
 
-const rootDir = process.cwd();
+const engineDir = path.resolve(path.dirname(new URL(import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1')), '..');
+const args = process.argv.slice(2);
+const pIdx = args.indexOf('--project');
+const projectName = pIdx >= 0 ? args[pIdx + 1] : null;
+const rootDir = projectName ? path.join(engineDir, 'projects', projectName) : process.cwd();
+
+if (projectName && !fs.existsSync(rootDir)) {
+    console.error(`❌ Клип «${projectName}» не найден: ${rootDir}`);
+    process.exit(1);
+}
 
 const STEM_NAMES = ['bass', 'drums', 'melody', 'vocal'];
 const BUCKET = 0.5;   // секунд на строку отчёта
