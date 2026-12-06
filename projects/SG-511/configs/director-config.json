@@ -25,7 +25,8 @@
     "particles": { "title": "Белые боке-точки (вступление)", "class": "atmosphere", "pool": true, "document": "visuals", "layerIndex": 70 },
     "glow_particles": { "title": "Жёлтые частицы (припев)", "class": "atmosphere", "pool": true, "document": "visuals", "layerIndex": 71 },
     "film_grain": { "title": "Плёночная текстура", "class": "atmosphere", "pool": true, "document": "visuals", "layerIndex": 72 },
-    "fireflies": { "title": "Светлячки (юность)", "class": "atmosphere", "pool": true, "document": "visuals", "layerIndex": 73 }
+    "fireflies": { "title": "Светлячки (юность)", "class": "atmosphere", "pool": true, "document": "visuals", "layerIndex": 73 },
+    "light_dust": { "title": "Светлая пыль (юность)", "class": "atmosphere", "pool": true, "document": "visuals", "layerIndex": 74 }
   },
   "songStructure": [
     { "time": 0.0,   "name": "01_Intro",              "type": "intro_calm" },
@@ -44,7 +45,7 @@
     "chorus_1": { "allowedLayers": [25, 71], "blackout": false, "globalFilter": "none" },
     "verse_1": { "allowedLayers": [21, 72], "blackout": false, "globalFilter": "none" },
     "verse_2": { "allowedLayers": [22, 72], "blackout": false, "globalFilter": "none" },
-    "verse_3": { "allowedLayers": [23, 73], "blackout": false, "globalFilter": "none" },
+    "verse_3": { "allowedLayers": [23, 73, 74], "blackout": false, "globalFilter": "none" },
     "outro": { "allowedLayers": [24, 72], "blackout": false, "globalFilter": "none" },
     "male_hook": { "allowedLayers": [20], "blackout": false, "globalFilter": "none" },
     "drop": { "allowedLayers": [20], "blackout": false, "globalFilter": "none" },
@@ -505,7 +506,7 @@
       "_note": "АРТЕФАКТЫ: видео-текстура дает пробегающие царапины и светлые точки. Зернистость дает grain_overlay — эти два слоя не дублируют, а дополняют друг друга."
     },
     "fireflies": {
-      "enabled": true,
+      "enabled": false,
       "class": "atmosphere",
       "path": "media/sfx/Vertical-fireflies",
       "persistent": true,
@@ -514,7 +515,20 @@
       "blend": "screen",
       "fadeOut": true,
       "motion": ["none"],
-      "_note": "Светлячки — куплет про юность; плавно гаснут к концу окна, чтобы цикл не обрывался рывком."
+      "_note": "Выключено: вместо светлячков в юности идёт светлая пыль (light_dust)."
+    },
+    "light_dust": {
+      "enabled": true,
+      "class": "atmosphere",
+      "path": "media/sfx/Light-dust",
+      "persistent": true,
+      "loop": true,
+      "opacity": 0.3,
+      "blend": "screen",
+      "fadeOut": true,
+      "motion": ["none"],
+      "excludeFiles": ["Юность-Гимнастика-11s11.mp4", "Юность-Гимнастика-21s11.mp4", "Юность-Подруги-35s11.mp4"],
+      "_note": "Светлая пыль только на кадрах Дочка-Родители и Собака-11; гаснет к концу окна."
     }
   },
   "frontOverlays": [
