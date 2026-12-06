@@ -504,7 +504,21 @@
       "_note": "Светлячки — ближе к концу, в куплете про юность."
     }
   },
-  "frontOverlays": [],
+  "frontOverlays": [
+    {
+      "file": "media/Titles/Intro-11.png",
+      "absStart": 0.4,
+      "absEnd": 7.2,
+      "blend": "normal",
+      "opacity": 1,
+      "animIn": "soft_fade",
+      "animOut": "fade_out_tail",
+      "motion": "title_drift_left",
+      "extraClass": "title-word",
+      "jitter": true,
+      "z": 10090
+    }
+  ],
   "layerStackExclude": [],
   "_jitterNote": "infinite — известное отступление от правил HF (детерминизм). Убирается отдельным шагом (Ш5): конечное число повторов, рассчитанное от длины окна.",
   "jitterAnimation": "title_jitter 0.18s steps(2) infinite",

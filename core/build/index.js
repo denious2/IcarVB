@@ -184,7 +184,7 @@ try {
         if (!excluded.length) return base;
         const cut = sceneWindows
             .filter(w => excluded.includes(String(w.file).toLowerCase()))
-            .map(w => ({ start: Number(w.start), end: Number(w.end) }));
+            .map(w => ({ start: Math.max(0, Number(w.start) - 0.12), end: Number(w.end) }));
         if (!cut.length) {
             log(`⚠️ Оверлей ${cfg?.style || ''}: файлы из excludeFiles не найдены в монтаже`);
             return base;

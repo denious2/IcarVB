@@ -1,6 +1,6 @@
 {
   "_README": "Версия: 2.4.2. Глобальный манифест медиа-файлов проекта. Генерируется автоматически скриптом media_scanner.js. Содержит структуру пулов и умные режимы наложения SFX.",
-  "scannedAt": "2026-12-06T00:08:35.053Z",
+  "scannedAt": "2026-12-06T01:03:03.590Z",
   "audioTracks": [
     {
       "fileName": "tar-11s.mp3",
@@ -191,6 +191,13 @@
       "file": "Утро-метроном-14.mp4",
       "path": "media/5-Outro/Утро-метроном-14.mp4",
       "folder": "5-Outro",
+      "layers": []
+    },
+    {
+      "name": "Intro-11",
+      "file": "Intro-11.png",
+      "path": "media/Titles/Intro-11.png",
+      "folder": "Titles",
       "layers": []
     }
   ],
