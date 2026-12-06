@@ -146,14 +146,17 @@ export function buildNarrativePass(ctx) {
 
         // Если остаток физически не делится на два кадра (файл короче остатка,
         // а огрызок меньше минимума) — время даёт предыдущий кадр, а не хвост.
-        if (rem > minDur && Number.isFinite(mediaLimit) && mediaLimit < rem - minDur) {
-            const prev = narrativeTimeline[narrativeTimeline.length - 1];
-            const need = Math.max(0, (mediaLimit + minDur) - rem);
-            if (prev && need > 0 && prev.duration - need >= minDur) {
-                prev.duration -= need;
-                currentTime -= need;
-                absStart -= need;
-                rem += need;
+        if (rem > minDur && Number.isFinite(mediaLimit)) {
+            const leftover = rem - mediaLimit; // сколько останется, если кадр возьмёт максимум файла
+            if (leftover > 0 && leftover < minDur) {
+                const prev = narrativeTimeline[narrativeTimeline.length - 1];
+                const need = Math.max(0, (mediaLimit + minDur) - rem);
+                if (prev && need > 0 && prev.duration - need >= minDur) {
+                    prev.duration -= need;
+                    currentTime -= need;
+                    absStart -= need;
+                    rem += need;
+                }
             }
         }
 
