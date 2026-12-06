@@ -27,7 +27,8 @@ const arg = (name, def) => {
 const project = arg('--project');
 const relFile = arg('--file');
 const frames = parseInt(arg('--frames', '3'), 10);
-const strength = parseFloat(arg('--strength', '14')); // максимальный сдвиг в пикселях
+const strength = parseFloat(arg('--strength', '4.5')); // максимальный сдвиг в пикселях
+const brightness = parseFloat(arg('--brightness', '1.25')); // осветление картинки
 
 if (!project || !relFile) {
     console.error('❌ Нужно: --project <клип> --file <путь к png внутри клипа>');
@@ -79,7 +80,14 @@ const run = async () => {
             for (let x = 0; x < width; x++) {
                 const i = (y * width + x) * channels;
                 const e = edge[y * width + x];
-                if (e === 0) { out[i + 3] = 0; continue; }
+                // Внутри надписи ничего не меняем: только осветляем.
+                if (e === 0) {
+                    out[i] = Math.min(255, Math.round(data[i] * brightness));
+                    out[i + 1] = Math.min(255, Math.round(data[i + 1] * brightness));
+                    out[i + 2] = Math.min(255, Math.round(data[i + 2] * brightness));
+                    out[i + 3] = data[i + 3];
+                    continue;
+                }
 
                 const dx = wave(x, y, seed, 0.010, 0.012) * strength * e;
                 const dy = wave(x, y, seed + 5.5, 0.013, 0.009) * strength * e;
@@ -88,10 +96,12 @@ const run = async () => {
                 const sy = Math.min(height - 1, Math.max(0, Math.round(y + dy)));
                 const si = (sy * width + sx) * channels;
 
-                // Не смещаем внутрь пустоты: если там прозрачно — край «сгорел».
-                out[i] = data[si];
-                out[i + 1] = data[si + 1];
-                out[i + 2] = data[si + 2];
+                // Смещаем цвет к соседу, но прозрачность не рвём: если сосед пустой,
+                // остаётся исходный пиксель — дырок внутри не появляется.
+                if (data[si + 3] < 40) continue;
+                out[i] = Math.min(255, Math.round(data[si] * brightness));
+                out[i + 1] = Math.min(255, Math.round(data[si + 1] * brightness));
+                out[i + 2] = Math.min(255, Math.round(data[si + 2] * brightness));
                 out[i + 3] = data[si + 3];
             }
         }
