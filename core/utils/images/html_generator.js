@@ -267,7 +267,7 @@ export function generateGroupHTML(params) {
     // к ней число ЦЕЛЫХ циклов по фактической длине слота, поэтому последний цикл
     // заканчивается ровно на стыке и ничего не обрывается посередине.
     // motionSeconds (если задан) — жёсткая фиксированная длительность всей анимации.
-    let moveDurStr = durStr;
+    let moveDurStr = `${durStr}s`;
     if (layer.motionCycle > 0) {
       const rawCycles = clip.duration / layer.motionCycle;
       const low = Math.max(1, Math.floor(rawCycles));
