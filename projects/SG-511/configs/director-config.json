@@ -533,7 +533,7 @@
   },
   "frontOverlays": [
     {
-      "file": "media/Titles/Intro-21.png",
+      "file": "media/Titles/Intro-21_boil-1.png",
       "absStart": 1.6,
       "absEnd": 8.0,
       "blend": "normal",
@@ -543,13 +543,11 @@
       "motion": "title_drift_left",
       "extraClass": "title-word",
       "jitter": true,
-      "svgFilter": "title_grain_edge",
-      "renderAsSvg": true,
-      "style": "animation: title_edge_a 0.5s steps(1) infinite;",
+      "style": "animation: title_edge_a 0.36s steps(1) infinite;",
       "z": 10090
     },
     {
-      "file": "media/Titles/Intro-21.png",
+      "file": "media/Titles/Intro-21_boil-2.png",
       "absStart": 1.6,
       "absEnd": 8.0,
       "blend": "normal",
@@ -559,10 +557,22 @@
       "motion": "title_drift_left",
       "extraClass": "title-word",
       "jitter": true,
-      "svgFilter": "title_grain_edge_b",
-      "renderAsSvg": true,
-      "style": "animation: title_edge_b 0.5s steps(1) infinite;",
+      "style": "animation: title_edge_b 0.36s steps(1) infinite;",
       "z": 10091
+    },
+    {
+      "file": "media/Titles/Intro-21_boil-3.png",
+      "absStart": 1.6,
+      "absEnd": 8.0,
+      "blend": "normal",
+      "opacity": 1,
+      "animIn": "soft_fade_slow",
+      "animOut": "fade_out_tail",
+      "motion": "title_drift_left",
+      "extraClass": "title-word",
+      "jitter": true,
+      "style": "animation: title_edge_c 0.36s steps(1) infinite;",
+      "z": 10092
     }
   ],
   "layerStackExclude": [],
