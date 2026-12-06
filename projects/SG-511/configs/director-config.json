@@ -360,7 +360,10 @@
       "parallax": false,
       "layerMotion": { "Утро-метроном-13.mp4": "subtle_zoom" },
       "layerMotionCycle": { "Утро-метроном-13.mp4": 6.0 },
-      "layerStyle": {},
+      "layerStyle": {
+        "Утро-город-11s11.mp4": "filter: brightness(0.82) contrast(0.92) saturate(0.95);",
+        "Утро-дома-21s11.mp4": "filter: brightness(0.82) contrast(0.92) saturate(0.95);"
+      },
       "cutOn": [],
       "motion": ["none"],
       "defaultAppearance": "hard_cut"
@@ -504,7 +507,21 @@
       "_note": "Светлячки — ближе к концу, в куплете про юность."
     }
   },
-  "frontOverlays": [],
+  "frontOverlays": [
+    {
+      "file": "media/Titles/Intro-31.png",
+      "absStart": 0.4,
+      "absEnd": 7.2,
+      "blend": "screen",
+      "opacity": 1,
+      "animIn": "soft_fade_slow",
+      "animOut": "fade_out_tail",
+      "motion": "title_drift_left",
+      "extraClass": "title-word",
+      "jitter": true,
+      "z": 10090
+    }
+  ],
   "layerStackExclude": [],
   "_jitterNote": "infinite — известное отступление от правил HF (детерминизм). Убирается отдельным шагом (Ш5): конечное число повторов, рассчитанное от длины окна.",
   "jitterAnimation": "title_jitter 0.18s steps(2) infinite",
