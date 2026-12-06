@@ -1,0 +1,198 @@
+{
+  "_README": "Версия: 2.4.2. Глобальный манифест медиа-файлов проекта. Генерируется автоматически скриптом media_scanner.js. Содержит структуру пулов и умные режимы наложения SFX.",
+  "scannedAt": "2026-12-06T19:23:17.751Z",
+  "audioTracks": [
+    {
+      "fileName": "Linda-11s.mp3",
+      "path": "media/Linda-11s.mp3",
+      "sizeBytes": 4687411,
+      "isMainCandidate": true,
+      "durationSeconds": 117.185
+    }
+  ],
+  "scenes": [
+    {
+      "name": "090-Шпик-осматривается-11",
+      "file": "090-Шпик-осматривается-11.mp4",
+      "path": "media/1-Intro/090-Шпик-осматривается-11.mp4",
+      "folder": "1-Intro",
+      "layers": []
+    },
+    {
+      "name": "100-Подруги-полный-рост-12seconds-s11",
+      "file": "100-Подруги-полный-рост-12seconds-s11.mp4",
+      "path": "media/1-Intro/100-Подруги-полный-рост-12seconds-s11.mp4",
+      "folder": "1-Intro",
+      "layers": []
+    },
+    {
+      "name": "115-Шпик-выходит-11",
+      "file": "115-Шпик-выходит-11.mp4",
+      "path": "media/1-Intro/115-Шпик-выходит-11.mp4",
+      "folder": "1-Intro",
+      "layers": []
+    },
+    {
+      "name": "120-Подруги-10seconds-41-s11",
+      "file": "120-Подруги-10seconds-41-s11.mp4",
+      "path": "media/1-Intro/120-Подруги-10seconds-41-s11.mp4",
+      "folder": "1-Intro",
+      "layers": []
+    },
+    {
+      "name": "125-Шпик-интро-s11",
+      "file": "125-Шпик-интро-s11.mp4",
+      "path": "media/2-Verse/125-Шпик-интро-s11.mp4",
+      "folder": "2-Verse",
+      "layers": []
+    },
+    {
+      "name": "140-Подруги расходятся-8seconds-s11",
+      "file": "140-Подруги расходятся-8seconds-s11.mp4",
+      "path": "media/2-Verse/140-Подруги расходятся-8seconds-s11.mp4",
+      "folder": "2-Verse",
+      "layers": []
+    },
+    {
+      "name": "145-Шпик-крадется-11",
+      "file": "145-Шпик-крадется-11.mp4",
+      "path": "media/2-Verse/145-Шпик-крадется-11.mp4",
+      "folder": "2-Verse",
+      "layers": []
+    },
+    {
+      "name": "160-Героиня-Живот-10seconds-11",
+      "file": "160-Героиня-Живот-10seconds-11.mp4",
+      "path": "media/2-Verse/160-Героиня-Живот-10seconds-11.mp4",
+      "folder": "2-Verse",
+      "layers": []
+    },
+    {
+      "name": "170-Шпик-доволен-s11",
+      "file": "170-Шпик-доволен-s11.mp4",
+      "path": "media/2-Verse/170-Шпик-доволен-s11.mp4",
+      "folder": "2-Verse",
+      "layers": []
+    },
+    {
+      "name": "300-Подруги-7seconds-Покупки-31-s11",
+      "file": "300-Подруги-7seconds-Покупки-31-s11.mp4",
+      "path": "media/2-Verse/300-Подруги-7seconds-Покупки-31-s11.mp4",
+      "folder": "2-Verse",
+      "layers": []
+    },
+    {
+      "name": "310-Бег-s11",
+      "file": "310-Бег-s11.mp4",
+      "path": "media/2-Verse/310-Бег-s11.mp4",
+      "folder": "2-Verse",
+      "layers": []
+    },
+    {
+      "name": "320-Подруги-покупки-8seconds-01-s11",
+      "file": "320-Подруги-покупки-8seconds-01-s11.mp4",
+      "path": "media/2-Verse/320-Подруги-покупки-8seconds-01-s11.mp4",
+      "folder": "2-Verse",
+      "layers": []
+    },
+    {
+      "name": "320-Шкпи-идет-медленно-11",
+      "file": "320-Шкпи-идет-медленно-11.mp4",
+      "path": "media/2-Verse/320-Шкпи-идет-медленно-11.mp4",
+      "folder": "2-Verse",
+      "layers": []
+    },
+    {
+      "name": "330-Подруги-покупки-8seconds-11-s11",
+      "file": "330-Подруги-покупки-8seconds-11-s11.mp4",
+      "path": "media/2-Verse/330-Подруги-покупки-8seconds-11-s11.mp4",
+      "folder": "2-Verse",
+      "layers": []
+    },
+    {
+      "name": "340-Фрик-рад-s11",
+      "file": "340-Фрик-рад-s11.mp4",
+      "path": "media/3-Chorus/340-Фрик-рад-s11.mp4",
+      "folder": "3-Chorus",
+      "layers": []
+    },
+    {
+      "name": "350-Подруги-покупки-8seconds-21-s11",
+      "file": "350-Подруги-покупки-8seconds-21-s11.mp4",
+      "path": "media/3-Chorus/350-Подруги-покупки-8seconds-21-s11.mp4",
+      "folder": "3-Chorus",
+      "layers": []
+    },
+    {
+      "name": "360-Фрик-идет-10seconds-s11",
+      "file": "360-Фрик-идет-10seconds-s11.mp4",
+      "path": "media/3-Chorus/360-Фрик-идет-10seconds-s11.mp4",
+      "folder": "3-Chorus",
+      "layers": []
+    },
+    {
+      "name": "370-Фрик-курит-5.7seconds-s11",
+      "file": "370-Фрик-курит-5.7seconds-s11.mp4",
+      "path": "media/3-Chorus/370-Фрик-курит-5.7seconds-s11.mp4",
+      "folder": "3-Chorus",
+      "layers": []
+    },
+    {
+      "name": "Подруги-облет-11",
+      "file": "Подруги-облет-11.mp4",
+      "path": "media/4-Outro/Подруги-облет-11.mp4",
+      "folder": "4-Outro",
+      "layers": []
+    }
+  ],
+  "sfx": [
+    {
+      "file": "g-bdts-11.mp4",
+      "path": "media/sfx/Abstract-Gauss-Big-Dots/g-bdts-11.mp4",
+      "background": "dark",
+      "recommendedBlendMode": "screen"
+    },
+    {
+      "file": "b-wd-11.mp4",
+      "path": "media/sfx/Bokeh-white-dots/b-wd-11.mp4",
+      "background": "dark",
+      "recommendedBlendMode": "screen"
+    },
+    {
+      "file": "flmns-11.mp4",
+      "path": "media/sfx/Film-noise/flmns-11.mp4",
+      "background": "dark",
+      "recommendedBlendMode": "screen"
+    },
+    {
+      "file": "glyp-11.mp4",
+      "path": "media/sfx/Glowing-yellow-particles/glyp-11.mp4",
+      "background": "dark",
+      "recommendedBlendMode": "screen"
+    },
+    {
+      "file": "Retro_film_hairs-11.mp4",
+      "path": "media/sfx/Retro_film_hairs/Retro_film_hairs-11.mp4",
+      "background": "light",
+      "recommendedBlendMode": "multiply"
+    },
+    {
+      "file": "scwhsps-11.mp4",
+      "path": "media/sfx/Scattered-white-specks/scwhsps-11.mp4",
+      "background": "dark",
+      "recommendedBlendMode": "screen"
+    },
+    {
+      "file": "slvrmstrs-11.mp4",
+      "path": "media/sfx/Silver-micro-stars/slvrmstrs-11.mp4",
+      "background": "dark",
+      "recommendedBlendMode": "screen"
+    },
+    {
+      "file": "vert-lines-11.mp4",
+      "path": "media/sfx/Vert-lines/vert-lines-11.mp4",
+      "background": "light",
+      "recommendedBlendMode": "multiply"
+    }
+  ]
+}

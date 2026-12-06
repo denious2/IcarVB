@@ -268,7 +268,6 @@ const log = createLogger(rootDir);
                 jitter: ov.jitter === true,
                 jitterAnimation: ov.jitterAnimation || director.jitterAnimation || "",
                 style: ov.style || "",
-                renderAsSvg: ov.renderAsSvg === true,
                 zone: ov.preShifted ? "front" : "overlay",
                 sectionId: ov.sectionId || "",
                 opacity: ov.opacity !== undefined ? ov.opacity : 1,
