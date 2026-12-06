@@ -1,11 +1,11 @@
 {
-  "_AI_DIRECTOR_MANUAL": "Проект Dense-BQ-Grave. Вертикальный short 9:16, death-metal: юмористическая зарисовка о приготовлении барбекю. ТЕКСТОВЫЕ СУБТИТРЫ ОТКЛЮЧЕНЫ: вместо них графические слова media/Scenes/titles (t-11..t-52). Сцена — 6 кадров bar-11..bar-61 в media/Scenes: крайние (bar-11.png, bar-51.png) статичные, середина — WebM с вырезанным хромакеем; у каждого свой комплект слоёв в media/Scenes/prlx. Слот кадра 5 с (imageDuration + minImageDuration + videoDuration), смена жёсткая, движение слоёв сцены отключено (parallax: false). Движение только от аудио: дрожь кадра по драмзу, джиттер камня по биту, дрожь графических слов по драмзу+биту. Засветка на 17.8 с — огибающая на [data-overlay=\"accentGlow\"].",
+  "_AI_DIRECTOR_MANUAL": "Проект SG-521. Горизонтальный клип 1920x1080, фантастическо-сказочный реализм: две подруги и две шпионки-фрика, умеющие вредить на расстоянии. Медиа разложено по частям песни: 1-Intro, 2-Verse, 3-Chorus, 4-Outro. Кадры — готовые видео с длительностью в имени; длительности измерены ffprobe и записаны в configs/media_manifest.json. Субтитров нет, возможен графический титр в начале. Виньетка тёмная, лампа движется по горизонтали в верхней четверти, цвет — по образцу оформленной секции Dense-BQ.",
   "project": {
-    "name": "Dense-BQ-Grave",
+    "name": "SG-521",
     "totalDuration": 117.185,
     "resolution": {
-      "width": 1080,
-      "height": 1920
+      "width": 1920,
+      "height": 1080
     },
     "audioFile": "media/Linda-11s.mp3"
   },
@@ -26,31 +26,34 @@
     ],
     "quality": "standard",
     "hideDebugLogs": true,
-    "fps": 15
+    "fps": 30
   },
   "media": {
-    "audioFile": "media/Scenes/grave-s-11.mp3",
-    "subtitlesFile": "media/Scenes/subtitles.srt",
-    "imagesFolder": "media/Scenes"
+    "subtitlesFile": "",
+    "imagesFolder": "media"
   },
   "chromaKey": {
-    "_note": "Значения по умолчанию для tools/chroma_key.js (npm run chroma-key). Любой параметр можно перебить в командной строке: npm run chroma-key -- <вход> [выход] [цвет] [сила]. Папка во входе — обработает все видео внутри.",
-    "input": "media/Scenes/chromakey",
-    "output": "media/Scenes/chromakey",
+    "_note": "Значения по умолчанию для tools/chroma_key.js. Любой параметр можно перебить в командной строке.",
+    "input": "media/chromakey",
+    "output": "media/chromakey",
     "color": "0x1cd434",
     "similarity": 0.15,
     "blend": 0.02,
     "quality": "4M"
   },
   "effects": {
-    "_note": "Здесь только тайминги монтажа. Всё, что про вид кадра (свет, шум, виньетка, цвет, вспышки), живёт в режиссёрском конфиге: это решения режиссёра, а не движка.",
-    "imageDuration": 5,
-    "minImageDuration": 4.5,
-    "videoDuration": 5.3,
+    "_note": "Только тайминги монтажа. Вид кадра — в director-config.json. Длины отдельных роликов перебиваются в directorOverrides.files по данным media_manifest.json.",
+    "imageDuration": 6,
+    "minImageDuration": 3.5,
+    "videoDuration": 6,
     "safeMargin": 0.3
   },
+  "publish": {
+    "dir": "G:\\Мой диск\\Icar",
+    "keep": 5
+  },
   "audioAnalysis": {
-    "_note": "Значения фиксируют текущие фильтры экстракторов (core/utils/generate_*.js): бас lowpass 120 Гц, друм-огибающая highpass 30 Гц, мелодия 500–6000 Гц, вокал 300–3000 Гц. Порог акцентов экстрактор берёт из director-config.json -> accents.threshold, поле ниже — документирующее.",
+    "_note": "Документирующие значения фильтров экстракторов. Порог акцентов берётся из director-config.json -> accents.threshold.",
     "accents": {
       "threshold": 0.8,
       "cooldownMs": 250,

@@ -31,6 +31,9 @@ if (projectArg) {
 }
 const log = createLogger(rootDir);
 
+// Расширения, для которых имеет смысл измерять длительность.
+const VIDEO_EXTENSIONS = ['.mp4', '.mov', '.webm', '.m4v'];
+
 function getAllFilesRecursive(dirPath, arrayOfFiles) {
     const files = fs.readdirSync(dirPath);
     let allFiles = arrayOfFiles || [];
@@ -256,6 +259,14 @@ function detectSfxProperties(filePath) {
                     layers: []
                 };
 
+                // Длительность пишем в манифест: монтаж и оверрайды длин опираются
+                // на фактическую длину ролика, а не на имя файла.
+                const ext = path.extname(fullPath).toLowerCase();
+                if (VIDEO_EXTENSIONS.includes(ext)) {
+                    const d = getDurationSync(fullPath);
+                    if (d && isFinite(d)) assetEntry.durationSeconds = parseFloat(d.toFixed(3));
+                }
+
                 const prlxFiles = allSceneFiles.filter(f => 
                     path.basename(f).startsWith(`${baseName}-prlx-`) && 
                     (path.dirname(f) === fileDir || path.dirname(f) === path.join(fileDir, 'prlx'))
@@ -285,6 +296,11 @@ function detectSfxProperties(filePath) {
                     const fileName = path.basename(fullPath);
                     
                     let sfxEntry = { file: fileName, path: relPath };
+
+                    // Длительность эффекта — тоже в манифест: по ней видно, сколько
+                    // держится петля и где её обрезать.
+                    const dur = getDurationSync(fullPath);
+                    if (dur && isFinite(dur)) sfxEntry.durationSeconds = parseFloat(dur.toFixed(3));
                     
                     if (['.mp4', '.mov', '.webm'].includes(ext)) {
                         const props = detectSfxProperties(fullPath);
