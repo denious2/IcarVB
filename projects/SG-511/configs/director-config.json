@@ -98,7 +98,7 @@
       "scope": "all",
       "base": 0.38,
       "enabled": true,
-      "excludeFiles": ["Юность-Б-Рисование-21s11.mp4", "Утро-метроном-14.mp4"],
+      "excludeFiles": ["Утро-метроном-14.mp4"],
       "_note": "Тёплый свет ездит по верху кадра; на двух кадрах выключен через excludeFiles."
     },
     "cutTransition": {
