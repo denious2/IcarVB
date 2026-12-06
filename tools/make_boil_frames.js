@@ -29,6 +29,9 @@ const relFile = arg('--file');
 const frames = parseInt(arg('--frames', '3'), 10);
 const strength = parseFloat(arg('--strength', '4.5')); // максимальный сдвиг в пикселях
 const brightness = parseFloat(arg('--brightness', '1.25')); // осветление картинки
+// Градиент по вертикали: сверху буквы подмешиваем белый, книзу — исходный цвет.
+// 0 = без градиента, 0.6 = сверху почти белый.
+const grad = parseFloat(arg('--grad', '0.45'));
 
 if (!project || !relFile) {
     console.error('❌ Нужно: --project <клип> --file <путь к png внутри клипа>');
@@ -74,6 +77,14 @@ const run = async () => {
     for (let f = 1; f <= frames; f++) {
         const seed = f * 13.37;
         const out = Buffer.from(data);
+        // Подмешивание белого по вертикали: сверху сильнее, книзу слабее.
+        const whiteMix = (y) => grad * (1 - y / (height - 1));
+        // Итоговый цвет пикселя: сначала общая яркость, затем белая дымка по градиенту.
+        const shade = (c, y) => {
+            const v = Math.min(255, c * brightness);
+            const k = whiteMix(y);
+            return Math.min(255, Math.round(v + (255 - v) * k));
+        };
 
         // Сэмплируем источник со сдвигом: получается настоящая деформация контура.
         for (let y = 0; y < height; y++) {
@@ -82,9 +93,9 @@ const run = async () => {
                 const e = edge[y * width + x];
                 // Внутри надписи ничего не меняем: только осветляем.
                 if (e === 0) {
-                    out[i] = Math.min(255, Math.round(data[i] * brightness));
-                    out[i + 1] = Math.min(255, Math.round(data[i + 1] * brightness));
-                    out[i + 2] = Math.min(255, Math.round(data[i + 2] * brightness));
+                    out[i] = shade(data[i], y);
+                    out[i + 1] = shade(data[i + 1], y);
+                    out[i + 2] = shade(data[i + 2], y);
                     out[i + 3] = data[i + 3];
                     continue;
                 }
@@ -99,9 +110,9 @@ const run = async () => {
                 // Смещаем цвет к соседу, но прозрачность не рвём: если сосед пустой,
                 // остаётся исходный пиксель — дырок внутри не появляется.
                 if (data[si + 3] < 40) continue;
-                out[i] = Math.min(255, Math.round(data[si] * brightness));
-                out[i + 1] = Math.min(255, Math.round(data[si + 1] * brightness));
-                out[i + 2] = Math.min(255, Math.round(data[si + 2] * brightness));
+                out[i] = shade(data[si], y);
+                out[i + 1] = shade(data[si + 1], y);
+                out[i + 2] = shade(data[si + 2], y);
                 out[i + 3] = data[si + 3];
             }
         }
