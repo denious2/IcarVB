@@ -16,7 +16,7 @@
   "testMode": {
     "enabled": true,
     "start": 0,
-    "duration": 20
+    "duration": 25
   },
   "render": {
     "_options_quality": [

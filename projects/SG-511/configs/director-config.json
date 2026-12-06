@@ -40,7 +40,7 @@
   ],
   "_colorFiltersNote": "Романтичная кинематографичная гамма на весь клип. Точечно менять можно через scope: section | frame | range — порядок записей задаёт наложение.",
   "sectionTypeRules": {
-    "intro_calm": { "allowedLayers": [20], "blackout": false, "globalFilter": "none" },
+    "intro_calm": { "allowedLayers": [20, 70, 72], "blackout": false, "globalFilter": "none" },
     "chorus_1": { "allowedLayers": [25, 71], "blackout": false, "globalFilter": "none" },
     "verse_1": { "allowedLayers": [21, 72], "blackout": false, "globalFilter": "none" },
     "verse_2": { "allowedLayers": [22, 72], "blackout": false, "globalFilter": "none" },
@@ -88,7 +88,7 @@
       "opacity": 1,
       "blend": "overlay",
       "motion": { "keyframes": "grain_drift", "duration": 6, "timing": "steps(24)", "iterations": "infinite" },
-      "enabled": false,
+      "enabled": true,
       "_note": "Зернистость: мелкая крупа, blend overlay — работает и в светах, и в тенях, не съедая яркость как multiply."
     },
     "lamp": {
@@ -459,7 +459,7 @@
       "defaultAppearance": "hard_cut"
     },
     "particles": {
-      "enabled": false,
+      "enabled": true,
       "class": "atmosphere",
       "path": "media/sfx/Bokeh-white-dots",
       "persistent": true,
