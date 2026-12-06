@@ -97,7 +97,7 @@
       "z": 98,
       "scope": "all",
       "base": 0.19,
-      "enabled": true,
+      "enabled": false,
       "excludeFiles": ["Утро-метроном-14.mp4"],
       "_note": "Тёплый свет ездит по верху кадра; на двух кадрах выключен через excludeFiles."
     },
