@@ -240,7 +240,10 @@ export function generateGroupHTML(params) {
   const filterCss = activeSvgFilter ? `filter: url(#${activeSvgFilter});` : "";
   const wrapperStyle = `${fadeCss} ${filterCss}`.trim();
 
-  let groupHTML = `\n<div id="wrap-${clip.id}" class="anim-wrapper ${clip.shakeClass || ''}" style="${wrapperStyle}">\n`;
+  // Две тряски не могут жить на одном элементе: обе управляют transform.
+  // Поэтому внешняя обёртка держит акцентную тряску (анимация), вложенная — барабанную
+  // (реактор ставит transform). Так они не перебивают друг друга.
+  let groupHTML = `\n<div id="wrap-${clip.id}" class="anim-wrapper ${clip.accentShakeClass || ''}" style="${wrapperStyle}">\n<div class="anim-wrapper ${clip.shakeClass || ''}" style="position:absolute; inset:0;">\n`;
 
   layersToRender.forEach((layer) => {
     let depthClass = "layer-hero";
@@ -319,7 +322,7 @@ export function generateGroupHTML(params) {
     }
   });
 
-  groupHTML += `</div>`;
+  groupHTML += `</div></div>`;
   return groupHTML;
 }
 
@@ -422,12 +425,15 @@ export function generateVisualGroupHTML(clip) {
   const rawClipId = path.basename(clip.path, path.extname(clip.path));
   const overlayClipId = clip.zone === "front" ? rawClipId.replace(/-prlx-b-?\d+$/i, "") : rawClipId;
 
+  const activeSvgFilterDisc = clip.svgFilter || "";
+  const discFilterCss = activeSvgFilterDisc ? `filter: url(#${activeSvgFilterDisc});` : "";
+
   if (isVideoPath(clip.path)) {
     // Цикл — только по конфигу: пул атмосферы обычно зациклен, оверлей-переход нет
     const loopAttr = clip.loop === true || clip.poolLoop === true ? " loop" : "";
-    mediaTag = `<video id="${mediaId}" src="../${clip.path}" class="video-asset-layer clip"${dataAttributes({ zone: clip.zone || "overlay", clipId: overlayClipId, sectionId: clip.sectionId })} ${mediaStartAttr} data-start="${startStr}" data-hf-media-start-basis="global" data-duration="${durStr}" data-track-index="${clip.z}" style="z-index: ${clip.z}; mix-blend-mode: ${clip.blend}; opacity: ${initialOpacity}; ${animCss}" autoplay muted${loopAttr} playsinline></video>`;
+    mediaTag = `<video id="${mediaId}" src="../${clip.path}" class="video-asset-layer clip"${dataAttributes({ zone: clip.zone || "overlay", clipId: overlayClipId, sectionId: clip.sectionId })} ${mediaStartAttr} data-start="${startStr}" data-hf-media-start-basis="global" data-duration="${durStr}" data-track-index="${clip.z}" style="z-index: ${clip.z}; ${discFilterCss} mix-blend-mode: ${clip.blend}; opacity: ${initialOpacity}; ${animCss}" autoplay muted${loopAttr} playsinline></video>`;
   } else {
-    mediaTag = `<div id="${mediaId}" class="visual-layer clip"${dataAttributes({ zone: clip.zone || "overlay", clipId: overlayClipId, sectionId: clip.sectionId })} data-start="${startStr}" data-duration="${durStr}" data-track-index="${clip.z}" style="z-index: ${clip.z}; background-image: url('../${clip.path}'); mix-blend-mode: ${clip.blend}; opacity: ${initialOpacity}; ${animCss}"></div>`;
+    mediaTag = `<div id="${mediaId}" class="visual-layer clip"${dataAttributes({ zone: clip.zone || "overlay", clipId: overlayClipId, sectionId: clip.sectionId })} data-start="${startStr}" data-duration="${durStr}" data-track-index="${clip.z}" style="z-index: ${clip.z}; ${discFilterCss} background-image: url('../${clip.path}'); mix-blend-mode: ${clip.blend}; opacity: ${initialOpacity}; ${animCss}"></div>`;
   }
 
   // z-index ставим и на обёртку: реакторы вешают на неё transform, а трансформ создаёт

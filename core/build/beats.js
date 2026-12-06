@@ -111,7 +111,30 @@ try {
     let beatsHTML = '';
     let placed = 0;
 
+    // Кадры, которым вспышки запрещены: { "file.mp4": ["flash"] } в director.fxExclude.
+    // Окна берём из scene_windows.json — его пишет images.js, который идёт раньше битов.
+    const flashExcludedWindows = [];
+    try {
+        const wins = JSON.parse(fs.readFileSync(path.join(compDir, 'scene_windows.json'), 'utf8')) || [];
+        const ex = director.fxExclude || {};
+        const files = Object.entries(ex)
+            .filter(([, list]) => Array.isArray(list) && list.includes('flash'))
+            .map(([f]) => String(f).toLowerCase());
+        if (files.length) {
+            for (const w of wins) {
+                if (files.includes(String(w.file).toLowerCase())) {
+                    flashExcludedWindows.push([Number(w.start), Number(w.end)]);
+                }
+            }
+            if (!flashExcludedWindows.length) log(`⚠️ Вспышки: файлы (${files.join(', ')}) не найдены в монтаже`);
+            else log(`🚫 Вспышки отключены на кадрах: ${files.join(', ')}`);
+        }
+    } catch { /* расписания нет — вспышки работают везде */ }
+
+    const isFlashExcluded = (t) => flashExcludedWindows.some(([a, b]) => t >= a - 0.001 && t <= b);
+
     activeBeats.forEach((time, index) => {
+        if (isFlashExcluded(time)) return;
         const renderStart = isTest ? (time - testStart) : time;
         if (renderStart < 0 || renderStart > totalDuration) return;
 

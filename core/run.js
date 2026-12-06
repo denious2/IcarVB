@@ -119,9 +119,9 @@ const renderFps = config.render?.fps;
 // и при обратном порядке они работали по расписанию прошлой сборки.
 const scripts = [
     path.join('core', 'build', 'audio.js'),
+    path.join('core', 'build', 'images.js'),
     path.join('core', 'build', 'beats.js'),     
     path.join('core', 'build', 'accents.js'),
-    path.join('core', 'build', 'images.js'),    
     path.join('core', 'build', 'reactors.js'),   
     path.join('core', 'build', 'visuals.js'),   
     path.join('core', 'build', 'subs.js'),

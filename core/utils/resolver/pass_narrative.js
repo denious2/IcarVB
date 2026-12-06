@@ -202,8 +202,9 @@ export function buildNarrativePass(ctx) {
                 animOut: mediaOverride.animOut || mediaOverride.exit || activeNarPool.animOut || activeNarPool.defaultExit || null,
                 // Длительность наложения с предыдущим кадром (crossfade), если задана.
                 overlap: Number(mediaOverride.overlap) > 0 ? Number(mediaOverride.overlap) : null,
-                // Класс для реакций: кадр без исключений получает fx-shake, исключённый — нет.
+                // Классы реакций: кадр получает их, если эффект не запрещён в fxExclude.
                 shakeClass: (fxExclude[baseFileName] || []).includes('shake') ? '' : 'fx-shake',
+                accentShakeClass: (fxExclude[baseFileName] || []).includes('accentShake') ? '' : 'fx-accent-shake',
                 motion: baseMove,
                 isFirst: absStart === 0,
                 isVideo: safeFilePath.toLowerCase().endsWith('.mp4'),

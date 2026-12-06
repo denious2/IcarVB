@@ -261,7 +261,7 @@
     }
   },
   "fxExclude": {
-    "Утро-дома-21s11.mp4": ["shake"]
+    "Утро-дома-21s11.mp4": ["shake", "accentShake"]
   },
   "audioReactors": {
     "enabled": true,
@@ -444,7 +444,8 @@
         "Дочка-Родители-s11.mp4": 7.0
       },
       "layerStyle": {
-        "Дочка-Родители-s11.mp4": "filter: brightness(1.12) contrast(0.78) blur(1.1px);"
+        "Дочка-Родители-s11.mp4": "filter: brightness(1.12) contrast(0.78) blur(1.1px);",
+        "Юность-Подруги-35s11.mp4": "filter: brightness(0.84) contrast(1.06);"
       },
       "cutOn": [],
       "motion": ["none"],
@@ -462,7 +463,7 @@
         "Утро-метроном-14.mp4": "final_zoom_right"
       },
       "layerStyle": {
-        "Утро-дома-11s11.mp4": "filter: brightness(0.9) contrast(1.22) blur(0.9px);"
+        "Утро-дома-11s11.mp4": "filter: brightness(0.8) contrast(1.3) blur(0.9px);"
       },
       "cutOn": [],
       "motion": ["none"],
@@ -509,7 +510,7 @@
       "path": "media/sfx/Vertical-fireflies",
       "persistent": true,
       "loop": true,
-      "opacity": 0.17,
+      "opacity": 0.32,
       "blend": "screen",
       "fadeOut": true,
       "motion": ["none"],

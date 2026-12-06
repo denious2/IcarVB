@@ -104,7 +104,9 @@ try {
     const accentsCssPath = path.join(compDir, 'accents_camera.css');
     const accentsHtmlPath = path.join(compDir, 'accents_scene.html');
     const cameraShakeCss = fs.existsSync(accentsCssPath) ? fs.readFileSync(accentsCssPath, 'utf8') : '';
-    const shakeClass = fs.existsSync(accentsCssPath) ? 'global-shake-active' : '';
+    // Тряска от акцентов теперь живёт НА КАДРАХ (класс fx-accent-shake), а не на хосте:
+    // иначе её нельзя выключить для отдельного файла через director.fxExclude.
+    const shakeClass = '';
     const subsShakeClass = fs.existsSync(accentsCssPath) ? 'global-subs-counter' : '';
     const accentsBlendMode = director.accents?.videoGlitches?.blendMode || "screen";
 

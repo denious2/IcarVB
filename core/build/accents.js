@@ -300,7 +300,7 @@ const log = createLogger(rootDir);
         if (useVideo) htmlClips += `</div>\n`;
 
         keyframesCSS += `  100% { transform: translate(0px, 0px) scale(1); }\n}\n`;
-        if (useShakes) keyframesCSS += `.global-shake-active { animation: masterAccentShake ${totalDuration}s linear forwards; }\n`;
+        if (useShakes) keyframesCSS += `.fx-accent-shake { animation: masterAccentShake ${totalDuration}s linear forwards; }\n`;
 
         if (counterCSS) {
             counterCSS += `  100% { transform: translate(0px, 0px) scale(1); }\n}\n`;
