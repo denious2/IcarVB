@@ -432,6 +432,11 @@ export function generateVisualGroupHTML(clip) {
     // Цикл — только по конфигу: пул атмосферы обычно зациклен, оверлей-переход нет
     const loopAttr = clip.loop === true || clip.poolLoop === true ? " loop" : "";
     mediaTag = `<video id="${mediaId}" src="../${clip.path}" class="video-asset-layer clip"${dataAttributes({ zone: clip.zone || "overlay", clipId: overlayClipId, sectionId: clip.sectionId })} ${mediaStartAttr} data-start="${startStr}" data-hf-media-start-basis="global" data-duration="${durStr}" data-track-index="${clip.z}" style="z-index: ${clip.z}; ${discFilterCss} mix-blend-mode: ${clip.blend}; opacity: ${initialOpacity}; ${animCss}" autoplay muted${loopAttr} playsinline></video>`;
+  } else if (clip.renderAsSvg && activeSvgFilterDisc) {
+    // Фильтр применяем АТРИБУТОМ внутри SVG, а не CSS-свойством: HyperFrames
+    // игнорирует `filter: url(#...)` на div с background-image, но SVG-фильтр
+    // на <image> внутри документа отрисовывает.
+    mediaTag = `<svg id="${mediaId}" class="clip"${dataAttributes({ zone: clip.zone || "overlay", clipId: overlayClipId, sectionId: clip.sectionId })} data-start="${startStr}" data-duration="${durStr}" data-track-index="${clip.z}" width="100%" height="100%" viewBox="0 0 1920 1080" preserveAspectRatio="xMidYMid slice" style="position:absolute; inset:0; z-index: ${clip.z}; mix-blend-mode: ${clip.blend}; opacity: ${initialOpacity}; ${animCss}"><image href="../${clip.path}" x="0" y="0" width="1920" height="1080" preserveAspectRatio="xMidYMid slice" filter="url(#${activeSvgFilterDisc})" /></svg>`;
   } else {
     mediaTag = `<div id="${mediaId}" class="visual-layer clip"${dataAttributes({ zone: clip.zone || "overlay", clipId: overlayClipId, sectionId: clip.sectionId })} data-start="${startStr}" data-duration="${durStr}" data-track-index="${clip.z}" style="z-index: ${clip.z}; ${discFilterCss} background-image: url('../${clip.path}'); mix-blend-mode: ${clip.blend}; opacity: ${initialOpacity}; ${animCss}"></div>`;
   }

@@ -544,7 +544,8 @@
       "extraClass": "title-word",
       "jitter": true,
       "svgFilter": "title_grain_edge",
-      "style": "animation: title_edge_a 0.5s steps(1) infinite; transform: translate(1px, 0) scale(1.006); transform-origin: 50% 50%;",
+      "renderAsSvg": true,
+      "style": "animation: title_edge_a 0.5s steps(1) infinite;",
       "z": 10090
     },
     {
@@ -559,7 +560,8 @@
       "extraClass": "title-word",
       "jitter": true,
       "svgFilter": "title_grain_edge_b",
-      "style": "animation: title_edge_b 0.5s steps(1) infinite; transform: translate(-1px, 1px) scale(1.012); transform-origin: 50% 50%;",
+      "renderAsSvg": true,
+      "style": "animation: title_edge_b 0.5s steps(1) infinite;",
       "z": 10091
     }
   ],
