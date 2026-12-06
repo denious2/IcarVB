@@ -43,9 +43,9 @@
   },
   "effects": {
     "_note": "Только тайминги монтажа. Вид кадра — в director-config.json. Длины отдельных роликов перебиваются в directorOverrides.files по данным media_manifest.json.",
-    "imageDuration": 6,
+    "imageDuration": 7.5,
     "minImageDuration": 3.5,
-    "videoDuration": 6,
+    "videoDuration": 7.5,
     "safeMargin": 0.3
   },
   "publish": {

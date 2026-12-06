@@ -38,7 +38,7 @@
   "colorFilters": [
     { "scope": "all", "preset": "color_burn_effect2" }
   ],
-  "_colorFiltersNote": "Цвет как во второй оформленной части Dense-BQ: тёплый контрастный burn. Один слой на весь клип; точечно — scope section/frame/range.",
+  "_colorFiltersNote": "Цвет: тёплый контрастный burn. Один слой на весь клип; точечно — scope section/frame/range.",
 
   "sectionTypeRules": {
     "intro_calm": { "allowedLayers": [20, 70, 74, 75], "blackout": false, "globalFilter": "none" },
@@ -328,6 +328,17 @@
   "layerStackExclude": [],
   "jitterAnimation": "title_jitter 0.18s steps(2) infinite",
   "lint": { "strict": false },
-  "directorOverrides": { "sections": {}, "freeOverlays": [], "files": {} },
+  "directorOverrides": {
+    "sections": {},
+    "freeOverlays": [],
+    "files": {
+      "300-Подруги-7seconds-Покупки-31-s11.mp4": {
+        "media": {
+          "duration": 6.82,
+          "playToEnd": true
+        }
+      }
+    }
+  },
   "debugMode": { "enabled": true, "logPasses": true }
 }
