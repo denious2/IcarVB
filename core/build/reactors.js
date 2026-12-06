@@ -128,7 +128,10 @@ try {
                 const files = (spec.files || []).map(f => String(f).toLowerCase());
                 const ranges = wins
                     .filter(w => files.includes(String(w.file).toLowerCase()))
-                    .map(w => [Math.floor(Number(w.start) * FPS) - frameOffset, Math.ceil(Number(w.end) * FPS) - frameOffset]);
+                    .map(w => [
+                        Math.floor(Number(w.start) * FPS) - frameOffset - 2,
+                        Math.ceil(Number(w.end) * FPS) - frameOffset + 2,
+                    ]);
                 if (!ranges.length) {
                     log(`⚠️ skipGates: файлы (${(spec.files || []).join(', ')}) не найдены в монтаже`);
                     continue;

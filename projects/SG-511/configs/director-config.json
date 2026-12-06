@@ -96,7 +96,7 @@
       "target": "[data-overlay=\"lamp\"]",
       "z": 98,
       "scope": "all",
-      "base": 0.38,
+      "base": 0.19,
       "enabled": true,
       "excludeFiles": ["Утро-метроном-14.mp4"],
       "_note": "Тёплый свет ездит по верху кадра; на двух кадрах выключен через excludeFiles."
@@ -511,7 +511,7 @@
       "absEnd": 7.2,
       "blend": "normal",
       "opacity": 1,
-      "animIn": "soft_fade",
+      "animIn": "soft_fade_slow",
       "animOut": "fade_out_tail",
       "motion": "title_drift_left",
       "extraClass": "title-word",
