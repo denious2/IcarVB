@@ -138,20 +138,32 @@ export function buildNarrativePass(ctx) {
         const mediaLimit = (isVideoFile && mediaDuration > 0) ? Math.max(0.1, mediaDuration - 0.05) : Infinity;
         if (Number.isFinite(mediaLimit) && slotDuration > mediaLimit) slotDuration = mediaLimit;
 
-        // ХВОСТ СЕКЦИИ НЕ ДОЛЖЕН БЫТЬ КОРОЧЕ МИНИМУМА.
-        // Иначе на стыке частей появляется «огрызок» в 2 с, который читается как
-        // случайное ускорение. Решение: оставить следующему кадру ровно минимум,
-        // а если остаток мал — отдать его текущему кадру. Но не больше, чем живёт файл.
+        // ХВОСТ СЕКЦИИ: следующему кадру либо ничего, либо не меньше минимума.
+        // Ограничение длиной файла применяется ВНУТРИ, иначе подрезка под файл
+        // снова оставляла огрызок (было: слот 5.86 при остатке 6.65 → хвост 0.79).
         const minDur = Number(safeLimits.MIN_IMG_DURATION) || 0;
         const rem = currentBlockEnd - absStart;
         if (rem > 0 && minDur > 0) {
-            let target = slotDuration;
+            const fits = (v) => v <= mediaLimit + 1e-6;
+            let target = Math.min(slotDuration, mediaLimit);
+
             if (rem <= minDur * 2) {
-                target = rem;
-            } else if (rem - slotDuration < minDur) {
-                target = rem - minDur;
+                // Остаток мал: забираем его целиком, если файл позволяет.
+                target = Math.min(rem, mediaLimit);
+            } else if (rem - target < minDur) {
+                // Иначе оставляем следующему ровно минимум — если это возможно.
+                const shrink = rem - minDur;
+                target = (shrink >= minDur && fits(shrink)) ? shrink : Math.min(rem, mediaLimit);
             }
-            target = Math.min(target, mediaLimit);
+
+            // Финальная страховка: если после слота всё равно остался огрызок,
+            // растягиваем слот на весь остаток (в пределах длины файла).
+            const left = rem - target;
+            if (left > 0.01 && left < minDur) {
+                const fill = Math.min(rem, mediaLimit);
+                if (fill >= minDur) target = fill;
+            }
+
             slotDuration = target;
         }
 
