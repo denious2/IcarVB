@@ -508,10 +508,10 @@
   },
   "frontOverlays": [
     {
-      "file": "media/Titles/Intro-31.png",
-      "absStart": 0.4,
-      "absEnd": 7.2,
-      "blend": "screen",
+      "file": "media/Titles/Intro-21.png",
+      "absStart": 1.6,
+      "absEnd": 8.0,
+      "blend": "normal",
       "opacity": 1,
       "animIn": "soft_fade_slow",
       "animOut": "fade_out_tail",
