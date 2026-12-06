@@ -51,12 +51,16 @@ export function buildLayersStack(fileObj, file, activePool, isVideo, rootDir, ex
   const transformOriginMap = activePool?.layerTransformOrigin || {};
   const layerStyleMap = activePool?.layerStyle || {};
 
+  // Стиль на ВЕСЬ пул (например цветокор): `backdrop-filter` растеризатор не рисует,
+  // а обычный `filter` на обёртке кадра работает — им и задаём цвет пула целиком.
+  const poolStyle = activePool?.style ? String(activePool.style) : "";
+
   // Универсальная дверь: произвольный CSS по имени файла. Ставится в конец инлайн-стиля,
   // поэтому перебивает встроенные свойства слоя (transform-origin, animation-duration и т.д.).
   const styleFor = (relPath) => {
     const name = path.basename(relPath).toLowerCase();
     const hit = Object.keys(layerStyleMap).find((k) => k.toLowerCase() === name);
-    return hit ? String(layerStyleMap[hit]) : "";
+    return `${poolStyle}${hit ? String(layerStyleMap[hit]) : ""}`;
   };
   const poolPath = String(activePool?.path || "");
   const scenesPath = path.join(rootDir, poolPath);
