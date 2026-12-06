@@ -29,11 +29,18 @@ const log = createLogger(rootDir);
         const compDir = path.join(rootDir, 'compositions');
 
         let accentsData = [];
-        const sourceFile = dataPath(rootDir, accentsCfg.sourceFile || 'accents.json');
+
+        // «События» — это либо акценты, либо биты: оба файла содержат список моментов.
+        // Раньше акцентная тряска умела работать только с accents.json — теперь
+        // источник задаётся полем shakes.eventsFile, поэтому её можно навесить и на биты.
+        const eventsFile = (accentsCfg.shakes && accentsCfg.shakes.eventsFile) || 'accents.json';
+        const sourceFile = dataPath(rootDir, eventsFile);
         if (fs.existsSync(sourceFile)) {
-            accentsData = JSON.parse(fs.readFileSync(sourceFile, 'utf8')).accents || [];
+            const parsed = JSON.parse(fs.readFileSync(sourceFile, 'utf8'));
+            accentsData = parsed.accents || parsed.beats || [];
+            if (!accentsData.length) log(`⚠️ ${eventsFile}: список событий пуст`);
         } else {
-            log(`⚠️ Файл акцентов не найден по пути: ${sourceFile}`);
+            log(`⚠️ Файл событий не найден по пути: ${sourceFile}`);
         }
 
         const activeAccents = accentsData.filter(time => isTest ? (time >= testStart && time <= testEnd) : (time <= totalDuration));
