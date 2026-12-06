@@ -28,7 +28,7 @@ export function buildNarrativePass(ctx) {
     };
 
     while (currentTime < totalDuration) {
-        const absStart = currentTime;
+        let absStart = currentTime;
         const EPSILON = 0.01;
 
         let currentBlock = structure[0];
@@ -142,7 +142,21 @@ export function buildNarrativePass(ctx) {
         // Ограничение длиной файла применяется ВНУТРИ, иначе подрезка под файл
         // снова оставляла огрызок (было: слот 5.86 при остатке 6.65 → хвост 0.79).
         const minDur = Number(safeLimits.MIN_IMG_DURATION) || 0;
-        const rem = currentBlockEnd - absStart;
+        let rem = currentBlockEnd - absStart;
+
+        // Если остаток физически не делится на два кадра (файл короче остатка,
+        // а огрызок меньше минимума) — время даёт предыдущий кадр, а не хвост.
+        if (rem > minDur && Number.isFinite(mediaLimit) && mediaLimit < rem - minDur) {
+            const prev = narrativeTimeline[narrativeTimeline.length - 1];
+            const need = Math.max(0, (mediaLimit + minDur) - rem);
+            if (prev && need > 0 && prev.duration - need >= minDur) {
+                prev.duration -= need;
+                currentTime -= need;
+                absStart -= need;
+                rem += need;
+            }
+        }
+
         if (rem > 0 && minDur > 0) {
             const fits = (v) => v <= mediaLimit + 1e-6;
             let target = Math.min(slotDuration, mediaLimit);
