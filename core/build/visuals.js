@@ -289,7 +289,9 @@ const log = createLogger(rootDir);
             // там у них есть глубина и все остальные поля. Второй раз не пишем,
             // иначе карта удваивает эти слои.
             if (!ov.preShifted) visualRecords.push(makeRecord({
-                id: String(ov.file).replace(/\\/g, '/').split('/').pop().replace(/\.(png|webp|jpe?g|webm|mp4|mov)$/i, ''),
+                // Один и тот же файл может стоять в наложениях несколько раз (например,
+                // две копии титра с разными фильтрами кромки) — индекс делает id уникальным.
+                id: `${String(ov.file).replace(/\\/g, '/').split('/').pop().replace(/\.(png|webp|jpe?g|webm|mp4|mov)$/i, '')}@${i}`,
                 kind: 'frontOverlay',
                 file: ov.file,
                 zone: overlayBlend === "multiply" ? 'mul' : (overlayBlend === "screen" ? 'screen' : 'front'),
