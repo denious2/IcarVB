@@ -10,7 +10,9 @@ import { calculateMagnetDuration } from '../images/rhythm_magnet.js';
 import { logDebugReport } from './debug_inspector.js';
 
 export function buildNarrativePass(ctx) {
-    const { structure, sectionRulesMap, limits, totalDuration, testMode, beats, subtitleStarts, directorOverrides, narrativePools, config } = ctx;
+    const { structure, sectionRulesMap, limits, totalDuration, testMode, beats, subtitleStarts, directorOverrides, narrativePools, config, director } = ctx;
+    // Какие эффекты запрещены конкретным кадрам: { "file.mp4": ["shake"] }
+    const fxExclude = director?.fxExclude || {};
     const narrativeTimeline = [];
     const frameLog = [];
     let currentTime = 0;
@@ -200,6 +202,8 @@ export function buildNarrativePass(ctx) {
                 animOut: mediaOverride.animOut || mediaOverride.exit || activeNarPool.animOut || activeNarPool.defaultExit || null,
                 // Длительность наложения с предыдущим кадром (crossfade), если задана.
                 overlap: Number(mediaOverride.overlap) > 0 ? Number(mediaOverride.overlap) : null,
+                // Класс для реакций: кадр без исключений получает fx-shake, исключённый — нет.
+                shakeClass: (fxExclude[baseFileName] || []).includes('shake') ? '' : 'fx-shake',
                 motion: baseMove,
                 isFirst: absStart === 0,
                 isVideo: safeFilePath.toLowerCase().endsWith('.mp4'),

@@ -104,7 +104,50 @@ const log = createLogger(rootDir);
         let visualScreenHTML = "";
         const visualRecords = [];
 
+        // Окна кадров: нужны, чтобы эффект можно было исключить на конкретном клипе.
+        let sceneWindows = [];
+        try {
+            sceneWindows = JSON.parse(fs.readFileSync(path.join(rootDir, 'compositions', 'scene_windows.json'), 'utf8')) || [];
+        } catch { /* расписания нет — исключения не работают */ }
+
+        // Делит окно эффекта на части, вырезая отрезки исключённых кадров.
+        const subtractWindows = (start, end, excludeFiles) => {
+            const files = (excludeFiles || []).map(f => String(f).toLowerCase());
+            if (!files.length) return [{ start, end }];
+            const cuts = sceneWindows
+                .filter(w => files.includes(String(w.file).toLowerCase()))
+                .map(w => ({ start: Number(w.start), end: Number(w.end) }));
+            if (!cuts.length) {
+                log(`⚠️ Эффект: файлы (${excludeFiles.join(', ')}) не найдены в монтаже`);
+                return [{ start, end }];
+            }
+            let pieces = [{ start, end }];
+            for (const c of cuts) {
+                const next = [];
+                for (const p of pieces) {
+                    if (c.end <= p.start || c.start >= p.end) { next.push(p); continue; }
+                    if (c.start > p.start) next.push({ start: p.start, end: Math.min(c.start, p.end) });
+                    if (c.end < p.end) next.push({ start: Math.max(c.end, p.start), end: p.end });
+                }
+                pieces = next;
+            }
+            return pieces.filter(p => p.end - p.start > 0.05);
+        };
+
+        // Разрезаем эффекты с excludeFiles и включаем уход, если он задан у пула.
+        const vfxExpanded = [];
         for (const clip of vfxTimeline) {
+            const pool = activeAssetPools[clip.poolName] || {};
+            if (pool.fadeOut && !clip.animOut) clip.animOut = "fade_out_tail";
+            const pieces = pool.excludeFiles
+                ? subtractWindows(clip.start, clip.start + clip.duration, pool.excludeFiles)
+                : [{ start: clip.start, end: clip.start + clip.duration }];
+            for (const p of pieces) {
+                vfxExpanded.push({ ...clip, start: p.start, duration: p.end - p.start });
+            }
+        }
+
+        for (const clip of vfxExpanded) {
             if (isTest) {
                 const clipAbsEnd = clip.start + clip.duration;
                 if (clipAbsEnd <= testStart || clip.start >= testStart + totalDuration) continue;
@@ -232,6 +275,7 @@ const log = createLogger(rootDir);
                 duration: clipDur,
                 animIn: ov.animIn || "pop_in_out",
                 animOut: ov.animOut || "",
+                svgFilter: ov.svgFilter || "",
                 motion: ov.motion || "none",
                 mediaStartOffsetRatio: null,
                 poolLoop: false

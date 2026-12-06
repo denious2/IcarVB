@@ -260,21 +260,21 @@
       "_note": "Звуковые вставки — по акцентам в юности (81–105 с), вставки по времени — в припеве (15–39 с, каждые 3.2 с)."
     }
   },
-  "skipGates": [
-    { "var": "--skip", "files": ["Утро-дома-21s11.mp4"] }
-  ],
+  "fxExclude": {
+    "Утро-дома-21s11.mp4": ["shake"]
+  },
   "audioReactors": {
     "enabled": true,
     "nodes": [
       {
         "name": "Сейсмика кадра (Драм)",
         "description": "Всё изображение вздрагивает на бочке. Запас масштаба 2% держит края кадра чёрными при сдвиге.",
-        "target": "#root",
+        "target": ".fx-shake",
         "cssProperty": "transform",
         "formulaParts": [
           { "code": "scale(1.004) ", "note": "Запас под сдвиг, чтобы не оголялись края" },
-          { "code": "translate(calc(var(--drums) * -0.12% * var(--skip, 1)), calc(var(--drums) * 0.09% * var(--skip, 1))) ", "note": "Вздрагивание на бочке" },
-          { "code": "rotate(calc(var(--drums) * 0.036deg * var(--skip, 1)))", "note": "Микро-крен" }
+          { "code": "translate(calc(var(--drums) * -0.12%), calc(var(--drums) * 0.09%)) ", "note": "Вздрагивание на бочке" },
+          { "code": "rotate(calc(var(--drums) * 0.036deg))", "note": "Микро-крен" }
         ],
         "transition": "transform 0.05s ease-out"
       },
@@ -383,7 +383,9 @@
         "10-Кот-11s11.mp4": 6.0,
         "20-Парк-11s11.mp4": 7.0
       },
-      "layerStyle": {},
+      "layerStyle": {
+        "20-Парк-11s11.mp4": "filter: brightness(1.12) contrast(0.78) blur(1.1px);"
+      },
       "cutOn": [],
       "motion": ["none"],
       "defaultAppearance": "hard_cut",
@@ -441,7 +443,9 @@
         "Юность-Гимнастика-21s11.mp4": 6.5,
         "Дочка-Родители-s11.mp4": 7.0
       },
-      "layerStyle": {},
+      "layerStyle": {
+        "Дочка-Родители-s11.mp4": "filter: brightness(1.12) contrast(0.78) blur(1.1px);"
+      },
       "cutOn": [],
       "motion": ["none"],
       "defaultAppearance": "hard_cut"
@@ -470,10 +474,11 @@
       "path": "media/sfx/Bokeh-white-dots",
       "persistent": true,
       "loop": true,
-      "opacity": 0.07,
+      "opacity": 0.14,
       "blend": "screen",
       "motion": ["none"],
-      "_note": "Белые боке-точки — только во вступлении."
+      "excludeFiles": ["Утро-метроном-13.mp4"],
+      "_note": "Белые боке-точки — интро, кроме метронома."
     },
     "glow_particles": {
       "enabled": true,
@@ -504,10 +509,11 @@
       "path": "media/sfx/Vertical-fireflies",
       "persistent": true,
       "loop": true,
-      "opacity": 0.25,
+      "opacity": 0.17,
       "blend": "screen",
+      "fadeOut": true,
       "motion": ["none"],
-      "_note": "Светлячки — ближе к концу, в куплете про юность."
+      "_note": "Светлячки — куплет про юность; плавно гаснут к концу окна, чтобы цикл не обрывался рывком."
     }
   },
   "frontOverlays": [
@@ -522,6 +528,7 @@
       "motion": "title_drift_left",
       "extraClass": "title-word",
       "jitter": true,
+      "svgFilter": "title_grain_edge",
       "z": 10090
     }
   ],

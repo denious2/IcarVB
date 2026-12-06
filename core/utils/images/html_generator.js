@@ -240,7 +240,7 @@ export function generateGroupHTML(params) {
   const filterCss = activeSvgFilter ? `filter: url(#${activeSvgFilter});` : "";
   const wrapperStyle = `${fadeCss} ${filterCss}`.trim();
 
-  let groupHTML = `\n<div id="wrap-${clip.id}" class="anim-wrapper" style="${wrapperStyle}">\n`;
+  let groupHTML = `\n<div id="wrap-${clip.id}" class="anim-wrapper ${clip.shakeClass || ''}" style="${wrapperStyle}">\n`;
 
   layersToRender.forEach((layer) => {
     let depthClass = "layer-hero";
@@ -361,7 +361,14 @@ export function generateVisualGroupHTML(clip) {
       mediaTag = `<div id="${mediaId}" class="persistent-asset visual-layer clip"${dataAttributes({ zone: "vfx", pool: clip.poolName })} data-start="${startStr}" data-duration="${durStr}" style="background-image: url('../${clip.path}'); opacity: 1; ${motionCss}"></div>`;
     }
 
-    return `\n<div id="${wrapperId}" class="anim-wrapper ${poolClass} ${clip.extraClass || ""}" style="z-index: ${clip.z}; mix-blend-mode: ${clip.blend}; opacity: ${clip.opacity};">\n    ${mediaTag}\n</div>`;
+    // Появление и уход для постоянных эффектов: окно у них может быть длинным,
+    // поэтому плавный уход обязателен — иначе зацикленное видео обрывается рывком.
+    const persistentAnim = [];
+    if (clip.animIn && clip.animIn !== "hard_cut") persistentAnim.push(`${clip.animIn} ${durStr}s linear forwards`);
+    if (clip.animOut) persistentAnim.push(`${clip.animOut} ${durStr}s linear forwards`);
+    const persistentAnimCss = persistentAnim.length ? `animation: ${persistentAnim.join(", ")};` : "";
+
+    return `\n<div id="${wrapperId}" class="anim-wrapper ${poolClass} ${clip.extraClass || ""}" style="z-index: ${clip.z}; mix-blend-mode: ${clip.blend}; opacity: ${clip.opacity}; ${persistentAnimCss}">\n    ${mediaTag}\n</div>`;
   }
 
   // ---------------------------------------------------------

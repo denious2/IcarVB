@@ -37,12 +37,32 @@ if (!fs.existsSync(path.join(projectDir, 'index.html'))) {
     process.exit(1);
 }
 
-// Все времена из аргументов --at; по умолчанию один кадр в середине клипа.
+// Все времена из аргументов --at; поддерживается и список через запятую.
+// По умолчанию один кадр в середине клипа.
 const times = [];
 for (let i = 0; i < args.length; i++) {
-    if (args[i] === '--at' && args[i + 1] !== undefined) times.push(args[i + 1]);
+    if (args[i] === '--at' && args[i + 1] !== undefined) {
+        for (const t of String(args[i + 1]).split(',')) {
+            const v = t.trim();
+            if (v) times.push(v);
+        }
+    }
 }
 if (times.length === 0) times.push('20');
+
+// --build: сначала пересобрать пасы, потом снимать кадры.
+// Так проверка становится одной командой вместо двух.
+if (args.includes('--build')) {
+    console.log(`🔧 Пересборка клипа ${projectName}...`);
+    const build = spawnSync(process.execPath, [path.join(engineDir, 'core', 'run.js'), '--build-only', '--project', projectName], {
+        cwd: engineDir,
+        stdio: 'inherit',
+    });
+    if (build.status !== 0) {
+        console.error(`❌ Сборка упала (код ${build.status}) — кадры не снимаю.`);
+        process.exit(build.status || 1);
+    }
+}
 
 const binDir = path.join(engineDir, 'node_modules', '.bin');
 const hfBin = path.join(binDir, process.platform === 'win32' ? 'hyperframes.cmd' : 'hyperframes');
