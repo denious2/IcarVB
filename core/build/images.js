@@ -235,6 +235,16 @@ const log = createLogger(rootDir);
         fs.writeFileSync(cutPointsPath, JSON.stringify(cutPoints, null, 2), 'utf8');
         if (cutPoints.length) log(`⚫ Переходы на стыках: ${cutPoints.map(t => t.toFixed(2) + 's').join(', ')}`);
 
+        // Окна всех кадров монтажа: по ним оверлеи и реакторы умеют исключать
+        // отдельные файлы (не показывать эффект на конкретном кадре).
+        const sceneWindowsPath = path.join(compDirPath, 'scene_windows.json');
+        const sceneWindows = narrativeTimeline.map(c => ({
+            file: path.basename(c.path),
+            start: Number(c.start.toFixed(3)),
+            end: Number((c.start + c.duration).toFixed(3)),
+        }));
+        fs.writeFileSync(sceneWindowsPath, JSON.stringify(sceneWindows, null, 2), 'utf8');
+
         writeLayerMapPart(compDirPath, 'scene', layerRecords, log);
 
         // 6. Финальное сохранение

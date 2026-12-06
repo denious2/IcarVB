@@ -157,23 +157,54 @@ try {
     // Области действия оверлеев: та же модель, что у цвета.
     //   "scope": "all" | "section" (value) | "frame" (value) | "range" (from/to)
     // Возвращает список окон; на каждое окно создаётся отдельный элемент с data-overlay.
+    // Окна кадров: нужны, чтобы исключать отдельные файлы из оверлеев и реакторов.
+    let sceneWindows = [];
+    try {
+        sceneWindows = JSON.parse(fs.readFileSync(path.join(compDir, 'scene_windows.json'), 'utf8')) || [];
+    } catch { /* расписания нет — исключения просто не сработают */ }
+
     const overlayWindows = (cfg) => {
         const scope = cfg?.scope || 'all';
-        if (scope === 'all') return [{ start: 0, end: config.project.totalDuration, label: 'весь клип' }];
+        let base;
         if (scope === 'section') {
             const w = sectionWindow(cfg.value);
             if (!w) { log(`⚠️ Оверлей: часть «${cfg.value}» не найдена`); return []; }
-            return [{ ...w, label: `часть ${cfg.value}` }];
+            base = [{ ...w, label: `часть ${cfg.value}` }];
+        } else if (scope === 'frame') {
+            base = frameWindows.filter(w => w.base === cfg.value).map(w => ({ start: w.start, end: w.end, label: `кадр ${cfg.value}` }));
+            if (!base.length) log(`⚠️ Оверлей: кадр «${cfg.value}» не найден в расписании`);
+        } else if (scope === 'range') {
+            base = [{ start: Number(cfg.from ?? 0), end: Number(cfg.to ?? config.project.totalDuration), label: `интервал ${cfg.from}–${cfg.to}` }];
+        } else {
+            base = [{ start: 0, end: config.project.totalDuration, label: 'весь клип' }];
         }
-        if (scope === 'frame') {
-            const ws = frameWindows.filter(w => w.base === cfg.value).map(w => ({ start: w.start, end: w.end, label: `кадр ${cfg.value}` }));
-            if (!ws.length) log(`⚠️ Оверлей: кадр «${cfg.value}» не найден в расписании`);
-            return ws;
+
+        // Исключения по файлам: вырезаем из окон те отрезки, где играет указанный кадр.
+        const excluded = (Array.isArray(cfg?.excludeFiles) ? cfg.excludeFiles : []).map(f => String(f).toLowerCase());
+        if (!excluded.length) return base;
+        const cut = sceneWindows
+            .filter(w => excluded.includes(String(w.file).toLowerCase()))
+            .map(w => ({ start: Number(w.start), end: Number(w.end) }));
+        if (!cut.length) {
+            log(`⚠️ Оверлей ${cfg?.style || ''}: файлы из excludeFiles не найдены в монтаже`);
+            return base;
         }
-        if (scope === 'range') {
-            return [{ start: Number(cfg.from ?? 0), end: Number(cfg.to ?? config.project.totalDuration), label: `интервал ${cfg.from}–${cfg.to}` }];
+
+        const result = [];
+        for (const w of base) {
+            let pieces = [{ start: w.start, end: w.end }];
+            for (const c of cut) {
+                const next = [];
+                for (const p of pieces) {
+                    if (c.end <= p.start || c.start >= p.end) { next.push(p); continue; }
+                    if (c.start > p.start) next.push({ start: p.start, end: Math.min(c.start, p.end) });
+                    if (c.end < p.end) next.push({ start: Math.max(c.end, p.start), end: p.end });
+                }
+                pieces = next;
+            }
+            for (const p of pieces) result.push({ ...p, label: w.label });
         }
-        return [{ start: 0, end: config.project.totalDuration, label: 'весь клип' }];
+        return result;
     };
 
     // Собирает элементы оверлея по его окнам. innerStyle — то, что относится к слою.

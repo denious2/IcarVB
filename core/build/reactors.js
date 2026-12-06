@@ -30,8 +30,7 @@ try {
 
     function loadSignal(filename, defaultKey) {
         const filePath = path.join(rootDir, filename);
-        if (!fs.existsSync(filePath)) return null;
-        try { 
+        if (!fs.existsSync(filePath)) return null;        try { 
             const data = JSON.parse(fs.readFileSync(filePath, 'utf8'));
             if (Array.isArray(data)) return data;
             if (data[defaultKey] && Array.isArray(data[defaultKey])) return data[defaultKey];
@@ -118,6 +117,29 @@ try {
         });
     }
 
+    // Гейты исключений: переменная равна 1 везде и 0 на отрезках указанных файлов.
+    // Формула узла умножается на var(--skip, 1) — так эффект выключается на одном кадре.
+    const skipGates = [];
+    try {
+        const windowsPath = path.join(compDir, 'scene_windows.json');
+        if (fs.existsSync(windowsPath) && Array.isArray(director.skipGates)) {
+            const wins = JSON.parse(fs.readFileSync(windowsPath, 'utf8')) || [];
+            for (const spec of director.skipGates) {
+                const files = (spec.files || []).map(f => String(f).toLowerCase());
+                const ranges = wins
+                    .filter(w => files.includes(String(w.file).toLowerCase()))
+                    .map(w => [Math.floor(Number(w.start) * FPS) - frameOffset, Math.ceil(Number(w.end) * FPS) - frameOffset]);
+                if (!ranges.length) {
+                    log(`⚠️ skipGates: файлы (${(spec.files || []).join(', ')}) не найдены в монтаже`);
+                    continue;
+                }
+                const name = spec.var || '--skip';
+                skipGates.push({ name, ranges });
+                log(`🚫 Гейт исключения ${name}: ${(spec.files || []).join(', ')} (${ranges.length} отрезок)`);
+            }
+        }
+    } catch { /* без расписания кадров исключения не работают */ }
+
     // 1. Генерация глобального CSS @keyframes для аудио-сигналов и тайм-гейтов
     let css = `/* === ДИНАМИЧЕСКИЕ СИГНАЛЫ (AUDIO ENVELOPES & TIME GATES) === */\n`;
     css += `@property --bass { syntax: '<number>'; inherits: true; initial-value: 0; }\n`;
@@ -127,6 +149,9 @@ try {
     css += `@property --drums { syntax: '<number>'; inherits: true; initial-value: 0; }\n`;
     activeGates.forEach(g => {
         css += `@property ${g.name} { syntax: '<number>'; inherits: true; initial-value: 0; }\n`;
+    });
+    skipGates.forEach(g => {
+        css += `@property ${g.name} { syntax: '<number>'; inherits: true; initial-value: 1; }\n`;
     });
     css += `\n`;
 
@@ -157,8 +182,14 @@ try {
 
             gatesStr += ` ${g.name}: ${isActive ? '1.000' : '0.000'};`;
         });
-        
-        if (b > 0 || m > 0 || v > 0 || bt > 0 || dr > 0 || anyGateActive || stateChanged || i === 0 || i === totalFrames - 1) {
+
+        // Исключения: 0 внутри отрезков указанных файлов, 1 снаружи.
+        for (const g of skipGates) {
+            const off = g.ranges.some(([a, b]) => i >= a && i <= b);
+            gatesStr += ` ${g.name}: ${off ? '0.000' : '1.000'};`;
+        }
+
+        if (b > 0 || m > 0 || v > 0 || bt > 0 || dr > 0 || anyGateActive || stateChanged || skipGates.length || i === 0 || i === totalFrames - 1) {
              css += `  ${percent}% { --bass: ${b}; --melody: ${m}; --vocal: ${v}; --beat: ${bt}; --drums: ${dr};${gatesStr} }\n`;
         }
     }

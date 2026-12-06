@@ -85,7 +85,7 @@
       "style": "grain_svg_fine",
       "target": "#grain-layer",
       "z": 97,
-      "opacity": 0.7,
+      "opacity": 1,
       "blend": "overlay",
       "motion": { "keyframes": "grain_drift", "duration": 6, "timing": "steps(24)", "iterations": "infinite" },
       "enabled": true,
@@ -98,7 +98,8 @@
       "scope": "all",
       "base": 0.38,
       "enabled": true,
-      "_note": "Тёплый жёлтый свет ездит по верхней половине кадра: 26 секунд на проход, амплитуда ±16 %. Постоянный, без привязки к звуку."
+      "excludeFiles": ["Юность-Б-Рисование-21s11.mp4", "Утро-метроном-14.mp4"],
+      "_note": "Тёплый свет ездит по верху кадра; на двух кадрах выключен через excludeFiles."
     },
     "cutTransition": {
       "enabled": true,
@@ -115,8 +116,8 @@
         "_note": "Авто — переходы на стыках, помеченных в пуле через cutOn (пишет images.js в cut_points.json). style — заливка, animation — кривая."
       },
       "cuts": [
-        { "at": 15.0, "style": "cut_white", "duration": 0.6 },
-        { "at": 39.0, "style": "cut_warm", "duration": 0.6 }
+        { "at": 15.0, "style": "cut_white", "duration": 0.35 },
+        { "at": 39.0, "style": "cut_warm", "duration": 0.35 }
       ],
       "_note": "ПЕРЕХОД НА СТЫКЕ — один механизм, разные пресеты (cut_white, cut_yellow, cut_black, cut_warm, cut_red). auto берёт точки из монтажа, cuts задаёт вручную (число или объект: at/style/duration/animation/z). Центрируется: половина до стыка, половина после."
     },
@@ -259,6 +260,9 @@
       "_note": "Звуковые вставки — по акцентам в юности (81–105 с), вставки по времени — в припеве (15–39 с, каждые 3.2 с)."
     }
   },
+  "skipGates": [
+    { "var": "--skip", "files": ["Утро-дома-21s11.mp4"] }
+  ],
   "audioReactors": {
     "enabled": true,
     "nodes": [
@@ -269,8 +273,8 @@
         "cssProperty": "transform",
         "formulaParts": [
           { "code": "scale(1.004) ", "note": "Запас под сдвиг, чтобы не оголялись края" },
-          { "code": "translate(calc(var(--drums) * -0.12%), calc(var(--drums) * 0.09%)) ", "note": "Вздрагивание на бочке" },
-          { "code": "rotate(calc(var(--drums) * 0.036deg))", "note": "Микро-крен" }
+          { "code": "translate(calc(var(--drums) * -0.12% * var(--skip, 1)), calc(var(--drums) * 0.09% * var(--skip, 1))) ", "note": "Вздрагивание на бочке" },
+          { "code": "rotate(calc(var(--drums) * 0.036deg * var(--skip, 1)))", "note": "Микро-крен" }
         ],
         "transition": "transform 0.05s ease-out"
       },
