@@ -361,8 +361,7 @@
       "layerMotion": { "Утро-метроном-13.mp4": "subtle_zoom" },
       "layerMotionCycle": { "Утро-метроном-13.mp4": 6.0 },
       "layerStyle": {
-        "Утро-город-11s11.mp4": "filter: brightness(0.82) contrast(0.92) saturate(0.95);",
-        "Утро-дома-21s11.mp4": "filter: brightness(0.82) contrast(0.92) saturate(0.95);"
+        "Утро-город-11s11.mp4": "filter: brightness(0.99) contrast(1.13) blur(0.9px);"
       },
       "cutOn": [],
       "motion": ["none"],
@@ -456,7 +455,9 @@
       "frontDepthFrom": -2,
       "parallax": false,
       "layerMotion": {},
-      "layerStyle": {},
+      "layerStyle": {
+        "Утро-метроном-14.mp4": "filter: brightness(0.99) contrast(1.13) blur(0.9px);"
+      },
       "cutOn": [],
       "motion": ["none"],
       "defaultAppearance": "hard_cut"
