@@ -1,6 +1,6 @@
 {
   "_README": "Версия: 2.4.2. Глобальный манифест медиа-файлов проекта. Генерируется автоматически скриптом media_scanner.js. Содержит структуру пулов и умные режимы наложения SFX.",
-  "scannedAt": "2026-12-06T01:03:03.590Z",
+  "scannedAt": "2026-12-06T02:37:48.134Z",
   "audioTracks": [
     {
       "fileName": "tar-11s.mp3",
@@ -197,6 +197,13 @@
       "name": "Intro-11",
       "file": "Intro-11.png",
       "path": "media/Titles/Intro-11.png",
+      "folder": "Titles",
+      "layers": []
+    },
+    {
+      "name": "Intro-21",
+      "file": "Intro-21.png",
+      "path": "media/Titles/Intro-21.png",
       "folder": "Titles",
       "layers": []
     }
