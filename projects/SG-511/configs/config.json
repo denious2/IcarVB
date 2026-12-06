@@ -24,7 +24,7 @@
       "standard",
       "high"
     ],
-    "quality": "draft",
+    "quality": "standard",
     "hideDebugLogs": true,
     "fps": 15
   },

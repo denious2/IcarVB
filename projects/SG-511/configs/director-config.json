@@ -544,7 +544,23 @@
       "extraClass": "title-word",
       "jitter": true,
       "svgFilter": "title_grain_edge",
+      "style": "animation: title_edge_a 0.5s steps(1) infinite;",
       "z": 10090
+    },
+    {
+      "file": "media/Titles/Intro-21.png",
+      "absStart": 1.6,
+      "absEnd": 8.0,
+      "blend": "normal",
+      "opacity": 1,
+      "animIn": "soft_fade_slow",
+      "animOut": "fade_out_tail",
+      "motion": "title_drift_left",
+      "extraClass": "title-word",
+      "jitter": true,
+      "svgFilter": "title_grain_edge_b",
+      "style": "animation: title_edge_b 0.5s steps(1) infinite;",
+      "z": 10091
     }
   ],
   "layerStackExclude": [],
