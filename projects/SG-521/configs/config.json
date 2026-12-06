@@ -24,9 +24,9 @@
       "standard",
       "high"
     ],
-    "quality": "standard",
+    "quality": "draft",
     "hideDebugLogs": true,
-    "fps": 30
+    "fps": 15
   },
   "media": {
     "subtitlesFile": "",

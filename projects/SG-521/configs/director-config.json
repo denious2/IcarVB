@@ -70,7 +70,7 @@
       "style": "grain_svg_fine",
       "target": "#grain-layer",
       "z": 97,
-      "opacity": 0.3,
+      "opacity": 0.5,
       "blend": "overlay",
       "motion": { "keyframes": "grain_drift", "duration": 6, "timing": "steps(24)", "iterations": "infinite" },
       "enabled": true
@@ -81,7 +81,7 @@
       "z": 98,
       "scope": "all",
       "base": 0.4,
-      "enabled": true,
+      "enabled": false,
       "_note": "Лампа движется по горизонтали в верхней четверти — пресет lamp_travel_top."
     },
     "accentGlow": { "style": "screen_flash_white", "target": "[data-overlay=\"accentGlow\"]", "z": 10150, "enabled": false },
@@ -157,7 +157,7 @@
       "opacity": 1,
       "skipTolerance": 0.6,
       "file": "media/sfx/Vert-lines/vert-lines-11.mp4",
-      "blendMode": "normal",
+      "blendMode": "multiply",
       "slices": 8,
       "sequence": [2, "none", 3, "none", 5],
       "style": "none",
@@ -300,7 +300,7 @@
       "path": "media/sfx/Film-noise",
       "persistent": true,
       "loop": true,
-      "opacity": 0.3,
+      "opacity": 0.4,
       "blend": "screen",
       "motion": ["none"]
     },
