@@ -454,8 +454,12 @@
       "baseOpacity": 1.0,
       "frontDepthFrom": -2,
       "parallax": false,
-      "layerMotion": {},
-      "layerStyle": {},
+      "layerMotion": {
+        "Утро-метроном-14.mp4": "final_zoom_right"
+      },
+      "layerStyle": {
+        "Утро-дома-11s11.mp4": "filter: brightness(0.99) contrast(1.13) blur(0.9px);"
+      },
       "cutOn": [],
       "motion": ["none"],
       "defaultAppearance": "hard_cut"
@@ -466,7 +470,7 @@
       "path": "media/sfx/Bokeh-white-dots",
       "persistent": true,
       "loop": true,
-      "opacity": 0.18,
+      "opacity": 0.07,
       "blend": "screen",
       "motion": ["none"],
       "_note": "Белые боке-точки — только во вступлении."
@@ -477,7 +481,7 @@
       "path": "media/sfx/Glowing-yellow-particles",
       "persistent": true,
       "loop": true,
-      "opacity": 0.22,
+      "opacity": 0.11,
       "blend": "multiply",
       "motion": ["none"],
       "_note": "Тёплые жёлтые частицы — припев. Бленд multiply: на светлом рассветном небе screen не читался."
@@ -531,7 +535,7 @@
     "files": {
       "Утро-метроном-14.mp4": {
         "media": {
-          "animOut": "fade_out_tail"
+          "animOut": "dim_from_third"
         }
       }
     }

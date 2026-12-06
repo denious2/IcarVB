@@ -294,6 +294,8 @@
       "lamp_sway": "0% { transform: translate(-8%, 0) scale(1.08); } 50% { transform: translate(8%, -2%) scale(1.08); } 100% { transform: translate(-8%, 0) scale(1.08); }",
       "lamp_travel_top": "0% { transform: translate(-16%, 3%) scale(1.06); } 50% { transform: translate(16%, -3%) scale(1.08); } 100% { transform: translate(-16%, 3%) scale(1.06); }",
       "title_drift_left": "0% { transform: translateX(0) translateY(0); } 100% { transform: translateX(-2.4%) translateY(-0.6%); }",
+      "final_zoom_right": "0% { transform: scale(1.04) translate(0, 0); } 100% { transform: scale(1.24) translate(1.5%, 0); }",
+      "dim_from_third": "0% { filter: brightness(1) contrast(1); } 66% { filter: brightness(1) contrast(1); } 100% { filter: brightness(0.45) contrast(0.92); }",
       "frame_sway_soft": "0% { transform: scale(1.06) translate(0, 0) rotate(0deg); } 25% { transform: scale(1.06) translate(-0.55%, 0.35%) rotate(-0.22deg); } 50% { transform: scale(1.065) translate(0.5%, -0.4%) rotate(0.18deg); } 75% { transform: scale(1.06) translate(-0.35%, 0.2%) rotate(-0.1deg); } 100% { transform: scale(1.06) translate(0, 0) rotate(0deg); }",
       "grain_drift": "0% { background-position: 0 0; } 25% { background-position: 7px 11px; } 50% { background-position: -5px 6px; } 75% { background-position: 9px -4px; } 100% { background-position: 0 0; }",
       "plate_sway": "0% { transform: rotate(-0.5deg) scale(1); } 50% { transform: rotate(0.6deg) scale(1.02); } 100% { transform: rotate(-0.5deg) scale(1); }",
