@@ -455,9 +455,7 @@
       "frontDepthFrom": -2,
       "parallax": false,
       "layerMotion": {},
-      "layerStyle": {
-        "Утро-метроном-14.mp4": "filter: brightness(0.99) contrast(1.13) blur(0.9px);"
-      },
+      "layerStyle": {},
       "cutOn": [],
       "motion": ["none"],
       "defaultAppearance": "hard_cut"
