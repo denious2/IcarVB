@@ -31,7 +31,7 @@
   "songStructure": [
     { "time": 0.0,   "name": "01_Intro",  "type": "intro_calm" },
     { "time": 23.0,  "name": "02_Verse",  "type": "verse" },
-    { "time": 45.0,  "name": "03_Chorus", "type": "chorus" },
+    { "time": 91.0,  "name": "03_Chorus", "type": "chorus" },
     { "time": 114.0, "name": "04_Outro",  "type": "outro" }
   ],
 
@@ -96,10 +96,10 @@
       "auto": { "style": "cut_black", "animation": "cut_fade", "duration": 0.4, "z": 10160, "enabled": false },
       "cuts": [
         { "at": 23.0, "style": "cut_white", "duration": 0.35 },
-        { "at": 45.0, "style": "cut_beige", "duration": 0.35 },
+        { "at": 91.0, "style": "cut_beige", "duration": 0.35 },
         { "at": 114.0, "style": "cut_black", "duration": 0.7 }
       ],
-      "_note": "Стыки частей: 23 — вход в куплеты, 45 — вход в припев, 114 — уход в аутро."
+      "_note": "Стыки частей: 23 — вход в куплеты, 91 — вход в припев, 114 — уход в аутро."
     },
     "colorGrade": { "enabled": false },
     "globalFilter": { "style": "per_section", "target": "#global-filter", "z": 10080, "enabled": true }
@@ -163,9 +163,9 @@
       "slices": 8,
       "sequence": [2, "none", 3, "none", 5],
       "style": "none",
-      "ranges": [{ "from": 45, "to": 114 }],
+      "ranges": [{ "from": 91, "to": 114 }],
       "timed": [],
-      "_note": "Глитчи только в припеве, по акцентам."
+      "_note": "Глитчи только в припеве (91–114), по акцентам."
     }
   },
 

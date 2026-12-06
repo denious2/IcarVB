@@ -38,7 +38,8 @@ export async function scanPools(config, director, rootDir, log) {
                 .filter(e => e.isFile())
                 .map(e => e.name)
                 .filter(f => [...IMAGE_EXTENSIONS, ...VIDEO_EXTENSIONS].includes(path.extname(f).toLowerCase()))
-                .filter(f => !f.toLowerCase().includes('-prlx-'));
+                .filter(f => !f.toLowerCase().includes('-prlx-'))
+                .filter(f => !/_snapshot/i.test(f));
 
             const files = [];
             for (const f of rawFiles) {

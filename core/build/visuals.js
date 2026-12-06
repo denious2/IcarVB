@@ -81,7 +81,10 @@ const log = createLogger(rootDir);
                 const fullPath = path.join(rootDir, p);
                 if (fs.existsSync(fullPath)) {
                     const folderContents = fs.readdirSync(fullPath);
-                    const validFiles = folderContents.filter(f => ['.jpg', '.jpeg', '.png', '.webp', '.mp4', '.mov', '.webm'].includes(path.extname(f).toLowerCase()));
+                    const validFiles = folderContents
+                        // Служебные превью (например, g-bdts-11.mp4_snapshot.jpg) — не эффекты.
+                        .filter(f => !/_snapshot/i.test(f))
+                        .filter(f => ['.jpg', '.jpeg', '.png', '.webp', '.mp4', '.mov', '.webm'].includes(path.extname(f).toLowerCase()));
                     files.push(...validFiles.map(f => ({ path: `${p}/${f}`, file: f })));
                 }
             });
