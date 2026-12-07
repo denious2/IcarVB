@@ -252,8 +252,10 @@ try {
         const z = isObj && cut.z !== undefined ? cut.z : (baseCfg.z ?? 10200);
         const start = Math.max(0, at - dur / 2);
         if (isTest && (at < testStart || at > testEnd)) return '';
-        const delay = (isTest ? start - testStart : start).toFixed(3);
-        return `\n            <div id="${prefix}-${i}" class="fullscreen-overlay clip" style="z-index: ${z}; ${styleCss} animation: ${anim} ${dur}s linear ${delay}s forwards;" data-start="0" data-duration="${duration}"></div>`;
+        // Окно элемента задаём напрямую, а анимацию запускаем без задержки:
+        // отложенные анимации растеризатор не проигрывает, и переход не появлялся.
+        const localStart = isTest ? start - testStart : start;
+        return `\n            <div id="${prefix}-${i}" class="fullscreen-overlay clip" style="z-index: ${z}; ${styleCss} animation: ${anim} ${dur}s linear forwards;" data-start="${localStart.toFixed(3)}" data-duration="${dur.toFixed(3)}"></div>`;
     }).filter(Boolean).join('');
 
     if (cutTransitionCfgs) {

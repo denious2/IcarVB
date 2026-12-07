@@ -297,9 +297,9 @@
       "path": "media/sfx/Silver-micro-stars",
       "persistent": true,
       "loop": true,
-      "opacity": 0.6,
+      "opacity": 0.55,
       "blend": "screen",
-      "style": "filter: brightness(0.8) contrast(3.6) saturate(0);",
+      "style": "filter: brightness(0.95) contrast(3) sepia(1) saturate(2.2) hue-rotate(-8deg);",
       "motion": ["none"]
     },
     "film_noise": {
@@ -376,6 +376,18 @@
       "370-Фрик-курит-5.7seconds-s11.mp4": {
         "media": {
           "duration": 5.6,
+          "playToEnd": true
+        }
+      },
+      "100-Подруги-полный-рост-12seconds-s11.mp4": {
+        "media": {
+          "duration": 8.6,
+          "playToEnd": true
+        }
+      },
+      "120-Подруги-10seconds-41-s11.mp4": {
+        "media": {
+          "duration": 6.8,
           "playToEnd": true
         }
       },
