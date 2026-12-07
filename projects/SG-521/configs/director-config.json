@@ -32,7 +32,7 @@
     { "time": 0.0,   "name": "01_Intro",  "type": "intro_calm" },
     { "time": 23.0,  "name": "02_Verse",  "type": "verse" },
     { "time": 91.0,  "name": "03_Chorus", "type": "chorus" },
-    { "time": 119.0, "name": "04_Outro",  "type": "outro" }
+    { "time": 118.0, "name": "04_Outro",  "type": "outro" }
   ],
 
   "colorFilters": [],
@@ -41,8 +41,8 @@
   "sectionTypeRules": {
     "intro_calm": { "allowedLayers": [20, 70, 72, 74], "blackout": false, "globalFilter": "none" },
     "verse": { "allowedLayers": [21, 70, 71, 72, 74, 76], "blackout": false, "globalFilter": "none" },
-    "chorus": { "allowedLayers": [22, 70, 72, 73, 74, 76], "blackout": false, "globalFilter": "none" },
-    "outro": { "allowedLayers": [23, 70, 72, 74], "blackout": false, "globalFilter": "none" }
+    "chorus": { "allowedLayers": [22, 70, 71, 72, 73, 74, 76], "blackout": false, "globalFilter": "none" },
+    "outro": { "allowedLayers": [23, 70, 71, 72, 74], "blackout": false, "globalFilter": "none" }
   },
 
   "layerBlendModes": {
@@ -288,7 +288,7 @@
       "loop": true,
       "opacity": 0.5,
       "blend": "screen",
-      "style": "filter: brightness(0.8) contrast(3.4) saturate(0);",
+      "style": "filter: brightness(0.95) contrast(3) sepia(1) saturate(2.6) hue-rotate(-12deg);",
       "motion": ["none"]
     },
     "silver_stars": {
@@ -328,8 +328,9 @@
       "path": "media/sfx/Glowing-yellow-particles",
       "persistent": true,
       "loop": true,
-      "opacity": 0.18,
+      "opacity": 0.25,
       "blend": "multiply",
+      "style": "filter: brightness(1.25) contrast(1.4) saturate(2.2) sepia(0.5) hue-rotate(18deg);",
       "motion": ["none"]
     }
   },
@@ -366,9 +367,22 @@
           "playToEnd": true
         }
       },
+      "340-Фрик-рад-s11.mp4": {
+        "media": {
+          "duration": 3.8,
+          "playToEnd": true
+        }
+      },
+      "370-Фрик-курит-5.7seconds-s11.mp4": {
+        "media": {
+          "duration": 5.6,
+          "playToEnd": true
+        }
+      },
       "360-Фрик-идет-10seconds-s11.mp4": {
         "media": {
-          "duration": 8.5
+          "duration": 8.5,
+          "playToEnd": true
         }
       },
       "100-Подруги-Покупки-медленно-21.mp4": {
