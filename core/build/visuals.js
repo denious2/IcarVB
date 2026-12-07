@@ -337,7 +337,7 @@ const log = createLogger(rootDir);
                 // Метка старта: отдельный короткий блик на 0.35 с. CSS-анимация с задержкой
                 // в растеризаторе не запускалась, а отдельный слой с data-start работает всегда.
                 testEffectLabels += `\n            <div id="test-fx-mark-${labelIndex}" class="clip" style="position: absolute; right: 1.4%; top: ${top - 6}px; z-index: 10003; pointer-events: none; width: 96px; height: 40px; background: rgba(255, 255, 255, 0.45); border-radius: 6px;" data-start="${s.toFixed(3)}" data-duration="0.35"></div>`;
-                testEffectLabels += `\n            <div id="test-fx-label-${labelIndex}" class="clip" style="position: absolute; right: 2%; top: ${top}px; z-index: 10002; pointer-events: none; font-family: sans-serif; font-size: 20px; letter-spacing: 0.5px; color: #cfcfcf; background: rgba(0, 0, 0, 0.6); padding: 6px 10px; border-radius: 4px;" data-start="${s.toFixed(3)}" data-duration="${d.toFixed(3)}"><span style="font-size: 11px;">▶</span> ${clip.poolName}</div>`;
+                testEffectLabels += `\n            <div id="test-fx-label-${labelIndex}" class="clip" style="position: absolute; right: 2%; top: ${top}px; z-index: 10002; pointer-events: none; font-family: sans-serif; font-size: 20px; letter-spacing: 0.5px; color: #cfcfcf; background: rgba(0, 0, 0, 0.6); padding: 6px 10px; border-radius: 4px;" data-start="${s.toFixed(3)}" data-duration="${d.toFixed(3)}"><span style="font-size: 11px;">▶</span> ${clip.poolName} <span style="opacity: 0.6; font-size: 15px;">${Math.round((clip.opacity ?? 1) * 100)}%</span></div>`;
                 labelIndex++;
             }
         }
