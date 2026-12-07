@@ -1,0 +1,424 @@
+{
+  "_README": "Режиссёрский конфиг проекта Dense-BQ-Grave",
+  "_layersNote": "Реестр слоёв проекта — единственный список ЖИВЫХ слоёв. Ключ: имя пула или системного объекта. title — описание, class — тип, document — в каком документе живёт (visuals / index / audio / subs), layerIndex — номер внутри своего документа. Номера сравнимы только внутри одного документа. Пулы попадают сюда, только когда включены (enabled: true); выключенный пул слоёв не даёт. Код читает номер через layerZ().",
+  "layers": {
+    "audio": { "title": "Основной звуковой трек", "class": "audio", "document": "audio", "layerIndex": -1 },
+    "subs": { "title": "Субтитры (текст по строкам)", "class": "text", "document": "subs", "layerIndex": 10000 },
+
+    "overlay": { "title": "Слова и титр поверх кадра", "class": "text", "document": "visuals", "layerIndex": 10090 },
+    "stone": { "title": "Камень: передний слой кадра", "class": "narrative", "document": "visuals", "layerIndex": 10050 },
+    "frame": { "title": "Рамка: ближний слой кадра", "class": "narrative", "document": "visuals", "layerIndex": 10070 },
+    "beats": { "title": "Вспышки по битам", "class": "accent", "document": "visuals", "layerIndex": 5000 },
+    "accents": { "title": "Видео-вставки на акцентах (глитч)", "class": "transition", "document": "visuals", "layerIndex": 6000 },
+    "color": { "title": "Цвет: слои colorFilters", "class": "grade", "document": "visuals", "layerIndex": 10080 },
+    "vignette": { "title": "Виньетка (затемнение краёв)", "class": "grade", "document": "visuals", "layerIndex": 10110 },
+    "grain_layer": { "title": "Плёночное зерно/пыль", "class": "grade", "document": "visuals", "layerIndex": 10120 },
+    "lamp": { "title": "Лампа: источник света в кадре", "class": "grade", "document": "visuals", "layerIndex": 10130 },
+    "shadow_crush": { "title": "Придавливание теней", "class": "grade", "document": "visuals", "layerIndex": 10140 },
+    "screen_flash": { "title": "Засветка-акцент внутри кадра", "class": "grade", "document": "visuals", "layerIndex": 10150 },
+    "flash_cut": { "title": "Переход на стыке кадров", "class": "transition", "document": "visuals", "layerIndex": 10160 },
+    "scene_main": { "title": "Сюжет: кадры сцены и их параллакс", "class": "narrative", "pool": true, "document": "visuals", "layerIndex": 20 },
+    "down_fire": { "title": "Огонь, падающий сверху", "class": "atmosphere", "pool": true, "document": "visuals", "layerIndex": 70 }
+  },
+  "songStructure": [
+    { "time": 0.0, "name": "001_Intro", "type": "intro_calm" },
+    { "time": 8.8, "name": "002_Male_Hook", "type": "male_hook" },
+    { "time": 13.6, "name": "003_Drop", "type": "drop" },
+    { "time": 18.6, "name": "004_Female_Verse", "type": "female_verse" },
+    { "time": 25.5, "name": "005_Build_Quiet", "type": "build_quiet" },
+    { "time": 29.1, "name": "006_Heavy_Instr", "type": "instr_heavy" },
+    { "time": 36.8, "name": "007_Outro", "type": "outro" }
+  ],
+  "colorFilters": [
+    { "scope": "section", "value": "male_hook", "preset": "grade_cold" },
+    { "scope": "section", "value": "female_verse", "preset": "color_burn_effect2" },
+    { "scope": "frame", "value": "bar-71", "preset": "grade_mono", "enabled": false },
+    { "scope": "range", "from": 41.842, "to": 44.005, "preset": "vintage_fade", "enabled": false }
+  ],
+  "_colorFiltersNote": "Цвет одним механизмом: scope = all | section | frame | range. Для section — value = тип части; для frame — имя кадра без -prlx-bN; для range — from/to. Слои идут по порядку, поздние выше. enabled: false отключает запись.",
+  "sectionTypeRules": {
+    "intro_calm": { "allowedLayers": [20, 70], "blackout": false, "globalFilter": "none" },
+    "male_hook": { "allowedLayers": [20, 70], "blackout": false, "globalFilter": "none" },
+    "drop": { "allowedLayers": [20, 70], "blackout": false, "globalFilter": "none" },
+    "female_verse": { "allowedLayers": [20, 70], "blackout": false, "globalFilter": "none" },
+    "build_quiet": { "allowedLayers": [20, 70], "blackout": false, "globalFilter": "none" },
+    "instr_heavy": { "allowedLayers": [20, 70], "blackout": false, "globalFilter": "none" },
+    "outro": { "allowedLayers": [20, 70], "blackout": false, "globalFilter": "none" }
+  },
+  "layerBlendModes": {
+    "host-visuals-bg": "normal",
+    "host-images": "normal",
+    "host-visuals-fg": "normal",
+    "host-visuals-mul": "multiply",
+    "host-visuals-screen": "screen",
+    "host-dust": "normal"
+  },
+  "_note": "Общие правила композиции и оверлеи",
+  "overlays": {
+    "_note": "Полноэкранные накладки. В source пишется ИМЯ сигнала (bass, melody, vocal, beat, drums) — без CSS-префикса «--». Область действия: scope = all | section (value) | frame (value) | range (from/to). Пример: \"scope\": \"section\", \"value\": \"drop\" — накладка только в части Drop.",
+    "shadowCrush": {
+      "style": "shadow_crush_default",
+      "target": "[data-overlay=\"shadow_crush\"]",
+      "source": "drums",
+      "strength": 0.18,
+      "decay": 0.22,
+      "enabled": false,
+      "_note": "Выключено: чёрное затемнение читалось как грязь. Включить обратно — enabled: true"
+    },
+    "vignette": {
+      "style": "vignette_soft",
+      "target": "[data-overlay=\"vignette\"]",
+      "z": 96,
+      "scope": "all",
+      "base": 0.45,
+      "strength": 0.4,
+      "decay": 0.2,
+      "source": "drums",
+      "enabled": true,
+      "_note": "Проверено (v5.199): видна всегда (0.45), на бочке темнеет до 0.85."
+    },
+    "grain_overlay": {
+      "style": "grain_svg",
+      "target": "#grain-layer",
+      "z": 97,
+      "opacity": 0.3,
+      "blend": "screen",
+      "motion": { "keyframes": "grain_drift", "duration": 6, "timing": "steps(24)", "iterations": "infinite" },
+      "enabled": true,
+      "_note": "Проверено (v5.197): рисуется, крупа светлая. 0.3 — плёночная пыль."
+    },
+    "lamp": {
+      "style": "lamp_spot_blow",
+      "target": "[data-overlay=\"lamp\"]",
+      "z": 98,
+      "scope": "all",
+      "source": "drums",
+      "base": 0.5,
+      "strength": 0.5,
+      "decay": 0.35,
+      "enabled": true,
+      "_note": "Проверено (v5.201): слой рисуется (зелёная метка покрыла кадр). Основа 0.5, чтобы пятно было видно всегда; на бочке до 1.0."
+    },
+    "cutTransition": {
+      "enabled": true,
+      "duration": 0.3,
+      "z": 10170,
+      "style": "cut_white",
+      "animation": "cut_fade",
+      "auto": {
+        "style": "cut_black",
+        "animation": "cut_fade",
+        "duration": 0.4,
+        "z": 10160,
+        "enabled": true,
+        "_note": "Авто — переходы на стыках, помеченных в пуле через cutOn (пишет images.js в cut_points.json). style — заливка, animation — кривая."
+      },
+      "cuts": [
+        { "at": 8.8, "style": "cut_white", "duration": 0.8 },
+        { "at": 18.6, "style": "cut_yellow", "duration": 0.8 }
+      ],
+      "_note": "ПЕРЕХОД НА СТЫКЕ — один механизм, разные пресеты (cut_white, cut_yellow, cut_black, cut_warm, cut_red). auto берёт точки из монтажа, cuts задаёт вручную (число или объект: at/style/duration/animation/z). Центрируется: половина до стыка, половина после."
+    },
+    "accentGlow": {
+      "style": "screen_flash_white",
+      "target": "[data-overlay=\"accentGlow\"]",
+      "z": 10150,
+      "enabled": true,
+      "_note": "Засветка-АКЦЕНТ внутри кадра: один слой на весь клип, яркость ведёт огибающая (пик на слове flesh ≈17.8 с). Не путать с cutTransition — тот рубит на стыке."
+    },
+    "colorGrade": {
+      "_note": "УДАЛЕНО: цвет задаётся единым механизмом colorFilters (scope: all | section | frame | range). Запись оставлена, чтобы старые конфиги не падали.",
+      "enabled": false
+    },
+    "globalFilter": {
+      "style": "per_section",
+      "_note": "Цвет по частям песни: пресет берётся из sectionTypeRules[часть].globalFilter. z задаёт, над какими слоями лежит гамма.",
+      "target": "#global-filter",
+      "z": 10080,
+      "enabled": true
+    }
+  },
+  "subtitlesConfig": {
+    "enabled": false,
+    "_note": "Механизм проверен (v5.154–v5.160): текст, плашка-контейнер, независимое движение. В этом клипе текстовые субтитры не используются — вместо них графические слова media/Scenes/titles. Включается этой же строкой.",
+    "plate": {
+      "enabled": true,
+      "style": "stone_slab",
+      "_note": "Плашка — КОНТЕЙНЕР строки: padding в em задаёт поля между буквами и краем, поэтому текст всегда внутри. motion двигает контейнер; counterMotion навешивается на текст и гасит движение, если буквы должны стоять ровно.",
+      "motion": { "keyframes": "plate_sway", "duration": 7, "timing": "ease-in-out", "iterations": "infinite" },
+      "counterMotion": { "keyframes": "plate_sway_counter", "duration": 7, "timing": "ease-in-out", "iterations": "infinite" }
+    },
+    "defaultStyle": "grave_female",
+    "defaultAnimIn": "drift_in",
+    "defaultAnimOut": "drift_out",
+    "defaultMotion": "micro_jitter",
+    "defaultDurIn": 0.25,
+    "defaultDurOut": 0.2,
+    "kinetic": false,
+    "handDrawn": {
+      "enabled": false,
+      "svgFilter": "",
+      "maxRotate": 0,
+      "maxOffsetY": 0
+    },
+    "accentWords": ["grave", "fallen", "flesh", "end"],
+    "accentMotion": "plank_letter_jitter",
+    "wordStyle": "",
+    "overrideBySectionType": {
+      "intro_calm": {
+        "style": "grave_female",
+        "plate": "stone_slab",
+        "animation": { "entrance": "drift_in", "exit": "drift_out", "motion": "micro_jitter", "durationIn": 0.3, "durationOut": 0.25 }
+      },
+      "male_hook": {
+        "animation": { "entrance": "glitch_snap", "exit": "hard_cut", "motion": "stop_motion_jitter", "durationIn": 0.1, "durationOut": 0.12 }
+      },
+      "drop": {
+        "animation": { "entrance": "glitch_snap", "exit": "hard_cut", "motion": "stop_motion_jitter", "durationIn": 0.08, "durationOut": 0.1 }
+      },
+      "female_verse": {
+        "animation": { "entrance": "drift_in", "exit": "drift_out", "motion": "micro_jitter", "durationIn": 0.22, "durationOut": 0.2 }
+      },
+      "build_quiet": {},
+      "instr_heavy": {},
+      "outro": {}
+    }
+  },
+  "audioTracks": [
+    {
+      "file": "media/Scenes/grave-s-11.mp3",
+      "role": "music",
+      "volume": 1,
+      "enabled": true
+    },
+    {
+      "file": "media/sfx/sfx-example.mp3",
+      "role": "sfx",
+      "volume": 0.6,
+      "start": 10,
+      "duration": 2,
+      "fadeIn": 0.1,
+      "fadeOut": 0.2,
+      "enabled": false,
+      "_note": "Пример второй дорожки. Включить: enabled true и указать свой файл."
+    }
+  ],
+  "beatsConfig": {
+    "_note": "Вспышки по битам. Настройки принадлежат режиссёру, поэтому живут здесь, а не в config.json (там была копия, которую движок не читал).",
+    "enabled": true,
+    "sourceFile": "beats.json",
+    "decay": 0.15,
+    "multiplier": 0.5,
+    "type": "solid",
+    "dynamics": "soft",
+    "color": "#ffffff",
+    "intensity": 0.5,
+    "duration": 0.09,
+    "blendMode": "screen",
+    "scopes": [
+      { "scope": "range", "from": 21.0, "to": 25.5, "intensity": 0.75 },
+      { "scope": "all" }
+    ],
+    "_scopesNote": "Вспышки ярче после долгой засветки (она гаснет к 21.0 с) и до конца части Female Verse (25.5 с). Drop (13.6–18.6) не трогаем: там обычная сила. Первая подходящая запись задаёт параметры, all замыкает список."
+  },
+  "bass": { "enabled": true, "sourceFile": "bass.json", "decay": 0.28 },
+  "melody": { "enabled": true, "sourceFile": "melody.json", "decay": 0.2 },
+  "vocal": { "enabled": true, "sourceFile": "vocal.json", "decay": 0.18 },
+  "drums": { "enabled": true, "sourceFile": "drums.json", "decay": 0.12 },
+  "accents": {
+    "enabled": true,
+    "sourceFile": "accents.json",
+    "shakes": {
+      "enabled": true,
+      "duration": 0.2,
+      "pool": ["capcut_shake_v1"]
+    },
+    "videoGlitches": {
+      "name": "accents_vertlines_glitches",
+      "enabled": true,
+      "duration": 0.75,
+      "opacity": 0.7,
+      "skipTolerance": 0.6,
+      "file": "media/sfx/vert-lines/vert-lines-11.mp4",
+      "blendMode": "multiply",
+      "slices": 8,
+      "sequence": [2, "none", 3, "none", 5, "none", 3, 8, "none", 4],
+      "style": "none",
+      "ranges": [{ "from": 29, "to": 34 }],
+      "timed": [
+        { "from": 12, "to": 13, "every": 0.5, "slice": 2 }
+      ],
+      "_note": "Два источника независимы: звуковые вставки — по акцентам, ограничены ranges (29–34 с); вставки по времени — timed, без звука (12–13 с). Фильтры sections/frames сняты, они отсекали всё."
+    }
+  },
+  "audioReactors": {
+    "enabled": true,
+    "nodes": [
+      {
+        "name": "Сейсмика кадра (Драм)",
+        "description": "Всё изображение вздрагивает на бочке. Запас масштаба 2% держит края кадра чёрными при сдвиге.",
+        "target": "#root",
+        "cssProperty": "transform",
+        "formulaParts": [
+          { "code": "scale(1.02) ", "note": "Запас под сдвиг, чтобы не оголялись края" },
+          { "code": "translate(calc(var(--drums) * -0.6%), calc(var(--drums) * 0.45%)) ", "note": "Вздрагивание на бочке" },
+          { "code": "rotate(calc(var(--drums) * 0.18deg))", "note": "Микро-крен" }
+        ],
+        "transition": "transform 0.05s ease-out"
+      },
+      {
+        "name": "Дрожь камня (Бит)",
+        "description": "Камень — и только он — дрожит в ритм биту. Якорь выводится из глубины слоя: −2 = камень (layer-depth-n2).",
+        "target": ".layer-depth-n2",
+        "cssProperty": "transform",
+        "formulaParts": [
+          { "code": "translate(calc(var(--beat) * 1.4px), calc(var(--beat) * -1px)) ", "note": "Точечный сдвиг на бит" },
+          { "code": "rotate(calc(var(--beat) * 0.3deg))", "note": "Микро-крен камня" }
+        ],
+        "transition": "transform 0.04s ease-out"
+      },
+      {
+        "name": "Дрожь титров (Драм + Бит)",
+        "description": "Графические слова дрожат влево-вправо: основной толчок от барабанов, добивка на бите.",
+        "target": ".title-word",
+        "cssProperty": "transform",
+        "formulaParts": [
+          { "code": "translateX(calc(var(--drums) * -7px + var(--beat) * 5px)) ", "note": "Горизонтальная дрожь" },
+          { "code": "translateY(calc(var(--beat) * -2px))", "note": "Микро-подброс на бите" }
+        ],
+        "transition": "transform 0.04s linear"
+      },
+      {
+        "name": "Засветка на слове flesh (17.8 c)",
+        "description": "Экран вспыхивает на слове flesh и медленно гаснет: белая засветка со screen-блендом, кривая задана огибающей.",
+        "target": "[data-overlay=\"accentGlow\"]",
+        "cssProperty": "opacity",
+        "formulaParts": [
+          { "code": "var(--env)", "note": "0 -> 1 за 0.02 s, затем плавный спад к 20 с" }
+        ],
+        "envelope": {
+          "mode": "curve",
+          "points": [
+            { "x": 0.0, "y": 0 },
+            { "x": 0.4045, "y": 0 },
+            { "x": 0.4050, "y": 1 },
+            { "x": 0.4120, "y": 0.70 },
+            { "x": 0.4285, "y": 0.30 },
+            { "x": 0.4523, "y": 0.08 },
+            { "x": 0.4761, "y": 0 },
+            { "x": 1.0, "y": 0 }
+          ]
+        }
+      },
+      {
+        "name": "Опыт: огонь дышит по басу (адресация по атрибуту)",
+        "description": "Проверка перед Ш10.1: реактор целится не в хост и не в класс обёртки, а в конкретный слой по data-pool. Огонь должен мягко раздуваться на басу, кадр и персонажи — не двигаться, блендинг огня — остаться чистым.",
+        "target": "[data-pool=\"down_fire\"]",
+        "cssProperty": "transform",
+        "formulaParts": [
+          { "code": "scale(calc(1 + var(--bass) * 0.05))", "note": "Дыхание пламени на басу" }
+        ],
+        "transition": "transform 0.06s ease-out"
+      },
+      {
+        "name": "Плашка держит удар (Бит)",
+        "description": "Разрядка букв на ударе: текст ощущается как отдельный инструмент.",
+        "target": ".subtitle-text-inline",
+        "optional": true,
+        "cssProperty": "letter-spacing",
+        "formulaParts": [
+          { "code": "calc(0.025em + var(--beat) * 0.035em)", "note": "База трекинга из библиотеки + разрядка на бите" }
+        ],
+        "transition": "letter-spacing 0.08s ease-out"
+      }
+    ]
+  },
+  "assetPools": {
+    "scene_main": {
+      "enabled": true,
+      "class": "narrative",
+      "path": "media/Scenes",
+      "blend": "normal",
+      "baseOpacity": 1.0,
+      "frontDepthFrom": -2,
+      "parallax": false,
+      "layerMotion": {
+        "bar-11.png": "push_in_out_2x",
+        "bar-51.png": "push_in_out_2x",
+        "bar-22.png": "turn_in_place",
+        "bar-71.png": "bottom_pivot_sway",
+        "bar-91.png": "turn_in_place"
+      },
+      "layerMotionCycle": {
+        "bar-11.png": 2.5,
+        "bar-51.png": 2.5,
+        "bar-22.png": 4.0,
+        "bar-71.png": 3.2,
+        "bar-91.png": 4.0
+      },
+      "layerTransformOrigin": {
+        "bar-71.png": "50% 100%"
+      },
+      "layerStyle": {},
+      "cutOn": ["bar-61.webm"],
+      "motion": ["push_in_out_2x", "turn_in_place", "bottom_pivot_sway"],
+      "defaultAppearance": "hard_cut"
+    },
+    "down_fire": {
+      "enabled": true,
+      "class": "atmosphere",
+      "path": "media/sfx/Down-fire",
+      "persistent": true,
+      "loop": true,
+      "opacity": 0.55,
+      "blend": "screen",
+      "motion": ["none"],
+      "_note": "Проверено (v5.207): правило «движение на файл» работает и для постоянных слоёв — animation проставляется в разметке. Чтобы включить покачивание: layerMotion: { \"dwn-fr-11.mp4\": \"parallax_soft_2\" }."
+    }
+  },
+  "frontOverlays": [
+    {
+      "file": "media/Scenes/titles/title-final.png",
+      "absStart": 33.5,
+      "absEnd": 44.005,
+      "blend": "normal",
+      "opacity": 1.0,
+      "animIn": "title_stamp",
+      "animOut": "",
+      "motion": "none",
+      "extraClass": "title-word",
+      "jitter": true,
+      "z": 10090
+    },
+    { "file": "media/Scenes/titles/t-11.png", "absStart": 0.2,   "absEnd": 3.8,  "blend": "normal", "opacity": 1.0, "animIn": "title_word_right", "animOut": "", "motion": "none", "extraClass": "title-word", "jitter": true, "z": 10030 },
+    { "file": "media/Scenes/titles/t-12.png", "absStart": 1.54,  "absEnd": 3.8,  "blend": "normal", "opacity": 1.0, "animIn": "title_word_bottom",  "animOut": "", "motion": "none", "extraClass": "title-word", "jitter": true, "z": 10060 },
+    { "file": "media/Scenes/titles/t-21.png", "absStart": 4.2,   "absEnd": 14.0, "blend": "normal", "opacity": 1.0, "animIn": "title_word_right", "animOut": "", "motion": "none", "extraClass": "title-word", "jitter": true, "z": 10030 },
+    { "file": "media/Scenes/titles/t-22.png", "absStart": 8.8,   "absEnd": 14.0, "blend": "normal", "opacity": 1.0, "animIn": "title_word_bottom",  "animOut": "", "motion": "none", "extraClass": "title-word", "jitter": true, "z": 10060 },
+    { "file": "media/Scenes/titles/t-31.png", "absStart": 15.8,  "absEnd": 18.0, "blend": "normal", "opacity": 1.0, "animIn": "title_word_right", "animOut": "", "motion": "none", "extraClass": "title-word", "jitter": true, "z": 10030 },
+    { "file": "media/Scenes/titles/t-32.png", "absStart": 17.06, "absEnd": 18.0, "blend": "normal", "opacity": 1.0, "animIn": "title_word_bottom",  "animOut": "", "motion": "none", "extraClass": "title-word", "jitter": true, "z": 10060 },
+    { "file": "media/Scenes/titles/t-41.png", "absStart": 19.0,  "absEnd": 22.0, "blend": "normal", "opacity": 1.0, "animIn": "title_word_right", "animOut": "", "motion": "none", "extraClass": "title-word", "jitter": true, "z": 10030 },
+    { "file": "media/Scenes/titles/t-42.png", "absStart": 20.92, "absEnd": 22.0, "blend": "normal", "opacity": 1.0, "animIn": "title_word_bottom",  "animOut": "", "motion": "none", "extraClass": "title-word", "jitter": true, "z": 10060 },
+    { "file": "media/Scenes/titles/t-51.png", "absStart": 22.0,  "absEnd": 28.5, "blend": "normal", "opacity": 1.0, "animIn": "title_word_right", "animOut": "", "motion": "none", "extraClass": "title-word", "jitter": true, "z": 10030 },
+    { "file": "media/Scenes/titles/t-52.png", "absStart": 24.0,  "absEnd": 28.5, "blend": "normal", "opacity": 1.0, "animIn": "title_word_bottom",  "animOut": "", "motion": "none", "extraClass": "title-word", "jitter": true, "z": 10060 }
+  ],
+  "layerStackExclude": [
+    "media/Scenes/prlx/bar-21-prlx-b-1.png"
+  ],
+  "_jitterNote": "infinite — известное отступление от правил HF (детерминизм). Убирается отдельным шагом (Ш5): конечное число повторов, рассчитанное от длины окна.",
+  "jitterAnimation": "title_jitter 0.18s steps(2) infinite",
+  "lint": { "strict": false },
+  "directorOverrides": {
+    "sections": {},
+    "freeOverlays": [],
+    "files": {
+      "bar-11.png": { "media": { "duration": 3.8 } },
+      "bar-22.webm": { "media": { "duration": 5.0 } },
+      "bar-41.webm": { "media": { "duration": 6.9 } },
+      "bar-51.webm": { "media": { "duration": 9.0 } }
+    }
+  },
+  "debugMode": {
+    "enabled": true,
+    "logPasses": true
+  }
+}

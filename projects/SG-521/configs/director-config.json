@@ -149,7 +149,11 @@
   "accents": {
     "enabled": true,
     "sourceFile": "accents.json",
-    "shakes": { "enabled": false, "duration": 0.2, "pool": ["capcut_shake_v1"] },
+    "shakes": {
+      "enabled": true,
+      "duration": 0.2,
+      "pool": ["capcut_shake_v1"]
+    },
     "videoGlitches": {
       "name": "accents_vertlines",
       "enabled": true,
