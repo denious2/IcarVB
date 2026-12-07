@@ -312,6 +312,20 @@ const log = createLogger(rootDir);
             }));
         }
 
+        // ТЕСТ: подписи эффектов. В тестовом режиме в кадре должно быть видно,
+        // какой пул когда работает — иначе непонятно, что именно смотреть.
+        let testEffectLabels = "";
+        if (isTest) {
+            for (const clip of vfxExpanded) {
+                const end = clip.start + clip.duration;
+                if (end <= testStart || clip.start >= testStart + totalDuration) continue;
+                const s = Math.max(0, clip.start - testStart);
+                const d = Math.min(testStart + totalDuration, end - testStart) - s;
+                if (d <= 0.05) continue;
+                testEffectLabels += `\n            <div class="clip" style="position: absolute; right: 2%; top: 3%; z-index: 10002; pointer-events: none; font-family: sans-serif; font-size: 20px; letter-spacing: 0.5px; color: #8fe3ff; background: rgba(0, 0, 0, 0.55); padding: 6px 10px; border-radius: 4px;" data-start="${s.toFixed(3)}" data-duration="${d.toFixed(3)}">${clip.poolName}</div>`;
+            }
+        }
+
         saveComposition(path.join(rootDir, 'compositions'), styleBlock, visualMulHTML + visualMulOverlayHTML, 'visuals_mul_scene', config.project.resolution, totalDuration, mergedConfig);
         saveComposition(path.join(rootDir, 'compositions'), styleBlock, visualScreenHTML + visualScreenOverlayHTML, 'visuals_screen_scene', config.project.resolution, totalDuration, mergedConfig);
         saveComposition(path.join(rootDir, 'compositions'), styleBlock, visualFrontHTML, 'visuals_front_scene', config.project.resolution, totalDuration, mergedConfig);
@@ -332,7 +346,7 @@ const log = createLogger(rootDir);
             writeChunk('_chunk_mul.json', visualMulHTML + visualMulOverlayHTML);
             writeChunk('_chunk_screen.json', visualScreenHTML + visualScreenOverlayHTML);
             // Верхний слой (камень, рамка, слова, титр) — теперь тоже чанк общего документа.
-            writeChunk('_chunk_front.json', visualFrontHTML);
+            writeChunk('_chunk_front.json', visualFrontHTML + testEffectLabels);
         }
         log(`🪨 Фронт-слой: ${sceneFrontOverlays.length} из сцен + ${(frontOverlays.length - sceneFrontOverlays.length)} глобальных`);
         

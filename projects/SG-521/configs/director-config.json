@@ -266,7 +266,7 @@
       "loop": true,
       "opacity": 0.5,
       "blend": "screen",
-      "style": "filter: brightness(0.7) contrast(4) saturate(0);",
+      "style": "transform: translateY(50%); filter: brightness(0.7) contrast(4) saturate(0);",
       "motion": ["none"]
     },
     "gauss_dots": {
