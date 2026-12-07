@@ -32,17 +32,17 @@
     { "time": 0.0,   "name": "01_Intro",  "type": "intro_calm" },
     { "time": 23.0,  "name": "02_Verse",  "type": "verse" },
     { "time": 91.0,  "name": "03_Chorus", "type": "chorus" },
-    { "time": 114.0, "name": "04_Outro",  "type": "outro" }
+    { "time": 119.0, "name": "04_Outro",  "type": "outro" }
   ],
 
   "colorFilters": [],
   "_colorFiltersNote": "Пресеты цвета в библиотеке построены на backdrop-filter, который растеризатор не рисует. Цвет задаётся полем style у пулов кадров — обычный filter, он работает.",
 
   "sectionTypeRules": {
-    "intro_calm": { "allowedLayers": [20, 70, 72, 74, 75], "blackout": false, "globalFilter": "none" },
-    "verse": { "allowedLayers": [21, 70, 71, 72, 74, 75, 76], "blackout": false, "globalFilter": "none" },
-    "chorus": { "allowedLayers": [22, 70, 72, 73, 74, 75, 76], "blackout": false, "globalFilter": "none" },
-    "outro": { "allowedLayers": [23, 70, 72, 74, 75], "blackout": false, "globalFilter": "none" }
+    "intro_calm": { "allowedLayers": [20, 70, 72, 74], "blackout": false, "globalFilter": "none" },
+    "verse": { "allowedLayers": [21, 70, 71, 72, 74, 76], "blackout": false, "globalFilter": "none" },
+    "chorus": { "allowedLayers": [22, 70, 72, 73, 74, 76], "blackout": false, "globalFilter": "none" },
+    "outro": { "allowedLayers": [23, 70, 72, 74], "blackout": false, "globalFilter": "none" }
   },
 
   "layerBlendModes": {
@@ -313,7 +313,7 @@
       "motion": ["none"]
     },
     "retro_hairs": {
-      "enabled": true,
+      "enabled": false,
       "class": "atmosphere",
       "path": "media/sfx/Retro_film_hairs",
       "persistent": true,
@@ -368,7 +368,7 @@
       },
       "360-Фрик-идет-10seconds-s11.mp4": {
         "media": {
-          "duration": 3.8
+          "duration": 8.5
         }
       },
       "100-Подруги-Покупки-медленно-21.mp4": {

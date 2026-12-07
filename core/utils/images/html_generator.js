@@ -362,11 +362,36 @@ export function generateVisualGroupHTML(clip) {
     // Стиль пула (яркость/контраст частиц) живёт на самом медиа-элементе:
     // обёртка держит бленд, поэтому фильтр на ней смешался бы с ним.
     const persistentStyleCss = clip.style ? String(clip.style) : "";
+
+    // Петлевое затухание: гасим ЭЛЕМЕНТ в конце каждого оборота файла.
+    // Одна анимация с повторами — надёжнее, чем разрезание на отдельные клипы:
+    // несколько видео с одним источником растеризатор рисует не все.
+    let loopKeyframes = "";
+    let loopFadeCss = "";
+    if (clip.loop === true && clip.loopSeconds > 0 && clip.fadeSeconds > 0) {
+        const pct = Math.min(60, (clip.fadeSeconds / clip.loopSeconds) * 100);
+        const keyName = `vfx_loopfade_${String(clip.id || "x").replace(/[^a-zA-Z0-9_]/g, "_")}`;
+        const iters = Math.max(1, Math.ceil(Number(durStr) / clip.loopSeconds));
+        loopKeyframes = `<style>@keyframes ${keyName} { 0% { opacity: 1; } ${(100 - pct).toFixed(2)}% { opacity: 1; } 100% { opacity: 0; } }</style>`;
+        loopFadeCss = `animation: ${keyName} ${clip.loopSeconds}s linear 0s ${iters} forwards;`;
+    }
+    let mediaStartAttr = '';
+    // HyperFrames читает `data-media-start` в СЕКУНДАХ: с какого места файла начинать.
+    if (clip.mediaStartOffsetSeconds !== null && clip.mediaStartOffsetSeconds !== undefined) {
+      mediaStartAttr = `data-media-start="${Number(clip.mediaStartOffsetSeconds).toFixed(3)}"`;
+    } else if (clip.mediaStartOffsetRatio !== null && clip.mediaStartOffsetRatio !== undefined) {
+      mediaStartAttr = `data-media-start-ratio="${clip.mediaStartOffsetRatio}"`;
+    }
+
     if (isVideoPath(clip.path)) {
       // Цикл только если явно разрешён в конфиге (loop: true у пула/оверлея).
       // Для слоёв сцены цикл запрещён всегда — кадр не должен повторяться.
       const loopAttr = clip.loop === true || clip.poolLoop === true ? " loop" : "";
-      mediaTag = `<video id="${mediaId}" src="../${clip.path}" class="persistent-asset video-asset-layer clip"${dataAttributes({ zone: "vfx", pool: clip.poolName })} data-start="${startStr}" data-hf-media-start-basis="global" data-duration="${durStr}" data-track-index="${clip.z}" style="opacity: 1; ${persistentStyleCss} ${motionCss}" autoplay muted${loopAttr} playsinline></video>`;
+      // Базу времени задаём глобальную только когда нет своего сдвига по файлу.
+      // При data-media-start глобальная база складывает абсолютное время клипа со сдвигом,
+      // и видео уезжает за свой конец (на экране остаётся тёмный последний кадр).
+      const basisAttr = clip.mediaStartOffsetSeconds ? '' : ' data-hf-media-start-basis="global"';
+      mediaTag = `<video id="${mediaId}" src="../${clip.path}" class="persistent-asset video-asset-layer clip"${dataAttributes({ zone: "vfx", pool: clip.poolName })} ${mediaStartAttr} data-start="${startStr}"${basisAttr} data-duration="${durStr}" data-track-index="${clip.z}" style="opacity: 1; ${persistentStyleCss} ${motionCss} ${loopFadeCss}" autoplay muted${loopAttr} playsinline></video>`;
     } else {
       mediaTag = `<div id="${mediaId}" class="persistent-asset visual-layer clip"${dataAttributes({ zone: "vfx", pool: clip.poolName })} data-start="${startStr}" data-duration="${durStr}" style="background-image: url('../${clip.path}'); opacity: 1; ${persistentStyleCss} ${motionCss}"></div>`;
     }
@@ -384,7 +409,7 @@ export function generateVisualGroupHTML(clip) {
       : "";
     const persistentAnimCss = needFade ? `animation: ${keyName} ${durStr}s linear forwards;` : "";
 
-    return `\n${keyframesCss}\n<div id="${wrapperId}" class="anim-wrapper ${poolClass} ${clip.extraClass || ""}" style="z-index: ${clip.z}; mix-blend-mode: ${clip.blend}; opacity: ${clip.opacity}; --base-opacity: ${clip.opacity}; ${persistentAnimCss}">\n    ${mediaTag}\n</div>`;
+    return `\n${keyframesCss}${loopKeyframes}\n<div id="${wrapperId}" class="anim-wrapper ${poolClass} ${clip.extraClass || ""}" style="z-index: ${clip.z}; mix-blend-mode: ${clip.blend}; opacity: ${clip.opacity}; --base-opacity: ${clip.opacity}; ${persistentAnimCss}">\n    ${mediaTag}\n</div>`;
   }
 
   // ---------------------------------------------------------

@@ -1,6 +1,6 @@
 {
   "_README": "Версия: 2.4.2. Глобальный манифест медиа-файлов проекта. Генерируется автоматически скриптом media_scanner.js. Содержит структуру пулов и умные режимы наложения SFX.",
-  "scannedAt": "2026-12-07T15:13:29.274Z",
+  "scannedAt": "2026-12-07T21:02:48.495Z",
   "audioTracks": [
     {
       "fileName": "Linda-11s.mp3",
@@ -44,6 +44,14 @@
       "durationSeconds": 9.92
     },
     {
+      "name": "100-Подруги-Покупки-медленно-21",
+      "file": "100-Подруги-Покупки-медленно-21.mp4",
+      "path": "media/2-Verse/100-Подруги-Покупки-медленно-21.mp4",
+      "folder": "2-Verse",
+      "layers": [],
+      "durationSeconds": 13.6
+    },
+    {
       "name": "125-Шпик-интро-s11",
       "file": "125-Шпик-интро-s11.mp4",
       "path": "media/2-Verse/125-Шпик-интро-s11.mp4",
@@ -52,9 +60,9 @@
       "durationSeconds": 5.959
     },
     {
-      "name": "140-Подруги расходятся-8seconds-s11",
-      "file": "140-Подруги расходятся-8seconds-s11.mp4",
-      "path": "media/2-Verse/140-Подруги расходятся-8seconds-s11.mp4",
+      "name": "130-Подруги-покупки-8seconds-11-s11",
+      "file": "130-Подруги-покупки-8seconds-11-s11.mp4",
+      "path": "media/2-Verse/130-Подруги-покупки-8seconds-11-s11.mp4",
       "folder": "2-Verse",
       "layers": [],
       "durationSeconds": 7.92
@@ -66,22 +74,6 @@
       "folder": "2-Verse",
       "layers": [],
       "durationSeconds": 5.056
-    },
-    {
-      "name": "160-Героиня-Живот-10seconds-11",
-      "file": "160-Героиня-Живот-10seconds-11.mp4",
-      "path": "media/2-Verse/160-Героиня-Живот-10seconds-11.mp4",
-      "folder": "2-Verse",
-      "layers": [],
-      "durationSeconds": 10.027
-    },
-    {
-      "name": "170-Шпик-доволен-s11",
-      "file": "170-Шпик-доволен-s11.mp4",
-      "path": "media/2-Verse/170-Шпик-доволен-s11.mp4",
-      "folder": "2-Verse",
-      "layers": [],
-      "durationSeconds": 4
     },
     {
       "name": "300-Подруги-7seconds-Покупки-31-s11",
@@ -108,20 +100,52 @@
       "durationSeconds": 7.92
     },
     {
-      "name": "320-Шкпи-идет-медленно-11",
-      "file": "320-Шкпи-идет-медленно-11.mp4",
-      "path": "media/2-Verse/320-Шкпи-идет-медленно-11.mp4",
+      "name": "331-Подруги расходятся-8seconds-s11",
+      "file": "331-Подруги расходятся-8seconds-s11.mp4",
+      "path": "media/2-Verse/331-Подруги расходятся-8seconds-s11.mp4",
+      "folder": "2-Verse",
+      "layers": [],
+      "durationSeconds": 7.92
+    },
+    {
+      "name": "332-Шпик-идет-медленно-11",
+      "file": "332-Шпик-идет-медленно-11.mp4",
+      "path": "media/2-Verse/332-Шпик-идет-медленно-11.mp4",
       "folder": "2-Verse",
       "layers": [],
       "durationSeconds": 3.959
     },
     {
-      "name": "330-Подруги-покупки-8seconds-11-s11",
-      "file": "330-Подруги-покупки-8seconds-11-s11.mp4",
-      "path": "media/2-Verse/330-Подруги-покупки-8seconds-11-s11.mp4",
+      "name": "335-Героиня-Живот-10seconds-11",
+      "file": "335-Героиня-Живот-10seconds-11.mp4",
+      "path": "media/2-Verse/335-Героиня-Живот-10seconds-11.mp4",
       "folder": "2-Verse",
       "layers": [],
-      "durationSeconds": 7.92
+      "durationSeconds": 10.027
+    },
+    {
+      "name": "337-Шпик-доволен-s11",
+      "file": "337-Шпик-доволен-s11.mp4",
+      "path": "media/2-Verse/337-Шпик-доволен-s11.mp4",
+      "folder": "2-Verse",
+      "layers": [],
+      "durationSeconds": 4
+    },
+    {
+      "name": "342-Шпик-заходит-S",
+      "file": "342-Шпик-заходит-S.mp4",
+      "path": "media/2-Verse/342-Шпик-заходит-S.mp4",
+      "folder": "2-Verse",
+      "layers": [],
+      "durationSeconds": 2.459
+    },
+    {
+      "name": "350-Подруги-покупки-8seconds-21-s11",
+      "file": "350-Подруги-покупки-8seconds-21-s11.mp4",
+      "path": "media/2-Verse/350-Подруги-покупки-8seconds-21-s11.mp4",
+      "folder": "2-Verse",
+      "layers": [],
+      "durationSeconds": 7.96
     },
     {
       "name": "340-Фрик-рад-s11",
@@ -130,14 +154,6 @@
       "folder": "3-Chorus",
       "layers": [],
       "durationSeconds": 3.917
-    },
-    {
-      "name": "350-Подруги-покупки-8seconds-21-s11",
-      "file": "350-Подруги-покупки-8seconds-21-s11.mp4",
-      "path": "media/3-Chorus/350-Подруги-покупки-8seconds-21-s11.mp4",
-      "folder": "3-Chorus",
-      "layers": [],
-      "durationSeconds": 7.96
     },
     {
       "name": "360-Фрик-идет-10seconds-s11",
