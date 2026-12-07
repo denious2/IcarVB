@@ -359,13 +359,16 @@ export function generateVisualGroupHTML(clip) {
         : "";
 
     let mediaTag = "";
+    // Стиль пула (яркость/контраст частиц) живёт на самом медиа-элементе:
+    // обёртка держит бленд, поэтому фильтр на ней смешался бы с ним.
+    const persistentStyleCss = clip.style ? String(clip.style) : "";
     if (isVideoPath(clip.path)) {
       // Цикл только если явно разрешён в конфиге (loop: true у пула/оверлея).
       // Для слоёв сцены цикл запрещён всегда — кадр не должен повторяться.
       const loopAttr = clip.loop === true || clip.poolLoop === true ? " loop" : "";
-      mediaTag = `<video id="${mediaId}" src="../${clip.path}" class="persistent-asset video-asset-layer clip"${dataAttributes({ zone: "vfx", pool: clip.poolName })} data-start="${startStr}" data-hf-media-start-basis="global" data-duration="${durStr}" data-track-index="${clip.z}" style="opacity: 1; ${motionCss}" autoplay muted${loopAttr} playsinline></video>`;
+      mediaTag = `<video id="${mediaId}" src="../${clip.path}" class="persistent-asset video-asset-layer clip"${dataAttributes({ zone: "vfx", pool: clip.poolName })} data-start="${startStr}" data-hf-media-start-basis="global" data-duration="${durStr}" data-track-index="${clip.z}" style="opacity: 1; ${persistentStyleCss} ${motionCss}" autoplay muted${loopAttr} playsinline></video>`;
     } else {
-      mediaTag = `<div id="${mediaId}" class="persistent-asset visual-layer clip"${dataAttributes({ zone: "vfx", pool: clip.poolName })} data-start="${startStr}" data-duration="${durStr}" style="background-image: url('../${clip.path}'); opacity: 1; ${motionCss}"></div>`;
+      mediaTag = `<div id="${mediaId}" class="persistent-asset visual-layer clip"${dataAttributes({ zone: "vfx", pool: clip.poolName })} data-start="${startStr}" data-duration="${durStr}" style="background-image: url('../${clip.path}'); opacity: 1; ${persistentStyleCss} ${motionCss}"></div>`;
     }
 
     // Появление и уход для постоянных эффектов: окно у них может быть длинным,
