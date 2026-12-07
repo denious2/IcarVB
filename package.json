@@ -15,6 +15,7 @@
     "new-clip": "node tools/new-clip.js",
     "publish": "node tools/publish.js",
     "boil-frames": "node tools/make_boil_frames.js",
+    "fade-loop": "node tools/fade-loop.js",
     "scan-media": "node core/utils/media_scanner.js",
     "analyze": "node tools/stems.js",
     "stems": "node tools/stem_report.js",

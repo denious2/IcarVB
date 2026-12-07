@@ -40,8 +40,8 @@
 
   "sectionTypeRules": {
     "intro_calm": { "allowedLayers": [20, 70, 72, 74, 75], "blackout": false, "globalFilter": "none" },
-    "verse": { "allowedLayers": [21, 70, 71, 72, 74, 76], "blackout": false, "globalFilter": "none" },
-    "chorus": { "allowedLayers": [22, 70, 72, 73, 74, 76], "blackout": false, "globalFilter": "none" },
+    "verse": { "allowedLayers": [21, 70, 71, 72, 74, 75, 76], "blackout": false, "globalFilter": "none" },
+    "chorus": { "allowedLayers": [22, 70, 72, 73, 74, 75, 76], "blackout": false, "globalFilter": "none" },
     "outro": { "allowedLayers": [23, 70, 72, 74, 75], "blackout": false, "globalFilter": "none" }
   },
 
@@ -265,7 +265,8 @@
       "loop": true,
       "opacity": 0.7,
       "blend": "screen",
-      "style": "transform: translateY(40%); filter: brightness(0.82) contrast(4.2) saturate(0);",
+      "fadeSeconds": 1.5,
+      "loopSeconds": 10.085,      "style": "transform: translateY(40%); filter: brightness(0.82) contrast(4.2) saturate(0);",
       "motion": ["none"]
     },
     "gauss_dots": {
@@ -357,6 +358,17 @@
         "media": {
           "duration": 9.9,
           "playToEnd": true
+        }
+      },
+      "365-Подурнело.mp4": {
+        "media": {
+          "duration": 9.9,
+          "playToEnd": true
+        }
+      },
+      "360-Фрик-идет-10seconds-s11.mp4": {
+        "media": {
+          "duration": 3.8
         }
       },
       "100-Подруги-Покупки-медленно-21.mp4": {

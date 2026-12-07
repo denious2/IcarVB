@@ -88,26 +88,38 @@ export function resolveTimeline(params) {
                 const isVisible = secAllowedLayers.includes(poolZ);
                 
                 if (isVisible) {
-                    persistentTimeline.push({
-                        id: `persistent_${poolName}_sec_${i}`,
-                        poolName: poolName,
-                        path: safePath,
-                        z: poolZ,
-                        blend: vfxState.blend || vfxState.blendMode || 'screen',
-                        opacity: vfxState.opacity !== undefined ? vfxState.opacity : 1,
-                        start: blockStart,
-                        duration: blockEnd - blockStart,
-                        motion: resolvedMotion,
-                        // Появление/уход: у persistent-слоёв они тоже обязательны,
-                        // иначе слой обрывается по времени окна (стык видно).
-                        animIn: vfxState.animIn || "fade_in_base",
-                        animOut: vfxState.animOut || "section_fade_out",
-                        // Цикл видео задаётся пулом (loop); по умолчанию выключен
-                        loop: vfxState.loop === true,
-                        host: vfxState.host || "",
-                        isPersistent: true,
-                        visibilityMap: null
-                    });
+                    // Зацикленный эффект режем на отрезки по длине файла: тогда на каждом
+                    // обороте петли срабатывают те же animIn/animOut, что и у обычных слоёв.
+                    // Один длинный клип такой возможности не даёт — CSS-анимация одноразовая.
+                    const segLen = vfxState.loop === true && Number(vfxState.loopSeconds) > 0
+                        ? Number(vfxState.loopSeconds)
+                        : (blockEnd - blockStart);
+                    for (let segStart = blockStart; segStart < blockEnd - 0.001; segStart += segLen) {
+                        const segEnd = Math.min(blockEnd, segStart + segLen);
+                        persistentTimeline.push({
+                            id: `persistent_${poolName}_sec_${i}_${Math.round(segStart * 1000)}`,
+                            poolName: poolName,
+                            path: safePath,
+                            z: poolZ,
+                            blend: vfxState.blend || vfxState.blendMode || 'screen',
+                            opacity: vfxState.opacity !== undefined ? vfxState.opacity : 1,
+                            start: segStart,
+                            duration: segEnd - segStart,
+                            motion: resolvedMotion,
+                            // Появление/уход: у persistent-слоёв они тоже обязательны,
+                            // иначе слой обрывается по времени окна (стык видно).
+                            animIn: vfxState.animIn || "fade_in_base",
+                            animOut: vfxState.animOut || "section_fade_out",
+                            // Длина затухания задаётся на эффекте, а не в движке.
+                            fadeSeconds: Number(vfxState.fadeSeconds) > 0 ? Number(vfxState.fadeSeconds) : 0,
+                            // Цикл видео задаётся пулом (loop); по умолчанию выключен
+                            loop: vfxState.loop === true,
+                            loopSeconds: segLen,
+                            host: vfxState.host || "",
+                            isPersistent: true,
+                            visibilityMap: null
+                        });
+                    }
                 }
             }
         }
@@ -126,6 +138,13 @@ export function resolveTimeline(params) {
         clips.sort((a, b) => a.start - b.start);
         let current = null;
         for (const clip of clips) {
+            // Отрезки зацикленных эффектов склеивать нельзя: на каждом из них
+            // должен сработать свой уход в прозрачность.
+            if (clip.loopSeconds > 0 && clip.loop) {
+                if (current) { mergedPersistent.push(current); current = null; }
+                mergedPersistent.push(clip);
+                continue;
+            }
             if (current && Math.abs((current.start + current.duration) - clip.start) < 0.001) {
                 current.duration = clip.start + clip.duration - current.start;
             } else {

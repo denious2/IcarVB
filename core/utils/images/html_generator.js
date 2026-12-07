@@ -374,7 +374,7 @@ export function generateVisualGroupHTML(clip) {
     // Появление и уход: длительность в СЕКУНДАХ, но БЕЗ задержки — растеризатор
     // отложенные CSS-анимации не проигрывает. Поэтому под каждый клип считается
     // свой кейфрейм, где 1.8 с переведены в проценты от его окна.
-    const FADE_SEC = 1.8;
+    const FADE_SEC = Number(clip.fadeSeconds) > 0 ? Number(clip.fadeSeconds) : 1.8;
     const clipDur = Math.max(0.1, Number(durStr));
     const fadePct = Math.min(45, (FADE_SEC / clipDur) * 100);
     const keyName = `vfx_fade_${String(clip.id || "x").replace(/[^a-zA-Z0-9_]/g, "_")}`;
