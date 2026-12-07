@@ -438,7 +438,9 @@ try {
     // ТЕСТОВЫЙ РЕЖИМ: рамка на входе секции + её название в углу
     let testOverlay = "";
     if (isTest) {
+        const hudOn = config.testMode.hud !== false;
         const labelParts = [];
+        let labelIndex = 0;
         structure.forEach((blk, i) => {
             const absStart = blk.time;
             const absEnd = (i < structure.length - 1) ? structure[i + 1].time : config.project.totalDuration;
@@ -449,9 +451,28 @@ try {
             const labelDur = Math.min(absEnd, testEnd) - Math.max(absStart, testStart);
             if (labelDur <= 0.1) return;
             const boxStyle = "position: absolute; inset: 0; z-index: 10001; pointer-events: none; border: 6px solid rgba(255, 255, 255, 0.55); box-sizing: border-box;";
-            const textStyle = "position: absolute; left: 2%; top: 3%; z-index: 10002; pointer-events: none; font-family: sans-serif; font-size: 26px; letter-spacing: 1px; color: #e6e6e6; background: rgba(0, 0, 0, 0.65); padding: 8px 14px; border-radius: 4px;";
-            labelParts.push(`\n            <!-- ТЕСТ: ${blk.name} -->\n            <div class="clip" style="${boxStyle}" data-start="${start.toFixed(3)}" data-duration="${labelDur.toFixed(3)}"></div>\n            <div class="clip" style="${textStyle}" data-start="${start.toFixed(3)}" data-duration="${labelDur.toFixed(3)}">${blk.name}</div>`);
+            // Подпись части ниже таймкода, чтобы они не спорили за угол.
+            const textStyle = "position: absolute; left: 2%; top: 64px; z-index: 10002; pointer-events: none; font-family: sans-serif; font-size: 18px; letter-spacing: 0.5px; color: #cfcfcf; background: rgba(0, 0, 0, 0.6); padding: 5px 9px; border-radius: 4px;";
+            const n = i;
+            // Рамка части остаётся всегда (по ней видно границы), а подпись — только с HUD.
+            labelParts.push(`\n            <!-- ТЕСТ: ${blk.name} -->\n            <div id="test-section-box-${n}" class="clip" style="${boxStyle}" data-start="${start.toFixed(3)}" data-duration="${labelDur.toFixed(3)}"></div>`);
+            if (hudOn) {
+                labelParts.push(`\n            <div id="test-section-name-${n}" class="clip" style="${textStyle}" data-start="${start.toFixed(3)}" data-duration="${labelDur.toFixed(3)}">${blk.name}</div>`);
+            }
         });
+
+        // ТАЙМКОД: не JS-часами, а тиками по 0.1 с. Рендер идёт seek'ом,
+        // живые часы показали бы время машины, а timed-элементы точны на каждом кадре.
+        if (hudOn) {
+            const hudStyle = "position: absolute; left: 2%; top: 20px; z-index: 10005; pointer-events: none; font-family: monospace; font-size: 26px; line-height: 1; color: #f2f2f2; text-shadow: 0 0 6px rgba(0,0,0,0.95);";
+            for (let t = 0; t < duration; t += 0.1) {
+                const absT = testStart + t;
+                const mm = String(Math.floor(absT / 60)).padStart(2, '0');
+                const ss = String(Math.floor(absT % 60)).padStart(2, '0');
+                const ds = Math.floor((absT % 1) * 10);
+                labelParts.push(`\n            <div id="test-hud-time-${Math.round(t * 10)}" class="clip" style="${hudStyle}" data-start="${t.toFixed(3)}" data-duration="0.1">${mm}:${ss}.${ds}</div>`);
+            }
+        }
         testOverlay = labelParts.join('');
     }
 

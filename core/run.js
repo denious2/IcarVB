@@ -109,6 +109,13 @@ const outputFileName = isTest
     ? `${safeProjectName}_TEST_${resW}x${resH}.mp4` 
     : `${safeProjectName}_${resW}x${resH}.mp4`; 
 
+if (isTest) {
+    console.log(`🧪 ТЕСТОВЫЙ РЕЖИМ: старт с ${testStart}s, длительность ${testDuration}s, файл "${outputFileName}"\n`);
+}
+
+// Полное время прогона: от запуска Node до готового файла.
+const runStartedAt = Date.now();
+
 // Читаем настройки рендера
 const hideDebugLogs = config.render?.hideDebugLogs !== false;
 const renderQuality = config.render?.quality; 
@@ -136,12 +143,16 @@ function getTime() {
 async function runPipeline() {
     console.log(`[${getTime()}] 🚀 ЗАПУСК ПАЙПЛАЙНА ГЕНЕРАЦИИ ВИДЕО: "${config.project.name}" (${resW}x${resH})\n`);
 
-    // Снимок версии в git ДО сборки: если рендер что-то испортит, откат есть.
-    // Git-корень — это ЯДРО (engineDir), поэтому бэкап делаем там.
-    try {
-        execSync(`node "${path.join(engineDir, 'tools', 'backup.js')}"`, { stdio: 'inherit', cwd: engineDir });
-    } catch (e) {
-        console.log('⚠️ Бэкап не сделан (git недоступен или ошибка) — продолжаю без снимка.');
+    // Снимок версии в git ДО сборки — но только когда версия задана явно.
+    // Тестовые прогоны (без имени версии) в историю не попадают.
+    if (versionArg) {
+        try {
+            execSync(`node "${path.join(engineDir, 'tools', 'backup.js')}"`, { stdio: 'inherit', cwd: engineDir });
+        } catch (e) {
+            console.log('⚠️ Бэкап не сделан (git недоступен или ошибка) — продолжаю без снимка.');
+        }
+    } else {
+        console.log('↷ Бэкап пропущен: имя версии не указано (тестовый прогон).');
     }
 
     try {
@@ -254,6 +265,9 @@ async function runPipeline() {
         });
 
         console.log(`\n[${getTime()}] ✅ УСПЕХ! Рендер завершен. Видео сохранено как: ${outputFileName}`);
+        const trtSec = ((Date.now() - runStartedAt) / 1000).toFixed(1);
+        console.log(`⏱️ TRT ${Math.floor(trtSec / 60)}m ${(trtSec % 60).toFixed(1)}s — полное время прогона от запуска до файла.`);
+        appendLog(`[TRT ${trtSec}s] ${outputFileName}`);
 
         // Публикация сразу после успешного рендера: файл уезжает в облако сам.
         // Переключатели: --no-publish (пропустить), --publish (заставить);

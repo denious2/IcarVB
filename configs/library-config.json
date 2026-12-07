@@ -349,6 +349,8 @@
     "appearances": {
       "hard_cut": "0%, 100% { opacity: var(--base-opacity, 1); }",
       "fade_in_base": "0% { opacity: 0; } 10% { opacity: var(--base-opacity, 1); } 100% { opacity: var(--base-opacity, 1); }",
+      "fade_in_fixed": "0% { opacity: 0; } 100% { opacity: var(--base-opacity, 1); }",
+      "fade_out_fixed": "0% { opacity: var(--base-opacity, 1); } 100% { opacity: 0; }",
       "section_fade_out": "0% { opacity: var(--base-opacity, 1); } 90% { opacity: var(--base-opacity, 1); } 100% { opacity: 0; }",
       "soft_fade": "0% { opacity: 0; filter: blur(2px); } 10% { opacity: var(--base-opacity, 1); filter: blur(0px); } 100% { opacity: var(--base-opacity, 1); filter: blur(0px); }",
 	  "slide_in_from_left": "0% { transform: translateX(-100%); } 100% { transform: translateX(0); }",

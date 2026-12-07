@@ -371,11 +371,25 @@ export function generateVisualGroupHTML(clip) {
       mediaTag = `<div id="${mediaId}" class="persistent-asset visual-layer clip"${dataAttributes({ zone: "vfx", pool: clip.poolName })} data-start="${startStr}" data-duration="${durStr}" style="background-image: url('../${clip.path}'); opacity: 1; ${persistentStyleCss} ${motionCss}"></div>`;
     }
 
-    // Появление и уход для постоянных эффектов: окно у них может быть длинным,
-    // поэтому плавный уход обязателен — иначе зацикленное видео обрывается рывком.
+    // Появление и уход для постоянных эффектов: длительность в СЕКУНДАХ, а не в процентах
+    // от окна. Проценты давали разную скорость: 10 % от 114 с — это 11 с, а от 3 с — 0.3 с.
+    // Отсчёт идёт по часам документа, поэтому задержка = абсолютное начало/конец окна.
+    const FADE_SEC = 1.8;
+    const clipStart = Number(startStr);
+    const clipDur = Number(durStr);
+    const inDur = Math.min(FADE_SEC, clipDur);
+    const outDur = Math.min(FADE_SEC, clipDur);
+    const outDelay = Math.max(clipStart, clipStart + clipDur - outDur);
+
     const persistentAnim = [];
-    if (clip.animIn && clip.animIn !== "hard_cut") persistentAnim.push(`${clip.animIn} ${durStr}s linear forwards`);
-    if (clip.animOut) persistentAnim.push(`${clip.animOut} ${durStr}s linear forwards`);
+    if (clip.animIn && clip.animIn !== "hard_cut") {
+        const name = clip.animIn === "fade_in_base" ? "fade_in_fixed" : clip.animIn;
+        persistentAnim.push(`${name} ${inDur}s linear ${clipStart.toFixed(3)}s forwards`);
+    }
+    if (clip.animOut) {
+        const name = clip.animOut === "section_fade_out" ? "fade_out_fixed" : clip.animOut;
+        persistentAnim.push(`${name} ${outDur}s linear ${outDelay.toFixed(3)}s forwards`);
+    }
     const persistentAnimCss = persistentAnim.length ? `animation: ${persistentAnim.join(", ")};` : "";
 
     return `\n<div id="${wrapperId}" class="anim-wrapper ${poolClass} ${clip.extraClass || ""}" style="z-index: ${clip.z}; mix-blend-mode: ${clip.blend}; opacity: ${clip.opacity}; --base-opacity: ${clip.opacity}; ${persistentAnimCss}">\n    ${mediaTag}\n</div>`;

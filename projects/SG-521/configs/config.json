@@ -16,7 +16,8 @@
   "testMode": {
     "enabled": true,
     "start": 0,
-    "duration": 117.185
+    "duration": 117.185,
+    "hud": true
   },
   "render": {
     "_options_quality": [

@@ -115,6 +115,7 @@ const log = createLogger(rootDir);
         // Они привязаны к окну показа конкретного клипа, поэтому у каждого кадра свой комплект.
         const frontFromScenes = [];
         const cutPoints = [];
+        let frameHudIndex = 0;
         const layerRecords = [];
 
         // Секция для отчёта: та, что действует на момент старта клипа
@@ -201,6 +202,13 @@ const log = createLogger(rootDir);
                 OVERLAP,
                 svgFilter: poolSvgFilter
             });
+
+            // ТЕСТ: строка с именем текущего кадра. Кадры не пересекаются,
+            // поэтому слот один — второй строке браться неоткуда.
+            if (isTest && config.testMode.hud !== false) {
+                const hudRow = "position: absolute; left: 2%; top: 104px; z-index: 10002; pointer-events: none; font-family: sans-serif; font-size: 18px; letter-spacing: 0.4px; color: #cfcfcf; background: rgba(0, 0, 0, 0.6); padding: 5px 9px; border-radius: 4px;";
+                imagesHTML += `\n<div id="test-hud-frame-${frameHudIndex++}" class="clip" style="${hudRow}" data-start="${clip.start.toFixed(3)}" data-duration="${clip.duration.toFixed(3)}">${path.basename(clip.file || clip.path || "")}</div>`;
+            }
 
             // Фронт-слои клипа получают ровно его окно показа (в тестовом режиме clip.start уже сдвинут)
             (stack.front || []).forEach((frontLayer) => {

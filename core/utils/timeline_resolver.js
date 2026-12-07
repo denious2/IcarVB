@@ -113,7 +113,29 @@ export function resolveTimeline(params) {
         }
     }
 
-    const vfxTimeline = [...persistentTimeline, ...globalVfxTimeline, ...localVfxTimeline, ...freeVfxTimeline];
+    // Склейка соседних окон одного persistent-слоя.
+    // Без неё слой, разрешённый в двух частях подряд, собирается из двух клипов:
+    // на стыке первый гаснет, второй зажигается — и эффект мигает провалом.
+    const mergedPersistent = [];
+    const byPool = new Map();
+    for (const clip of persistentTimeline) {
+        if (!byPool.has(clip.poolName)) byPool.set(clip.poolName, []);
+        byPool.get(clip.poolName).push(clip);
+    }
+    for (const [poolName, clips] of byPool) {
+        clips.sort((a, b) => a.start - b.start);
+        let current = null;
+        for (const clip of clips) {
+            if (current && Math.abs((current.start + current.duration) - clip.start) < 0.001) {
+                current.duration = clip.start + clip.duration - current.start;
+            } else {
+                if (current) mergedPersistent.push(current);
+                current = { ...clip };
+            }
+        }
+        if (current) mergedPersistent.push(current);
+    }
 
+    const vfxTimeline = [...mergedPersistent, ...globalVfxTimeline, ...localVfxTimeline, ...freeVfxTimeline];
     return { narrativeTimeline, vfxTimeline };
 }
