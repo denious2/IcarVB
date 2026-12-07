@@ -57,6 +57,10 @@ const log = createLogger(rootDir);
                 .visual-layer { position: absolute; width: 100%; height: 100%; background-size: cover; background-position: center; opacity: 0; transform-origin: center center; }
                 .video-asset-layer { position: absolute; width: 100vw; height: 100vh; object-fit: cover; opacity: 0; transform-origin: center center; }
                 ${cssLibrary}
+                ${isTest ? `@keyframes test_label_pop {
+                    0% { transform: scale(1.18); filter: brightness(2.2); }
+                    100% { transform: scale(1); filter: brightness(1); }
+                }` : ""}
             </style>
         `;
 
@@ -330,8 +334,11 @@ const log = createLogger(rootDir);
                 let row = rowEnds.findIndex(e => e <= s + 0.01);
                 if (row === -1) { row = rowEnds.length; rowEnds.push(0); }
                 rowEnds[row] = s + d;
-                const top = (3 + row * 4.2).toFixed(2);
-                testEffectLabels += `\n            <div id="test-fx-label-${labelIndex++}" class="clip" style="position: absolute; right: 2%; top: ${top}%; z-index: 10002; pointer-events: none; font-family: sans-serif; font-size: 20px; letter-spacing: 0.5px; color: #8fe3ff; background: rgba(0, 0, 0, 0.55); padding: 6px 10px; border-radius: 4px;" data-start="${s.toFixed(3)}" data-duration="${d.toFixed(3)}">${clip.poolName}</div>`;
+                // Отступ в пикселях: плашка 20px шрифта + padding ≈ 34px, берём 46px.
+                // Анимация запускается в момент старта эффекта (delay = абсолютное начало),
+                // поэтому появление плашки совпадает с включением слоя.
+                const top = 24 + row * 46;
+                testEffectLabels += `\n            <div id="test-fx-label-${labelIndex++}" class="clip" style="position: absolute; right: 2%; top: ${top}px; z-index: 10002; pointer-events: none; font-family: sans-serif; font-size: 20px; letter-spacing: 0.5px; color: #8fe3ff; background: rgba(0, 0, 0, 0.55); padding: 6px 10px; border-radius: 4px; transform-origin: right top; animation: test_label_pop 0.45s ease-out ${s.toFixed(3)}s forwards;" data-start="${s.toFixed(3)}" data-duration="${d.toFixed(3)}">▶ ${clip.poolName}</div>`;
             }
         }
 
