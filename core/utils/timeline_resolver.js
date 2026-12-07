@@ -98,6 +98,10 @@ export function resolveTimeline(params) {
                         start: blockStart,
                         duration: blockEnd - blockStart,
                         motion: resolvedMotion,
+                        // Появление/уход: у persistent-слоёв они тоже обязательны,
+                        // иначе слой обрывается по времени окна (стык видно).
+                        animIn: vfxState.animIn || "fade_in_base",
+                        animOut: vfxState.animOut || "section_fade_out",
                         // Цикл видео задаётся пулом (loop); по умолчанию выключен
                         loop: vfxState.loop === true,
                         host: vfxState.host || "",

@@ -378,7 +378,7 @@ export function generateVisualGroupHTML(clip) {
     if (clip.animOut) persistentAnim.push(`${clip.animOut} ${durStr}s linear forwards`);
     const persistentAnimCss = persistentAnim.length ? `animation: ${persistentAnim.join(", ")};` : "";
 
-    return `\n<div id="${wrapperId}" class="anim-wrapper ${poolClass} ${clip.extraClass || ""}" style="z-index: ${clip.z}; mix-blend-mode: ${clip.blend}; opacity: ${clip.opacity}; ${persistentAnimCss}">\n    ${mediaTag}\n</div>`;
+    return `\n<div id="${wrapperId}" class="anim-wrapper ${poolClass} ${clip.extraClass || ""}" style="z-index: ${clip.z}; mix-blend-mode: ${clip.blend}; opacity: ${clip.opacity}; --base-opacity: ${clip.opacity}; ${persistentAnimCss}">\n    ${mediaTag}\n</div>`;
   }
 
   // ---------------------------------------------------------
