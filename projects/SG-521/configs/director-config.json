@@ -264,8 +264,9 @@
       "path": "media/sfx/Bokeh-white-dots",
       "persistent": true,
       "loop": true,
-      "opacity": 0.16,
+      "opacity": 0.4,
       "blend": "screen",
+      "style": "filter: brightness(1.7) contrast(1.15) saturate(0);",
       "motion": ["none"]
     },
     "gauss_dots": {
@@ -274,8 +275,9 @@
       "path": "media/sfx/Abstract-Gauss-Big-Dots",
       "persistent": true,
       "loop": true,
-      "opacity": 0.22,
+      "opacity": 0.45,
       "blend": "screen",
+      "style": "filter: brightness(1.7) contrast(1.15) saturate(0);",
       "motion": ["none"]
     },
     "specks": {
@@ -284,8 +286,9 @@
       "path": "media/sfx/Scattered-white-specks",
       "persistent": true,
       "loop": true,
-      "opacity": 0.18,
+      "opacity": 0.4,
       "blend": "screen",
+      "style": "filter: brightness(1.8) contrast(1.2) saturate(0);",
       "motion": ["none"]
     },
     "silver_stars": {
@@ -294,8 +297,9 @@
       "path": "media/sfx/Silver-micro-stars",
       "persistent": true,
       "loop": true,
-      "opacity": 0.25,
+      "opacity": 0.45,
       "blend": "screen",
+      "style": "filter: brightness(1.7) contrast(1.15) saturate(0);",
       "motion": ["none"]
     },
     "film_noise": {

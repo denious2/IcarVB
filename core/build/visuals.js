@@ -142,6 +142,8 @@ const log = createLogger(rootDir);
         for (const clip of vfxTimeline) {
             const pool = activeAssetPools[clip.poolName] || {};
             if (pool.fadeOut && !clip.animOut) clip.animOut = "fade_out_tail";
+            // Стиль пула (яркость/контраст точек) — на каждый его слой.
+            if (pool.style && !clip.style) clip.style = pool.style;
             const pieces = pool.excludeFiles
                 ? subtractWindows(clip.start, clip.start + clip.duration, pool.excludeFiles)
                 : [{ start: clip.start, end: clip.start + clip.duration }];
