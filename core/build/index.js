@@ -448,8 +448,8 @@ try {
             // иначе в длинном тесте непонятно, какая часть идёт сейчас.
             const labelDur = Math.min(60, testEnd - Math.max(absStart, testStart));
             if (labelDur <= 0.1) return;
-            const boxStyle = "position: absolute; inset: 0; z-index: 10001; pointer-events: none; border: 6px solid rgba(255, 210, 120, 0.85); box-sizing: border-box;";
-            const textStyle = "position: absolute; left: 2%; top: 3%; z-index: 10002; pointer-events: none; font-family: sans-serif; font-size: 26px; letter-spacing: 1px; color: #ffd479; background: rgba(0, 0, 0, 0.6); padding: 8px 14px; border-radius: 4px;";
+            const boxStyle = "position: absolute; inset: 0; z-index: 10001; pointer-events: none; border: 6px solid rgba(255, 255, 255, 0.55); box-sizing: border-box;";
+            const textStyle = "position: absolute; left: 2%; top: 3%; z-index: 10002; pointer-events: none; font-family: sans-serif; font-size: 26px; letter-spacing: 1px; color: #e6e6e6; background: rgba(0, 0, 0, 0.65); padding: 8px 14px; border-radius: 4px;";
             labelParts.push(`\n            <!-- ТЕСТ: ${blk.name} -->\n            <div class="clip" style="${boxStyle}" data-start="${start.toFixed(3)}" data-duration="${labelDur.toFixed(3)}"></div>\n            <div class="clip" style="${textStyle}" data-start="${start.toFixed(3)}" data-duration="${labelDur.toFixed(3)}">${blk.name}</div>`);
         });
         testOverlay = labelParts.join('');
