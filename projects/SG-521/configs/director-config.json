@@ -264,7 +264,7 @@
       "path": "media/sfx/Bokeh-white-dots",
       "persistent": true,
       "loop": true,
-      "opacity": 0.65,
+      "opacity": 0.5,
       "blend": "screen",
       "style": "filter: brightness(0.7) contrast(4) saturate(0);",
       "motion": ["none"]
