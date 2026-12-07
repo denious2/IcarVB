@@ -444,9 +444,10 @@ try {
             const absEnd = (i < structure.length - 1) ? structure[i + 1].time : config.project.totalDuration;
             if (absEnd <= testStart || absStart >= testEnd) return;
             const start = Math.max(0, absStart - testStart);
-            // Подпись части висит весь её отрезок, а не первые секунды:
-            // иначе в длинном тесте непонятно, какая часть идёт сейчас.
-            const labelDur = Math.min(60, testEnd - Math.max(absStart, testStart));
+            // Подпись части висит ровно свой отрезок: от начала части до её конца.
+            // Раньше стоял потолок 60 с — из-за него длинная часть теряла подпись
+            // раньше времени, а короткая могла налезть на следующую.
+            const labelDur = testEnd - Math.max(absStart, testStart);
             if (labelDur <= 0.1) return;
             const boxStyle = "position: absolute; inset: 0; z-index: 10001; pointer-events: none; border: 6px solid rgba(255, 255, 255, 0.55); box-sizing: border-box;";
             const textStyle = "position: absolute; left: 2%; top: 3%; z-index: 10002; pointer-events: none; font-family: sans-serif; font-size: 26px; letter-spacing: 1px; color: #e6e6e6; background: rgba(0, 0, 0, 0.65); padding: 8px 14px; border-radius: 4px;";
