@@ -91,13 +91,13 @@
       "z": 10170,
       "style": "cut_white",
       "animation": "cut_fade",
-      "auto": { "style": "cut_black", "animation": "cut_fade", "duration": 0.4, "z": 10160, "enabled": false },
+      "auto": { "style": "cut_black", "animation": "cut_fade_sharp", "duration": 0.3, "z": 10160, "enabled": true },
       "cuts": [
         { "at": 23.0, "style": "cut_white", "duration": 0.35 },
         { "at": 91.0, "style": "cut_beige", "duration": 0.35 },
         { "at": 114.0, "style": "cut_black", "duration": 0.7 }
       ],
-      "_note": "Стыки частей: 23 — вход в куплеты, 91 — вход в припев, 114 — уход в аутро."
+      "_note": "Стыки частей заданы вручную (cuts). Чёрная завеса на шве 360→365 привязана к монтажу: файл помечен в chorus_scene.cutOn, точка считается из фактического конца кадра."
     },
     "colorGrade": { "enabled": false },
     "globalFilter": { "style": "per_section", "target": "#global-filter", "z": 10080, "enabled": true }
@@ -240,7 +240,7 @@
       "style": "filter: contrast(1.18) brightness(0.96) sepia(0.3) saturate(0.85) hue-rotate(-8deg);",
       "layerMotion": {},
       "layerStyle": {},
-      "cutOn": [],
+      "cutOn": ["360-Фрик-идет-10seconds-s11.mp4"],
       "motion": ["none"],
       "defaultAppearance": "hard_cut"
     },
@@ -266,7 +266,7 @@
       "loop": true,
       "opacity": 0.5,
       "blend": "screen",
-      "style": "transform: translateY(50%); filter: brightness(0.7) contrast(4) saturate(0);",
+      "style": "transform: translateY(40%); filter: brightness(0.7) contrast(4) saturate(0);",
       "motion": ["none"]
     },
     "gauss_dots": {

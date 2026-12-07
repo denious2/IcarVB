@@ -316,13 +316,22 @@ const log = createLogger(rootDir);
         // какой пул когда работает — иначе непонятно, что именно смотреть.
         let testEffectLabels = "";
         if (isTest) {
-            for (const clip of vfxExpanded) {
+            let labelIndex = 0;
+            // Плашки не должны наезжать друг на друга: каждой назначается своя
+            // строка — первая, где предыдущая плашка уже закончилась.
+            const rowEnds = [];
+            const sorted = [...vfxExpanded].sort((a, b) => a.start - b.start);
+            for (const clip of sorted) {
                 const end = clip.start + clip.duration;
                 if (end <= testStart || clip.start >= testStart + totalDuration) continue;
                 const s = Math.max(0, clip.start - testStart);
                 const d = Math.min(testStart + totalDuration, end - testStart) - s;
                 if (d <= 0.05) continue;
-                testEffectLabels += `\n            <div class="clip" style="position: absolute; right: 2%; top: 3%; z-index: 10002; pointer-events: none; font-family: sans-serif; font-size: 20px; letter-spacing: 0.5px; color: #8fe3ff; background: rgba(0, 0, 0, 0.55); padding: 6px 10px; border-radius: 4px;" data-start="${s.toFixed(3)}" data-duration="${d.toFixed(3)}">${clip.poolName}</div>`;
+                let row = rowEnds.findIndex(e => e <= s + 0.01);
+                if (row === -1) { row = rowEnds.length; rowEnds.push(0); }
+                rowEnds[row] = s + d;
+                const top = (3 + row * 4.2).toFixed(2);
+                testEffectLabels += `\n            <div id="test-fx-label-${labelIndex++}" class="clip" style="position: absolute; right: 2%; top: ${top}%; z-index: 10002; pointer-events: none; font-family: sans-serif; font-size: 20px; letter-spacing: 0.5px; color: #8fe3ff; background: rgba(0, 0, 0, 0.55); padding: 6px 10px; border-radius: 4px;" data-start="${s.toFixed(3)}" data-duration="${d.toFixed(3)}">${clip.poolName}</div>`;
             }
         }
 
