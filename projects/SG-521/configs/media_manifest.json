@@ -1,6 +1,6 @@
 {
   "_README": "Версия: 2.4.2. Глобальный манифест медиа-файлов проекта. Генерируется автоматически скриптом media_scanner.js. Содержит структуру пулов и умные режимы наложения SFX.",
-  "scannedAt": "2026-12-06T19:35:54.316Z",
+  "scannedAt": "2026-12-07T15:13:29.274Z",
   "audioTracks": [
     {
       "fileName": "Linda-11s.mp3",
@@ -148,6 +148,14 @@
       "durationSeconds": 10
     },
     {
+      "name": "365-Подурнело",
+      "file": "365-Подурнело.mp4",
+      "path": "media/3-Chorus/365-Подурнело.mp4",
+      "folder": "3-Chorus",
+      "layers": [],
+      "durationSeconds": 10.027
+    },
+    {
       "name": "370-Фрик-курит-5.7seconds-s11",
       "file": "370-Фрик-курит-5.7seconds-s11.mp4",
       "path": "media/3-Chorus/370-Фрик-курит-5.7seconds-s11.mp4",
@@ -208,9 +216,9 @@
       "recommendedBlendMode": "screen"
     },
     {
-      "file": "slvrmstrs-11.mp4",
-      "path": "media/sfx/Silver-micro-stars/slvrmstrs-11.mp4",
-      "durationSeconds": 55.36,
+      "file": "scwhsps-11.mp4",
+      "path": "media/sfx/Silver-micro-stars/scwhsps-11.mp4",
+      "durationSeconds": 10,
       "background": "dark",
       "recommendedBlendMode": "screen"
     },
