@@ -297,8 +297,14 @@ try {
                 const subId = `sub-clip-${subIndex}`;
                 const styleData = getStyleDataForTime(absStart);
 
-                // Сборка составной анимации (появление, базовое движение)
-                let animationString = `${styleData.animIn} ${styleData.durIn}s linear forwards, ${styleData.motion} 0.15s infinite`;
+                // Сборка составной анимации (появление, базовое движение).
+                // Движение "none" в список НЕ попадает: `animation: none 0.15s infinite`
+                // — невалидное значение, и тогда не проигрывает вся строка.
+                const animParts = [`${styleData.animIn} ${styleData.durIn}s linear forwards`];
+                if (styleData.motion && styleData.motion !== "none") {
+                    animParts.push(`${styleData.motion} 0.15s infinite`);
+                }
+                let animationString = animParts.join(', ');
 
                 // Если задано исчезновение — добавляем его в конец с нужной задержкой
                 if (styleData.animOut && styleData.animOut !== "none") {

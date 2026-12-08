@@ -6,7 +6,7 @@
   },
   "effectsPool": {
     "_webFontsNote": "Сетевые шрифты (Google Fonts) вынесены отдельно. Каждый @import — сетевой запрос во время рендера, а HyperFrames требует детерминизма. По умолчанию выключены (webFontsEnabled: false); включать только в проекте, где сеть допустима, и помнить, что рендер станет невоспроизводимым без интернета.",
-    "webFontsEnabled": false,
+    "webFontsEnabled": true,
     "webFonts": {
     "Montserrat": "@import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;700;900&display=swap');",
     "Inter": "@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;700;900&display=swap');",
@@ -33,6 +33,17 @@
     "_layout_subtitles": ".subtitle-wrapper { align-items: flex-end !important; } .subtitle-animator { margin-bottom: 10.2vh; }"
   },
   "textStyles": {
+    "sub_gold": {
+      "_note": "Субтитры SG-521: Montserrat 700, золото #e6ad33 при 75% прозрачности, без плашки.",
+      "font": "Montserrat",
+      "fontSize": "104px",
+      "fontWeight": "700",
+      "color": "#e6ad33",
+      "opacity": 0.75,
+      "letterSpacing": "0.02em",
+      "box": { "enabled": false },
+      "stroke": { "width": "0px", "color": "transparent" }
+    },
     "base_box": {
       "font": "OpenSansBold",
       "fontSize": "68px",
@@ -235,6 +246,7 @@
       "white_radial_flash": "background: radial-gradient(circle, rgba(255,255,255,0.9) 0%, rgba(255,255,255,0) 70%); mix-blend-mode: screen;"
     },
     "svgFilters": {
+      "sub_wobble": "<svg style=\"position: absolute; width: 0; height: 0;\" xmlns=\"http://www.w3.org/2000/svg\">\n  <filter id=\"sub_wobble\" x=\"-6%\" y=\"-12%\" width=\"112%\" height=\"124%\" color-interpolation-filters=\"sRGB\">\n    <feTurbulence type=\"fractalNoise\" baseFrequency=\"0.012 0.03\" numOctaves=\"2\" seed=\"17\" result=\"warp\" />\n    <feDisplacementMap in=\"SourceGraphic\" in2=\"warp\" scale=\"3.4\" xChannelSelector=\"R\" yChannelSelector=\"G\" />\n  </filter>\n</svg>",
       "title_grain_edge": "<svg style=\"position: absolute; width: 0; height: 0;\" xmlns=\"http://www.w3.org/2000/svg\">\n  <filter id=\"title_grain_edge\" x=\"-8%\" y=\"-8%\" width=\"116%\" height=\"116%\" color-interpolation-filters=\"sRGB\">\n    <feTurbulence type=\"fractalNoise\" baseFrequency=\"0.55\" numOctaves=\"2\" seed=\"11\" result=\"n\" />\n    <feDisplacementMap in=\"SourceGraphic\" in2=\"n\" scale=\"22\" xChannelSelector=\"R\" yChannelSelector=\"G\" />\n  </filter>\n</svg>",
       "title_grain_edge_b": "<svg style=\"position: absolute; width: 0; height: 0;\" xmlns=\"http://www.w3.org/2000/svg\">\n  <filter id=\"title_grain_edge_b\" x=\"-8%\" y=\"-8%\" width=\"116%\" height=\"116%\" color-interpolation-filters=\"sRGB\">\n    <feTurbulence type=\"fractalNoise\" baseFrequency=\"0.62\" numOctaves=\"2\" seed=\"37\" result=\"n\" />\n    <feDisplacementMap in=\"SourceGraphic\" in2=\"n\" scale=\"22\" xChannelSelector=\"R\" yChannelSelector=\"B\" />\n  </filter>\n</svg>",
       "plate_rough": "<svg style=\"position: absolute; width: 0; height: 0;\" xmlns=\"http://www.w3.org/2000/svg\">\n  <filter id=\"plate-rough\" x=\"-10%\" y=\"-20%\" width=\"120%\" height=\"140%\" color-interpolation-filters=\"sRGB\">\n    <feTurbulence type=\"fractalNoise\" baseFrequency=\"0.06\" numOctaves=\"3\" seed=\"7\" result=\"warp\" />\n    <feDisplacementMap in=\"SourceGraphic\" in2=\"warp\" scale=\"6\" xChannelSelector=\"R\" yChannelSelector=\"G\" />\n  </filter>\n</svg>",
@@ -293,6 +305,7 @@
       "parallax_soft_2": "0% { transform: scale(1.08) translate(0%, 0%); } 100% { transform: scale(1.08) translate(1.2%, -1.1%); }",
       "parallax_soft_3": "0% { transform: scale(1.1) translate(0%, 0%); } 100% { transform: scale(1.1) translate(0.8%, 1.3%); }",
       "plank_letter_jitter": "0%, 100% { transform: translate(0, 0) rotate(0deg); } 20% { transform: translate(-0.5px, 0.4px) rotate(-0.15deg); } 45% { transform: translate(0.6px, -0.3px) rotate(0.12deg); } 70% { transform: translate(-0.3px, -0.5px) rotate(-0.08deg); } 85% { transform: translate(0.4px, 0.3px) rotate(0.1deg); }",
+      "sub_char_jitter": "0%, 100% { transform: translate(0, 0) rotate(0deg); } 18% { transform: translate(-0.7px, 0.5px) rotate(-0.35deg); } 39% { transform: translate(0.8px, -0.4px) rotate(0.28deg); } 61% { transform: translate(-0.4px, -0.7px) rotate(-0.22deg); } 82% { transform: translate(0.5px, 0.6px) rotate(0.3deg); }",
       "swingingLamp": "0% { transform: rotate(-1.2deg) translateX(-0.6%); } 50% { transform: rotate(1.2deg) translateX(0.6%); } 100% { transform: rotate(-1.2deg) translateX(-0.6%); }",
       "lamp_sway": "0% { transform: translate(-8%, 0) scale(1.08); } 50% { transform: translate(8%, -2%) scale(1.08); } 100% { transform: translate(-8%, 0) scale(1.08); }",
       "lamp_travel_top": "0% { transform: translate(-16%, 3%) scale(1.06); } 50% { transform: translate(16%, -3%) scale(1.08); } 100% { transform: translate(-16%, 3%) scale(1.06); }",
@@ -373,6 +386,7 @@
       "pop_in_out": "0% { opacity: 1; } 92% { opacity: 1; } 100% { opacity: 0; }",
       "drift_in": "0% { opacity: 0; transform: translateY(24px); } 60% { opacity: var(--base-opacity, 1); } 100% { opacity: var(--base-opacity, 1); transform: translateY(0); }",
       "drift_out": "0% { opacity: var(--base-opacity, 1); transform: translateY(0); } 100% { opacity: 0; transform: translateY(-18px); }",
+      "sink_down_out": "0% { opacity: var(--base-opacity, 1); transform: translateY(0) scale(1); filter: blur(0px); } 100% { opacity: 0; transform: translateY(16vh) scale(0.94); filter: blur(3px); }",
       "hold_visible": "0%, 100% { opacity: var(--base-opacity, 1); }",
       "title_stamp": "0% { opacity: 0; filter: blur(6px) contrast(200%); transform: scale(1.12); } 8% { opacity: var(--base-opacity, 1); filter: blur(0px) contrast(100%); transform: scale(1); } 12% { transform: scale(1.03); } 16% { transform: scale(1); } 92% { opacity: var(--base-opacity, 1); } 100% { opacity: 0; transform: scale(1.02); }",
       "black_flash_cut": "0% { opacity: 0; } 45% { opacity: 1; } 55% { opacity: 1; } 100% { opacity: 0; }",

@@ -17,3 +17,18 @@
 - `projects/SG-521/test_mode/CHANGELOG.md`
 - `projects/SG-521/test_mode/tools/`
 
+## v0.50_sg521-subs-test — 2026-12-08 16:46
+
+**Что сделано:**
+- субтитры Montserrat 700 золото 75%
+- дрожь букв
+- SVG-деформация
+- мягкий вход и уход вниз
+
+Файлов изменено: 5
+- `onfigs/library-config.json`
+- `core/build/subs.js`
+- `projects/SG-521/VERSION.txt`
+- `projects/SG-521/configs/config.json`
+- `projects/SG-521/configs/director-config.json`
+

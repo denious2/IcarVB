@@ -103,14 +103,25 @@
   },
 
   "subtitlesConfig": {
-    "enabled": false,
-    "_note": "Субтитров нет; возможен графический титр отдельным PNG в frontOverlays.",
+    "enabled": true,
+    "_note": "Две строки из Subtitles.srt. Стиль sub_gold: Montserrat 700, #e6ad33 при 75%.",
     "plate": { "enabled": false },
-    "defaultStyle": "grave_female",
-    "defaultAnimIn": "drift_in",
-    "defaultAnimOut": "drift_out",
-    "defaultMotion": "micro_jitter",
-    "kinetic": false,
+    "defaultStyle": "sub_gold",
+    "defaultAnimIn": "soft_fade",
+    "defaultAnimOut": "sink_down_out",
+    "defaultMotion": "none",
+    "defaultDurIn": 0.7,
+    "defaultDurOut": 0.9,
+    "kinetic": true,
+    "charStyle": "display: inline-block; animation: sub_char_jitter 0.46s steps(2, jump-none) infinite; animation-delay: var(--char-delay);",
+    "charDelayStep": 0.19,
+    "charDelayMod": 0.31,
+    "handDrawn": {
+      "enabled": true,
+      "svgFilter": "sub_wobble",
+      "maxRotate": 1.1,
+      "maxOffsetY": 1.4
+    },
     "overrideBySectionType": {
       "intro_calm": {},
       "verse": {},
