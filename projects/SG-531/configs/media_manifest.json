@@ -1,339 +1,168 @@
 {
   "_README": "Версия: 2.4.2. Глобальный манифест медиа-файлов проекта. Генерируется автоматически скриптом media_scanner.js. Содержит структуру пулов и умные режимы наложения SFX.",
-  "scannedAt": "2026-12-04T02:14:34.810Z",
+  "scannedAt": "2026-12-08T00:33:25.003Z",
   "audioTracks": [
     {
-      "fileName": "grave-s-11.mp3",
-      "path": "media/Scenes/grave-s-11.mp3",
-      "sizeBytes": 1680195,
+      "fileName": "Небеса-12s.mp3",
+      "path": "media/Небеса-12s.mp3",
+      "sizeBytes": 4308113,
       "isMainCandidate": true,
-      "durationSeconds": 44.005
+      "durationSeconds": 107.703
     }
   ],
   "scenes": [
     {
-      "name": "bar-11",
-      "file": "bar-11.png",
-      "path": "media/Scenes/bar-11.png",
-      "layers": [
-        {
-          "file": "bar-11-prlx-b-1.webm",
-          "path": "media/Scenes/prlx/bar-11-prlx-b-1.webm"
-        },
-        {
-          "file": "bar-11-prlx-b-2.png",
-          "path": "media/Scenes/prlx/bar-11-prlx-b-2.png"
-        },
-        {
-          "file": "bar-11-prlx-b-3.png",
-          "path": "media/Scenes/prlx/bar-11-prlx-b-3.png"
-        },
-        {
-          "file": "bar-11-prlx-b2.mp4",
-          "path": "media/Scenes/prlx/bar-11-prlx-b2.mp4"
-        }
-      ]
+      "name": "010-Папа-кухня-21",
+      "file": "010-Папа-кухня-21.mp4",
+      "path": "media/1-Intro/010-Папа-кухня-21.mp4",
+      "folder": "1-Intro",
+      "layers": [],
+      "durationSeconds": 10.64
     },
     {
-      "name": "bar-22",
-      "file": "bar-22.png",
-      "path": "media/Scenes/bar-22.png",
-      "layers": [
-        {
-          "file": "bar-22-prlx-b-1.webm",
-          "path": "media/Scenes/prlx/bar-22-prlx-b-1.webm"
-        },
-        {
-          "file": "bar-22-prlx-b-2.png",
-          "path": "media/Scenes/prlx/bar-22-prlx-b-2.png"
-        },
-        {
-          "file": "bar-22-prlx-b-3.png",
-          "path": "media/Scenes/prlx/bar-22-prlx-b-3.png"
-        },
-        {
-          "file": "bar-22-prlx-b2.mp4",
-          "path": "media/Scenes/prlx/bar-22-prlx-b2.mp4"
-        }
-      ]
+      "name": "013-Мама",
+      "file": "013-Мама.mp4",
+      "path": "media/2-Chorus-1/013-Мама.mp4",
+      "folder": "2-Chorus-1",
+      "layers": [],
+      "durationSeconds": 10.027
     },
     {
-      "name": "bar-51",
-      "file": "bar-51.png",
-      "path": "media/Scenes/bar-51.png",
-      "layers": [
-        {
-          "file": "bar-51-prlx-b-1.webm",
-          "path": "media/Scenes/prlx/bar-51-prlx-b-1.webm"
-        },
-        {
-          "file": "bar-51-prlx-b-2.png",
-          "path": "media/Scenes/prlx/bar-51-prlx-b-2.png"
-        },
-        {
-          "file": "bar-51-prlx-b-3.png",
-          "path": "media/Scenes/prlx/bar-51-prlx-b-3.png"
-        },
-        {
-          "file": "bar-51-prlx-b2.mp4",
-          "path": "media/Scenes/prlx/bar-51-prlx-b2.mp4"
-        }
-      ]
+      "name": "015-Мама-идет",
+      "file": "015-Мама-идет.mp4",
+      "path": "media/2-Chorus-1/015-Мама-идет.mp4",
+      "folder": "2-Chorus-1",
+      "layers": [],
+      "durationSeconds": 4.334
     },
     {
-      "name": "bar-71",
-      "file": "bar-71.png",
-      "path": "media/Scenes/bar-71.png",
-      "layers": [
-        {
-          "file": "bar-71-prlx-b-1.webm",
-          "path": "media/Scenes/prlx/bar-71-prlx-b-1.webm"
-        },
-        {
-          "file": "bar-71-prlx-b-2.png",
-          "path": "media/Scenes/prlx/bar-71-prlx-b-2.png"
-        },
-        {
-          "file": "bar-71-prlx-b-3.png",
-          "path": "media/Scenes/prlx/bar-71-prlx-b-3.png"
-        },
-        {
-          "file": "bar-71-prlx-b2.mp4",
-          "path": "media/Scenes/prlx/bar-71-prlx-b2.mp4"
-        }
-      ]
+      "name": "018-Пара-рядом",
+      "file": "018-Пара-рядом.mp4",
+      "path": "media/2-Chorus-1/018-Пара-рядом.mp4",
+      "folder": "2-Chorus-1",
+      "layers": [],
+      "durationSeconds": 4.667
     },
     {
-      "name": "bar-91",
-      "file": "bar-91.png",
-      "path": "media/Scenes/bar-91.png",
-      "layers": [
-        {
-          "file": "bar-91-prlx-b-1.webm",
-          "path": "media/Scenes/prlx/bar-91-prlx-b-1.webm"
-        },
-        {
-          "file": "bar-91-prlx-b-2.png",
-          "path": "media/Scenes/prlx/bar-91-prlx-b-2.png"
-        },
-        {
-          "file": "bar-91-prlx-b-3.png",
-          "path": "media/Scenes/prlx/bar-91-prlx-b-3.png"
-        },
-        {
-          "file": "bar-91-prlx-b2.mp4",
-          "path": "media/Scenes/prlx/bar-91-prlx-b2.mp4"
-        }
-      ]
+      "name": "110-Папа-школа-12",
+      "file": "110-Папа-школа-12.mp4",
+      "path": "media/2-Chorus-1/110-Папа-школа-12.mp4",
+      "folder": "2-Chorus-1",
+      "layers": [],
+      "durationSeconds": 8.24
     },
     {
-      "name": "bar-21",
-      "file": "bar-21.mp4",
-      "path": "media/Scenes/chromakey/alpha/bar-21.mp4",
-      "layers": []
+      "name": "120-Папа-школа-11",
+      "file": "120-Папа-школа-11.mp4",
+      "path": "media/2-Chorus-1/120-Папа-школа-11.mp4",
+      "folder": "2-Chorus-1",
+      "layers": [],
+      "durationSeconds": 13.48
     },
     {
-      "name": "bar-31",
-      "file": "bar-31.mp4",
-      "path": "media/Scenes/chromakey/alpha/bar-31.mp4",
-      "layers": []
+      "name": "130-Трое-улица-11",
+      "file": "130-Трое-улица-11.mp4",
+      "path": "media/3-Verse/130-Трое-улица-11.mp4",
+      "folder": "3-Verse",
+      "layers": [],
+      "durationSeconds": 6.6
     },
     {
-      "name": "bar-41",
-      "file": "bar-41.mp4",
-      "path": "media/Scenes/chromakey/alpha/bar-41.mp4",
-      "layers": []
+      "name": "230Трое-парк-21",
+      "file": "230Трое-парк-21.mp4",
+      "path": "media/3-Verse/230Трое-парк-21.mp4",
+      "folder": "3-Verse",
+      "layers": [],
+      "durationSeconds": 11.4
     },
     {
-      "name": "bar-11",
-      "file": "bar-11.mp4",
-      "path": "media/Scenes/double/bar-11.mp4",
-      "layers": [
-        {
-          "file": "bar-11-prlx-b1 (2).mp4",
-          "path": "media/Scenes/double/bar-11-prlx-b1 (2).mp4"
-        },
-        {
-          "file": "bar-11-prlx-b1.mp4",
-          "path": "media/Scenes/double/bar-11-prlx-b1.mp4"
-        }
-      ]
+      "name": "240-Трое-парк-11",
+      "file": "240-Трое-парк-11.mp4",
+      "path": "media/3-Verse/240-Трое-парк-11.mp4",
+      "folder": "3-Verse",
+      "layers": [],
+      "durationSeconds": 7.36
     },
     {
-      "name": "bar-21",
-      "file": "bar-21.mp4",
-      "path": "media/Scenes/double/bar-21.mp4",
-      "layers": []
+      "name": "250-Листья-солнце",
+      "file": "250-Листья-солнце.mp4",
+      "path": "media/3-Verse/250-Листья-солнце.mp4",
+      "folder": "3-Verse",
+      "layers": [],
+      "durationSeconds": 10.179
     },
     {
-      "name": "bar-21",
-      "file": "bar-21.png",
-      "path": "media/Scenes/double/bar-21.png",
-      "layers": []
+      "name": "260-Трое-парк-51",
+      "file": "260-Трое-парк-51.mp4",
+      "path": "media/3-Verse/260-Трое-парк-51.mp4",
+      "folder": "3-Verse",
+      "layers": [],
+      "durationSeconds": 11.52
     },
     {
-      "name": "bar-31",
-      "file": "bar-31.mp4",
-      "path": "media/Scenes/double/bar-31.mp4",
-      "layers": []
+      "name": "270-Трое-парк-41",
+      "file": "270-Трое-парк-41.mp4",
+      "path": "media/4-Chorus-2/270-Трое-парк-41.mp4",
+      "folder": "4-Chorus-2",
+      "layers": [],
+      "durationSeconds": 15.4
     },
     {
-      "name": "bar-scn-11",
-      "file": "bar-scn-11.jpg",
-      "path": "media/Scenes/double/bar-scn-11.jpg",
-      "layers": []
+      "name": "300-Трое-огорчение",
+      "file": "300-Трое-огорчение.mp4",
+      "path": "media/4-Chorus-2/300-Трое-огорчение.mp4",
+      "folder": "4-Chorus-2",
+      "layers": [],
+      "durationSeconds": 15.76
     },
     {
-      "name": "bar-scn-21",
-      "file": "bar-scn-21.jpg",
-      "path": "media/Scenes/double/bar-scn-21.jpg",
-      "layers": []
+      "name": "420-Лужи-дождь",
+      "file": "420-Лужи-дождь.mp4",
+      "path": "media/4-Chorus-2/420-Лужи-дождь.mp4",
+      "folder": "4-Chorus-2",
+      "layers": [],
+      "durationSeconds": 18.919
     },
     {
-      "name": "t-11",
-      "file": "t-11.png",
-      "path": "media/Scenes/titles/t-11.png",
-      "layers": []
+      "name": "430-Окно-дождь-21",
+      "file": "430-Окно-дождь-21.mp4",
+      "path": "media/5-Chorus-3/430-Окно-дождь-21.mp4",
+      "folder": "5-Chorus-3",
+      "layers": [],
+      "durationSeconds": 19.72
     },
     {
-      "name": "t-12",
-      "file": "t-12.png",
-      "path": "media/Scenes/titles/t-12.png",
-      "layers": []
+      "name": "440-Дочь-задумчивая",
+      "file": "440-Дочь-задумчивая.mp4",
+      "path": "media/5-Chorus-3/440-Дочь-задумчивая.mp4",
+      "folder": "5-Chorus-3",
+      "layers": [],
+      "durationSeconds": 13.92
     },
     {
-      "name": "t-21",
-      "file": "t-21.png",
-      "path": "media/Scenes/titles/t-21.png",
-      "layers": []
+      "name": "450-рука-дождь",
+      "file": "450-рука-дождь.mp4",
+      "path": "media/5-Chorus-3/450-рука-дождь.mp4",
+      "folder": "5-Chorus-3",
+      "layers": [],
+      "durationSeconds": 22.24
     },
     {
-      "name": "t-22",
-      "file": "t-22.png",
-      "path": "media/Scenes/titles/t-22.png",
-      "layers": []
+      "name": "510-Дочь-зонт-11",
+      "file": "510-Дочь-зонт-11.mp4",
+      "path": "media/6-Outro/510-Дочь-зонт-11.mp4",
+      "folder": "6-Outro",
+      "layers": [],
+      "durationSeconds": 10
     },
     {
-      "name": "t-31",
-      "file": "t-31.png",
-      "path": "media/Scenes/titles/t-31.png",
-      "layers": []
-    },
-    {
-      "name": "t-32",
-      "file": "t-32.png",
-      "path": "media/Scenes/titles/t-32.png",
-      "layers": []
-    },
-    {
-      "name": "t-41",
-      "file": "t-41.png",
-      "path": "media/Scenes/titles/t-41.png",
-      "layers": []
-    },
-    {
-      "name": "t-42",
-      "file": "t-42.png",
-      "path": "media/Scenes/titles/t-42.png",
-      "layers": []
-    },
-    {
-      "name": "t-51",
-      "file": "t-51.png",
-      "path": "media/Scenes/titles/t-51.png",
-      "layers": []
-    },
-    {
-      "name": "t-52",
-      "file": "t-52.png",
-      "path": "media/Scenes/titles/t-52.png",
-      "layers": []
-    },
-    {
-      "name": "title-final",
-      "file": "title-final.png",
-      "path": "media/Scenes/titles/title-final.png",
-      "layers": []
+      "name": "520-Дочь-зонт-21",
+      "file": "520-Дочь-зонт-21.mp4",
+      "path": "media/6-Outro/520-Дочь-зонт-21.mp4",
+      "folder": "6-Outro",
+      "layers": [],
+      "durationSeconds": 9.44
     }
   ],
-  "sfx": [
-    {
-      "file": "Ash-11.mp4",
-      "path": "media/sfx/Ash/Ash-11.mp4",
-      "background": "dark",
-      "recommendedBlendMode": "screen"
-    },
-    {
-      "file": "Barbed_wire-11.mp4",
-      "path": "media/sfx/Barbed-Wire/Barbed_wire-11.mp4",
-      "background": "light",
-      "recommendedBlendMode": "multiply"
-    },
-    {
-      "file": "Black_ash-11.mp4",
-      "path": "media/sfx/Black-Ash/Black_ash-11.mp4",
-      "background": "dark",
-      "recommendedBlendMode": "screen"
-    },
-    {
-      "file": "Black_ash-12.mp4",
-      "path": "media/sfx/Black-Ash2/Black_ash-12.mp4",
-      "background": "dark",
-      "recommendedBlendMode": "screen"
-    },
-    {
-      "file": "dwn-fr-11.mp4",
-      "path": "media/sfx/Down-fire/dwn-fr-11.mp4",
-      "background": "dark",
-      "recommendedBlendMode": "screen"
-    },
-    {
-      "file": "Light_dust.mp4",
-      "path": "media/sfx/Light-Dust/Light_dust.mp4",
-      "background": "dark",
-      "recommendedBlendMode": "screen"
-    },
-    {
-      "file": "Retro_film_hairs-11.mp4",
-      "path": "media/sfx/Retro_film_hairs/Retro_film_hairs-11.mp4",
-      "background": "light",
-      "recommendedBlendMode": "multiply"
-    },
-    {
-      "file": "sk-angl-11.mp4",
-      "path": "media/sfx/Sky-angel-11/sk-angl-11.mp4",
-      "background": "dark",
-      "recommendedBlendMode": "screen"
-    },
-    {
-      "file": "sk-angl-21.mp4",
-      "path": "media/sfx/Sky-angel-21/sk-angl-21.mp4",
-      "background": "dark",
-      "recommendedBlendMode": "screen"
-    },
-    {
-      "file": "vert-lines-11.mp4",
-      "path": "media/sfx/vert-lines/vert-lines-11.mp4",
-      "background": "light",
-      "recommendedBlendMode": "multiply"
-    },
-    {
-      "file": "vert-crcks-11.mp4",
-      "path": "media/sfx/Vertical-cracks/vert-crcks-11.mp4",
-      "background": "dark",
-      "recommendedBlendMode": "screen"
-    },
-    {
-      "file": "Vertical_fireflies-11.mp4",
-      "path": "media/sfx/Vertical-fireflies/Vertical_fireflies-11.mp4",
-      "background": "dark",
-      "recommendedBlendMode": "screen"
-    },
-    {
-      "file": "vert-fr-11.mp4",
-      "path": "media/sfx/Vertical-fractures/vert-fr-11.mp4",
-      "background": "dark",
-      "recommendedBlendMode": "screen"
-    }
-  ]
+  "sfx": []
 }

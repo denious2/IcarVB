@@ -32,7 +32,7 @@
     { "time": 0.0,   "name": "01_Intro",  "type": "intro_calm" },
     { "time": 23.0,  "name": "02_Verse",  "type": "verse" },
     { "time": 91.0,  "name": "03_Chorus", "type": "chorus" },
-    { "time": 118.6, "name": "04_Outro",  "type": "outro" }
+    { "time": 119.2, "name": "04_Outro",  "type": "outro" }
   ],
 
   "colorFilters": [],
@@ -267,8 +267,7 @@
       "blend": "screen",
       "fadeSeconds": 1.5,
       "loopSeconds": 10.085,
-      "tint": "#dbb25a",
-      "style": "transform: translateY(40%); filter: brightness(0.9) contrast(3.4) saturate(0);",
+      "style": "transform: translateY(40%); filter: brightness(1.05) contrast(2.6) sepia(1) saturate(3.4) hue-rotate(-8deg);",
       "motion": ["none"]
     },
     "gauss_dots": {
@@ -281,8 +280,7 @@
       "blend": "screen",
       "fadeSeconds": 1.5,
       "loopSeconds": 10,
-      "tint": "#dbb25a",
-      "style": "filter: brightness(0.7) contrast(4) saturate(0);",
+      "style": "filter: brightness(1.05) contrast(2.6) sepia(1) saturate(3.2) hue-rotate(-8deg);",
       "motion": ["none"]
     },
     "specks": {
@@ -293,8 +291,7 @@
       "loop": true,
       "opacity": 0.5,
       "blend": "screen",
-      "tint": "#dbb25a",
-      "style": "filter: brightness(0.95) contrast(3) saturate(0);",
+      "style": "filter: brightness(1.1) contrast(2.4) sepia(1) saturate(3.6) hue-rotate(-10deg);",
       "motion": ["none"]
     },
     "silver_stars": {
@@ -305,8 +302,7 @@
       "loop": true,
       "opacity": 0.55,
       "blend": "screen",
-      "tint": "#dbb25a",
-      "style": "filter: brightness(0.95) contrast(3) saturate(0);",
+      "style": "filter: brightness(1.1) contrast(2.4) sepia(1) saturate(3.6) hue-rotate(-10deg);",
       "motion": ["none"]
     },
     "film_noise": {

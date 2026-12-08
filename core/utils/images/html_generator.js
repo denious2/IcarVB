@@ -396,18 +396,6 @@ export function generateVisualGroupHTML(clip) {
       mediaTag = `<div id="${mediaId}" class="persistent-asset visual-layer clip"${dataAttributes({ zone: "vfx", pool: clip.poolName })} data-start="${startStr}" data-duration="${durStr}" style="background-image: url('../${clip.path}'); opacity: 1; ${persistentStyleCss} ${motionCss}"></div>`;
     }
 
-    // Тонирование белых точек: цвет забирается слоем-заливкой через бленд `color`
-    // (он берёт оттенок и насыщенность заливки, а яркость — от точек под ним).
-    // Заливка обязана повторять transform видео: иначе там, где видео сдвинуто,
-    // она легла бы на пустое место и покрасила кадр полосой.
-    const tintTransform = (() => {
-      const m = /transform:\s*([^;]+);/.exec(persistentStyleCss);
-      return m ? m[1].trim() : "";
-    })();
-    const tintHtml = clip.tint
-      ? `\n    <div class="pool-tint" style="position: absolute; inset: 0; background: ${clip.tint}; mix-blend-mode: color; pointer-events: none; ${tintTransform ? `transform: ${tintTransform};` : ""}"></div>`
-      : "";
-
     // Появление и уход: длительность в СЕКУНДАХ, но БЕЗ задержки — растеризатор
     // отложенные CSS-анимации не проигрывает. Поэтому под каждый клип считается
     // свой кейфрейм, где 1.8 с переведены в проценты от его окна.
@@ -421,7 +409,7 @@ export function generateVisualGroupHTML(clip) {
       : "";
     const persistentAnimCss = needFade ? `animation: ${keyName} ${durStr}s linear forwards;` : "";
 
-    return `\n${keyframesCss}${loopKeyframes}\n<div id="${wrapperId}" class="anim-wrapper ${poolClass} ${clip.extraClass || ""}" style="z-index: ${clip.z}; mix-blend-mode: ${clip.blend}; opacity: ${clip.opacity}; --base-opacity: ${clip.opacity}; ${persistentAnimCss}">\n    ${mediaTag}${tintHtml}\n</div>`;
+    return `\n${keyframesCss}${loopKeyframes}\n<div id="${wrapperId}" class="anim-wrapper ${poolClass} ${clip.extraClass || ""}" style="z-index: ${clip.z}; mix-blend-mode: ${clip.blend}; opacity: ${clip.opacity}; --base-opacity: ${clip.opacity}; ${persistentAnimCss}">\n    ${mediaTag}\n</div>`;
   }
 
   // ---------------------------------------------------------
