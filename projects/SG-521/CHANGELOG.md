@@ -140,3 +140,16 @@
 - `rojects/SG-521/VERSION.txt`
 - `projects/SG-521/configs/director-config.json`
 
+## v1.2_sg521-release — 2026-12-08 19:48
+
+**Что сделано:**
+- релиз: зерно screen 0.12
+- оранжевые вспышки
+- крупная деформация субтитров
+- бесшовное боке
+- титры Montserrat 400
+
+Файлов изменено: 2
+- `rojects/SG-521/VERSION.txt`
+- `projects/SG-521/configs/config.json`
+
