@@ -1,13 +1,13 @@
 {
   "_README": "Версия: 2.4.2. Глобальный манифест медиа-файлов проекта. Генерируется автоматически скриптом media_scanner.js. Содержит структуру пулов и умные режимы наложения SFX.",
-  "scannedAt": "2026-12-08T01:19:04.697Z",
+  "scannedAt": "2026-12-08T10:31:12.239Z",
   "audioTracks": [
     {
-      "fileName": "Небеса-12s.mp3",
-      "path": "media/Небеса-12s.mp3",
-      "sizeBytes": 4308113,
+      "fileName": "Vespasianus.mp3",
+      "path": "media/Vespasianus.mp3",
+      "sizeBytes": 2889475,
       "isMainCandidate": true,
-      "durationSeconds": 107.703
+      "durationSeconds": 119.448
     }
   ],
   "scenes": [
@@ -22,18 +22,18 @@
     {
       "name": "013-Мама",
       "file": "013-Мама.mp4",
-      "path": "media/2-Chorus-1/013-Мама.mp4",
-      "folder": "2-Chorus-1",
+      "path": "media/1-Intro/013-Мама.mp4",
+      "folder": "1-Intro",
       "layers": [],
       "durationSeconds": 10.027
     },
     {
       "name": "015-Мама-идет",
       "file": "015-Мама-идет.mp4",
-      "path": "media/2-Chorus-1/015-Мама-идет.mp4",
-      "folder": "2-Chorus-1",
+      "path": "media/1-Intro/015-Мама-идет.mp4",
+      "folder": "1-Intro",
       "layers": [],
-      "durationSeconds": 4.334
+      "durationSeconds": 6.375
     },
     {
       "name": "018-Пара-рядом",
@@ -62,8 +62,8 @@
     {
       "name": "130-Трое-улица-11",
       "file": "130-Трое-улица-11.mp4",
-      "path": "media/3-Verse/130-Трое-улица-11.mp4",
-      "folder": "3-Verse",
+      "path": "media/2-Chorus-1/130-Трое-улица-11.mp4",
+      "folder": "2-Chorus-1",
       "layers": [],
       "durationSeconds": 6.6
     },

@@ -82,3 +82,19 @@ _Описание не передано._
 - `projects/SG-531/VERSION.txt`
 - `projects/SG-531/configs/director-config.json`
 
+## v0.28_sg531-newsong — 2026-12-08 10:34
+
+**Что сделано:**
+- новая структура трека Vespasianus
+- монтаж пересобран без повторов
+- сканер не затирает totalDuration
+- тряска усилена
+
+Файлов изменено: 6
+- `ore/utils/media_scanner.js`
+- `core/utils/resolver/pass_narrative.js`
+- `projects/SG-531/VERSION.txt`
+- `projects/SG-531/configs/config.json`
+- `projects/SG-531/configs/director-config.json`
+- `projects/SG-531/configs/media_manifest.json`
+

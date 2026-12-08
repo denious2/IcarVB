@@ -26,11 +26,11 @@
   },
   "songStructure": [
     { "time": 0.0, "name": "1-Intro", "type": "intro" },
-    { "time": 5.0, "name": "2-Chorus-1", "type": "chorus_1" },
-    { "time": 36.0, "name": "3-Verse", "type": "verse" },
-    { "time": 65.0, "name": "4-Chorus-2", "type": "chorus_2" },
+    { "time": 16.0, "name": "2-Chorus-1", "type": "chorus_1" },
+    { "time": 41.0, "name": "3-Verse", "type": "verse" },
+    { "time": 67.0, "name": "4-Chorus-2", "type": "chorus_2" },
     { "time": 79.0, "name": "5-Chorus-3", "type": "chorus_3" },
-    { "time": 93.0, "name": "6-Outro", "type": "outro" }
+    { "time": 94.0, "name": "6-Outro", "type": "outro" }
   ],
   "colorFilters": [
     { "scope": "all", "preset": "vintage_fade" }
@@ -106,12 +106,11 @@
         "enabled": false
       },
       "cuts": [
-        { "at": 5.0, "style": "cut_warm", "duration": 0.6 },
-        { "at": 15.3, "style": "cut_white", "duration": 0.4 },
-        { "at": 36.0, "style": "cut_warm", "duration": 0.6 },
-        { "at": 65.0, "style": "cut_warm", "duration": 0.7 },
+        { "at": 16.0, "style": "cut_warm", "duration": 0.6 },
+        { "at": 41.0, "style": "cut_warm", "duration": 0.6 },
+        { "at": 67.0, "style": "cut_warm", "duration": 0.7 },
         { "at": 79.0, "style": "cut_warm", "duration": 0.7 },
-        { "at": 93.0, "style": "cut_white", "duration": 0.8 }
+        { "at": 94.0, "style": "cut_white", "duration": 0.8 }
       ]
     },
     "accentGlow": {
@@ -332,13 +331,12 @@
     "sections": {},
     "freeOverlays": [],
     "files": {
-      "013-Мама.mp4": { "media": { "duration": 6.0, "playToEnd": true } },
-      "015-Мама-идет.mp4": { "media": { "duration": 4.3, "playToEnd": true } },
-      "018-Пара-рядом.mp4": { "media": { "duration": 4.3, "playToEnd": true } },
-      "110-Папа-школа-12.mp4": { "media": { "duration": 6.1, "playToEnd": true } },
-      "120-Папа-школа-11.mp4": { "media": { "duration": 10.3, "playToEnd": true } },
+      "018-Пара-рядом.mp4": { "media": { "duration": 4.6, "playToEnd": true } },
+      "110-Папа-школа-12.mp4": { "media": { "duration": 7.0, "playToEnd": true } },
+      "120-Папа-школа-11.mp4": { "media": { "duration": 6.85, "playToEnd": true } },
+      "130-Трое-улица-11.mp4": { "media": { "duration": 6.55, "playToEnd": true } },
       "510-Дочь-зонт-11.mp4": { "media": { "duration": 7.3, "playToEnd": true } },
-      "520-Дочь-зонт-21.mp4": { "media": { "duration": 7.4, "playToEnd": true } }
+      "520-Дочь-зонт-21.mp4": { "media": { "duration": 6.7, "playToEnd": true } }
     }
   },
   "debugMode": {

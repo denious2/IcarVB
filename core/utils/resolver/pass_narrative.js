@@ -187,8 +187,10 @@ export function buildNarrativePass(ctx) {
 
             // Финальная страховка: если после слота всё равно остался огрызок,
             // растягиваем слот на весь остаток (в пределах длины файла).
+            // Для явного оверрайда она вредна: растянутый кадр съедает время
+            // у следующего и оставляет ему 0.08 с вместо минимума.
             const left = rem - target;
-            if (left > 0.01 && left < minDur) {
+            if (!hasExplicitDuration && left > 0.01 && left < minDur) {
                 const fill = Math.min(rem, mediaLimit);
                 if (fill >= minDur) target = fill;
             }
