@@ -72,11 +72,11 @@
       "style": "grain_svg_coarse",
       "target": "#grain-layer",
       "z": 97,
-      "opacity": 0.22,
-      "blend": "soft-light",
-      "motion": { "keyframes": "grain_drift", "duration": 3, "timing": "steps(12)", "iterations": "infinite" },
+      "opacity": 0.06,
+      "blend": "screen",
+      "motion": { "keyframes": "grain_drift", "duration": 2, "timing": "steps(8)", "iterations": "infinite" },
       "enabled": true,
-      "_note": "Зерно почти незаметное: задача — снять цифровую чистоту, а не показать шум."
+      "_note": "screen 0.06: самый мягкий вариант. screen осветляет чёрное — даёт ламповость, 0.06 почти не читается как шум."
     },
     "lamp": {
       "style": "lamp_spot_travel",
