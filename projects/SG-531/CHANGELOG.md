@@ -120,3 +120,14 @@ _Описание не передано._
 - `rojects/SG-531/VERSION.txt`
 - `projects/SG-531/configs/media_manifest.json`
 
+## v0.30_sg531-audio-final — 2026-12-08 10:50
+
+**Что сделано:**
+- убраны все ссылки на прежнюю песню (project, media, audioTracks)
+- монтаж без повторов
+- новая структура
+
+Файлов изменено: 2
+- `rojects/SG-531/VERSION.txt`
+- `projects/SG-531/configs/director-config.json`
+

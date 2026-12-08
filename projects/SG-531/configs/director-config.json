@@ -146,14 +146,7 @@
     },
     "overrideBySectionType": {}
   },
-  "audioTracks": [
-    {
-      "file": "media/Небеса-12s.mp3",
-      "role": "music",
-      "volume": 1,
-      "enabled": true
-    }
-  ],
+  "audioTracks": [],
   "beatsConfig": {
     "enabled": true,
     "sourceFile": "beats.json",
