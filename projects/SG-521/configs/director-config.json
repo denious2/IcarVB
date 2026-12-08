@@ -263,11 +263,11 @@
       "path": "media/sfx/Bokeh-white-dots-tinted",
       "persistent": true,
       "loop": true,
-      "opacity": 0.7,
+      "opacity": 0.85,
       "blend": "screen",
       "fadeSeconds": 1.5,
       "loopSeconds": 10.085,
-      "style": "transform: translateY(40%); filter: brightness(0.75) contrast(3.6);",
+      "style": "transform: translateY(40%); filter: brightness(1.9) contrast(3);",
       "motion": ["none"]
     },
     "gauss_dots": {
