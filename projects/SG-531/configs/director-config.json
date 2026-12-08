@@ -107,6 +107,7 @@
       },
       "cuts": [
         { "at": 5.0, "style": "cut_warm", "duration": 0.6 },
+        { "at": 15.3, "style": "cut_white", "duration": 0.4 },
         { "at": 36.0, "style": "cut_warm", "duration": 0.6 },
         { "at": 65.0, "style": "cut_warm", "duration": 0.7 },
         { "at": 79.0, "style": "cut_warm", "duration": 0.7 },
@@ -205,9 +206,9 @@
         "target": ".fx-shake",
         "cssProperty": "transform",
         "formulaParts": [
-          { "code": "scale(1.004) " },
-          { "code": "translate(calc(var(--drums) * -0.12%), calc(var(--drums) * 0.09%)) " },
-          { "code": "rotate(calc(var(--drums) * 0.03deg))" }
+          { "code": "scale(1.006) " },
+          { "code": "translate(calc(var(--drums) * -0.6%), calc(var(--drums) * 0.45%)) " },
+          { "code": "rotate(calc(var(--drums) * 0.18deg))" }
         ],
         "transition": "transform 0.05s ease-out"
       },
@@ -331,11 +332,11 @@
     "sections": {},
     "freeOverlays": [],
     "files": {
-      "013-Мама.mp4": { "media": { "duration": 8.0, "playToEnd": true } },
+      "013-Мама.mp4": { "media": { "duration": 6.0, "playToEnd": true } },
       "015-Мама-идет.mp4": { "media": { "duration": 4.3, "playToEnd": true } },
       "018-Пара-рядом.mp4": { "media": { "duration": 4.3, "playToEnd": true } },
       "110-Папа-школа-12.mp4": { "media": { "duration": 6.1, "playToEnd": true } },
-      "120-Папа-школа-11.mp4": { "media": { "duration": 8.3, "playToEnd": true } }
+      "120-Папа-школа-11.mp4": { "media": { "duration": 10.3, "playToEnd": true } }
     }
   },
   "debugMode": {

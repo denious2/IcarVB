@@ -56,3 +56,15 @@ _Описание не передано._
 - `core/utils/images/html_generator.js`
 - `projects/SG-531/VERSION.txt`
 
+## v0.15_sg531-shake — 2026-12-08 09:31
+
+**Что сделано:**
+- усилена тряска по барабанам
+- 013-Мама 6.0с
+- белая вспышка на 018
+- повторы убраны
+
+Файлов изменено: 2
+- `rojects/SG-531/VERSION.txt`
+- `projects/SG-531/configs/director-config.json`
+
