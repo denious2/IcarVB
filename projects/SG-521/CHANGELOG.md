@@ -78,3 +78,16 @@
 - `tools/tint-video.js`
 - `tools/make-wash.js`
 
+## v1.1_sg521-release — 2026-12-08 19:04
+
+**Что сделано:**
+- оранжевые вспышки на стыке 23 и на пакете 53.67
+- крупное аналоговое зерно
+- сильнее SVG-деформация субтитров
+- гаусс прозрачнее на 10%
+
+Файлов изменено: 3
+- `onfigs/library-config.json`
+- `projects/SG-521/VERSION.txt`
+- `projects/SG-521/configs/director-config.json`
+

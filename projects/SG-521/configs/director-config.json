@@ -69,13 +69,14 @@
       "_note": "Тёмная виньетка по брифу."
     },
     "grain_overlay": {
-      "style": "grain_svg_fine",
+      "style": "grain_svg_analog",
       "target": "#grain-layer",
       "z": 97,
-      "opacity": 0.7,
-      "blend": "soft-light",
+      "opacity": 0.35,
+      "blend": "screen",
       "motion": { "keyframes": "grain_drift", "duration": 6, "timing": "steps(24)", "iterations": "infinite" },
-      "enabled": true
+      "enabled": true,
+      "_note": "Крупное аналоговое зерно (grain_svg_analog, 320px): на HD мелкое зерно не читается. screen слегка поднимает чёрное — появляется ламповость."
     },
     "lamp": {
       "style": "lamp_spot_travel",
@@ -95,7 +96,8 @@
       "animation": "cut_fade",
       "auto": { "style": "cut_black", "animation": "cut_fade", "duration": 0.7, "z": 10160, "enabled": true },
       "cuts": [
-        { "at": 23.0, "style": "cut_white", "duration": 0.35 },
+        { "at": 23.0, "style": "cut_orange", "duration": 0.5 },
+        { "at": 53.67, "style": "cut_orange", "duration": 0.45 },
         { "at": 91.0, "style": "cut_beige", "duration": 0.35 }
       ],
       "_note": "Стыки 23 и 91. Стык 114 (уход в аутро) убран: смотрим без него. Чёрная завеса на шве 360→365 привязана к монтажу через chorus_scene.cutOn."
@@ -121,8 +123,8 @@
     "handDrawn": {
       "enabled": true,
       "svgFilter": "sub_wobble",
-      "maxRotate": 1.1,
-      "maxOffsetY": 1.4
+      "maxRotate": 2.6,
+      "maxOffsetY": 3.2
     },
     "overrideBySectionType": {
       "intro_calm": {},
@@ -308,7 +310,7 @@
       "path": "media/sfx/Abstract-Gauss-Big-Dots-tinted",
       "persistent": true,
       "loop": true,
-      "opacity": 0.65,
+      "opacity": 0.58,
       "blend": "screen",
       "style": "filter: brightness(0.95) contrast(2.8);",
       "motion": ["none"]
@@ -394,19 +396,7 @@
   "lint": { "strict": false },
   "directorOverrides": {
     "sections": {},
-    "freeOverlays": [
-      {
-        "_note": "Оранжевые крупинки перед кадром 310 (он начинается на 53.67 с): вспышка поднимается и расходится, прозрачность неполная.",
-        "pool": "orange_burst",
-        "absStart": 53.0,
-        "duration": 3.2,
-        "opacity": 0.55,
-        "loop": false,
-        "z": 79,
-        "animIn": "soft_fade",
-        "animOut": "fade_out_fixed"
-      }
-    ],
+    "freeOverlays": [],
     "files": {
       "140-Подруги расходятся-8seconds-s11.mp4": {
         "media": {
