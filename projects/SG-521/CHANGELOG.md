@@ -47,3 +47,16 @@
 - `projects/SG-521/configs/director-config.json`
 - `projects/SG-521/configs/media_manifest.json`
 
+## v0.60_sg521-test — 2026-12-08 17:52
+
+**Что сделано:**
+- бесшовная петля боке
+- субтитры Montserrat 400 #e9bc5b
+- HUD с таймером кадра, засечками и графиком баса
+
+Файлов изменено: 4
+- `ackage.json`
+- `projects/SG-521/VERSION.txt`
+- `projects/SG-521/configs/director-config.json`
+- `tools/make-loop.js`
+

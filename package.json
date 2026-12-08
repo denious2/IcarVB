@@ -16,6 +16,7 @@
     "publish": "node tools/publish.js",
     "boil-frames": "node tools/make_boil_frames.js",
     "tint-video": "node tools/tint-video.js",
+    "make-loop": "node tools/make-loop.js",
     "scan-media": "node core/utils/media_scanner.js",
     "analyze": "node tools/stems.js",
     "stems": "node tools/stem_report.js",
