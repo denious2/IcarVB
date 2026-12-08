@@ -1,6 +1,6 @@
 {
   "_README": "Версия: 2.4.2. Глобальный манифест медиа-файлов проекта. Генерируется автоматически скриптом media_scanner.js. Содержит структуру пулов и умные режимы наложения SFX.",
-  "scannedAt": "2026-12-08T10:42:37.640Z",
+  "scannedAt": "2026-12-08T11:28:58.470Z",
   "audioTracks": [
     {
       "fileName": "Vespasianus.mp3",
@@ -25,7 +25,7 @@
       "path": "media/1-Intro/013-Мама.mp4",
       "folder": "1-Intro",
       "layers": [],
-      "durationSeconds": 10.027
+      "durationSeconds": 6.375
     },
     {
       "name": "015-Мама-идет",
@@ -33,7 +33,7 @@
       "path": "media/1-Intro/015-Мама-идет.mp4",
       "folder": "1-Intro",
       "layers": [],
-      "durationSeconds": 6.375
+      "durationSeconds": 4.334
     },
     {
       "name": "018-Пара-рядом",
@@ -68,14 +68,6 @@
       "durationSeconds": 6.6
     },
     {
-      "name": "230Трое-парк-21",
-      "file": "230Трое-парк-21.mp4",
-      "path": "media/3-Verse/230Трое-парк-21.mp4",
-      "folder": "3-Verse",
-      "layers": [],
-      "durationSeconds": 11.4
-    },
-    {
       "name": "240-Трое-парк-11",
       "file": "240-Трое-парк-11.mp4",
       "path": "media/3-Verse/240-Трое-парк-11.mp4",
@@ -90,6 +82,14 @@
       "folder": "3-Verse",
       "layers": [],
       "durationSeconds": 10.179
+    },
+    {
+      "name": "250Трое-парк-21",
+      "file": "250Трое-парк-21.mp4",
+      "path": "media/3-Verse/250Трое-парк-21.mp4",
+      "folder": "3-Verse",
+      "layers": [],
+      "durationSeconds": 11.4
     },
     {
       "name": "260-Трое-парк-51",

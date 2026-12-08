@@ -146,3 +146,12 @@ _Описание не передано._
 - `projects/SG-531/configs/configs/config.json`
 - `projects/SG-531/configs/director-config.json`
 
+## v0.38_sg531-check — 2026-12-08 11:29
+
+**Что сделано:**
+- другая сортировка в куплете
+
+Файлов изменено: 2
+- `rojects/SG-531/VERSION.txt`
+- `projects/SG-531/configs/media_manifest.json`
+
