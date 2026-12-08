@@ -1,0 +1,84 @@
+{
+  "_AI_DIRECTOR_MANUAL": "Проект SG-531. Горизонтальное видео 1920x1080, 107.703 с (129 BPM), трек media/Небеса-12s.mp3. История о счастливой семье и взрослении дочери: переход от солнечной прогулки к осеннему дождю и принятию его красоты. 6 секций в папках media/1-Intro..6-Outro (19 видеоклипов), параллакс и текстовые субтитры отключены. Тёплая цветокоррекция, тёмная виньетка, плавающая в верхней четверти лампа и два глобальных SFX-слоя (Light_dust и Vertical_fireflies-11).",
+  "project": {
+    "name": "SG-531",
+    "totalDuration": 109.0,
+    "resolution": {
+      "width": 1280,
+      "height": 720
+    },
+    "audioFile": "media/Небеса-12s.mp3"
+  },
+  "debugMode": {
+    "enabled": true,
+    "logPasses": true
+  },
+  "testMode": {
+    "enabled": true,
+    "start": 0,
+    "duration": 109.0
+  },
+  "render": {
+    "_options_quality": [
+      "draft",
+      "standard",
+      "high"
+    ],
+    "quality": "draft",
+    "hideDebugLogs": true,
+    "fps": 15
+  },
+  "media": {
+    "audioFile": "media/Небеса-12s.mp3",
+    "subtitlesFile": "",
+    "imagesFolder": "media"
+  },
+  "chromaKey": {
+    "input": "media/chromakey",
+    "output": "media/chromakey",
+    "color": "0x1cd434",
+    "similarity": 0.15,
+    "blend": 0.02,
+    "quality": "4M"
+  },
+  "effects": {
+      "_note": "Здесь только тайминги монтажа. Всё, что про вид кадра (свет, шум, виньетка, цвет, вспышки), живёт в режиссёрском конфиге: это решения режиссёра, а не движка.",
+      "imageDuration": 6.5,
+      "minImageDuration": 4.5,
+      "videoDuration": 6.5,
+      "safeMargin": 0.3
+    },
+  "audioAnalysis": {
+    "accents": {
+      "threshold": 0.9,
+      "cooldownMs": 250,
+      "targetMin": 15,
+      "targetMax": 50
+    },
+    "beats": {
+      "minBpm": 70,
+      "maxBpm": 230,
+      "targetMinBeats": 30
+    },
+    "bass": {
+      "lowpassHz": 120
+    },
+    "drums": {
+      "highpassHz": 30,
+      "smoothWindow": 2
+    },
+    "melody": {
+      "highpassHz": 500,
+      "lowpassHz": 6000,
+      "smoothWindow": 5
+    },
+    "publish": {
+      "dir": "G:\\Мой диск\\Icar",
+      "keep": 5
+    },
+    "vocal": {
+      "highpassHz": 300,
+      "lowpassHz": 3000
+    }
+  }
+}
