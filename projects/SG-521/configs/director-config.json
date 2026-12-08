@@ -32,7 +32,7 @@
     { "time": 0.0,   "name": "01_Intro",  "type": "intro_calm" },
     { "time": 23.0,  "name": "02_Verse",  "type": "verse" },
     { "time": 91.0,  "name": "03_Chorus", "type": "chorus" },
-    { "time": 115.8, "name": "04_Outro",  "type": "outro" }
+    { "time": 118.8, "name": "04_Outro",  "type": "outro" }
   ],
 
   "colorFilters": [],
