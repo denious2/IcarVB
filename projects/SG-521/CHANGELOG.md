@@ -153,3 +153,17 @@
 - `rojects/SG-521/VERSION.txt`
 - `projects/SG-521/configs/config.json`
 
+## v1.2_sg521-release — 2026-12-08 19:50
+
+**Что сделано:**
+- релиз: субтитры Montserrat 500 ±1.4°
+- зерно screen 0.12
+- оранжевые вспышки
+- бесшовное боке
+
+Файлов изменено: 4
+- `onfigs/library-config.json`
+- `projects/SG-521/VERSION.txt`
+- `projects/SG-521/configs/director-config.json`
+- `projects/SG-521/.SG-521_1920x1080.hf-transaction-0Bt2j8/`
+

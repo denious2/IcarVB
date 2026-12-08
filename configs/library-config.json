@@ -8,7 +8,7 @@
     "_webFontsNote": "Сетевые шрифты (Google Fonts) вынесены отдельно. Каждый @import — сетевой запрос во время рендера, а HyperFrames требует детерминизма. По умолчанию выключены (webFontsEnabled: false); включать только в проекте, где сеть допустима, и помнить, что рендер станет невоспроизводимым без интернета.",
     "webFontsEnabled": true,
     "webFonts": {
-    "Montserrat": "@import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;700;900&display=swap');",
+    "Montserrat": "@import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;700;900&display=swap');",
     "Inter": "@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;700;900&display=swap');",
     "Open Sans": "@import url('https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;700;800&display=swap');",
     "Roboto": "@import url('https://fonts.googleapis.com/css2?family=Roboto:wght@400;700;900&display=swap');",
@@ -34,10 +34,10 @@
   },
   "textStyles": {
     "sub_gold": {
-      "_note": "Субтитры SG-521: Montserrat 400, золото #e9bc5b, прозрачность 35% (заполнение 65%).",
+      "_note": "Субтитры SG-521: Montserrat 500, золото #e9bc5b, прозрачность 35% (заполнение 65%).",
       "font": "Montserrat",
       "fontSize": "104px",
-      "fontWeight": "400",
+      "fontWeight": "500",
       "color": "#e9bc5b",
       "opacity": 0.65,
       "letterSpacing": "0.02em",

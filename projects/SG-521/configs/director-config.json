@@ -123,8 +123,8 @@
     "handDrawn": {
       "enabled": true,
       "svgFilter": "sub_wobble",
-      "maxRotate": 2.6,
-      "maxOffsetY": 3.2
+      "maxRotate": 1.4,
+      "maxOffsetY": 1.6
     },
     "overrideBySectionType": {
       "intro_calm": {},
