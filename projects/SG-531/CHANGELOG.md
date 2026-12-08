@@ -109,3 +109,14 @@ _Описание не передано._
 - `rojects/SG-531/VERSION.txt`
 - `projects/SG-531/configs/config.json`
 
+## v0.30_sg531-audio-fix — 2026-12-08 10:44
+
+**Что сделано:**
+- удален трек мешающий запуску
+- новая структура
+- монтаж без повторов
+
+Файлов изменено: 2
+- `rojects/SG-531/VERSION.txt`
+- `projects/SG-531/configs/media_manifest.json`
+
