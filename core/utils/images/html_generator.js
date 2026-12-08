@@ -363,17 +363,26 @@ export function generateVisualGroupHTML(clip) {
     // обёртка держит бленд, поэтому фильтр на ней смешался бы с ним.
     const persistentStyleCss = clip.style ? String(clip.style) : "";
 
-    // Петлевое затухание: гасим ЭЛЕМЕНТ в конце каждого оборота файла.
-    // Одна анимация с повторами — надёжнее, чем разрезание на отдельные клипы:
-    // несколько видео с одним источником растеризатор рисует не все.
+    // Петлевое затухание: все циклы вписаны в ОДИН кейфрейм длиной с окно клипа.
+    // Нельзя повторять анимацию (`… 10 forwards`): её отсчёт идёт от нуля документа,
+    // и у клипа, начинающегося на 23-й секунде, повторы заканчиваются раньше него.
     let loopKeyframes = "";
     let loopFadeCss = "";
     if (clip.loop === true && clip.loopSeconds > 0 && clip.fadeSeconds > 0) {
-        const pct = Math.min(60, (clip.fadeSeconds / clip.loopSeconds) * 100);
+        const dur = Math.max(0.1, Number(durStr));
+        const cycles = Math.max(1, Math.round(dur / clip.loopSeconds));
         const keyName = `vfx_loopfade_${String(clip.id || "x").replace(/[^a-zA-Z0-9_]/g, "_")}`;
-        const iters = Math.max(1, Math.ceil(Number(durStr) / clip.loopSeconds));
-        loopKeyframes = `<style>@keyframes ${keyName} { 0% { opacity: 1; } ${(100 - pct).toFixed(2)}% { opacity: 1; } 100% { opacity: 0; } }</style>`;
-        loopFadeCss = `animation: ${keyName} ${clip.loopSeconds}s linear 0s ${iters} forwards;`;
+        const stops = ["0% { opacity: 1; }"];
+        for (let i = 0; i < cycles; i++) {
+            const cycleEnd = Math.min(dur, (i + 1) * clip.loopSeconds);
+            const holdAt = Math.max((i * clip.loopSeconds), cycleEnd - clip.fadeSeconds);
+            stops.push(`${(holdAt / dur * 100).toFixed(2)}% { opacity: 1; }`);
+            stops.push(`${(cycleEnd / dur * 100).toFixed(2)}% { opacity: 0; }`);
+            if (cycleEnd >= dur) break;
+            stops.push(`${(cycleEnd / dur * 100).toFixed(2)}% { opacity: 1; }`);
+        }
+        loopKeyframes = `<style>@keyframes ${keyName} { ${stops.join(' ')} }</style>`;
+        loopFadeCss = `animation: ${keyName} ${dur.toFixed(3)}s linear 0s 1 forwards;`;
     }
     let mediaStartAttr = '';
     // HyperFrames читает `data-media-start` в СЕКУНДАХ: с какого места файла начинать.
@@ -403,7 +412,11 @@ export function generateVisualGroupHTML(clip) {
     const clipDur = Math.max(0.1, Number(durStr));
     const fadePct = Math.min(45, (FADE_SEC / clipDur) * 100);
     const keyName = `vfx_fade_${String(clip.id || "x").replace(/[^a-zA-Z0-9_]/g, "_")}`;
-    const needFade = (clip.animIn && clip.animIn !== "hard_cut") || clip.animOut;
+    // Анимация прозрачности считается от НУЛЯ документа. У слоя, который начинается позже,
+    // она успевает закончиться до его появления и гасит его навсегда (opacity 0 держится
+    // из-за forwards). Поэтому плавный вход/уход — только у слоёв, стартующих с нуля.
+    const startsAtZero = Number(startStr) < 0.01;
+    const needFade = startsAtZero && ((clip.animIn && clip.animIn !== "hard_cut") || clip.animOut);
     const keyframesCss = needFade
       ? `<style>@keyframes ${keyName} { 0% { opacity: ${clip.animIn && clip.animIn !== "hard_cut" ? 0 : "var(--base-opacity, 1)"}; } ${fadePct.toFixed(2)}% { opacity: var(--base-opacity, 1); } ${(100 - fadePct).toFixed(2)}% { opacity: var(--base-opacity, 1); } 100% { opacity: ${clip.animOut ? 0 : "var(--base-opacity, 1)"}; } }</style>`
       : "";

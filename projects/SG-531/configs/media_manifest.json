@@ -1,6 +1,6 @@
 {
   "_README": "Версия: 2.4.2. Глобальный манифест медиа-файлов проекта. Генерируется автоматически скриптом media_scanner.js. Содержит структуру пулов и умные режимы наложения SFX.",
-  "scannedAt": "2026-12-08T00:33:25.003Z",
+  "scannedAt": "2026-12-08T01:19:04.697Z",
   "audioTracks": [
     {
       "fileName": "Небеса-12s.mp3",
@@ -164,5 +164,20 @@
       "durationSeconds": 9.44
     }
   ],
-  "sfx": []
+  "sfx": [
+    {
+      "file": "Light_dust.mp4",
+      "path": "media/sfx/Light-Dust/Light_dust.mp4",
+      "durationSeconds": 10.027,
+      "background": "dark",
+      "recommendedBlendMode": "screen"
+    },
+    {
+      "file": "Vertical_fireflies-11.mp4",
+      "path": "media/sfx/Vertical-fireflies/Vertical_fireflies-11.mp4",
+      "durationSeconds": 10.027,
+      "background": "dark",
+      "recommendedBlendMode": "screen"
+    }
+  ]
 }

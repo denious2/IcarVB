@@ -32,7 +32,7 @@
     { "time": 0.0,   "name": "01_Intro",  "type": "intro_calm" },
     { "time": 23.0,  "name": "02_Verse",  "type": "verse" },
     { "time": 91.0,  "name": "03_Chorus", "type": "chorus" },
-    { "time": 119.2, "name": "04_Outro",  "type": "outro" }
+    { "time": 121.0, "name": "04_Outro",  "type": "outro" }
   ],
 
   "colorFilters": [],
@@ -260,14 +260,14 @@
     "bokeh_dots": {
       "enabled": true,
       "class": "atmosphere",
-      "path": "media/sfx/Bokeh-white-dots",
+      "path": "media/sfx/Bokeh-white-dots-tinted",
       "persistent": true,
       "loop": true,
       "opacity": 0.7,
       "blend": "screen",
       "fadeSeconds": 1.5,
       "loopSeconds": 10.085,
-      "style": "transform: translateY(40%); filter: brightness(1.05) contrast(2.6) sepia(1) saturate(3.4) hue-rotate(-8deg);",
+      "style": "transform: translateY(40%); filter: brightness(0.75) contrast(3.6);",
       "motion": ["none"]
     },
     "gauss_dots": {
@@ -278,20 +278,18 @@
       "loop": true,
       "opacity": 0.65,
       "blend": "screen",
-      "fadeSeconds": 1.5,
-      "loopSeconds": 10,
       "style": "filter: brightness(1.05) contrast(2.6) sepia(1) saturate(3.2) hue-rotate(-8deg);",
       "motion": ["none"]
     },
     "specks": {
       "enabled": true,
       "class": "atmosphere",
-      "path": "media/sfx/Scattered-white-specks",
+      "path": "media/sfx/Scattered-white-specks-tinted",
       "persistent": true,
       "loop": true,
       "opacity": 0.5,
       "blend": "screen",
-      "style": "filter: brightness(1.1) contrast(2.4) sepia(1) saturate(3.6) hue-rotate(-10deg);",
+      "style": "filter: brightness(1.0) contrast(2.6);",
       "motion": ["none"]
     },
     "silver_stars": {
