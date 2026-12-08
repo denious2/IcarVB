@@ -44,3 +44,15 @@ _Описание не передано._
 - `projects/SG-531/VERSION.txt`
 - `projects/SG-531/configs/director-config.json`
 
+## v0.12_sg531-sound — 2026-12-08 09:17
+
+**Что сделано:**
+- акцентная тряска больше не перебивается инлайн-анимацией
+- сигналы реакторов читаются
+- повторы кадров убраны
+
+Файлов изменено: 3
+- `ore/build/images.js`
+- `core/utils/images/html_generator.js`
+- `projects/SG-531/VERSION.txt`
+

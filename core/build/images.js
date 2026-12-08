@@ -200,7 +200,8 @@ const log = createLogger(rootDir);
                 clip, 
                 layersToRender: stack.layers, 
                 OVERLAP,
-                svgFilter: poolSvgFilter
+                svgFilter: poolSvgFilter,
+                totalDuration
             });
 
             // ТЕСТ: строка с именем текущего кадра. Кадры не пересекаются,

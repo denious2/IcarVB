@@ -212,7 +212,7 @@ export function buildLayersStack(fileObj, file, activePool, isVideo, rootDir, ex
 
 // Генерация HTML для сюжетного слоя
 export function generateGroupHTML(params) {
-  const { clip, layersToRender, OVERLAP, svgFilter } = params;
+  const { clip, layersToRender, OVERLAP, svgFilter, totalDuration } = params;
 
   // Появление включаем, когда задано animIn (кроме hard_cut/none).
   // Уход (animOut) работает и сам по себе: кадр может войти жёстко, а уйти плавно —
@@ -237,10 +237,16 @@ export function generateGroupHTML(params) {
   const startStr = renderStart.toFixed(3);
 
   const activeSvgFilter = svgFilter || clip.svgFilter || "";
-  const fadeCss =
-    clip.isFirst || !hasFadeIn || actualOverlap <= 0
-      ? ""
-      : `animation: wrapper_fade_in ${actualOverlap}s ease-out forwards;`;
+  // Инлайн-анимация перебивает правило класса. Если у кадра есть акцентная тряска,
+  // её анимацию нужно перечислить ЗДЕСЬ же, иначе .fx-accent-shake не сыграет.
+  const accentAnim = clip.accentShakeClass
+    ? `masterAccentShake ${Number(totalDuration || clip.totalDuration || 0).toFixed(3)}s linear forwards`
+    : "";
+  const fadeAnim = (clip.isFirst || !hasFadeIn || actualOverlap <= 0)
+    ? ""
+    : `wrapper_fade_in ${actualOverlap}s ease-out forwards`;
+  const animList = [fadeAnim, accentAnim].filter(Boolean).join(", ");
+  const fadeCss = animList ? `animation: ${animList};` : "";
   const filterCss = activeSvgFilter ? `filter: url(#${activeSvgFilter});` : "";
   const wrapperStyle = `${fadeCss} ${filterCss}`.trim();
 
