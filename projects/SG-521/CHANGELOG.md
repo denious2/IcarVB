@@ -91,3 +91,14 @@
 - `projects/SG-521/VERSION.txt`
 - `projects/SG-521/configs/director-config.json`
 
+## v1.2_sg521-test10 — 2026-12-08 19:25
+
+**Что сделано:**
+- зерно почти незаметное
+- тест первых 10 секунд
+
+Файлов изменено: 3
+- `rojects/SG-521/VERSION.txt`
+- `projects/SG-521/configs/config.json`
+- `projects/SG-521/configs/director-config.json`
+

@@ -69,14 +69,14 @@
       "_note": "Тёмная виньетка по брифу."
     },
     "grain_overlay": {
-      "style": "grain_svg_analog",
+      "style": "grain_svg_coarse",
       "target": "#grain-layer",
       "z": 97,
-      "opacity": 0.35,
-      "blend": "screen",
-      "motion": { "keyframes": "grain_drift", "duration": 6, "timing": "steps(24)", "iterations": "infinite" },
+      "opacity": 0.09,
+      "blend": "soft-light",
+      "motion": { "keyframes": "grain_drift", "duration": 3, "timing": "steps(12)", "iterations": "infinite" },
       "enabled": true,
-      "_note": "Крупное аналоговое зерно (grain_svg_analog, 320px): на HD мелкое зерно не читается. screen слегка поднимает чёрное — появляется ламповость."
+      "_note": "Зерно почти незаметное: задача — снять цифровую чистоту, а не показать шум."
     },
     "lamp": {
       "style": "lamp_spot_travel",

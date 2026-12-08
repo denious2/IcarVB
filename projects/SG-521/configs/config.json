@@ -14,9 +14,9 @@
     "logPasses": true
   },
   "testMode": {
-    "enabled": false,
+    "enabled": true,
     "start": 0,
-    "duration": 123.8,
+    "duration": 10,
     "hud": true
   },
   "render": {
@@ -25,9 +25,9 @@
       "standard",
       "high"
     ],
-    "quality": "standard",
+    "quality": "draft",
     "hideDebugLogs": true,
-    "fps": 30
+    "fps": 15
   },
   "media": {
     "subtitlesFile": "Subtitles.srt",
