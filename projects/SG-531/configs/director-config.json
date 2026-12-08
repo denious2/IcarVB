@@ -33,7 +33,7 @@
     { "time": 100.66, "name": "6-Outro", "type": "outro" }
   ],
   "colorFilters": [
-    { "scope": "all", "preset": "vintage_fade" }
+    { "scope": "all", "preset": "vintage_fade_soft" }
   ],
   "sectionTypeRules": {
     "intro": { "allowedLayers": [20, 60], "blackout": false, "globalFilter": "none" },
@@ -205,16 +205,6 @@
         "transition": "transform 0.05s ease-out"
       },
       {
-        "name": "Насыщенность кадра (Мелодия)",
-        "description": "Цвет кадра чуть плотнее, когда ведёт мелодия. 0.9 в тишине, до 1.35 на подъёме.",
-        "target": ".fx-shake",
-        "cssProperty": "filter",
-        "formulaParts": [
-          { "code": "saturate(calc(0.9 + var(--melody) * 0.45))" }
-        ],
-        "transition": "filter 0.12s ease-out"
-      },
-      {
         "name": "Дыхание световой пыли (Бас)",
         "description": "Пылинки мягко расширяются в такт басу без тряски основного кадра.",
         "target": "[data-pool=\"light_dust\"]",
@@ -339,13 +329,17 @@
     "files": {
       "005-В-пути-13.mp4": { "media": { "duration": 7.0, "playToEnd": true } },
       "013-Мама.mp4": { "media": { "duration": 6.3, "playToEnd": true } },
-      "015-Мама-идет.mp4": { "media": { "duration": 4.2, "playToEnd": true } },
+      "015-Мама-идет.mp4": { "media": { "duration": 4.2, "playToEnd": true, "animIn": "hard_cut", "overlap": 0 } },
+      "240-Трое-парк-11.mp4": { "media": { "duration": 6.9, "playToEnd": true } },
+      "250-Листья-солнце.mp4": { "media": { "duration": 4.59, "playToEnd": true } },
+      "250Трое-парк-21.mp4": { "media": { "duration": 6.9, "playToEnd": true } },
+      "260-Трое-парк-51.mp4": { "media": { "duration": 7.61, "playToEnd": true } },
       "110-Папа-школа-12.mp4": { "media": { "duration": 8.14, "playToEnd": true } },
       "120-Папа-школа-11.mp4": { "media": { "duration": 8.86, "playToEnd": true } },
       "130-Трое-улица-11.mp4": { "media": { "duration": 6.5, "playToEnd": true } },
-      "430-Окно-дождь-21.mp4": { "media": { "duration": 7.2, "playToEnd": true } },
-      "440-Дочь-задумчивая.mp4": { "media": { "duration": 7.16, "playToEnd": true } },
-      "450-рука-дождь.mp4": { "media": { "duration": 7.3, "playToEnd": true } },
+      "430-Окно-дождь-21.mp4": { "media": { "duration": 3.5, "playToEnd": true } },
+      "440-Дочь-задумчивая.mp4": { "media": { "duration": 9.0, "playToEnd": true } },
+      "450-рука-дождь.mp4": { "media": { "duration": 9.16, "playToEnd": true } },
       "510-Дочь-зонт-11.mp4": { "media": { "duration": 9.95, "playToEnd": true } },
       "520-Дочь-зонт-21.mp4": { "media": { "duration": 9.39, "playToEnd": true } }
     }

@@ -208,7 +208,7 @@ const log = createLogger(rootDir);
             // поэтому слот один — второй строке браться неоткуда.
             if (isTest && config.testMode.hud !== false) {
                 const hudRow = "position: absolute; left: 2%; top: 104px; z-index: 10002; pointer-events: none; font-family: sans-serif; font-size: 18px; letter-spacing: 0.4px; color: #cfcfcf; background: rgba(0, 0, 0, 0.6); padding: 5px 9px; border-radius: 4px;";
-                imagesHTML += `\n<div id="test-hud-frame-${frameHudIndex++}" class="clip" style="${hudRow}" data-start="${clip.start.toFixed(3)}" data-duration="${clip.duration.toFixed(3)}">${path.basename(clip.file || clip.path || "")}</div>`;
+                imagesHTML += `\n<div id="test-hud-frame-${frameHudIndex++}" class="clip" style="${hudRow}" data-start="${clip.start.toFixed(3)}" data-duration="${clip.duration.toFixed(3)}">${path.basename(clip.file || clip.path || "")} <span style="color:#9a9a9a;">· ${clip.duration.toFixed(2)}s</span></div>`;
             }
 
             // Фронт-слои клипа получают ровно его окно показа (в тестовом режиме clip.start уже сдвинут)

@@ -467,13 +467,38 @@ try {
         // живые часы показали бы время машины, а timed-элементы точны на каждом кадре.
         if (hudOn) {
             const hudStyle = "position: absolute; left: 2%; top: 20px; z-index: 10005; pointer-events: none; font-family: monospace; font-size: 26px; line-height: 1; color: #f2f2f2; text-shadow: 0 0 6px rgba(0,0,0,0.95);";
+            const total = Number(config.project.totalDuration) || duration;
+            const totalMm = String(Math.floor(total / 60)).padStart(2, '0');
+            const totalSs = (total % 60).toFixed(1).padStart(4, '0');
             for (let t = 0; t < duration; t += 0.1) {
                 const absT = testStart + t;
                 const mm = String(Math.floor(absT / 60)).padStart(2, '0');
                 const ss = String(Math.floor(absT % 60)).padStart(2, '0');
                 const ds = Math.floor((absT % 1) * 10);
-                labelParts.push(`\n            <div id="test-hud-time-${Math.round(t * 10)}" class="clip" style="${hudStyle}" data-start="${t.toFixed(3)}" data-duration="0.1">${mm}:${ss}.${ds}</div>`);
+                labelParts.push(`\n            <div id="test-hud-time-${Math.round(t * 10)}" class="clip" style="${hudStyle}" data-start="${t.toFixed(3)}" data-duration="0.1">${mm}:${ss}.${ds} <span style="font-size:16px; color:#9a9a9a;">/ ${totalMm}:${totalSs}</span></div>`);
             }
+
+            // ШКАЛА КЛИПА: тонкая полоса внизу с заливкой и бегунком.
+            // Нужна, чтобы на глаз определять, где мы внутри клипа и где резать.
+            const totalDur = total > 0 ? total : duration;
+            const startPct = Math.max(0, Math.min(100, (testStart / totalDur) * 100));
+            const endPct = Math.max(0, Math.min(100, ((testStart + duration) / totalDur) * 100));
+            const trackStyle = "position: absolute; left: 2%; width: 96%; bottom: 42px; height: 2px; background: rgba(255,255,255,0.28); z-index: 10006; pointer-events: none;";
+            const fillStyle = "position: absolute; left: 0; top: 0; height: 2px; background: rgba(255,255,255,0.85); z-index: 10007; pointer-events: none;";
+            const dotStyle = "position: absolute; right: -6px; top: -5px; width: 12px; height: 12px; border-radius: 50%; background: #ffffff; box-shadow: 0 0 8px rgba(0,0,0,0.8); z-index: 10008;";
+            const hudBarId = 'hud_progress';
+            // Заливка живёт ВНУТРИ дорожки: тогда её ширину и позицию считать от неё,
+            // а не от всего кадра. Иначе бегунок уезжает в верхний край экрана.
+            labelParts.push(`\n            <style>@keyframes ${hudBarId} { 0% { width: ${startPct.toFixed(3)}%; } 100% { width: ${endPct.toFixed(3)}%; } }</style>`);
+            labelParts.push(`\n            <div id="test-hud-track" class="clip" style="${trackStyle}" data-start="0" data-duration="${duration.toFixed(3)}"><div id="test-hud-fill" style="${fillStyle} animation: ${hudBarId} ${duration.toFixed(3)}s linear forwards;"><div id="test-hud-dot" style="${dotStyle}"></div></div></div>`);
+
+            // Отметки границ частей на шкале: по ним видно, где кончается секция.
+            structure.forEach((blk, i) => {
+                if (blk.time <= testStart || blk.time >= testStart + duration) return;
+                const pct = ((blk.time - testStart) / duration) * 100;
+                const tickStyle = `position: absolute; left: ${pct.toFixed(3)}%; bottom: 12px; width: 1px; height: 32px; background: rgba(255,255,255,0.5); z-index: 10006; pointer-events: none;`;
+                labelParts.push(`\n            <div id="test-hud-tick-${i}" class="clip" style="${tickStyle}" data-start="0" data-duration="${duration.toFixed(3)}"></div>`);
+            });
         }
         testOverlay = labelParts.join('');
     }

@@ -164,6 +164,7 @@
       "deep_shadow_tint": "background-color: #0a0510; mix-blend-mode: multiply; opacity: 0.8;",
       "red_alert": "background-color: rgba(255, 0, 0, 0.15); mix-blend-mode: color-burn;",
       "vintage_fade": "backdrop-filter: sepia(0.6) contrast(1.2);",
+      "vintage_fade_soft": "backdrop-filter: sepia(0.6) contrast(1.2) saturate(0.9);",
       "grade_sepia": "backdrop-filter: sepia(0.45) saturate(1.15) contrast(1.18) brightness(0.96); background-color: rgba(122, 72, 24, 0.08); mix-blend-mode: multiply;",
       "grade_cold": "backdrop-filter: saturate(0.78) contrast(1.2) brightness(0.9); background-color: #0e304f; mix-blend-mode: color; opacity: 0.45;",
       "grade_mono": "backdrop-filter: grayscale(1) contrast(1.24) brightness(0.88);",

@@ -178,3 +178,18 @@ _Описание не передано._
 - `projects/SG-531/configs/director-config.json`
 - `projects/SG-521/Subtitles.srt`
 
+## v0.48_sg531-test — 2026-12-08 15:38
+
+**Что сделано:**
+- сокращён 430 до 3.5с
+- куплет 26с
+- статичный грейд
+- хард-кат 013→015
+
+Файлов изменено: 5
+- `onfigs/library-config.json`
+- `core/build/images.js`
+- `core/build/index.js`
+- `projects/SG-531/VERSION.txt`
+- `projects/SG-531/configs/director-config.json`
+
