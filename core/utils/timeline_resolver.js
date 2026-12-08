@@ -105,6 +105,8 @@ export function resolveTimeline(params) {
                         fadeSeconds: Number(vfxState.fadeSeconds) > 0 ? Number(vfxState.fadeSeconds) : 0,
                         loop: vfxState.loop === true,
                         loopSeconds: Number(vfxState.loopSeconds) > 0 ? Number(vfxState.loopSeconds) : 0,
+                        // Цвет точечных эффектов: заливка этим цветом с блендом `color`.
+                        tint: vfxState.tint || "",
                         host: vfxState.host || "",
                         isPersistent: true,
                         visibilityMap: null

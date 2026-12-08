@@ -267,7 +267,8 @@
       "blend": "screen",
       "fadeSeconds": 1.5,
       "loopSeconds": 10.085,
-      "style": "transform: translateY(40%); filter: brightness(0.9) contrast(3.4) sepia(1) saturate(2.2) hue-rotate(-10deg);",
+      "tint": "#dbb25a",
+      "style": "transform: translateY(40%); filter: brightness(0.9) contrast(3.4) saturate(0);",
       "motion": ["none"]
     },
     "gauss_dots": {
@@ -280,6 +281,7 @@
       "blend": "screen",
       "fadeSeconds": 1.5,
       "loopSeconds": 10,
+      "tint": "#dbb25a",
       "style": "filter: brightness(0.7) contrast(4) saturate(0);",
       "motion": ["none"]
     },
@@ -291,7 +293,8 @@
       "loop": true,
       "opacity": 0.5,
       "blend": "screen",
-      "style": "filter: brightness(0.95) contrast(3) sepia(1) saturate(2.6) hue-rotate(-12deg);",
+      "tint": "#dbb25a",
+      "style": "filter: brightness(0.95) contrast(3) saturate(0);",
       "motion": ["none"]
     },
     "silver_stars": {
@@ -302,7 +305,8 @@
       "loop": true,
       "opacity": 0.55,
       "blend": "screen",
-      "style": "filter: brightness(0.95) contrast(3) sepia(1) saturate(2.2) hue-rotate(-8deg);",
+      "tint": "#dbb25a",
+      "style": "filter: brightness(0.95) contrast(3) saturate(0);",
       "motion": ["none"]
     },
     "film_noise": {
