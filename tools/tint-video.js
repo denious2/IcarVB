@@ -29,6 +29,8 @@ const arg = (name, def) => {
 const project = arg('--project');
 const relFile = arg('--file');
 const color = String(arg('--color', 'dbb25a')).replace('#', '').toLowerCase();
+const fadeIn = parseFloat(arg('--fade-in', '0'));
+const fadeOut = parseFloat(arg('--fade-out', '0'));
 
 if (!project || !relFile) {
     console.error('❌ Нужно: --project <клип> --file <путь к mp4> --color <hex без #>');
@@ -51,13 +53,27 @@ const base = path.parse(srcPath);
 // строкой в конфиге, а оригинальная папка остаётся нетронутой.
 const outDir = path.join(base.dir, '..', `${path.basename(base.dir)}-tinted`);
 fs.mkdirSync(outDir, { recursive: true });
-const outPath = path.join(outDir, `${base.name}_${color}${base.ext}`);
+// В имени — цвет и, если заданы, фейды: так варианты не перетирают друг друга.
+const nameParts = [base.name, color];
+if (fadeIn > 0) nameParts.push(`fi${fadeIn}`);
+if (fadeOut > 0) nameParts.push(`fo${fadeOut}`);
+const outPath = path.join(outDir, `${nameParts.join('_')}${base.ext}`);
 
 try {
+    // Цепочка: окраска каналов, затем (если задано) плавный вход и уход.
+    // Фейды запекаются в файл, потому что CSS-анимация у слоя, начинающегося
+    // не с нуля, всё равно не доедет до кадра.
+    const probe = (await import('ffprobe-static')).default;
+    const durRaw = execFileSync(probe.path, ['-v', 'error', '-show_entries', 'format=duration', '-of', 'default=noprint_wrappers=1:nokey=1', srcPath], { encoding: 'utf8' });
+    const total = parseFloat(durRaw.trim());
+    const vf = [`colorchannelmixer=rr=${r}:gg=${g}:bb=${b}`];
+    if (fadeIn > 0) vf.push(`fade=t=in:st=0:d=${fadeIn}`);
+    if (fadeOut > 0 && isFinite(total)) vf.push(`fade=t=out:st=${(total - fadeOut).toFixed(3)}:d=${fadeOut}`);
+
     execFileSync('ffmpeg', [
         '-y', '-v', 'error',
         '-i', srcPath,
-        '-vf', `colorchannelmixer=rr=${r}:gg=${g}:bb=${b}`,
+        '-vf', vf.join(','),
         '-an',
         '-c:v', 'libx264', '-preset', 'medium', '-crf', '18', '-pix_fmt', 'yuv420p',
         outPath,
