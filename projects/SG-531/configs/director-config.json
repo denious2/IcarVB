@@ -330,7 +330,13 @@
   "directorOverrides": {
     "sections": {},
     "freeOverlays": [],
-    "files": {}
+    "files": {
+      "013-Мама.mp4": { "media": { "duration": 8.0, "playToEnd": true } },
+      "015-Мама-идет.mp4": { "media": { "duration": 4.3, "playToEnd": true } },
+      "018-Пара-рядом.mp4": { "media": { "duration": 4.3, "playToEnd": true } },
+      "110-Папа-школа-12.mp4": { "media": { "duration": 6.1, "playToEnd": true } },
+      "120-Папа-школа-11.mp4": { "media": { "duration": 8.3, "playToEnd": true } }
+    }
   },
   "debugMode": {
     "enabled": true,

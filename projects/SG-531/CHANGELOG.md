@@ -31,3 +31,16 @@ _Описание не передано._
 - `projects/SG-531/configs/config.json`
 - `projects/SG-531/configs/director-config.json`
 
+## v0.10_sg531-sound — 2026-12-08 09:12
+
+**Что сделано:**
+- исправлено чтение сигналов реакторов
+- включены вспышки, акценты и тряска кадра
+- эффекты отключены
+- добавлена публикация
+
+Файлов изменено: 3
+- `ore/build/reactors.js`
+- `projects/SG-531/VERSION.txt`
+- `projects/SG-531/configs/director-config.json`
+

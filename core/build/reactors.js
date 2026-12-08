@@ -29,7 +29,10 @@ try {
     const frameOffset = Math.floor(testStart * FPS);
 
     function loadSignal(filename, defaultKey) {
-        const filePath = path.join(rootDir, filename);
+        // dataPath() уже вернул абсолютный путь. path.join с абсолютным вторым
+        // аргументом склеивает его с rootDir и даёт несуществующий файл —
+        // именно из-за этого все сигналы оставались нулевыми.
+        const filePath = path.isAbsolute(filename) ? filename : path.join(rootDir, filename);
         if (!fs.existsSync(filePath)) return null;        try { 
             const data = JSON.parse(fs.readFileSync(filePath, 'utf8'));
             if (Array.isArray(data)) return data;
