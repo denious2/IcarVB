@@ -32,7 +32,7 @@
     { "time": 0.0,   "name": "01_Intro",  "type": "intro_calm" },
     { "time": 23.0,  "name": "02_Verse",  "type": "verse" },
     { "time": 91.0,  "name": "03_Chorus", "type": "chorus" },
-    { "time": 118.0, "name": "04_Outro",  "type": "outro" }
+    { "time": 118.6, "name": "04_Outro",  "type": "outro" }
   ],
 
   "colorFilters": [],
@@ -266,7 +266,8 @@
       "opacity": 0.7,
       "blend": "screen",
       "fadeSeconds": 1.5,
-      "loopSeconds": 10.085,      "style": "transform: translateY(40%); filter: brightness(0.82) contrast(4.2) saturate(0);",
+      "loopSeconds": 10.085,
+      "style": "transform: translateY(40%); filter: brightness(0.9) contrast(3.4) sepia(1) saturate(2.2) hue-rotate(-10deg);",
       "motion": ["none"]
     },
     "gauss_dots": {
@@ -277,6 +278,8 @@
       "loop": true,
       "opacity": 0.65,
       "blend": "screen",
+      "fadeSeconds": 1.5,
+      "loopSeconds": 10,
       "style": "filter: brightness(0.7) contrast(4) saturate(0);",
       "motion": ["none"]
     },
@@ -371,6 +374,11 @@
         "media": {
           "duration": 3.8,
           "playToEnd": true
+        }
+      },
+      "130-Подруги-покупки-8seconds-11-s11.mp4": {
+        "media": {
+          "duration": 6.36
         }
       },
       "370-Фрик-курит-5.7seconds-s11.mp4": {

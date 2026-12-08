@@ -277,7 +277,7 @@ async function runPipeline() {
             : (cliArgs.includes('--publish') ? true : (config.publish?.auto ?? enginePublishDefaults?.auto));
         const canPublish = Boolean(config.publish?.dir || config.publish?.rcloneRemote);
         if (publishAuto && canPublish) {
-            console.log(`[${getTime()}] 📤 Публикую рендер в облако...`);
+            console.log(`📤 Публикую рендер в облако...`);
             const pubResult = spawnSync(process.execPath, [path.join(engineDir, 'tools', 'publish.js'), '--project', projectName], {
                 cwd: rootDir,
                 stdio: 'inherit',
