@@ -155,15 +155,15 @@
     }
   ],
   "beatsConfig": {
-    "enabled": false,
+    "enabled": true,
     "sourceFile": "beats.json",
-    "decay": 0.18,
-    "multiplier": 0.3,
+    "decay": 0.15,
+    "multiplier": 0.5,
     "type": "solid",
     "dynamics": "soft",
     "color": "#fff4e0",
-    "intensity": 0.2,
-    "duration": 0.1,
+    "intensity": 0.1,
+    "duration": 0.09,
     "blendMode": "screen",
     "scopes": [
       { "scope": "all" }
@@ -174,12 +174,12 @@
   "vocal": { "enabled": true, "sourceFile": "vocal.json", "decay": 0.22 },
   "drums": { "enabled": true, "sourceFile": "drums.json", "decay": 0.18 },
   "accents": {
-    "enabled": false,
+    "enabled": true,
     "sourceFile": "accents.json",
     "shakes": {
-      "enabled": false,
+      "enabled": true,
       "duration": 0.2,
-      "pool": []
+      "pool": ["capcut_shake_v1"]
     },
     "videoGlitches": {
       "name": "accents_disabled",
@@ -199,6 +199,18 @@
   "audioReactors": {
     "enabled": true,
     "nodes": [
+      {
+        "name": "Сейсмика кадра (Драм)",
+        "description": "Кадр мягко вздрагивает на бочке.",
+        "target": ".fx-shake",
+        "cssProperty": "transform",
+        "formulaParts": [
+          { "code": "scale(1.004) " },
+          { "code": "translate(calc(var(--drums) * -0.12%), calc(var(--drums) * 0.09%)) " },
+          { "code": "rotate(calc(var(--drums) * 0.03deg))" }
+        ],
+        "transition": "transform 0.05s ease-out"
+      },
       {
         "name": "Дыхание световой пыли (Бас)",
         "description": "Пылинки мягко расширяются в такт басу без тряски основного кадра.",
@@ -291,7 +303,7 @@
       "defaultAppearance": "fade_in_base"
     },
     "light_dust": {
-      "enabled": true,
+      "enabled": false,
       "class": "atmosphere",
       "path": "media/sfx/Light-Dust",
       "persistent": true,
@@ -301,7 +313,7 @@
       "motion": ["parallax_soft_1"]
     },
     "vertical_fireflies": {
-      "enabled": true,
+      "enabled": false,
       "class": "atmosphere",
       "path": "media/sfx/Vertical-fireflies",
       "persistent": true,

@@ -18,3 +18,16 @@ _Описание не передано._
 - `rojects/SG-531/VERSION.txt`
 - `projects/SG-531/configs/configs/director-config.json`
 
+## v0.7_sg531-sound-test — 2026-12-08 09:02
+
+**Что сделано:**
+- включены вспышки, акценты и тряска от барабанов
+- эффекты отключены
+- добавлена публикация в облако
+
+Файлов изменено: 4
+- `rojects/SG-521/configs/director-config.json`
+- `projects/SG-531/VERSION.txt`
+- `projects/SG-531/configs/config.json`
+- `projects/SG-531/configs/director-config.json`
+

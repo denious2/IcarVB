@@ -48,6 +48,10 @@
       "videoDuration": 6.2,
       "safeMargin": 0.3
     },
+  "publish": {
+    "dir": "G:\\Мой диск\\Icar",
+    "keep": 5
+  },
   "audioAnalysis": {
     "accents": {
       "threshold": 0.9,

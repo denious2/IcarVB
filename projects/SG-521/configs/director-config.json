@@ -155,7 +155,7 @@
     },
     "videoGlitches": {
       "name": "accents_vertlines",
-      "enabled": true,
+      "enabled": false,
       "duration": 0.6,
       "opacity": 0.55,
       "skipTolerance": 0.6,
