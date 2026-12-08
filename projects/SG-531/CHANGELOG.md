@@ -98,3 +98,14 @@ _Описание не передано._
 - `projects/SG-531/configs/director-config.json`
 - `projects/SG-531/configs/media_manifest.json`
 
+## v0.29_sg531-audio-fix — 2026-12-08 10:38
+
+**Что сделано:**
+- исправлен путь второго аудиотрека при смене песни
+- новая структура
+- монтаж без повторов
+
+Файлов изменено: 2
+- `rojects/SG-531/VERSION.txt`
+- `projects/SG-531/configs/config.json`
+
