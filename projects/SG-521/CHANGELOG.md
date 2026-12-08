@@ -131,3 +131,12 @@
 - `rojects/SG-521/VERSION.txt`
 - `projects/SG-521/configs/director-config.json`
 
+## v1.8_sg521-grain012 — 2026-12-08 19:46
+
+**Что сделано:**
+- зерно: screen 0.12, обновление 2с
+
+Файлов изменено: 2
+- `rojects/SG-521/VERSION.txt`
+- `projects/SG-521/configs/director-config.json`
+
