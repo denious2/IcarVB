@@ -193,3 +193,17 @@ _Описание не передано._
 - `projects/SG-531/VERSION.txt`
 - `projects/SG-531/configs/director-config.json`
 
+## v1.0_sg531-release — 2026-12-08 16:13
+
+**Что сделано:**
+- чистовой рендер 1920x1080/30fps
+- монтаж 120с без повторов
+- статичный грейд
+- хард-каты в chorus1 и outro
+- сокращён 430 до 3.5с
+
+Файлов изменено: 3
+- `rojects/SG-531/VERSION.txt`
+- `projects/SG-531/configs/config.json`
+- `projects/SG-531/configs/media_manifest.json`
+

@@ -4,8 +4,8 @@
     "name": "SG-531",
     "totalDuration": 120,
     "resolution": {
-      "width": 1280,
-      "height": 720
+      "width": 1920,
+      "height": 1080
     },
     "audioFile": "media/Vespasianus.mp3"
   },
@@ -14,7 +14,7 @@
     "logPasses": true
   },
   "testMode": {
-    "enabled": true,
+    "enabled": false,
     "start": 0,
     "duration": 120,
     "hud": true
@@ -25,9 +25,9 @@
       "standard",
       "high"
     ],
-    "quality": "draft",
+    "quality": "standard",
     "hideDebugLogs": true,
-    "fps": 15
+    "fps": 30
   },
   "media": {
     "subtitlesFile": "",
