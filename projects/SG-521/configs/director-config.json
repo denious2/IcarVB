@@ -26,6 +26,7 @@
     "film_noise": { "title": "Плёночный шум", "class": "atmosphere", "pool": true, "document": "visuals", "layerIndex": 74 },
     "retro_hairs": { "title": "Царапины старой плёнки", "class": "atmosphere", "pool": true, "document": "visuals", "layerIndex": 75 },
     "yellow_particles": { "title": "Тёплые жёлтые частицы", "class": "atmosphere", "pool": true, "document": "visuals", "layerIndex": 76 },
+    "orange_burst": { "title": "Оранжевая рассыпающаяся вспышка", "class": "vfx", "pool": true, "document": "visuals", "layerIndex": 79 },
     "yellow_green_dots": { "title": "Жёлто-зелёные точки (проявление)", "class": "vfx", "pool": true, "document": "visuals", "layerIndex": 78 }
   },
 
@@ -41,8 +42,8 @@
 
   "sectionTypeRules": {
     "intro_calm": { "allowedLayers": [20, 70, 72, 74], "blackout": false, "globalFilter": "none" },
-    "verse": { "allowedLayers": [21, 70, 71, 72, 74, 76], "blackout": false, "globalFilter": "none" },
-    "chorus": { "allowedLayers": [22, 70, 71, 72, 73, 74, 76], "blackout": false, "globalFilter": "none" },
+    "verse": { "allowedLayers": [21, 70, 71, 72, 74, 76, 79], "blackout": false, "globalFilter": "none" },
+    "chorus": { "allowedLayers": [22, 70, 71, 72, 73, 74, 76, 79], "blackout": false, "globalFilter": "none" },
     "outro": { "allowedLayers": [23, 70, 71, 72, 74], "blackout": false, "globalFilter": "none" }
   },
 
@@ -296,7 +297,7 @@
       "path": "media/sfx/Bokeh-white-dots-tinted-loop",
       "persistent": true,
       "loop": true,
-      "opacity": 0.72,
+      "opacity": 0.85,
       "blend": "screen",
       "style": "transform: translateY(40%); filter: brightness(0.8) contrast(3.5);",
       "motion": ["none"]
@@ -374,6 +375,16 @@
       "blend": "screen",
       "loop": false,
       "motion": ["none"]
+    },
+    "orange_burst": {
+      "_note": "Оранжевая пелена к моменту с бумажным пакетом перед кадром 310. Сгенерирована tools/make-wash.js: цвет + шум + размытие, без исходного ролика.",
+      "enabled": true,
+      "class": "vfx",
+      "path": "media/sfx/Wash-aa6f3f",
+      "opacity": 0.55,
+      "blend": "screen",
+      "loop": false,
+      "motion": ["none"]
     }
   },
 
@@ -383,7 +394,19 @@
   "lint": { "strict": false },
   "directorOverrides": {
     "sections": {},
-    "freeOverlays": [],
+    "freeOverlays": [
+      {
+        "_note": "Оранжевые крупинки перед кадром 310 (он начинается на 53.67 с): вспышка поднимается и расходится, прозрачность неполная.",
+        "pool": "orange_burst",
+        "absStart": 53.0,
+        "duration": 3.2,
+        "opacity": 0.55,
+        "loop": false,
+        "z": 79,
+        "animIn": "soft_fade",
+        "animOut": "fade_out_fixed"
+      }
+    ],
     "files": {
       "140-Подруги расходятся-8seconds-s11.mp4": {
         "media": {

@@ -60,3 +60,21 @@
 - `projects/SG-521/configs/director-config.json`
 - `tools/make-loop.js`
 
+## v1.1_sg521-release — 2026-12-08 18:27
+
+**Что сделано:**
+- релиз 1920x1080/30fps
+- бесшовная петля боке
+- оранжевая пелена перед 310
+- субтитры Montserrat 400 #e9bc5b 35%
+- HUD отключён
+
+Файлов изменено: 7
+- `ore/build/index.js`
+- `package.json`
+- `projects/SG-521/VERSION.txt`
+- `projects/SG-521/configs/config.json`
+- `projects/SG-521/configs/director-config.json`
+- `tools/tint-video.js`
+- `tools/make-wash.js`
+

@@ -456,8 +456,28 @@ try {
             // Подпись части ниже таймкода, чтобы они не спорили за угол.
             const textStyle = "position: absolute; left: 2%; top: 64px; z-index: 10002; pointer-events: none; font-family: sans-serif; font-size: 18px; letter-spacing: 0.5px; color: #cfcfcf; background: rgba(0, 0, 0, 0.6); padding: 5px 9px; border-radius: 4px;";
             const n = i;
-            // Рамка части остаётся всегда (по ней видно границы), а подпись — только с HUD.
-            labelParts.push(`\n            <!-- ТЕСТ: ${blk.name} -->\n            <div id="test-section-box-${n}" class="clip" style="${boxStyle}" data-start="${start.toFixed(3)}" data-duration="${labelDur.toFixed(3)}"></div>`);
+            // Рамка — индикатор ВХОДА в часть, а не постоянная окантовка.
+            // CSS-анимацию сюда вешать нельзя: она считается от нуля документа
+            // и к моменту 23-й секунды уже закончится. Поэтому рамка — серия
+            // коротких окон с убывающей прозрачностью: 1.2 с на вспышку и угасание.
+            const flashSteps = [
+                { dur: 0.15, alpha: 1.0 },
+                { dur: 0.15, alpha: 0.85 },
+                { dur: 0.2, alpha: 0.6 },
+                { dur: 0.2, alpha: 0.38 },
+                { dur: 0.25, alpha: 0.2 },
+                { dur: 0.25, alpha: 0.1 }
+            ];
+            let stepOffset = 0;
+            let stepIndex = 0;
+            for (const st of flashSteps) {
+                const visible = Math.min(st.dur, labelDur - stepOffset);
+                if (visible <= 0.02) break;
+                const alpha = st.alpha;
+                const stepStyle = boxStyle.replace('0.55', alpha.toFixed(2));
+                labelParts.push(`\n            <div id="test-section-box-${n}-${stepIndex++}" class="clip" style="${stepStyle}" data-start="${(start + stepOffset).toFixed(3)}" data-duration="${visible.toFixed(3)}"></div>`);
+                stepOffset += st.dur;
+            }
             if (hudOn) {
                 labelParts.push(`\n            <div id="test-section-name-${n}" class="clip" style="${textStyle}" data-start="${start.toFixed(3)}" data-duration="${labelDur.toFixed(3)}">${blk.name}</div>`);
             }
