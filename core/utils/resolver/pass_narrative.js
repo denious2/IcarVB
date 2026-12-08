@@ -143,10 +143,13 @@ export function buildNarrativePass(ctx) {
         // снова оставляла огрызок (было: слот 5.86 при остатке 6.65 → хвост 0.79).
         const minDur = Number(safeLimits.MIN_IMG_DURATION) || 0;
         let rem = currentBlockEnd - absStart;
+        // Явный оверрайд длительности — решение режиссёра: ни заимствование времени
+        // у предыдущего кадра, ни подрезка хвоста к нему не применяются.
+        const hasExplicitDuration = Number(mediaOverride?.duration) > 0;
 
         // Если остаток физически не делится на два кадра (файл короче остатка,
         // а огрызок меньше минимума) — время даёт предыдущий кадр, а не хвост.
-        if (rem > minDur && Number.isFinite(mediaLimit)) {
+        if (!hasExplicitDuration && rem > minDur && Number.isFinite(mediaLimit)) {
             const leftover = rem - mediaLimit; // сколько останется, если кадр возьмёт максимум файла
             if (leftover > 0 && leftover < minDur) {
                 const prev = narrativeTimeline[narrativeTimeline.length - 1];
@@ -164,7 +167,16 @@ export function buildNarrativePass(ctx) {
             const fits = (v) => v <= mediaLimit + 1e-6;
             let target = Math.min(slotDuration, mediaLimit);
 
-            if (rem <= minDur * 2) {
+            // Явный оверрайд длительности — это решение режиссёра, а не подгонка:
+            // хвостовое правило не имеет права его укорачивать. Кадр забирает
+            // остаток секции целиком, иначе появляется повтор предыдущего кадра.
+            if (hasExplicitDuration) {
+                // Заданную длину берём как есть, если она влезает в остаток;
+                // если не влезает — забираем остаток целиком, без повтора.
+                target = (slotDuration <= rem + 1e-6)
+                    ? Math.min(slotDuration, mediaLimit)
+                    : Math.min(rem, mediaLimit);
+            } else if (rem <= minDur * 2) {
                 // Остаток мал: забираем его целиком, если файл позволяет.
                 target = Math.min(rem, mediaLimit);
             } else if (rem - target < minDur) {

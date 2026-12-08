@@ -50,9 +50,14 @@ export function calculateMagnetDuration(params) {
     const playFull = Boolean(mediaSettings.playFull);
     const playToEnd = Boolean(mediaSettings.playToEnd);
 
-    // 1. Базовые лимиты окна
+    // 1. Базовые лимиты окна.
+    // Если длительность задана вручную (directorOverrides.files), она ГЛАВНЕЕ потолка:
+    // иначе длинный кадр молча обрезался до videoDuration, и в секции появлялся повтор.
+    // Остальные кадры по-прежнему ограничены потолком, чтобы монтаж не расползался.
     let effectiveMaxDuration = isVideo ? MAX_VIDEO_DURATION : MAX_IMG_DURATION;
-    if (isVideo && !hasCustomDuration) {
+    if (isVideo && hasCustomDuration) {
+        effectiveMaxDuration = Number(targetDurRaw);
+    } else if (isVideo) {
         effectiveMaxDuration = Math.min(effectiveMaxDuration, fileObj.realDuration);
     }
 

@@ -68,3 +68,17 @@ _Описание не передано._
 - `rojects/SG-531/VERSION.txt`
 - `projects/SG-531/configs/director-config.json`
 
+## v0.23_sg531-montage — 2026-12-08 09:54
+
+**Что сделано:**
+- убраны повторы в припеве и аутро
+- оверрайд главнее потолка и хвоста
+- усилена тряска по барабанам
+- hard cut в chorus1 и outro
+
+Файлов изменено: 4
+- `ore/utils/images/rhythm_magnet.js`
+- `core/utils/resolver/pass_narrative.js`
+- `projects/SG-531/VERSION.txt`
+- `projects/SG-531/configs/director-config.json`
+

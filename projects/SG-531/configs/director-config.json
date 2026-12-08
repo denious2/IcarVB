@@ -206,9 +206,9 @@
         "target": ".fx-shake",
         "cssProperty": "transform",
         "formulaParts": [
-          { "code": "scale(1.006) " },
-          { "code": "translate(calc(var(--drums) * -0.6%), calc(var(--drums) * 0.45%)) " },
-          { "code": "rotate(calc(var(--drums) * 0.18deg))" }
+          { "code": "scale(1.012) " },
+          { "code": "translate(calc(var(--drums) * -1.6%), calc(var(--drums) * 1.2%)) " },
+          { "code": "rotate(calc(var(--drums) * 0.45deg))" }
         ],
         "transition": "transform 0.05s ease-out"
       },
@@ -257,7 +257,7 @@
       "parallax": false,
       "cutOn": [],
       "motion": ["subtle_zoom", "slow_pan_left", "slow_pan_right"],
-      "defaultAppearance": "fade_in_base"
+      "defaultAppearance": "hard_cut"
     },
     "scene_verse": {
       "enabled": true,
@@ -301,7 +301,7 @@
       "parallax": false,
       "cutOn": [],
       "motion": ["subtle_zoom"],
-      "defaultAppearance": "fade_in_base"
+      "defaultAppearance": "hard_cut"
     },
     "light_dust": {
       "enabled": false,
@@ -336,7 +336,9 @@
       "015-Мама-идет.mp4": { "media": { "duration": 4.3, "playToEnd": true } },
       "018-Пара-рядом.mp4": { "media": { "duration": 4.3, "playToEnd": true } },
       "110-Папа-школа-12.mp4": { "media": { "duration": 6.1, "playToEnd": true } },
-      "120-Папа-школа-11.mp4": { "media": { "duration": 10.3, "playToEnd": true } }
+      "120-Папа-школа-11.mp4": { "media": { "duration": 10.3, "playToEnd": true } },
+      "510-Дочь-зонт-11.mp4": { "media": { "duration": 7.3, "playToEnd": true } },
+      "520-Дочь-зонт-21.mp4": { "media": { "duration": 7.4, "playToEnd": true } }
     }
   },
   "debugMode": {
