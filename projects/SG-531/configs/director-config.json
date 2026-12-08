@@ -205,6 +205,16 @@
         "transition": "transform 0.05s ease-out"
       },
       {
+        "name": "Насыщенность кадра (Мелодия)",
+        "description": "Цвет кадра чуть плотнее, когда ведёт мелодия. 0.9 в тишине, до 1.35 на подъёме.",
+        "target": ".fx-shake",
+        "cssProperty": "filter",
+        "formulaParts": [
+          { "code": "saturate(calc(0.9 + var(--melody) * 0.45))" }
+        ],
+        "transition": "filter 0.12s ease-out"
+      },
+      {
         "name": "Дыхание световой пыли (Бас)",
         "description": "Пылинки мягко расширяются в такт басу без тряски основного кадра.",
         "target": "[data-pool=\"light_dust\"]",
@@ -320,6 +330,9 @@
   "layerStackExclude": [],
   "jitterAnimation": "title_jitter 0.18s steps(2) infinite",
   "lint": { "strict": false },
+  "fxExclude": {
+    "450-рука-дождь.mp4": ["flash"]
+  },
   "directorOverrides": {
     "sections": {},
     "freeOverlays": [],

@@ -167,3 +167,14 @@ _Описание не передано._
 - `projects/SG-531/configs/director-config.json`
 - `projects/SG-531/configs/media_manifest.json`
 
+## v0.43_sg531-test — 2026-12-08 14:51
+
+**Что сделано:**
+- включён тестовый режим 720p с HUD на всю длину
+
+Файлов изменено: 4
+- `rojects/SG-531/VERSION.txt`
+- `projects/SG-531/configs/config.json`
+- `projects/SG-531/configs/director-config.json`
+- `projects/SG-521/Subtitles.srt`
+

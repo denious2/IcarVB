@@ -14,9 +14,10 @@
     "logPasses": true
   },
   "testMode": {
-    "enabled": false,
+    "enabled": true,
     "start": 0,
-    "duration": 120
+    "duration": 120,
+    "hud": true
   },
   "render": {
     "_options_quality": [
@@ -24,7 +25,7 @@
       "standard",
       "high"
     ],
-    "quality": "standard",
+    "quality": "draft",
     "hideDebugLogs": true,
     "fps": 15
   },
