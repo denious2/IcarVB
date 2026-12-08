@@ -1,6 +1,6 @@
 {
   "_README": "Версия: 2.4.2. Глобальный манифест медиа-файлов проекта. Генерируется автоматически скриптом media_scanner.js. Содержит структуру пулов и умные режимы наложения SFX.",
-  "scannedAt": "2026-12-08T11:28:58.470Z",
+  "scannedAt": "2026-12-08T14:29:54.068Z",
   "audioTracks": [
     {
       "fileName": "Vespasianus.mp3",
@@ -12,12 +12,12 @@
   ],
   "scenes": [
     {
-      "name": "010-Папа-кухня-21",
-      "file": "010-Папа-кухня-21.mp4",
-      "path": "media/1-Intro/010-Папа-кухня-21.mp4",
+      "name": "005-В-пути-13",
+      "file": "005-В-пути-13.mp4",
+      "path": "media/1-Intro/005-В-пути-13.mp4",
       "folder": "1-Intro",
       "layers": [],
-      "durationSeconds": 10.64
+      "durationSeconds": 10.01
     },
     {
       "name": "013-Мама",
@@ -34,14 +34,6 @@
       "folder": "1-Intro",
       "layers": [],
       "durationSeconds": 4.334
-    },
-    {
-      "name": "018-Пара-рядом",
-      "file": "018-Пара-рядом.mp4",
-      "path": "media/2-Chorus-1/018-Пара-рядом.mp4",
-      "folder": "2-Chorus-1",
-      "layers": [],
-      "durationSeconds": 4.667
     },
     {
       "name": "110-Папа-школа-12",

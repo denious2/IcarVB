@@ -155,3 +155,15 @@ _Описание не передано._
 - `rojects/SG-531/VERSION.txt`
 - `projects/SG-531/configs/media_manifest.json`
 
+## v0.40_sg531-full — 2026-12-08 14:33
+
+**Что сделано:**
+- интро и первый припев пересобраны под новые файлы и стык 17.5
+- все секции без повторов
+
+Файлов изменено: 4
+- `rojects/SG-531/PROJECT_BRIEF.md`
+- `projects/SG-531/VERSION.txt`
+- `projects/SG-531/configs/director-config.json`
+- `projects/SG-531/configs/media_manifest.json`
+
