@@ -1,6 +1,6 @@
 {
   "_README": "Версия: 2.4.2. Глобальный манифест медиа-файлов проекта. Генерируется автоматически скриптом media_scanner.js. Содержит структуру пулов и умные режимы наложения SFX.",
-  "scannedAt": "2026-12-08T01:38:51.831Z",
+  "scannedAt": "2026-12-08T02:11:25.304Z",
   "audioTracks": [
     {
       "fileName": "Linda-11s.mp3",
@@ -190,24 +190,23 @@
     {
       "name": "380-Фрик-рад-s12",
       "file": "380-Фрик-рад-s12.mp4",
-      "path": "media/3-Chorus/380-Фрик-рад-s12.mp4",
-      "folder": "3-Chorus",
-      "layers": [],
-      "durationSeconds": 5.067
-    },
-    {
-      "name": "Подруги-облет-11",
-      "file": "Подруги-облет-11.mp4",
-      "path": "media/4-Outro/Подруги-облет-11.mp4",
+      "path": "media/4-Outro/380-Фрик-рад-s12.mp4",
       "folder": "4-Outro",
       "layers": [],
-      "durationSeconds": 5.08
+      "durationSeconds": 5.067
     }
   ],
   "sfx": [
     {
       "file": "g-bdts-11.mp4",
       "path": "media/sfx/Abstract-Gauss-Big-Dots/g-bdts-11.mp4",
+      "durationSeconds": 10,
+      "background": "dark",
+      "recommendedBlendMode": "screen"
+    },
+    {
+      "file": "g-bdts-11_dbb25a_fi1.5_fo1.5.mp4",
+      "path": "media/sfx/Abstract-Gauss-Big-Dots-tinted/g-bdts-11_dbb25a_fi1.5_fo1.5.mp4",
       "durationSeconds": 10,
       "background": "dark",
       "recommendedBlendMode": "screen"
@@ -264,6 +263,13 @@
     {
       "file": "slvrmstrs-11.mp4",
       "path": "media/sfx/Silver-micro-stars/slvrmstrs-11.mp4",
+      "durationSeconds": 10,
+      "background": "dark",
+      "recommendedBlendMode": "screen"
+    },
+    {
+      "file": "slvrmstrs-11_dbb25a_fi1.5.mp4",
+      "path": "media/sfx/Silver-micro-stars-tinted/slvrmstrs-11_dbb25a_fi1.5.mp4",
       "durationSeconds": 10,
       "background": "dark",
       "recommendedBlendMode": "screen"

@@ -32,7 +32,7 @@
     { "time": 0.0,   "name": "01_Intro",  "type": "intro_calm" },
     { "time": 23.0,  "name": "02_Verse",  "type": "verse" },
     { "time": 91.0,  "name": "03_Chorus", "type": "chorus" },
-    { "time": 121.0, "name": "04_Outro",  "type": "outro" }
+    { "time": 115.8, "name": "04_Outro",  "type": "outro" }
   ],
 
   "colorFilters": [],
@@ -273,12 +273,12 @@
     "gauss_dots": {
       "enabled": true,
       "class": "atmosphere",
-      "path": "media/sfx/Abstract-Gauss-Big-Dots",
+      "path": "media/sfx/Abstract-Gauss-Big-Dots-tinted",
       "persistent": true,
       "loop": true,
       "opacity": 0.65,
       "blend": "screen",
-      "style": "filter: brightness(1.05) contrast(2.6) sepia(1) saturate(3.2) hue-rotate(-8deg);",
+      "style": "filter: brightness(0.95) contrast(2.8);",
       "motion": ["none"]
     },
     "specks": {
@@ -295,12 +295,12 @@
     "silver_stars": {
       "enabled": true,
       "class": "atmosphere",
-      "path": "media/sfx/Silver-micro-stars",
+      "path": "media/sfx/Silver-micro-stars-tinted",
       "persistent": true,
       "loop": true,
       "opacity": 0.55,
       "blend": "screen",
-      "style": "filter: brightness(1.1) contrast(2.4) sepia(1) saturate(3.6) hue-rotate(-10deg);",
+      "style": "filter: brightness(1.0) contrast(2.6);",
       "motion": ["none"]
     },
     "film_noise": {
