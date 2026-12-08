@@ -72,7 +72,7 @@
       "style": "grain_svg_coarse",
       "target": "#grain-layer",
       "z": 97,
-      "opacity": 0.09,
+      "opacity": 0.15,
       "blend": "soft-light",
       "motion": { "keyframes": "grain_drift", "duration": 3, "timing": "steps(12)", "iterations": "infinite" },
       "enabled": true,

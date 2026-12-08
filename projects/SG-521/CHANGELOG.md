@@ -102,3 +102,13 @@
 - `projects/SG-521/configs/config.json`
 - `projects/SG-521/configs/director-config.json`
 
+## v1.4_sg521-grain015 — 2026-12-08 19:32
+
+**Что сделано:**
+- зерно 0.15
+- тест 10 секунд
+
+Файлов изменено: 2
+- `rojects/SG-521/VERSION.txt`
+- `projects/SG-521/configs/director-config.json`
+
