@@ -52,15 +52,20 @@ try {
 } catch { /* библиотеки может не быть */ }
 
 // Имя версии можно передать одной строкой: npm start -- v0.11_что-изменилось
-const versionArg = cliArgs.find(a => !a.startsWith('-') && a !== projectArg);
+// Значение --notes не должно попасть ни в имя версии, ни в аргументы рендера.
+const notesIdx = cliArgs.indexOf('--notes');
+const notesRaw = notesIdx >= 0 ? String(cliArgs[notesIdx + 1] || '') : '';
+const versionArg = cliArgs.find(a => !a.startsWith('-') && a !== projectArg && a !== notesRaw);
 if (versionArg) {
-    // Версия пишется и клипу (он её носит с собой), и ядру: коммит делает backup.js
-    // из корня ядра, поэтому VERSION.txt нужен и там.
-    fs.writeFileSync(path.join(rootDir, 'VERSION.txt'), versionArg + '\n', 'utf8');
+    // Первая строка VERSION.txt — имя версии. Строки ниже — описание правок для CHANGELOG:
+    // передаются флагом --notes "правка; вторая правка" и пишутся по одной на строку.
+    const notes = notesRaw.split(';').map(s => s.trim()).filter(Boolean);
+    const body = versionArg + '\n' + notes.map(n => n + '\n').join('');
+    fs.writeFileSync(path.join(rootDir, 'VERSION.txt'), body, 'utf8');
     if (rootDir !== engineDir) {
-        fs.writeFileSync(path.join(engineDir, 'VERSION.txt'), versionArg + '\n', 'utf8');
+        fs.writeFileSync(path.join(engineDir, 'VERSION.txt'), body, 'utf8');
     }
-    console.log(`🏷️ Версия для коммита: ${versionArg}`);
+    console.log(`🏷️ Версия для коммита: ${versionArg}${notes.length ? ` (описание: ${notes.length})` : ''}`);
 }
 
 // debug_log.txt — журнал ТОЛЬКО текущей сборки, а не бесконечная хроника.
@@ -147,7 +152,11 @@ async function runPipeline() {
     // Тестовые прогоны (без имени версии) в историю не попадают.
     if (versionArg) {
         try {
-            execSync(`node "${path.join(engineDir, 'tools', 'backup.js')}"`, { stdio: 'inherit', cwd: engineDir });
+            // Передаём версию и клип: журнал CHANGELOG.md ведётся в папке клипа.
+            const backupArgs = [path.join(engineDir, 'tools', 'backup.js')];
+            if (versionArg) backupArgs.push(versionArg);
+            if (projectName) backupArgs.push('--project', projectName);
+            execSync(`node "${backupArgs.join('" "')}"`, { stdio: 'inherit', cwd: engineDir });
         } catch (e) {
             console.log('⚠️ Бэкап не сделан (git недоступен или ошибка) — продолжаю без снимка.');
         }
@@ -195,11 +204,14 @@ async function runPipeline() {
         }
 
         // Флаги вида --lint-verbose пробрасываются в hyperframes как есть.
-        // Наши собственные флаги (--project, --build-only) пробрасывать нельзя:
-        // HyperFrames их не знает и падает с «Unknown flag».
-        const OWN_FLAGS = new Set(['--project', '--build-only', '--no-publish', '--publish']);
+        // Наши собственные флаги (--project, --build-only, --notes) пробрасывать нельзя:
+        // HyperFrames их не знает и падает с «Unknown flag». Значение --notes тоже
+        // не должно уехать в рендер как позиционный аргумент.
+        const OWN_FLAGS = new Set(['--project', '--build-only', '--no-publish', '--publish', '--notes']);
+        const notesValue = cliArgs.includes('--notes') ? cliArgs[cliArgs.indexOf('--notes') + 1] : null;
         const passThroughFlags = process.argv.slice(2)
-            .filter(a => a.startsWith('--') && !OWN_FLAGS.has(a));
+            .filter(a => a.startsWith('--') && !OWN_FLAGS.has(a))
+            .filter(a => a !== notesValue);
         if (passThroughFlags.length) {
             renderArgs.push(...passThroughFlags);
             console.log(`🔎 Флаги рендера: ${passThroughFlags.join(' ')}`);
