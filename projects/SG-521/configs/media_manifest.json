@@ -1,6 +1,6 @@
 {
   "_README": "Версия: 2.4.2. Глобальный манифест медиа-файлов проекта. Генерируется автоматически скриптом media_scanner.js. Содержит структуру пулов и умные режимы наложения SFX.",
-  "scannedAt": "2026-12-08T00:10:29.857Z",
+  "scannedAt": "2026-12-08T01:38:51.831Z",
   "audioTracks": [
     {
       "fileName": "Linda-11s.mp3",
@@ -188,6 +188,14 @@
       "durationSeconds": 5.709
     },
     {
+      "name": "380-Фрик-рад-s12",
+      "file": "380-Фрик-рад-s12.mp4",
+      "path": "media/3-Chorus/380-Фрик-рад-s12.mp4",
+      "folder": "3-Chorus",
+      "layers": [],
+      "durationSeconds": 5.067
+    },
+    {
       "name": "Подруги-облет-11",
       "file": "Подруги-облет-11.mp4",
       "path": "media/4-Outro/Подруги-облет-11.mp4",
@@ -208,6 +216,13 @@
       "file": "b-wd-11.mp4",
       "path": "media/sfx/Bokeh-white-dots/b-wd-11.mp4",
       "durationSeconds": 10.085,
+      "background": "dark",
+      "recommendedBlendMode": "screen"
+    },
+    {
+      "file": "b-wd-11_dbb25a.mp4",
+      "path": "media/sfx/Bokeh-white-dots-tinted/b-wd-11_dbb25a.mp4",
+      "durationSeconds": 10.08,
       "background": "dark",
       "recommendedBlendMode": "screen"
     },
@@ -240,8 +255,15 @@
       "recommendedBlendMode": "screen"
     },
     {
-      "file": "scwhsps-11.mp4",
-      "path": "media/sfx/Silver-micro-stars/scwhsps-11.mp4",
+      "file": "scwhsps-11_dbb25a.mp4",
+      "path": "media/sfx/Scattered-white-specks-tinted/scwhsps-11_dbb25a.mp4",
+      "durationSeconds": 10,
+      "background": "dark",
+      "recommendedBlendMode": "screen"
+    },
+    {
+      "file": "slvrmstrs-11.mp4",
+      "path": "media/sfx/Silver-micro-stars/slvrmstrs-11.mp4",
       "durationSeconds": 10,
       "background": "dark",
       "recommendedBlendMode": "screen"
