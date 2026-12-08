@@ -2,10 +2,10 @@
   "_AI_DIRECTOR_MANUAL": "Проект SG-531. Горизонтальное видео 1920x1080, 107.703 с (129 BPM), трек media/Небеса-12s.mp3. История о счастливой семье и взрослении дочери: переход от солнечной прогулки к осеннему дождю и принятию его красоты. 6 секций в папках media/1-Intro..6-Outro (19 видеоклипов), параллакс и текстовые субтитры отключены. Тёплая цветокоррекция, тёмная виньетка, плавающая в верхней четверти лампа и два глобальных SFX-слоя (Light_dust и Vertical_fireflies-11).",
   "project": {
     "name": "SG-531",
-    "totalDuration": 108,
+    "totalDuration": 120,
     "resolution": {
-      "width": 1920,
-      "height": 1080
+      "width": 1280,
+      "height": 720
     },
     "audioFile": "media/Vespasianus.mp3"
   },
@@ -16,7 +16,7 @@
   "testMode": {
     "enabled": false,
     "start": 0,
-    "duration": 15
+    "duration": 120
   },
   "render": {
     "_options_quality": [
@@ -29,7 +29,6 @@
     "fps": 15
   },
   "media": {
-    "audioFile": "media/Vespasianus.mp3",
     "subtitlesFile": "",
     "imagesFolder": "media"
   },

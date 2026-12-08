@@ -34,7 +34,24 @@ export async function scanPools(config, director, rootDir, log) {
                 continue;
             }
 
-            const rawFiles = fs.readdirSync(scenesPath, { withFileTypes: true })
+            const entries = fs.readdirSync(scenesPath, { withFileTypes: true });
+
+            // Считаем, что лежит в подпапках: если там есть файлы кадров, говорим об этом
+            // вслух. Так видно, что движок их видит, но в монтаж не берёт.
+            const nestedDirs = entries.filter(e => e.isDirectory() && e.name !== 'prlx');
+            let nestedFrameFiles = 0;
+            for (const dir of nestedDirs) {
+                try {
+                    nestedFrameFiles += fs.readdirSync(path.join(scenesPath, dir.name))
+                        .filter(f => [...IMAGE_EXTENSIONS, ...VIDEO_EXTENSIONS].includes(path.extname(f).toLowerCase()))
+                        .length;
+                } catch { /* недоступная подпапка — не повод падать */ }
+            }
+            if (nestedFrameFiles > 0) {
+                log(`ℹ️ Пул '${poolName}': в подпапках ${nestedFrameFiles} файлов — в монтаж не берутся`);
+            }
+
+            const rawFiles = entries
                 .filter(e => e.isFile())
                 .map(e => e.name)
                 .filter(f => [...IMAGE_EXTENSIONS, ...VIDEO_EXTENSIONS].includes(path.extname(f).toLowerCase()))

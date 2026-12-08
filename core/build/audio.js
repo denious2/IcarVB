@@ -68,8 +68,26 @@ try {
     // а при переименовании файла рендер падал бы на несуществующем источнике.
     const normPath = (p) => String(p || '').replace(/\\/g, '/');
     const baseFile = normPath(config.project.audioFile);
+
+    // Дополнительные дорожки берём ТОЛЬКО из корня media/: музыка и звук лежат рядом,
+    // а всё, что сложено в подпапки (архив, старая песня), — не источник для рендера.
+    // Плюс проверка файла на диске: ссылка на удалённый трек валит весь рендер
+    // сообщением «output would be video-only».
     const extras = (Array.isArray(dir.audioTracks) ? dir.audioTracks : [])
-        .filter(t => t && t.enabled !== false && t.file && normPath(t.file) !== baseFile);
+        .filter(t => {
+            if (!t || t.enabled === false || !t.file) return false;
+            const rel = normPath(t.file);
+            if (rel === baseFile) return false;
+            if (path.posix.dirname(rel) !== 'media') {
+                console.warn(`⚠️ Дорожка «${rel}» пропущена: аудио ищется только в media/ (главная папка)`);
+                return false;
+            }
+            if (!fs.existsSync(path.join(rootDir, rel))) {
+                console.warn(`⚠️ Дорожка «${rel}» пропущена: файла нет на диске`);
+                return false;
+            }
+            return true;
+        });
 
     const tracksCfg = [];
     if (baseFile && dir.audio?.includeBaseTrack !== false) {

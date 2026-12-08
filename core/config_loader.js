@@ -120,6 +120,9 @@ export function loadBeats(rootDir, log) {
  * @returns {{ name: string, abs: string, rel: string } | null}
  */
 export function resolveAudioFile(rootDir, config) {
+    // Единственный источник истины — project.audioFile. media.audioFile читается
+    // только как запасной путь для старых клипов: два поля с одним смыслом
+    // рассинхронизируются при смене песни и рендер падает на мёртвом источнике.
     const declared = config?.project?.audioFile || config?.media?.audioFile;
     if (!declared || typeof declared !== 'string' || declared.trim() === '') return null;
 

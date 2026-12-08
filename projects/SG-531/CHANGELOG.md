@@ -131,3 +131,18 @@ _Описание не передано._
 - `rojects/SG-531/VERSION.txt`
 - `projects/SG-531/configs/director-config.json`
 
+## v0.37_sg531-check — 2026-12-08 11:10
+
+**Что сделано:**
+- монтаж на 120с без повторов
+- длины частей подогнаны под окна
+
+Файлов изменено: 7
+- `ore/build/audio.js`
+- `core/config_loader.js`
+- `core/utils/images/media_scanner.js`
+- `projects/SG-531/VERSION.txt`
+- `projects/SG-531/configs/config.json`
+- `projects/SG-531/configs/configs/config.json`
+- `projects/SG-531/configs/director-config.json`
+

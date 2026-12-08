@@ -30,7 +30,7 @@
     { "time": 41.0, "name": "3-Verse", "type": "verse" },
     { "time": 67.0, "name": "4-Chorus-2", "type": "chorus_2" },
     { "time": 79.0, "name": "5-Chorus-3", "type": "chorus_3" },
-    { "time": 94.0, "name": "6-Outro", "type": "outro" }
+    { "time": 100.66, "name": "6-Outro", "type": "outro" }
   ],
   "colorFilters": [
     { "scope": "all", "preset": "vintage_fade" }
@@ -328,8 +328,11 @@
       "110-Папа-школа-12.mp4": { "media": { "duration": 7.0, "playToEnd": true } },
       "120-Папа-школа-11.mp4": { "media": { "duration": 6.85, "playToEnd": true } },
       "130-Трое-улица-11.mp4": { "media": { "duration": 6.55, "playToEnd": true } },
-      "510-Дочь-зонт-11.mp4": { "media": { "duration": 7.3, "playToEnd": true } },
-      "520-Дочь-зонт-21.mp4": { "media": { "duration": 6.7, "playToEnd": true } }
+      "430-Окно-дождь-21.mp4": { "media": { "duration": 7.2, "playToEnd": true } },
+      "440-Дочь-задумчивая.mp4": { "media": { "duration": 7.16, "playToEnd": true } },
+      "450-рука-дождь.mp4": { "media": { "duration": 7.3, "playToEnd": true } },
+      "510-Дочь-зонт-11.mp4": { "media": { "duration": 9.95, "playToEnd": true } },
+      "520-Дочь-зонт-21.mp4": { "media": { "duration": 9.39, "playToEnd": true } }
     }
   },
   "debugMode": {
