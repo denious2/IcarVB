@@ -499,6 +499,37 @@ try {
                 const tickStyle = `position: absolute; left: ${pct.toFixed(3)}%; bottom: 12px; width: 1px; height: 32px; background: rgba(255,255,255,0.5); z-index: 10006; pointer-events: none;`;
                 labelParts.push(`\n            <div id="test-hud-tick-${i}" class="clip" style="${tickStyle}" data-start="0" data-duration="${duration.toFixed(3)}"></div>`);
             });
+
+            // Мелкие засечки — границы кадров внутри частей: видно каждый слот монтажа.
+            // В тестовом режиме scene_windows уже сдвинут к началу окна, поэтому
+            // вычитаем testStart только для обычной сборки.
+            frameWindows.forEach((w, i) => {
+                const rel = isTest ? w.start : w.start - testStart;
+                if (rel <= 0 || rel >= duration) return;
+                const pct = (rel / duration) * 100;
+                const tickStyle = `position: absolute; left: ${pct.toFixed(3)}%; bottom: 12px; width: 1px; height: 12px; background: rgba(255,255,255,0.35); z-index: 10005; pointer-events: none;`;
+                labelParts.push(`\n            <div id="test-hud-clip-tick-${i}" class="clip" style="${tickStyle}" data-start="0" data-duration="${duration.toFixed(3)}"></div>`);
+            });
+
+            // ГРАФИК ОГИБАЮЩЕЙ над шкалой. Источник — бас: он изгибается плавно
+            // и читается как «дыхание» кадра. Стем читаем из data/, столбики
+            // статичные: высота каждого посчитана заранее, не в рантайме.
+            try {
+                const bassFrames = JSON.parse(fs.readFileSync(path.join(rootDir, 'data', 'bass.json'), 'utf8'))?.frames || [];
+                const fps = 30;
+                const stepSec = 0.25;
+                const barCount = Math.floor(duration / stepSec);
+                const maxH = 46;
+                for (let i = 0; i < barCount; i++) {
+                    const absT = testStart + i * stepSec;
+                    const frameIdx = Math.min(bassFrames.length - 1, Math.round(absT * fps));
+                    const v = Math.max(0, Math.min(1, Number(bassFrames[frameIdx]) || 0));
+                    const h = Math.max(1, v * maxH);
+                    const pct = ((i * stepSec) / duration) * 100;
+                    const barStyle = `position: absolute; left: ${pct.toFixed(3)}%; bottom: 52px; width: 0.28%; height: ${h.toFixed(1)}px; background: rgba(233,188,91,0.55); z-index: 10005; pointer-events: none;`;
+                    labelParts.push(`\n            <div id="test-hud-env-${i}" class="clip" style="${barStyle}" data-start="0" data-duration="${duration.toFixed(3)}"></div>`);
+                }
+            } catch { /* нет данных огибающей — график просто не рисуется */ }
         }
         testOverlay = labelParts.join('');
     }

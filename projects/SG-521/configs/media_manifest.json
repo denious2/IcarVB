@@ -1,6 +1,6 @@
 {
   "_README": "Версия: 2.4.2. Глобальный манифест медиа-файлов проекта. Генерируется автоматически скриптом media_scanner.js. Содержит структуру пулов и умные режимы наложения SFX.",
-  "scannedAt": "2026-12-08T02:11:25.304Z",
+  "scannedAt": "2026-12-08T17:22:03.529Z",
   "audioTracks": [
     {
       "fileName": "Linda-11s.mp3",
@@ -280,6 +280,13 @@
       "durationSeconds": 4.018,
       "background": "light",
       "recommendedBlendMode": "multiply"
+    },
+    {
+      "file": "yllwgrn-dts-blbg-11.mp4",
+      "path": "media/sfx/Yellow-green-dots-bl-bg/yllwgrn-dts-blbg-11.mp4",
+      "durationSeconds": 10.01,
+      "background": "dark",
+      "recommendedBlendMode": "screen"
     }
   ]
 }

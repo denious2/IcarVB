@@ -20,12 +20,14 @@
     "outro_scene": { "title": "Аутро: облёт подруг", "class": "narrative", "pool": true, "document": "visuals", "layerIndex": 23 },
 
     "bokeh_dots": { "title": "Белые боке-точки", "class": "atmosphere", "pool": true, "document": "visuals", "layerIndex": 70 },
+    "bokeh_dots_b": { "title": "Боке-точки, вторая половина", "class": "atmosphere", "pool": true, "document": "visuals", "layerIndex": 77 },
     "gauss_dots": { "title": "Крупные гауссовы точки (магия)", "class": "atmosphere", "pool": true, "document": "visuals", "layerIndex": 71 },
     "specks": { "title": "Белые крупинки по кадру", "class": "atmosphere", "pool": true, "document": "visuals", "layerIndex": 72 },
     "silver_stars": { "title": "Серебряные микро-звёзды", "class": "atmosphere", "pool": true, "document": "visuals", "layerIndex": 73 },
     "film_noise": { "title": "Плёночный шум", "class": "atmosphere", "pool": true, "document": "visuals", "layerIndex": 74 },
     "retro_hairs": { "title": "Царапины старой плёнки", "class": "atmosphere", "pool": true, "document": "visuals", "layerIndex": 75 },
-    "yellow_particles": { "title": "Тёплые жёлтые частицы", "class": "atmosphere", "pool": true, "document": "visuals", "layerIndex": 76 }
+    "yellow_particles": { "title": "Тёплые жёлтые частицы", "class": "atmosphere", "pool": true, "document": "visuals", "layerIndex": 76 },
+    "yellow_green_dots": { "title": "Жёлто-зелёные точки (проявление)", "class": "vfx", "pool": true, "document": "visuals", "layerIndex": 78 }
   },
 
   "songStructure": [
@@ -39,10 +41,10 @@
   "_colorFiltersNote": "Пресеты цвета в библиотеке построены на backdrop-filter, который растеризатор не рисует. Цвет задаётся полем style у пулов кадров — обычный filter, он работает.",
 
   "sectionTypeRules": {
-    "intro_calm": { "allowedLayers": [20, 70, 72, 74], "blackout": false, "globalFilter": "none" },
-    "verse": { "allowedLayers": [21, 70, 71, 72, 74, 76], "blackout": false, "globalFilter": "none" },
-    "chorus": { "allowedLayers": [22, 70, 71, 72, 73, 74, 76], "blackout": false, "globalFilter": "none" },
-    "outro": { "allowedLayers": [23, 70, 71, 72, 74], "blackout": false, "globalFilter": "none" }
+    "intro_calm": { "allowedLayers": [20, 70, 72, 74, 77, 78], "blackout": false, "globalFilter": "none" },
+    "verse": { "allowedLayers": [21, 70, 71, 72, 74, 76, 77, 78], "blackout": false, "globalFilter": "none" },
+    "chorus": { "allowedLayers": [22, 70, 71, 72, 73, 74, 76, 77, 78], "blackout": false, "globalFilter": "none" },
+    "outro": { "allowedLayers": [23, 70, 71, 72, 74, 77, 78], "blackout": false, "globalFilter": "none" }
   },
 
   "layerBlendModes": {
@@ -207,6 +209,26 @@
           { "code": "scale(calc(1 + var(--bass) * 0.06))", "note": "Дыхание на басу" }
         ],
         "transition": "transform 0.08s ease-out"
+      },
+      {
+        "name": "Крупинки проступают по басу",
+        "description": "Плотность крошки ведёт низкая огибающая: на спадах почти исчезает, на подъёме читается.",
+        "target": ".pool-specks",
+        "cssProperty": "opacity",
+        "formulaParts": [
+          { "code": "calc(0.34 + var(--bass) * 0.5)", "note": "0.34 в тишине, до 0.84 на басу" }
+        ],
+        "transition": "opacity 0.12s ease-out"
+      },
+      {
+        "name": "Звёзды мерцают по басу",
+        "description": "Серебряные точки вспыхивают на низких долях.",
+        "target": ".pool-silver_stars",
+        "cssProperty": "opacity",
+        "formulaParts": [
+          { "code": "calc(0.4 + var(--bass) * 0.45)", "note": "0.4 в тишине, до 0.85 на басу" }
+        ],
+        "transition": "opacity 0.15s ease-out"
       }
     ]
   },
@@ -274,11 +296,25 @@
       "path": "media/sfx/Bokeh-white-dots-tinted",
       "persistent": true,
       "loop": true,
-      "opacity": 0.72,
+      "opacity": 0.55,
       "blend": "screen",
       "fadeSeconds": 1.5,
       "loopSeconds": 10.085,
-      "style": "transform: translateY(40%); filter: brightness(0.8) contrast(3.5);",
+      "style": "transform: translate(-100px, 40%); filter: brightness(0.8) contrast(3.5);",
+      "motion": ["none"]
+    },
+    "bokeh_dots_b": {
+      "_note": "Вторая половина боке: сдвинута вправо и живёт с другим периодом петли, поэтому затухания двух слоёв не совпадают и картинка не пропадает.",
+      "enabled": true,
+      "class": "atmosphere",
+      "path": "media/sfx/Bokeh-white-dots-tinted",
+      "persistent": true,
+      "loop": true,
+      "opacity": 0.5,
+      "blend": "screen",
+      "fadeSeconds": 2.2,
+      "loopSeconds": 13.1,
+      "style": "transform: translate(100px, 40%); filter: brightness(0.85) contrast(3.2);",
       "motion": ["none"]
     },
     "gauss_dots": {
@@ -344,6 +380,16 @@
       "blend": "multiply",
       "style": "filter: brightness(1.25) contrast(1.4) saturate(2.2) sepia(0.5) hue-rotate(18deg);",
       "motion": ["none"]
+    },
+    "yellow_green_dots": {
+      "_note": "Проявление к субтитрам: играет один раз по абсолютному таймкоду (freeOverlays), без петли.",
+      "enabled": true,
+      "class": "vfx",
+      "path": "media/sfx/Yellow-green-dots-bl-bg",
+      "opacity": 0.6,
+      "blend": "screen",
+      "loop": false,
+      "motion": ["none"]
     }
   },
 
@@ -353,7 +399,30 @@
   "lint": { "strict": false },
   "directorOverrides": {
     "sections": {},
-    "freeOverlays": [],
+    "freeOverlays": [
+      {
+        "_note": "Проявление к первому субтитру «Эндометриоз» (0.5 с). Один прогон файла 10 с, без петли: эффект продолжается и на следующем кадре.",
+        "pool": "yellow_green_dots",
+        "absStart": 0.2,
+        "duration": 10,
+        "opacity": 0.6,
+        "loop": false,
+        "z": 78,
+        "animIn": "soft_fade",
+        "animOut": "fade_out_fixed"
+      },
+      {
+        "_note": "Проявление ко второму субтитру «Миома» (92.0 с).",
+        "pool": "yellow_green_dots",
+        "absStart": 91.7,
+        "duration": 10,
+        "opacity": 0.6,
+        "loop": false,
+        "z": 78,
+        "animIn": "soft_fade",
+        "animOut": "fade_out_fixed"
+      }
+    ],
     "files": {
       "140-Подруги расходятся-8seconds-s11.mp4": {
         "media": {

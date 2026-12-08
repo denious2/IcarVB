@@ -32,3 +32,18 @@
 - `projects/SG-521/configs/config.json`
 - `projects/SG-521/configs/director-config.json`
 
+## v0.57_sg521-test — 2026-12-08 17:29
+
+**Что сделано:**
+- эффект жёлто-зелёных точек к субтитрам
+- HUD с таймером кадра и графиком баса
+- два слоя боке
+
+Файлов изменено: 6
+- `onfigs/library-config.json`
+- `core/build/images.js`
+- `core/build/index.js`
+- `projects/SG-521/VERSION.txt`
+- `projects/SG-521/configs/director-config.json`
+- `projects/SG-521/configs/media_manifest.json`
+

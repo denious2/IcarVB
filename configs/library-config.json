@@ -34,12 +34,12 @@
   },
   "textStyles": {
     "sub_gold": {
-      "_note": "Субтитры SG-521: Montserrat 700, золото #e6ad33 при 75% прозрачности, без плашки.",
+      "_note": "Субтитры SG-521: Montserrat 400, золото #e9bc5b, прозрачность 35% (заполнение 65%).",
       "font": "Montserrat",
       "fontSize": "104px",
-      "fontWeight": "700",
-      "color": "#e6ad33",
-      "opacity": 0.75,
+      "fontWeight": "400",
+      "color": "#e9bc5b",
+      "opacity": 0.65,
       "letterSpacing": "0.02em",
       "box": { "enabled": false },
       "stroke": { "width": "0px", "color": "transparent" }

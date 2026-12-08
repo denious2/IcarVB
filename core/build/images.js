@@ -204,11 +204,20 @@ const log = createLogger(rootDir);
                 totalDuration
             });
 
-            // ТЕСТ: строка с именем текущего кадра. Кадры не пересекаются,
-            // поэтому слот один — второй строке браться неоткуда.
+            // ТЕСТ: строка с именем кадра и его таймером. Кадры не пересекаются,
+            // поэтому слот один. Тики по 0.1 с: видно и позицию внутри кадра,
+            // и общую длину кадра — без JS-часов, только timed-элементы.
             if (isTest && config.testMode.hud !== false) {
                 const hudRow = "position: absolute; left: 2%; top: 104px; z-index: 10002; pointer-events: none; font-family: sans-serif; font-size: 18px; letter-spacing: 0.4px; color: #cfcfcf; background: rgba(0, 0, 0, 0.6); padding: 5px 9px; border-radius: 4px;";
-                imagesHTML += `\n<div id="test-hud-frame-${frameHudIndex++}" class="clip" style="${hudRow}" data-start="${clip.start.toFixed(3)}" data-duration="${clip.duration.toFixed(3)}">${path.basename(clip.file || clip.path || "")} <span style="color:#9a9a9a;">· ${clip.duration.toFixed(2)}s</span></div>`;
+                const frameName = path.basename(clip.file || clip.path || "");
+                const clipDur = Number(clip.duration) || 0;
+                // Шаг 0.5 с: 0.1 с давало ~1250 клипов в документе, и растеризатор
+                // начинал показывать соседние окна одновременно (текст наложением).
+                const stepSec = 0.5;
+                for (let t = 0; t < clipDur; t += stepSec) {
+                    const step = Math.min(stepSec, clipDur - t);
+                    imagesHTML += `\n<div id="test-hud-frame-${frameHudIndex++}" class="clip" style="${hudRow}" data-start="${(clip.start + t).toFixed(3)}" data-duration="${step.toFixed(3)}">${frameName} <span style="color:#e0e0e0;">· ${t.toFixed(1)} / ${clipDur.toFixed(2)}s</span></div>`;
+                }
             }
 
             // Фронт-слои клипа получают ровно его окно показа (в тестовом режиме clip.start уже сдвинут)
