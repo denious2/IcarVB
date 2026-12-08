@@ -11,8 +11,8 @@
     "scene_chorus3": { "title": "5-Chorus-3: Окно, дождь и раздумья", "class": "narrative", "pool": true, "document": "visuals", "layerIndex": 24 },
     "scene_outro": { "title": "6-Outro: Дочь под зонтом", "class": "narrative", "pool": true, "document": "visuals", "layerIndex": 25 },
 
-    "light_dust": { "title": "SFX: тёплая световая пыль", "class": "atmosphere", "pool": true, "document": "visuals", "layerIndex": 60 },
-    "vertical_fireflies": { "title": "SFX: светлячки/блики", "class": "atmosphere", "pool": true, "document": "visuals", "layerIndex": 61 },
+    "light_dust": { "title": "SFX: тёплая световая пыль", "class": "atmosphere", "pool": true, "document": "visuals", "layerIndex": 1 },
+    "vertical_fireflies": { "title": "SFX: светлячки/блики", "class": "atmosphere", "pool": true, "document": "visuals", "layerIndex": 1 },
 
     "beats": { "title": "Вспышки по битам (отключены)", "class": "accent", "document": "visuals", "layerIndex": 5000 },
     "accents": { "title": "Акценты (отключены)", "class": "transition", "document": "visuals", "layerIndex": 6000 },
