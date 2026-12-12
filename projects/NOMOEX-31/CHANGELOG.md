@@ -36,3 +36,13 @@
 - `projects/Dense-Gun/tools/newsprint_custom.json`
 - …и ещё 11
 
+## v0.15_full-test720 — 2026-12-12 20:37
+
+**Что сделано:**
+- тест всего клипа на 720p 15 fps
+- HUD включён
+
+Файлов изменено: 2
+- `projects/NOMOEX-31/VERSION.txt`
+- `projects/NOMOEX-31/configs/config.json`
+
