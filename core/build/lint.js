@@ -18,6 +18,22 @@ import path from 'path';
 const SEVERITY_ERROR = 'error';
 const SEVERITY_WARN = 'warn';
 
+/**
+ * СЛУЖЕБНЫЕ ПОРОГИ ЛИНТЕРА.
+ *
+ * Это не настройки режиссёра, а границы «что вообще считается существующим».
+ * Их не нужно повторять в конфиге каждого клипа: значение — свойство проверки,
+ * а не проекта. Если понадобится другое — меняется здесь, с этим комментарием.
+ *
+ * MIN_LAYER_SECONDS  — слой короче считается артефактом разметки (не рисуется
+ *                      или мигает); такие записи линтер не проверяет вообще.
+ * MIN_FRAME_SECONDS  — кадр короче этого читается как мигание, а не как кадр.
+ *                      Кадры 1.6–2.5 с плагин ставит осознанно: в коротком
+ *                      инструментале кадр короче обычного слота — это норма.
+ */
+const MIN_LAYER_SECONDS = 0.05;
+const MIN_FRAME_SECONDS = 1.6;
+
 // Полосы зон: чем больше число, тем слой выше в кадре
 const ZONE_BANDS = {
     'bg': 10,
@@ -88,7 +104,7 @@ export function lintLayerMap({ records, library = {}, totalDuration = 0, log = c
     // 2. Пустые или микроскопические окна
     for (const r of records) {
         const len = (r.window?.end || 0) - (r.window?.start || 0);
-        if (len <= 0.05) {
+        if (len <= MIN_LAYER_SECONDS) {
             add(SEVERITY_ERROR, r.id, `окно ${len.toFixed(3)} с — слой практически не виден`);
         }
         if (totalDuration > 0 && (r.window?.end || 0) > totalDuration + 0.01) {
@@ -147,11 +163,12 @@ export function lintLayerMap({ records, library = {}, totalDuration = 0, log = c
     // 6. Кадр, который показывается слишком коротко.
     // Про цикл движения не проверяем: движок подбирает ЦЕЛОЕ число циклов по окну,
     // поэтому обрезки не бывает — а вот огрызок кадра в 0.2 с виден как мигание.
+    // Порог — MIN_FRAME_SECONDS в шапке файла.
     for (const r of records) {
         if (r.kind !== 'scene') continue;
         const len = (r.window?.end || 0) - (r.window?.start || 0);
-        if (len > 0.05 && len < 1.0) {
-            add(SEVERITY_WARN, r.id, `кадр показывается ${len.toFixed(2)} с — слишком коротко, читается как мигание`);
+        if (len > MIN_LAYER_SECONDS && len < MIN_FRAME_SECONDS) {
+            add(SEVERITY_WARN, r.id, `кадр показывается ${len.toFixed(2)} с — меньше ${MIN_FRAME_SECONDS} с, читается как мигание`);
         }
     }
 
@@ -292,8 +309,36 @@ export function lintCompositionHtml({ compDir }) {
     return findings;
 }
 
+/**
+ * Пересчитать разметку по фактическим окнам (compositions/scene_windows.json).
+ * Нужен после плагинов: пас index.js собирает visuals.html и линтер проверяет его,
+ * а плагин правит окна позже — в карте слоёв остаются старые длины.
+ *
+ * Возвращает новую карту (records), ничего не пишет; вызывающий сам решает,
+ * перезаписать ли layer_map.json и перепечатать отчёт.
+ */
+export function syncLayerMapWindows({ records = [], windows = [] } = {}) {
+    if (!Array.isArray(records) || !Array.isArray(windows)) return records;
+    // Окна по имени файла (с расширением) — в порядке времени.
+    const byFile = {};
+    for (const w of windows) {
+        const name = String(w.file || '').split('/').pop();
+        (byFile[name] = byFile[name] || []).push(w);
+    }
+    const used = {};
+    return records.map(r => {
+        const name = String(r.file || '').split('/').pop();
+        const list = byFile[name];
+        if (!list || list.length === 0) return r;
+        const idx = used[name] || 0;
+        const win = list[Math.min(idx, list.length - 1)];
+        used[name] = idx + 1;
+        return { ...r, window: { start: win.start, end: win.end } };
+    });
+}
+
 /** Читает карту с диска, проверяет и карту, и разметку. Печатает сводку. */
-export function runLint({ rootDir, compDir, library = {}, totalDuration = 0, strict = false, log = console.log }) {
+export function runLint({ rootDir, compDir, library = {}, totalDuration = 0, strict = false, log = console.log, resyncFromWindows = false }) {
     const dir = compDir || path.join(rootDir, 'compositions');
     let findings = [];
 
@@ -306,6 +351,26 @@ export function runLint({ rootDir, compDir, library = {}, totalDuration = 0, str
         } catch (e) {
             log(`🧹 ЛИНТ: не удалось прочитать карту слоёв — ${e.message}`);
         }
+
+        // После плагинов окна в карте устарели: плагин правит разметку и
+        // scene_windows.json, а карту собирал index.js до него. Пересчитываем окна
+        // по фактическому расписанию и записываем карту обратно, иначе линтер
+        // ругается на огрызки, которых в кадре уже нет.
+        if (resyncFromWindows) {
+            const windowsPath = path.join(dir, 'scene_windows.json');
+            if (fs.existsSync(windowsPath)) {
+                try {
+                    const windows = JSON.parse(fs.readFileSync(windowsPath, 'utf8'));
+                    const synced = syncLayerMapWindows({ records, windows });
+                    fs.writeFileSync(mapPath, JSON.stringify(synced, null, 2), 'utf8');
+                    records = synced;
+                    log(`🧹 ЛИНТ: окна карты слоёв пересчитаны по scene_windows.json (${records.length} записей).`);
+                } catch (e) {
+                    log(`⚠️ ЛИНТ: не удалось пересчитать окна — ${e.message}`);
+                }
+            }
+        }
+
         findings = findings.concat(lintLayerMap({ records, library, totalDuration, print: false }));
     } else {
         log('🧹 ЛИНТ: layer_map.json не найден — проверка слоёв пропущена.');

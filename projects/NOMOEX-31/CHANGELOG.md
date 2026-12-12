@@ -46,3 +46,24 @@
 - `projects/NOMOEX-31/VERSION.txt`
 - `projects/NOMOEX-31/configs/config.json`
 
+## v0.18_narrative-gaps — 2026-12-12 23:21
+
+**Что сделано:**
+- сюжетные кадры по инструменталам через плагин subtitle_gaps
+- 20 файлов на 20 кадров без повторов
+- огрызки у границ секций отброшены
+- финал закрыт до 253.75
+
+Файлов изменено: 11
+- `AGENTS.md`
+- `configs/library-config.json`
+- `core/build/lint.js`
+- `core/build/lint_after_plugins.js`
+- `core/build/subs.js`
+- `core/run.js`
+- `core/utils/resolver/pass_global_vfx.js`
+- `projects/NOMOEX-31/VERSION.txt`
+- `projects/NOMOEX-31/configs/config.json`
+- `projects/NOMOEX-31/configs/director-config.json`
+- `tools/diag_slots.js`
+

@@ -11,8 +11,9 @@ import path from 'path';
 import { createLogger, loadConfigs } from '../config_loader.js';
 import { getRenderResolution, isTestMode } from '../utils/render_resolution.js';
 
-// Ширина кадра, под которую написаны кегли в library.textStyles (104px и т.п.).
-// Для кадра другого размера кегль пересчитывается, чтобы физический размер остался тем же.
+// Ширина полного кадра в px — только для перевода пиксельных смещений в em
+// (рукописный разброс слов). Кегли субтитров задаются в vw прямо в библиотеке:
+// 1vw = 1% ширины кадра, поэтому пересчёт под тестовый размер не нужен.
 const SUB_FONT_REFERENCE_WIDTH = 1920;
 
 const rootDir = process.cwd();
@@ -66,22 +67,21 @@ try {
 
     // Размер кадра из общей точки: в тестовом режиме может быть меньше полного.
     const { width: subsResW, height: subsResH } = getRenderResolution(config);
-    // Кегли в библиотеке заданы в px для полного кадра. Для КАДРА ДРУГОГО РАЗМЕРА
-    // пересчитываем их в тот же физический размер: шрифт в px не масштабируется вместе
-    // с уменьшением кадра, и на 720p текст выглядел бы в 1.5 раза крупнее чистового.
-    const SUB_FONT_PX = SUB_FONT_REFERENCE_WIDTH;
-    // Масштаб кегля: 1 для кадра проектного размера (чистовой клип не меняется),
-    // меньше 1 для тестового кадра.
-    const subFontRatio = subsResW / SUB_FONT_REFERENCE_WIDTH;
-    // Кегль из сырого CSS стиля с пересчётом под фактический кадр.
-    // Возвращает пустую строку, если стиль задан в vw или кегля в нём нет —
-    // тогда срабатывает библиотечное правило .sub-style-*.
-    const scaleFontPx = (css) => {
-        const m = String(css || '').match(/font-size:\s*([\d.]+)px/);
-        if (!m) return '';
-        const px = Number(m[1]) * subFontRatio;
-        return `${px.toFixed(2)}px`;
-    };
+
+    // ПОЛОЖЕНИЕ ПОДПИСИ ПО ВЕРТИКАЛИ — из конфига клипа (subtitlesConfig.layout).
+    // Значение по умолчанию center: текст по центру кадра. offsetVh сдвигает его
+    // в процентах высоты кадра, поэтому позиция не зависит от разрешения.
+    const subsLayout = subsConfig.layout || {};
+    const subsAlignMap = { top: 'flex-start', center: 'center', bottom: 'flex-end' };
+    const subsAlign = subsAlignMap[subsLayout.align] || 'center';
+    const subsOffsetVh = Number(subsLayout.offsetVh) || 0;
+    // Сдвиг вниз — margin-top, вверх — margin-bottom. align и vh считаются от размера
+    // документа, поэтому на тестовом 720p положение то же, что в чистовике.
+    const subsOffsetCss = subsOffsetVh === 0
+        ? ''
+        : (subsOffsetVh > 0
+            ? `margin-top: ${subsOffsetVh}vh;`
+            : `margin-bottom: ${Math.abs(subsOffsetVh)}vh;`);
 
     // Читаем настройки handDrawn строго из director-config.json (по умолчанию выключено)
     const handDrawnCfg = subsConfig.handDrawn || {};
@@ -278,9 +278,10 @@ try {
             if (handDrawnEnabled && (maxRotate > 0 || maxOffsetY > 0)) {
                 const seedBase = (clipIndex + 1) * 100 + (s + 1) * 7;
                 const rot = (seededSignedRandom(seedBase) * maxRotate).toFixed(2);
-                // Смещение задаётся в долях кегля (em), а не в px: тестовый кадр мельче
-                // чистового, и px-смещение на нём выглядело бы крупнее.
-                const tyEm = ((seededSignedRandom(seedBase + 31) * maxOffsetY) / SUB_FONT_PX).toFixed(4);
+                // Смещение задаётся в долях кегля (em), а не в px: кегль теперь в vw,
+                // поэтому em сам масштабируется вместе с кадром. maxOffsetY считается
+                // в пикселях полного кадра, отсюда деление на опорную ширину.
+                const tyEm = ((seededSignedRandom(seedBase + 31) * maxOffsetY) / SUB_FONT_REFERENCE_WIDTH).toFixed(4);
                 chaosStyle = ` rotate: ${rot}deg; translate: 0 ${tyEm}em;`;
             }
 
@@ -331,10 +332,6 @@ try {
 
                 const subId = `sub-clip-${subIndex}`;
                 const styleData = getStyleDataForTime(absStart);
-                // Кегль библиотечного стиля (px), пересчитанный под фактический кадр.
-                // Сам стиль в библиотеке не меняется: пересчёт живёт в одной переменной.
-                const styleCss = library.effectsPool?.textStyles?.[styleData.styleName] ?? '';
-                const styleFontPx = scaleFontPx(styleCss);
 
                 // Сборка составной анимации (появление, базовое движение).
                 // Движение "none" в список НЕ попадает: `animation: none 0.15s infinite`
@@ -370,12 +367,10 @@ try {
                     plateClose = `</span>`;
                     counterStyle = motionCss(plateCfg.counterMotion);
                 }
-                // Инлайн-стиль текста: кегль, пересчитанный под кадр, плюс движение плашки.
-                // Инлайн перебивает библиотечный кегль — это и нужно: он в той же доле кадра.
-                const inlineParts = [];
-                if (styleFontPx) inlineParts.push(`font-size: ${styleFontPx}`);
-                if (counterStyle) inlineParts.push(counterStyle.replace(/;\s*$/, ''));
-                const textStyleAttr = inlineParts.length ? ` style="${inlineParts.join('; ')};"` : "";
+                // Инлайн-стиль текста нужен только под движение плашки (counterMotion).
+                // Кегль сюда НЕ пишется: он живёт в библиотечном правиле .sub-style-*
+                // в единицах vw, поэтому сам масштабируется от ширины документа.
+                const textStyleAttr = counterStyle ? ` style="${counterStyle}"` : "";
 
                 subsHTML += `
 <div id="${subId}" class="clip subtitle-wrapper" data-start="${renderStart.toFixed(3)}" data-duration="${duration.toFixed(3)}" data-track-index="6">
@@ -400,7 +395,7 @@ try {
 
     .subtitle-wrapper {
         position: absolute; width: 100vw; height: 100vh;
-        display: flex; align-items: center; justify-content: center;
+        display: flex; align-items: ${subsAlign}; justify-content: center;
         perspective: 1000px;
     }
 
@@ -409,6 +404,7 @@ try {
         text-align: center;
         position: relative;
         z-index: 2;
+        ${subsOffsetCss}
     }
 
     /* Плашка: КОНТЕЙНЕР строки. Padding задаёт поля между буквами и краем. */

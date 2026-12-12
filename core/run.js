@@ -161,8 +161,51 @@ const scripts = [
     path.join('core', 'build', 'index.js')
 ];
 
+// ПЛАГИНЫ: необязательные пасы из папки plugins/, которые клип включает у себя
+// в config.json → "plugins": { "<имя>": { "enabled": true } }. По умолчанию пусто:
+// без блока плагины не читаются и поведение ядра не меняется.
+// Запуск — сразу после visuals.js: именно этот пас пишет compositions/visuals.html,
+// который плагин правит. Раньше (после images) правка затиралась visuals.js.
+// Папка plugins/ живёт в КОРНЕ ЯДРА (как core/ и tools/), а не в клипе: плагин —
+// общий код для всех клипов, клип только включает его у себя.
+function activePlugins(conf) {
+    const declared = conf.plugins || {};
+    const list = [];
+    for (const [name, options] of Object.entries(declared)) {
+        if (!options || options.enabled !== true) continue;
+        const entry = path.join(engineDir, 'plugins', name, 'index.js');
+        if (fs.existsSync(entry)) list.push({ name, entry });
+        else console.log(`⚠️ Плагин «${name}» включён в конфиге, но plugins/${name}/index.js не найден — пропущен.`);
+    }
+    return list;
+}
+const plugins = activePlugins(config);
+
 function getTime() {
     return new Date().toLocaleTimeString();
+}
+
+// Перепроверка после плагинов: index.js проверял разметку до их правки.
+// Окна в карте слоёв пересчитываются по scene_windows.json, отчёт дописывается
+// в журнал — иначе в debug_log.txt остался бы линт по устаревшим окнам.
+function rerunLintAfterPlugins() {
+    const script = path.join(engineDir, 'core', 'build', 'lint_after_plugins.js');
+    if (!fs.existsSync(script)) return;
+    const header = '--- Линт после плагинов ---';
+    console.log(`[${getTime()}] ${header}`);
+    appendLog(header);
+    let output = '';
+    try {
+        output = execSync(`node "${script}"`, { encoding: 'utf8', cwd: rootDir });
+    } catch (lintError) {
+        output = `${lintError.stdout || ''}${lintError.stderr || ''}`;
+        process.stdout.write(output);
+        appendLog(output.trim());
+        throw lintError;
+    }
+    process.stdout.write(output);
+    appendLog(output.trim());
+    console.log("");
 }
 
 async function runPipeline() {
@@ -187,16 +230,51 @@ async function runPipeline() {
     try {
         // Шаг 1: Сборка всех слоев. Скрипты берутся из ЯДРА, а рабочая папка — клип:
         // пасы читают configs/media/data клипа и пишут его compositions/index.html.
-        scripts.forEach(script => {
+        for (const script of scripts) {
             const fullScriptPath = path.join(engineDir, script);
             if (fs.existsSync(fullScriptPath)) {
                 console.log(`[${getTime()}] --- Выполняется ${script} ---`);
                 execSync(`node "${fullScriptPath}"`, { stdio: 'inherit', cwd: rootDir });
-                console.log(""); 
+                console.log("");
             } else {
                 console.log(`⚠️ Пропущен ${script} (файл не найден в папке core/build)\n`);
             }
-        });
+
+            // Плагины идут ПОСЛЕДНИМИ — после index.js. Причины в порядке обнаружения:
+            //   1) пас visuals.js пишет compositions/visuals.html;
+            //   2) пас index.js ПЕРЕСОБИРАЕТ его заново через buildFlatHost.
+            // Если запустить плагин раньше, правка окон затирается одним из них.
+            // После index.js писать уже некому, поэтому правка доживает до рендера.
+            //
+            // Линт: index.js проверил разметку ДО плагина, а плагин меняет окна —
+            // поэтому после поисковых плагинов линт перезапускается и окна карты
+            // слоёв пересчитываются по scene_windows.json (resyncFromWindows).
+            //
+            // Вывод плагина перехватывается целиком и пишется в debug_log.txt:
+            // плагины — внешний код, своего logger у них нет, и без этого их работа
+            // видна только в консоли, то есть недоступна при разборе журнала задним числом.
+            if (script.endsWith(path.join('core', 'build', 'index.js')) && plugins.length > 0) {
+                for (const plugin of plugins) {
+                    const header = `--- Плагин ${plugin.name} ---`;
+                    console.log(`[${getTime()}] ${header}`);
+                    appendLog(header);
+                    let output = '';
+                    try {
+                        output = execSync(`node "${plugin.entry}"`, { encoding: 'utf8', cwd: rootDir });
+                    } catch (pluginError) {
+                        if (pluginError.stdout) output += pluginError.stdout;
+                        if (pluginError.stderr) output += pluginError.stderr;
+                        process.stdout.write(output);
+                        appendLog(output.trim());
+                        throw pluginError;
+                    }
+                    process.stdout.write(output);
+                    appendLog(output.trim());
+                    console.log("");
+                }
+                rerunLintAfterPlugins();
+            }
+        }
 
         // Быстрый цикл: собрать всё, но не рендерить. Дальше кадр снимается
         // скриншотом: npx hyperframes snapshot --at 5 — секунды вместо минут.

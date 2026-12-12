@@ -9,6 +9,21 @@ import path from 'path';
 import { logDebugReport } from './debug_inspector.js';
 import { motionForFile } from './motion_for_file.js';
 
+/**
+ * Используется ли пул хотя бы в одной секции клипа.
+ * Нужно для журнала: REJECTED по пулу, который не разрешён НИГДЕ, — это константа,
+ * и повторять её в каждой секции бессмысленно. Пишем её только если пул где-то живой.
+ */
+function poolUsedSomewhere(vfxState, structure, sectionRulesMap) {
+    const rawZ = vfxState.z !== undefined ? vfxState.z : vfxState.layerIndex;
+    const poolZ = typeof rawZ === 'string' ? parseInt(rawZ, 10) : rawZ;
+    if (!Number.isFinite(poolZ)) return false;
+    return (structure || []).some(sec => {
+        const rules = sectionRulesMap[sec.type] || {};
+        return (rules.allowedLayers || []).includes(poolZ);
+    });
+}
+
 export function buildGlobalVfxPass(ctx) {
     const { structure, sectionRulesMap, totalDuration, testMode, mediaManifest, initializedVfxPools, config } = ctx;
     const vfxTimeline = [];
@@ -102,7 +117,10 @@ export function buildGlobalVfxPass(ctx) {
                         loopTime += slotDur;
                     }
                 } else {
-                    if (isDebugEnabled) {
+                    // REJECTED пишем только для пулов, которые В КЛИПЕ ВООБЩЕ используются.
+                    // Если слой не разрешён ни в одной секции, это не новость, а константа:
+                    // такая строка повторяется в каждой секции и забивает журнал.
+                    if (isDebugEnabled && poolUsedSomewhere(vfxState, structure, sectionRulesMap)) {
                         logDebugReport(currentBlock.type, timeRangeStr, allowedLayers, poolName, poolZ, "REJECTED", "Слой отсутствует в allowedLayers секции");
                     }
                 }
