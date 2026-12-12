@@ -3,6 +3,7 @@ import path from 'path';
 import { createLogger, loadConfigs, loadBeats } from '../config_loader.js';
 import { makeRecord, writeLayerMapPart } from './layer_map.js';
 import { layerZ } from './layer_z.js';
+import { getRenderResolution, isTestMode } from '../utils/render_resolution.js';
 
 const rootDir = process.cwd();
 const log = createLogger(rootDir);
@@ -12,7 +13,7 @@ try {
 
     // Используем наш ЕДИНЫЙ загрузчик конфигураций
     const { config, director } = loadConfigs(rootDir);
-    const isTest = config.testMode && config.testMode.enabled;
+    const isTest = isTestMode(config);
     const totalDuration = isTest ? config.testMode.duration : config.project.totalDuration;
     const testStart = isTest ? config.testMode.start : 0;
     const testEnd = testStart + totalDuration;
@@ -27,7 +28,7 @@ try {
     // === ПРОВЕРКА ФЛАГА ENABLED (Исправляет проблему с выключением) ===
     if (flashConfig.enabled === false) {
         log("⚠️ Модуль вспышек (beats.js) отключен в конфиге (enabled: false). Очищаем сцену.");
-        let emptyHtml = `<!DOCTYPE html><html><body><div id="root" data-composition-id="beats_scene" data-width="${config.project.resolution.width}" data-height="${config.project.resolution.height}" data-duration="${totalDuration}"></div><script>window.__timelines = window.__timelines || {}; window.__timelines["beats_scene"] = document.querySelector('#root');</script></body></html>`;
+        let emptyHtml = `<!DOCTYPE html><html><body><div id="root" data-composition-id="beats_scene" data-width="${getRenderResolution(config).width}" data-height="${getRenderResolution(config).height}" data-duration="${totalDuration}"></div><script>window.__timelines = window.__timelines || {}; window.__timelines["beats_scene"] = document.querySelector('#root');</script></body></html>`;
         if (!fs.existsSync(compDir)) fs.mkdirSync(compDir, { recursive: true });
         fs.writeFileSync(path.join(compDir, 'beats_scene.html'), emptyHtml, 'utf8');
         process.exit(0);
@@ -202,7 +203,7 @@ try {
     </style>
 </head>
 <body>
-    <div id="root" data-composition-id="beats_scene" data-width="${config.project.resolution.width}" data-height="${config.project.resolution.height}" data-duration="${totalDuration}">
+    <div id="root" data-composition-id="beats_scene" data-width="${getRenderResolution(config).width}" data-height="${getRenderResolution(config).height}" data-duration="${totalDuration}">
 ${beatsHTML}    </div>
     <script>
         window.__timelines = window.__timelines || {};

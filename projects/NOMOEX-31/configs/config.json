@@ -1,0 +1,80 @@
+{
+  "_AI_DIRECTOR_MANUAL": "NOMOEX-31 — порт проекта NOMOEX: The School of Life (alternative metal / post-grunge / industrial) с промежуточной версии движка на актуальное ядро Dense-BQ. Горизонтальный клип 1920x1080, длительность 253.753 с. Чёрно-белый нуар-комикс, лирик-видео: в секциях с пением идут субтитры и атмосферный видеоряд из тематических папок, в инструментальных местах — кадры комикса. Этот конфиг — ПЕРВЫЙ УПРОЩЁННЫЙ ЗАХОД: монтаж кадров по секциям, субтитры (146 строк), два постоянных фона, mood-цвета по секциям, виньетка и зерно. Звуковые реакции (пульс на бит, дрожь от барабанов, акценты), переходы на стыках и свободные наложения (CCTV, TV-шум, метель, снег) выключены и включаются следующими шагами. Папки Цитаты, Геометрия, Перспектива, Арты-2, Глитч, Брызги(-2), Поверхности-2, CCTV оставлены в резерве и в монтаж не входят.",
+  "project": {
+    "name": "NOMOEX-31",
+    "totalDuration": 253.753,
+    "resolution": {
+      "width": 1920,
+      "height": 1080
+    },
+    "audioFile": "media/The school of life 11.mp3"
+  },
+  "debugMode": {
+    "enabled": true,
+    "logPasses": true
+  },
+  "_testModeNote": "Проверочный прогон на спорном участке: 720p вместо 1080p и окно 45 с вместо 253. Размер кадра решает core/utils/render_resolution.js, FPS теста — testMode.fps. Окно 49-94 с берёт пик напряжения: конец Verse 2, весь Chorus 1 Drop (chorus-1 + стиль chorus_drop), Alt Chorus (alt-chorus-1 + стиль sludge) и начало Interlude (Арты). Кегли субтитров заданы в px для ширины 1920 и пересчитываются под фактический кадр, поэтому на 720p текст занимает ту же долю кадра, что и в чистовике — размер и переносы строк проверять в тесте можно. НЕ проверяются в тесте: плотность виньетки и зерна (зерно рисуется px-текстурой 240 px и на мелком кадре крупнее) и точная резкость графики. Приёмочный прогон всего клипа — testMode.enabled: false, fps 30.",
+  "testMode": {
+    "enabled": true,
+    "start": 49,
+    "duration": 45,
+    "hud": true,
+    "fps": 15,
+    "resolution": {
+      "width": 1280,
+      "height": 720
+    }
+  },
+  "render": {
+    "_options_quality": [
+      "draft",
+      "standard",
+      "high"
+    ],
+    "quality": "draft",
+    "hideDebugLogs": true,
+    "fps": 30
+  },
+  "_mediaNote": "Путь к треку живёт ТОЛЬКО в project.audioFile. Поля media.audioFile и audioTracks намеренно не заполнены: второй путь к тому же файлу даёт второй аудиотрек и падение рендера «output would be video-only».",
+  "media": {
+    "imagesFolder": "media/Scenes/1920",
+    "subtitlesFile": "media/subtitles21.srt"
+  },
+  "effects": {
+    "_note": "Здесь только тайминги монтажа. Вид кадра (свет, шум, виньетка, цвет, вспышки) живёт в director-config.json.",
+    "imageDuration": 4.5,
+    "minImageDuration": 3.5,
+    "videoDuration": 9,
+    "safeMargin": 0.3
+  },
+  "audioAnalysis": {
+    "_note": "Значения фиксируют фильтры экстракторов (core/utils/generate_*.js): бас lowpass 120 Гц, друм-огибающая highpass 30 Гц, мелодия 500–6000 Гц, вокал 300–3000 Гц. Порог акцентов берётся из director-config.json -> accents.threshold.",
+    "accents": {
+      "threshold": 0.8,
+      "cooldownMs": 250,
+      "targetMin": 90,
+      "targetMax": 300
+    },
+    "beats": {
+      "minBpm": 60,
+      "maxBpm": 180,
+      "targetMinBeats": 30
+    },
+    "bass": {
+      "lowpassHz": 120
+    },
+    "drums": {
+      "highpassHz": 30,
+      "smoothWindow": 2
+    },
+    "melody": {
+      "highpassHz": 500,
+      "lowpassHz": 6000,
+      "smoothWindow": 5
+    },
+    "vocal": {
+      "highpassHz": 300,
+      "lowpassHz": 3000
+    }
+  }
+}

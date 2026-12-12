@@ -2,22 +2,26 @@ import fs from 'fs';
 import path from 'path';
 import { execFileSync } from 'child_process';
 import ffmpegPath from 'ffmpeg-static';
-import { loadConfigs } from '../config_loader.js';
+import { loadConfigs, resolveAudioFile } from '../config_loader.js';
+import { isTestMode } from '../utils/render_resolution.js';
 
 try {
     console.log("=== СТАРТ ГЕНЕРАЦИИ AUDIO_SCENE.HTML ===");
     const rootDir = process.cwd();
     const { config, director: dir } = loadConfigs(rootDir);
     
-    const isTest = config.testMode && config.testMode.enabled;
+    const isTest = isTestMode(config);
     const duration = isTest ? config.testMode.duration : config.project.totalDuration;
     const testStart = isTest ? config.testMode.start : 0;
     
     const compDir = path.join(rootDir, 'compositions');
     if (!fs.existsSync(compDir)) fs.mkdirSync(compDir, { recursive: true });
 
-    // БЕРЕМ ПУТЬ СТРОГО ИЗ КОНФИГА
-    const audioFileRel = config.media?.audioFile; 
+    // БЕРЕМ ПУТЬ СТРОГО ИЗ КОНФИГА.
+    // Главный трек объявлен в project.audioFile; media.audioFile оставлен как запасной
+    // путь для старых клипов. Раньше тестовый фрагмент резался только по media.audioFile,
+    // и в клипах, где это поле пустое (как в NOMOEX-31), «быстрый тест» тянул весь трек.
+    const audioFileRel = resolveAudioFile(rootDir, config)?.rel || config.media?.audioFile;
     let audioFile = '';
 
     if (audioFileRel) {
@@ -30,7 +34,7 @@ try {
             console.warn(`⚠️ ВНИМАНИЕ: Файл ${audioFileRel}, указанный в config.json, не существует на диске!`);
         }
     } else {
-        console.warn("⚠️ ВНИМАНИЕ: В config.json не заполнен параметр media.audioFile!");
+        console.warn("⚠️ ВНИМАНИЕ: в конфиге не найден трек: project.audioFile пуст или файла нет на диске!");
     }
 
     let dataIn = isTest ? testStart : 0;

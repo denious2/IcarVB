@@ -9,6 +9,11 @@
 import fs from 'fs';
 import path from 'path';
 import { createLogger, loadConfigs } from '../config_loader.js';
+import { getRenderResolution, isTestMode } from '../utils/render_resolution.js';
+
+// Ширина кадра, под которую написаны кегли в library.textStyles (104px и т.п.).
+// Для кадра другого размера кегль пересчитывается, чтобы физический размер остался тем же.
+const SUB_FONT_REFERENCE_WIDTH = 1920;
 
 const rootDir = process.cwd();
 const log = createLogger(rootDir);
@@ -54,10 +59,29 @@ try {
         process.exit(0);
     }
 
-    const isTest = config.testMode && config.testMode.enabled;
+    const isTest = isTestMode(config);
     const totalDuration = isTest ? config.testMode.duration : config.project.totalDuration;
     const testStart = isTest ? config.testMode.start : 0;
     const testEnd = testStart + totalDuration;
+
+    // Размер кадра из общей точки: в тестовом режиме может быть меньше полного.
+    const { width: subsResW, height: subsResH } = getRenderResolution(config);
+    // Кегли в библиотеке заданы в px для полного кадра. Для КАДРА ДРУГОГО РАЗМЕРА
+    // пересчитываем их в тот же физический размер: шрифт в px не масштабируется вместе
+    // с уменьшением кадра, и на 720p текст выглядел бы в 1.5 раза крупнее чистового.
+    const SUB_FONT_PX = SUB_FONT_REFERENCE_WIDTH;
+    // Масштаб кегля: 1 для кадра проектного размера (чистовой клип не меняется),
+    // меньше 1 для тестового кадра.
+    const subFontRatio = subsResW / SUB_FONT_REFERENCE_WIDTH;
+    // Кегль из сырого CSS стиля с пересчётом под фактический кадр.
+    // Возвращает пустую строку, если стиль задан в vw или кегля в нём нет —
+    // тогда срабатывает библиотечное правило .sub-style-*.
+    const scaleFontPx = (css) => {
+        const m = String(css || '').match(/font-size:\s*([\d.]+)px/);
+        if (!m) return '';
+        const px = Number(m[1]) * subFontRatio;
+        return `${px.toFixed(2)}px`;
+    };
 
     // Читаем настройки handDrawn строго из director-config.json (по умолчанию выключено)
     const handDrawnCfg = subsConfig.handDrawn || {};
@@ -110,9 +134,11 @@ try {
         const defaultStyle = subsConfig.defaultStyle || "base_box";
         const overrides = subsConfig.overrideBySectionType || {};
         const sectionOverride = overrides[currentSection?.type];
+        const styleName = sectionOverride?.style || defaultStyle;
 
         return {
-            styleClass: `sub-style-${sectionOverride?.style || defaultStyle}`,
+            styleName,
+            styleClass: `sub-style-${styleName}`,
             plateStyle: sectionOverride?.plate || subsConfig.plate?.style || 'stone_slab',
             plateEnabled: (sectionOverride?.plate === 'none') ? false : (subsConfig.plate?.enabled === true),
             animIn: sectionOverride?.animation?.entrance || subsConfig.defaultAnimIn || "fly_up_fade",
@@ -252,14 +278,23 @@ try {
             if (handDrawnEnabled && (maxRotate > 0 || maxOffsetY > 0)) {
                 const seedBase = (clipIndex + 1) * 100 + (s + 1) * 7;
                 const rot = (seededSignedRandom(seedBase) * maxRotate).toFixed(2);
-                const ty = (seededSignedRandom(seedBase + 31) * maxOffsetY).toFixed(2);
-                chaosStyle = ` rotate: ${rot}deg; translate: 0 ${ty}px;`;
+                // Смещение задаётся в долях кегля (em), а не в px: тестовый кадр мельче
+                // чистового, и px-смещение на нём выглядело бы крупнее.
+                const tyEm = ((seededSignedRandom(seedBase + 31) * maxOffsetY) / SUB_FONT_PX).toFixed(4);
+                chaosStyle = ` rotate: ${rot}deg; translate: 0 ${tyEm}em;`;
             }
 
             const innerText = kineticEnabled ? toChars(seg.text) : seg.text;
+            // Три слова помечены ударом. Качание текста вешают стили (chorus_drop и др.),
+            // а инлайн-animation перебивает правило класса — поэтому набор удар передаём
+            // массивом: split.js сам склеит его со своим качанием. Строку-набор заменять
+            // нельзя: потеряется основное движение стиля.
+            const accentStyle = seg.type === 'accent' && accentMotion && accentMotion !== 'none'
+                ? ` animation: ${accentMotion};`
+                : '';
 
             if (seg.type === 'accent') {
-                htmlOut += `<span class="acc" style="display: inline-block;${chaosStyle} animation: ${accentMotion};">${innerText}</span>`;
+                htmlOut += `<span class="acc" style="display: inline-block;${chaosStyle}${accentStyle}">${innerText}</span>`;
             } else {
                 htmlOut += `<span class="word" style="display: inline-block;${chaosStyle}">${innerText}</span>`;
             }
@@ -296,6 +331,10 @@ try {
 
                 const subId = `sub-clip-${subIndex}`;
                 const styleData = getStyleDataForTime(absStart);
+                // Кегль библиотечного стиля (px), пересчитанный под фактический кадр.
+                // Сам стиль в библиотеке не меняется: пересчёт живёт в одной переменной.
+                const styleCss = library.effectsPool?.textStyles?.[styleData.styleName] ?? '';
+                const styleFontPx = scaleFontPx(styleCss);
 
                 // Сборка составной анимации (появление, базовое движение).
                 // Движение "none" в список НЕ попадает: `animation: none 0.15s infinite`
@@ -331,7 +370,12 @@ try {
                     plateClose = `</span>`;
                     counterStyle = motionCss(plateCfg.counterMotion);
                 }
-                const textStyleAttr = counterStyle ? ` style="${counterStyle}"` : "";
+                // Инлайн-стиль текста: кегль, пересчитанный под кадр, плюс движение плашки.
+                // Инлайн перебивает библиотечный кегль — это и нужно: он в той же доле кадра.
+                const inlineParts = [];
+                if (styleFontPx) inlineParts.push(`font-size: ${styleFontPx}`);
+                if (counterStyle) inlineParts.push(counterStyle.replace(/;\s*$/, ''));
+                const textStyleAttr = inlineParts.length ? ` style="${inlineParts.join('; ')};"` : "";
 
                 subsHTML += `
 <div id="${subId}" class="clip subtitle-wrapper" data-start="${renderStart.toFixed(3)}" data-duration="${duration.toFixed(3)}" data-track-index="6">
@@ -391,7 +435,7 @@ try {
 </style>
 </head>
 <body>
-<div id="root" data-composition-id="subs_scene" data-width="${config.project.resolution.width}" data-height="${config.project.resolution.height}" data-duration="${totalDuration}">
+<div id="root" data-composition-id="subs_scene" data-width="${subsResW}" data-height="${subsResH}" data-duration="${totalDuration}">
 ${svgFiltersHTML}
 ${subsHTML}
 </div>

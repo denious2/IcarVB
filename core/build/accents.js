@@ -5,6 +5,7 @@ import ffprobe from 'ffprobe-static';
 import { createLogger, loadConfigs, dataPath } from '../config_loader.js';
 import { makeRecord, writeLayerMapPart } from './layer_map.js';
 import { layerZ } from './layer_z.js';
+import { getRenderResolution, isTestMode } from '../utils/render_resolution.js';
 
 const rootDir = process.cwd();
 const log = createLogger(rootDir);
@@ -22,7 +23,7 @@ const log = createLogger(rootDir);
             process.exit(0);
         }
 
-        const isTest = config.testMode && config.testMode.enabled;
+        const isTest = isTestMode(config);
         const totalDuration = isTest ? config.testMode.duration : config.project.totalDuration;
         const testStart = isTest ? config.testMode.start : 0;
         const testEnd = testStart + totalDuration;
@@ -324,7 +325,7 @@ const log = createLogger(rootDir);
     </style>
 </head>
 <body>
-    <div id="root" data-composition-id="accents_scene" data-width="${config.project.resolution.width}" data-height="${config.project.resolution.height}" data-duration="${totalDuration}">
+    <div id="root" data-composition-id="accents_scene" data-width="${getRenderResolution(config).width}" data-height="${getRenderResolution(config).height}" data-duration="${totalDuration}">
 ${htmlClips}    </div>
     <script>
         window.__timelines = window.__timelines || {};

@@ -17,6 +17,7 @@
 
 import fs from 'fs';
 import path from 'path';
+import { getRenderResolution, isTestMode } from '../utils/render_resolution.js';
 
 // Порядок источников = прежний порядок хостов: bg 10 → images 20 → fg 30 → mul 40 → screen 41.
 // Каждому источнику даём свой диапазон z, иначе внутренние z слоёв конфликтуют между источниками.
@@ -131,8 +132,8 @@ export function buildFlatHost({ compDir, config, log = console.log }) {
         bodyParts.push(offsetZ(applyPrefix(chunk.body, chunk), chunk));
     }
 
-    const resolution = config.project?.resolution || { width: 1080, height: 1920 };
-    const isTest = config.testMode && config.testMode.enabled;
+    const resolution = getRenderResolution(config);
+    const isTest = isTestMode(config);
     const total = isTest ? config.testMode.duration : config.project.totalDuration;
 
     const html = `<!DOCTYPE html>

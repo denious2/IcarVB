@@ -13,6 +13,7 @@ import { scanPools } from '../utils/images/media_scanner.js';
 import { resolveTimeline } from '../utils/timeline_resolver.js';
 import { generateVisualGroupHTML, saveComposition } from '../utils/images/html_generator.js';
 import { makeRecord, writeLayerMapPart } from './layer_map.js';
+import { getRenderResolution, isTestMode } from '../utils/render_resolution.js';
 
 const rootDir = process.cwd();
 const log = createLogger(rootDir);
@@ -35,9 +36,11 @@ const log = createLogger(rootDir);
             if (subPath && subPath.trim() !== '') subtitleStarts = loadSubtitlesStarts(rootDir, log);
         } catch (e) {}
         
-        const isTest = config.testMode && config.testMode.enabled;
+        const isTest = isTestMode(config);
         const totalDuration = isTest ? config.testMode.duration : config.project.totalDuration;
         const testStart = isTest ? config.testMode.start : 0;
+        // Размер кадра из общей точки: в тестовом режиме может быть меньше полного.
+        const renderRes = getRenderResolution(config);
 
         let cssLibrary = "";
         if (library.effectsPool) {
@@ -205,10 +208,10 @@ const log = createLogger(rootDir);
             audioReactors: director.audioReactors || config.audioReactors 
         };
 
-        saveComposition(path.join(rootDir, 'compositions'), styleBlock, visualBgHTML, 'visuals_bg_scene', config.project.resolution, totalDuration, mergedConfig);
-        saveComposition(path.join(rootDir, 'compositions'), styleBlock, visualFgHTML, 'visuals_fg_scene', config.project.resolution, totalDuration, mergedConfig);
-        saveComposition(path.join(rootDir, 'compositions'), styleBlock, visualMulHTML, 'visuals_mul_scene', config.project.resolution, totalDuration, mergedConfig);
-        saveComposition(path.join(rootDir, 'compositions'), styleBlock, visualScreenHTML, 'visuals_screen_scene', config.project.resolution, totalDuration, mergedConfig);
+        saveComposition(path.join(rootDir, 'compositions'), styleBlock, visualBgHTML, 'visuals_bg_scene', renderRes, totalDuration, mergedConfig);
+        saveComposition(path.join(rootDir, 'compositions'), styleBlock, visualFgHTML, 'visuals_fg_scene', renderRes, totalDuration, mergedConfig);
+        saveComposition(path.join(rootDir, 'compositions'), styleBlock, visualMulHTML, 'visuals_mul_scene', renderRes, totalDuration, mergedConfig);
+        saveComposition(path.join(rootDir, 'compositions'), styleBlock, visualScreenHTML, 'visuals_screen_scene', renderRes, totalDuration, mergedConfig);
 
         // --- ФРОНТ-ОВЕРЛЕИ: адресуются конкретным файлом, а не папкой ---
         // blend: normal   -> отдельный хост ВЫШЕ субтитров (#host-visuals-front, z 10050);
@@ -342,9 +345,9 @@ const log = createLogger(rootDir);
             }
         }
 
-        saveComposition(path.join(rootDir, 'compositions'), styleBlock, visualMulHTML + visualMulOverlayHTML, 'visuals_mul_scene', config.project.resolution, totalDuration, mergedConfig);
-        saveComposition(path.join(rootDir, 'compositions'), styleBlock, visualScreenHTML + visualScreenOverlayHTML, 'visuals_screen_scene', config.project.resolution, totalDuration, mergedConfig);
-        saveComposition(path.join(rootDir, 'compositions'), styleBlock, visualFrontHTML, 'visuals_front_scene', config.project.resolution, totalDuration, mergedConfig);
+        saveComposition(path.join(rootDir, 'compositions'), styleBlock, visualMulHTML + visualMulOverlayHTML, 'visuals_mul_scene', renderRes, totalDuration, mergedConfig);
+        saveComposition(path.join(rootDir, 'compositions'), styleBlock, visualScreenHTML + visualScreenOverlayHTML, 'visuals_screen_scene', renderRes, totalDuration, mergedConfig);
+        saveComposition(path.join(rootDir, 'compositions'), styleBlock, visualFrontHTML, 'visuals_front_scene', renderRes, totalDuration, mergedConfig);
         writeLayerMapPart(path.join(rootDir, 'compositions'), 'visuals', visualRecords, log);
 
         // Чанки по источникам для единого визуального хоста (см. flat_host.js).

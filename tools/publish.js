@@ -77,11 +77,20 @@ function readVersion() {
     return 'no-version';
 }
 
-// Готовый рендер: самый свежий mp4 в корне клипа, кроме тестовых нарезок.
+// Тестовый файл не бывает релизом. Два вида:
+//   _test_*.m4a         — нарезка звука для быстрого прогона;
+//   <клип>_TEST_*.mp4   — тестовый рендер (окно, 720p, HUD в кадре).
+// Второй раньше уезжал в облако под именем релиза: фильтр ловил только первый.
+const isTestArtifact = (name) => {
+    const base = String(name).split(/[\\/]/).pop();
+    return /^_test_/i.test(base) || /_TEST_/i.test(base);
+};
+
+// Готовый рендер: самый свежий mp4 в корне клипа, кроме тестовых.
 function findRender() {
     const files = fs.readdirSync(projectDir)
         .filter(f => f.toLowerCase().endsWith('.mp4'))
-        .filter(f => !f.startsWith('_test_'))
+        .filter(f => !isTestArtifact(f))
         .map(f => {
             const full = path.join(projectDir, f);
             return { full, name: f, mtime: fs.statSync(full).mtimeMs, size: fs.statSync(full).size };
@@ -92,7 +101,17 @@ function findRender() {
 
 const render = findRender();
 if (!render) {
-    console.error(`❌ В папке клипа нет mp4 — сначала отрендери: npm start -- vX.Y_имя --project ${projectName}`);
+    // Если в папке лежат ТОЛЬКО тестовые рендеры, молчать нельзя: иначе следующий шаг —
+    // ручная публикация «самого свежего mp4» и тест уедет как релиз.
+    const onlyTest = fs.readdirSync(projectDir)
+        .filter(f => f.toLowerCase().endsWith('.mp4') && isTestArtifact(f));
+    if (onlyTest.length) {
+        console.error(`❌ В папке клипа только тестовые рендеры — публиковать нечего:`);
+        onlyTest.forEach(f => console.error(`   · ${f}`));
+        console.error(`   Сделай чистовой рендер: npm start -- vX.Y_имя --project ${projectName} (testMode.enabled: false)`);
+    } else {
+        console.error(`❌ В папке клипа нет mp4 — сначала отрендери: npm start -- vX.Y_имя --project ${projectName}`);
+    }
     process.exit(1);
 }
 

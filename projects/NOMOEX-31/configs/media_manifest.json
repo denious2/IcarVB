@@ -1,0 +1,65 @@
+{
+  "_README": "Версия: 2.4.2. Глобальный манифест медиа-файлов проекта. Генерируется автоматически скриптом media_scanner.js. Содержит структуру пулов и умные режимы наложения SFX.",
+  "scannedAt": "2026-12-12T18:29:56.020Z",
+  "audioTracks": [
+    {
+      "fileName": "The school of life 11.mp3",
+      "path": "media/The school of life 11.mp3",
+      "sizeBytes": 6091021,
+      "isMainCandidate": true,
+      "durationSeconds": 253.753
+    }
+  ],
+  "scenes": [],
+  "sfx": [
+    {
+      "file": "bl-snfl-21.mp4",
+      "path": "media/sfx/black-snowfall/bl-snfl-21.mp4",
+      "durationSeconds": 10.31,
+      "background": "dark",
+      "recommendedBlendMode": "screen"
+    },
+    {
+      "file": "diagonal_light_asset.mp4",
+      "path": "media/sfx/diagonal_light_asset/diagonal_light_asset.mp4",
+      "durationSeconds": 2.667,
+      "background": "dark",
+      "recommendedBlendMode": "screen"
+    },
+    {
+      "file": "diagonal_light_asset_preview.mp4",
+      "path": "media/sfx/diagonal_light_asset/diagonal_light_asset_preview.mp4",
+      "durationSeconds": 2.667,
+      "background": "dark",
+      "recommendedBlendMode": "screen"
+    },
+    {
+      "file": "grunge_burn_asset.mp4",
+      "path": "media/sfx/grunge_burn_asset/grunge_burn_asset.mp4",
+      "durationSeconds": 5,
+      "background": "light",
+      "recommendedBlendMode": "multiply"
+    },
+    {
+      "file": "grunge_bg.mp4",
+      "path": "media/sfx/grung_bg/grunge_bg.mp4",
+      "durationSeconds": 16.487,
+      "background": "dark",
+      "recommendedBlendMode": "screen"
+    },
+    {
+      "file": "bl_bliz-11.mp4",
+      "path": "media/sfx/horizontal-tv-noise/bl_bliz-11.mp4",
+      "durationSeconds": 10.914,
+      "background": "dark",
+      "recommendedBlendMode": "screen"
+    },
+    {
+      "file": "h_tv_noise-11.mp4",
+      "path": "media/sfx/horizontal-tv-noise/h_tv_noise-11.mp4",
+      "durationSeconds": 10.008,
+      "background": "dark",
+      "recommendedBlendMode": "screen"
+    }
+  ]
+}

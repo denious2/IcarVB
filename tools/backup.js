@@ -60,7 +60,24 @@ if (!versionArg) {
     console.log(`⚠️ Имя версии не передано — снимок подписан как «${version}». VERSION.txt не изменён.`);
 }
 
-function appendChangelog(statusLines) {
+// Журнал не должен содержать две записи с одним именем: иначе история теряет смысл.
+// Если имя уже встречалось — добавляем суффикс _2, _3 и говорим об этом вслух.
+function uniqueVersion(base) {
+    if (!fs.existsSync(changelogPath)) return base;
+    const text = fs.readFileSync(changelogPath, 'utf8');
+    const used = new Set(
+        [...text.matchAll(/^## (\S+)/gm)].map(m => m[1])
+    );
+    if (!used.has(base)) return base;
+    let n = 2;
+    while (used.has(`${base}_${n}`)) n++;
+    const fixed = `${base}_${n}`;
+    console.log(`ℹ️ Версия «${base}» уже есть в журнале — записываю как «${fixed}».`);
+    return fixed;
+}
+version = uniqueVersion(version);
+
+function appendChangelog(paths) {
     if (!fs.existsSync(changelogPath)) {
         fs.writeFileSync(
             changelogPath,
@@ -69,7 +86,8 @@ function appendChangelog(statusLines) {
         );
     }
 
-    const files = statusLines.map((l) => l.slice(3).trim()).filter(Boolean);
+    // На входе — готовые пути (`git diff --cached --name-only`), резать строки не нужно.
+    const files = paths.map((f) => String(f).trim()).filter(Boolean);
     const shown = files.slice(0, 25);
     const rest = files.length - shown.length;
     const list = shown.map((f) => `- \`${f}\``).join('\n');
@@ -98,15 +116,20 @@ const status = git(['status', '--porcelain']).trim();
 if (!status) {
     console.log(`ℹ️ Рабочее дерево чистое, коммит не нужен (версия: ${version}).`);
 } else {
-    const statusLines = status.split('\n').filter(Boolean);
-
-    // Журнал пишем ДО git add, чтобы запись попала в тот же коммит.
-    appendChangelog(statusLines);
-
     git(['add', '-A']);
-    const message = `${version}\n\nСнимок перед сборкой/рендером, ${stamp}. Изменено файлов: ${statusLines.length}.`;
+
+    // Список файлов берём у git, а не парсим `status --porcelain`:
+    // у статуса плавающий формат (1–2 пробела после кодов), и строки резались
+    // по живому — в журнале появлялись `GENTS.md` вместо `AGENTS.md`.
+    const staged = git(['diff', '--cached', '--name-only']).split('\n').map(s => s.trim()).filter(Boolean);
+
+    // Журнал пишем ДО коммита и дос-тейджим его, иначе запись останется вне снимка.
+    appendChangelog(staged);
+    git(['add', '-A']);
+
+    const message = `${version}\n\nСнимок перед сборкой/рендером, ${stamp}. Изменено файлов: ${staged.length}.`;
     git(['commit', '-m', message]);
-    console.log(`✅ Коммит: «${version}» (файлов: ${statusLines.length}), запись в ${path.relative(root, changelogPath)}`);
+    console.log(`✅ Коммит: «${version}» (файлов: ${staged.length}), запись в ${path.relative(root, changelogPath)}`);
 }
 
 if (doPush) {

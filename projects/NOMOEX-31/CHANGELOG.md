@@ -1,0 +1,38 @@
+# История версий — NOMOEX-31
+
+Автоматически пополняется `tools/backup.js` при каждом коммите.
+
+## v0.15_test-window — 2026-12-12 20:32
+
+**Что сделано:**
+- первый тестовый рендер окна 49-94
+- свет 0.1
+
+Файлов изменено: 36
+- `.dsh/skills/ikar-director/references/config_timeline.md`
+- `.dsh/skills/ikar-director/references/dom_and_reactors.md`
+- `.dsh/skills/ikar-director/references/transitions.md`
+- `.gitignore`
+- `AGENTS.md`
+- `configs/library-config.json`
+- `core/build/accents.js`
+- `core/build/audio.js`
+- `core/build/beats.js`
+- `core/build/flat_host.js`
+- `core/build/images.js`
+- `core/build/index.js`
+- `core/build/info.js`
+- `core/build/reactors.js`
+- `core/build/subs.js`
+- `core/build/visuals.js`
+- `core/run.js`
+- `core/utils/media_scanner.js`
+- `core/utils/render_resolution.js`
+- `projects/Dense-Gun/tools/Dense-Gun_1080x1920.mp4`
+- `projects/Dense-Gun/tools/layer-stack-studio-v1.5.html`
+- `projects/Dense-Gun/tools/newsprint-studio-v1.2.html`
+- `projects/Dense-Gun/tools/newsprint-studio-v1.5.html`
+- `projects/Dense-Gun/tools/newsprint-studio.html`
+- `projects/Dense-Gun/tools/newsprint_custom.json`
+- …и ещё 11
+

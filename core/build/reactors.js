@@ -11,6 +11,7 @@ import path from 'path';
 import { loadConfigs, createLogger, dataPath } from '../config_loader.js';
 import { compileSubtitlesStyles } from './subtitles_compiler.js';
 import { expandOverlayNodes } from './overlay_reactors.js';
+import { isTestMode } from '../utils/render_resolution.js';
 
 const rootDir = process.cwd();
 const log = createLogger(rootDir);
@@ -22,7 +23,7 @@ try {
     const compDir = path.join(rootDir, 'compositions');
 
     const FPS = 30;
-    const isTest = config.testMode && config.testMode.enabled;
+    const isTest = isTestMode(config);
     const testStart = isTest ? (config.testMode.start || 0) : 0;
     const duration = isTest ? config.testMode.duration : config.project.totalDuration;
     const totalFrames = Math.max(1, Math.ceil(duration * FPS));

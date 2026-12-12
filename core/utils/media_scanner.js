@@ -198,16 +198,8 @@ function detectSfxProperties(filePath) {
 
                 // Путь к треку — только в project.audioFile. В media его больше не дублируем.
                 currentConfig.project.audioFile = chosenAudio.path;
-
-                // Длительность клипа задаёт режиссёр: если в конфиге уже стоит своё
-                // значение, сканер его НЕ перезаписывает длиной аудио. Иначе аутро
-                // растягивается на весь хвост трека и повторяет кадры.
-                const manualDuration = Number(currentConfig.project.totalDuration) || 0;
-                if (!manualDuration) {
-                    currentConfig.project.totalDuration = chosenAudio.durationSeconds;
-                } else if (Math.abs(manualDuration - chosenAudio.durationSeconds) > 0.05) {
-                    log(`ℹ️ totalDuration = ${manualDuration}s оставлен вручную (аудио ${chosenAudio.durationSeconds}s, хвост ${(chosenAudio.durationSeconds - manualDuration).toFixed(3)}s отсекается)`);
-                }
+                // Длительность клипа синхронизируется с аудио: трек — источник истины.
+                currentConfig.project.totalDuration = chosenAudio.durationSeconds;
 
                 if (subtitlesFile) {
                     currentConfig.media.subtitlesFile = subtitlesFile;

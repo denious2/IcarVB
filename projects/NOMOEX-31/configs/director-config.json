@@ -1,0 +1,353 @@
+{
+  "_README": "Режиссёрский конфиг NOMOEX-31. Порт NOMOEX: The School of Life на актуальное ядро. Первый упрощённый заход: монтаж кадров по секциям, субтитры, фоны, mood-цвета, виньетка и зерно. Источник структуры и номеров слоёв — projects/NOMOEX-OLD/configs/director-config.json.",
+  "_layersNote": "Реестр слоёв — единственный источник layerIndex: config_loader читает director.layers[пул].layerIndex и подставляет его в пул. Номера в assetPools не пишутся. Номера сравнимы только внутри одного документа.",
+  "layers": {
+    "audio": { "title": "Основной звуковой трек", "class": "audio", "document": "audio", "layerIndex": -1 },
+    "subs": { "title": "Субтитры (текст по строкам SRT)", "class": "text", "document": "subs", "layerIndex": 10000 },
+
+    "bg1_grunge": { "title": "Подложка: гранж-фактура под кадрами", "class": "atmosphere", "document": "visuals", "layerIndex": -20 },
+    "bg2_diagonal_light": { "title": "Разовый эффект: диагональный свет поверх кадра", "class": "accent", "document": "visuals", "layerIndex": 50 },
+
+    "hero_1920": { "title": "Сюжет: корень Scenes/1920 (стиллы + mp4)", "class": "narrative", "document": "visuals", "layerIndex": 11 },
+    "verse_objects": { "title": "Сюжет: Объекты", "class": "narrative", "document": "visuals", "layerIndex": 12 },
+    "alt_chorus_frames": { "title": "Сюжет: alt-chorus-1", "class": "narrative", "document": "visuals", "layerIndex": 13 },
+    "interlude_arts": { "title": "Сюжет: Арты", "class": "narrative", "document": "visuals", "layerIndex": 14 },
+    "chorus_main_frames": { "title": "Сюжет: chorus-1", "class": "narrative", "document": "visuals", "layerIndex": 15 },
+    "breakdown_shadows": { "title": "Сюжет: Тени", "class": "narrative", "document": "visuals", "layerIndex": 17 },
+    "surfaces": { "title": "Сюжет: Поверхности", "class": "narrative", "document": "visuals", "layerIndex": 18 },
+    "black_fly": { "title": "Сюжет: Black-Fly (падающие фигуры)", "class": "narrative", "document": "visuals", "layerIndex": 26 },
+    "chorus2_frames": { "title": "Сюжет: chorus-2", "class": "narrative", "document": "visuals", "layerIndex": 27 },
+    "alt_chorus2_frames": { "title": "Сюжет: alt-chorus-2", "class": "narrative", "document": "visuals", "layerIndex": 29 },
+    "verse_objects_2": { "title": "Сюжет: Объекты-2", "class": "narrative", "document": "visuals", "layerIndex": 32 },
+
+    "color": { "title": "Цвет: mood-слои по секциям (colorFilters)", "class": "grade", "document": "visuals", "layerIndex": 10080 },
+    "vignette": { "title": "Виньетка (затемнение краёв)", "class": "grade", "document": "visuals", "layerIndex": 10110 },
+    "grain_layer": { "title": "Плёночное зерно", "class": "grade", "document": "visuals", "layerIndex": 10120 }
+  },
+  "songStructure": [
+    { "time": 0.0, "name": "Intro & Verse 1", "type": "verse_intro" },
+    { "time": 17.83, "name": "Verse 1 (Black-Fly)", "type": "verse_fly" },
+    { "time": 36.0, "name": "Verse 2 (Building)", "type": "verse_building" },
+    { "time": 49.0, "name": "Chorus 1 (Drop)", "type": "chorus_drop" },
+    { "time": 64.0, "name": "Alt Chorus (Sludge)", "type": "alt_chorus_sludge" },
+    { "time": 76.0, "name": "Interlude", "type": "interlude" },
+    { "time": 94.0, "name": "Verse 3 (Mech)", "type": "verse_mech" },
+    { "time": 113.0, "name": "Verse 4 (Desperate)", "type": "verse_desperate" },
+    { "time": 126.0, "name": "Chorus 2", "type": "chorus_main" },
+    { "time": 150.0, "name": "Alt Chorus 2", "type": "alt_chorus_main" },
+    { "time": 153.0, "name": "Breakdown", "type": "breakdown" },
+    { "time": 172.0, "name": "Verse 5 (Creepy)", "type": "verse_creepy" },
+    { "time": 181.0, "name": "Verse 6 (Psychotic)", "type": "verse_psychotic" },
+    { "time": 192.0, "name": "Silence (Reset)", "type": "silence_reset" },
+    { "time": 210.0, "name": "Chorus 3 (Ultimate)", "type": "chorus_ultimate" },
+    { "time": 219.0, "name": "Alt Chorus 3", "type": "alt_chorus_ultimate" },
+    { "time": 233.0, "name": "Outro (Slowdown)", "type": "outro" }
+  ],
+  "_songStructureNote": "Тайминги перенесены 1:1 со старого конфига. Тип уникален для каждой секции: так у секции свой mood-цвет, свой стиль субтитров и свой шлюз слоёв. Последняя секция — Outro, она тянется до конца клипа (253.753 с): отдельной секции End с блэкаутом нет, иначе монтаж кончался бы на 253.0 и линтер справедливо ругался на обрезанный финал. Чёрный финал задан цветовым слоем range 253.0–253.753.",
+  "colorFilters": [
+    { "scope": "section", "value": "verse_intro", "preset": "mood_deep_blue" },
+    { "scope": "section", "value": "verse_fly", "preset": "mood_deep_blue" },
+    { "scope": "section", "value": "verse_building", "preset": "mood_violet" },
+    { "scope": "section", "value": "chorus_drop", "preset": "mood_red" },
+    { "scope": "section", "value": "alt_chorus_sludge", "preset": "mood_toxic" },
+    { "scope": "section", "value": "interlude", "preset": "mood_graphite" },
+    { "scope": "section", "value": "verse_mech", "preset": "mood_steel" },
+    { "scope": "section", "value": "verse_desperate", "preset": "mood_rust" },
+    { "scope": "section", "value": "chorus_main", "preset": "mood_red" },
+    { "scope": "section", "value": "alt_chorus_main", "preset": "mood_toxic" },
+    { "scope": "section", "value": "breakdown", "preset": "mood_void" },
+    { "scope": "section", "value": "verse_creepy", "preset": "mood_deep_blue" },
+    { "scope": "section", "value": "verse_psychotic", "preset": "mood_olive" },
+    { "scope": "section", "value": "silence_reset", "preset": "mood_black95" },
+    { "scope": "section", "value": "chorus_ultimate", "preset": "mood_red_hot" },
+    { "scope": "section", "value": "alt_chorus_ultimate", "preset": "mood_magenta" },
+    { "scope": "section", "value": "outro", "preset": "mood_night" },
+    { "scope": "range", "from": 253.0, "to": 253.753, "preset": "mood_black" }
+  ],
+  "_colorFiltersNote": "Цвет одним механизмом: scope = all | section | frame | range. Цвета секций взяты из старого конфига (color у секции) и переведены в пресеты mood_* библиотеки ядра. Последняя запись — range 253.0–253.753: это бывший блэкаут секции End, теперь он закрывает хвост кадра, не разрывая монтаж. Слои идут по порядку, поздние выше. enabled: false отключает запись.",
+  "sectionTypeRules": {
+    "_note": "allowedLayers — единственный шлюз. -20 (подложка grunge) обязан быть в каждой секции, иначе подложка не покажется: persistent-слои тоже подчиняются шлюзу. 50 (диагональный свет) открыт только в трёх припевных блоках — это разовый эффект, а не фон.",
+    "verse_intro": { "allowedLayers": [11, -20], "blackout": false, "globalFilter": "none" },
+    "verse_fly": { "allowedLayers": [26, -20], "blackout": false, "globalFilter": "none" },
+    "verse_building": { "allowedLayers": [12, -20], "blackout": false, "globalFilter": "none" },
+    "chorus_drop": { "allowedLayers": [15, -20, 50], "blackout": false, "globalFilter": "none" },
+    "alt_chorus_sludge": { "allowedLayers": [13, -20], "blackout": false, "globalFilter": "none" },
+    "interlude": { "allowedLayers": [14, -20], "blackout": false, "globalFilter": "none" },
+    "verse_mech": { "allowedLayers": [32, -20], "blackout": false, "globalFilter": "none" },
+    "verse_desperate": { "allowedLayers": [17, -20], "blackout": false, "globalFilter": "none" },
+    "chorus_main": { "allowedLayers": [27, -20, 50], "blackout": false, "globalFilter": "none" },
+    "alt_chorus_main": { "allowedLayers": [29, -20], "blackout": false, "globalFilter": "none" },
+    "breakdown": { "allowedLayers": [18, -20, 50], "blackout": false, "globalFilter": "none" },
+    "verse_creepy": { "allowedLayers": [14, -20], "blackout": false, "globalFilter": "none" },
+    "verse_psychotic": { "allowedLayers": [17, -20], "blackout": false, "globalFilter": "none" },
+    "silence_reset": { "allowedLayers": [-20], "blackout": false, "globalFilter": "none" },
+    "chorus_ultimate": { "allowedLayers": [15, -20, 50], "blackout": false, "globalFilter": "none" },
+    "alt_chorus_ultimate": { "allowedLayers": [13, -20], "blackout": false, "globalFilter": "none" },
+    "outro": { "allowedLayers": [14, -20], "blackout": false, "globalFilter": "none" }
+  },
+  "_overlaysNote": "В этом заходе включены только две постоянные накладки: виньетка и зерно. Переходы на стыках, засветка-акцент и придавливание теней выключены до шага эффектов.",
+  "overlays": {
+    "vignette": {
+      "style": "vignette_soft",
+      "target": "[data-overlay=\"vignette\"]",
+      "z": 96,
+      "scope": "all",
+      "base": 0.35,
+      "enabled": true,
+      "_note": "Источник сигнала не задан: виньетка статична (base уходит в inline-opacity). Реакция на барабаны включится вместе с audioReactors."
+    },
+    "grain_overlay": {
+      "style": "grain_svg",
+      "target": "#grain-layer",
+      "z": 97,
+      "opacity": 0.08,
+      "blend": "screen",
+      "motion": { "keyframes": "grain_drift", "duration": 6, "timing": "steps(24)", "iterations": 43 },
+      "enabled": true,
+      "_note": "43 повтора по 6 с ≈ 258 с: конечное число повторов вместо infinite, как требует HyperFrames."
+    },
+    "shadowCrush": {
+      "style": "shadow_crush_default",
+      "target": "[data-overlay=\"shadow_crush\"]",
+      "source": "drums",
+      "strength": 0.18,
+      "decay": 0.22,
+      "enabled": false
+    },
+    "lamp": {
+      "style": "lamp_spot_blow",
+      "target": "[data-overlay=\"lamp\"]",
+      "z": 98,
+      "enabled": false
+    },
+    "accentGlow": {
+      "style": "screen_flash_white",
+      "target": "[data-overlay=\"accentGlow\"]",
+      "z": 10150,
+      "enabled": false
+    },
+    "cutTransition": {
+      "enabled": false,
+      "duration": 0.3,
+      "z": 10160,
+      "style": "cut_white",
+      "animation": "cut_fade",
+      "auto": { "style": "cut_black", "animation": "cut_fade", "duration": 0.4, "z": 10160, "enabled": false },
+      "cuts": []
+    }
+  },
+  "_subtitlesHint": "Один SRT (media/subtitles21.srt), 146 строк. Пять старых стилей перенесены в библиотеку ядра как raw-CSS на шрифте Rubik Distressed: кегли 150/160/172/176/150 px. Кинетика букв: subs.js разбивает строку на .char и считает отрицательную задержку фазы, сам CSS дрожания приходит из charStyle (@keyframes char_jitter). Конечное число повторов вместо infinite: 14 повторов × 0.3 с = 4.2 с, этого хватает любой строке.",
+  "subtitlesConfig": {
+    "enabled": true,
+    "kinetic": true,
+    "charStyle": "display: inline-block; animation: char_jitter 0.3s ease-in-out 14 alternate; animation-delay: var(--char-delay, 0s);",
+    "wordStyle": "white-space: nowrap;",
+    "charDelayStep": 0.041,
+    "charDelayMod": 0.3,
+    "defaultAnimIn": "soft_fade",
+    "defaultAnimOut": "none",
+    "defaultStyle": "verse_creepy",
+    "defaultMotion": "none",
+    "defaultDurIn": 0.2,
+    "defaultDurOut": 0.4,
+    "accentWords": ["SCHOOL", "OF LIFE", "PROPER THOUGHT", "MARATHON", "MACHINE", "BONUS", "SILENT"],
+    "accentMotion": "word_punch_noir 0.6s linear forwards",
+    "handDrawn": {
+      "enabled": true,
+      "svgFilter": "hand_focus_ink",
+      "maxRotate": 0.8,
+      "maxOffsetY": 1.2,
+      "_note": "Ослаблено: буквы трясутся сами (.char), пословный разброс складывался бы с ними в двойную тряску."
+    },
+    "plate": { "enabled": false, "_note": "В старой сборке плашки под текст не использовались." },
+    "overrideBySectionType": {
+      "verse_intro": { "style": "verse_creepy", "animation": { "entrance": "soft_fade", "exit": "none", "motion": "none" } },
+      "verse_fly": { "style": "verse_creepy", "animation": { "entrance": "soft_fade", "exit": "none", "motion": "none" } },
+      "verse_building": { "style": "verse_creepy", "animation": { "entrance": "soft_fade", "exit": "none", "motion": "none" } },
+      "chorus_drop": { "style": "chorus_drop", "animation": { "entrance": "fly_up_fade", "exit": "none", "motion": "none" } },
+      "alt_chorus_sludge": { "style": "sludge", "animation": { "entrance": "glitch_snap", "exit": "none", "motion": "none" } },
+      "interlude": { "style": "verse_creepy", "animation": { "entrance": "soft_fade", "exit": "none", "motion": "none" } },
+      "verse_mech": { "style": "glitch_breakdown", "animation": { "entrance": "glitch_snap", "exit": "none", "motion": "none" } },
+      "verse_desperate": { "style": "glitch_breakdown", "animation": { "entrance": "glitch_snap", "exit": "none", "motion": "none" } },
+      "chorus_main": { "style": "chorus_drag", "animation": { "entrance": "fly_up_fade", "exit": "none", "motion": "none" } },
+      "alt_chorus_main": { "style": "sludge", "animation": { "entrance": "glitch_snap", "exit": "none", "motion": "none" } },
+      "breakdown": { "style": "glitch_breakdown", "animation": { "entrance": "glitch_snap", "exit": "none", "motion": "none" } },
+      "verse_creepy": { "style": "verse_creepy", "animation": { "entrance": "soft_fade", "exit": "none", "motion": "none" } },
+      "verse_psychotic": { "style": "glitch_breakdown", "animation": { "entrance": "glitch_snap", "exit": "none", "motion": "none" } },
+      "silence_reset": { "style": "verse_creepy", "animation": { "entrance": "soft_fade", "exit": "none", "motion": "none" } },
+      "chorus_ultimate": { "style": "chorus_drop", "animation": { "entrance": "fly_up_fade", "exit": "none", "motion": "none" } },
+      "alt_chorus_ultimate": { "style": "sludge", "animation": { "entrance": "glitch_snap", "exit": "none", "motion": "none" } },
+      "outro": { "style": "verse_creepy", "animation": { "entrance": "soft_fade", "exit": "none", "motion": "none" } }
+    }
+  },
+  "_soundNote": "Звуковые механизмы выключены до шага V3: пульс на бит — beatsConfig.enabled, дрожь и засветка — audioReactors, рывки и глитч-вставки — accents.",
+  "beatsConfig": {
+    "enabled": false,
+    "sourceFile": "beats.json",
+    "decay": 0.15,
+    "multiplier": 0.5,
+    "duration": 0.08,
+    "type": "solid",
+    "dynamics": "sharp",
+    "color": "#ffffff",
+    "intensity": 0.15,
+    "blendMode": "overlay"
+  },
+  "bass": { "enabled": false, "sourceFile": "bass.json", "decay": 0.4 },
+  "melody": { "enabled": false, "sourceFile": "melody.json", "decay": 0.4 },
+  "drums": { "enabled": false, "sourceFile": "drums.json", "decay": 0.4 },
+  "vocal": { "enabled": false, "sourceFile": "vocal.json", "decay": 0.2 },
+  "accents": {
+    "enabled": false,
+    "sourceFile": "accents.json",
+    "threshold": 0.8,
+    "shakes": { "enabled": false, "duration": 0.2, "pool": ["capcut_shake_v1"] },
+    "videoGlitches": { "enabled": false, "duration": 0.75, "ranges": [], "timed": [] }
+  },
+  "audioReactors": {
+    "enabled": false,
+    "nodes": []
+  },
+  "_assetPoolsNote": "Только то, что реально работает в этом клипе. Резерв (Цитаты, Геометрия, Перспектива, Арты-2, Глитч, Брызги, Брызги-2, Поверхности-2, CCTV) в пулы не входит. Бленд: Black-Fly — screen (чёрный фон уходит), остальные — normal, потому что чёрный фон у этих кадров заранее не вырезан.",
+  "_animInNote": "Кадры пулов входят через fade_in_base, а не soft_fade. soft_fade держит opacity: 0 до 10% своего времени и заканчивается на opacity 1; для кадра, начинающегося не с нуля, анимация отсчитывается от нуля документа, и это риск невидимого кадра. fade_in_base начинается с 0 и доходит до --base-opacity за первые 10% — ровно то, что нужно для входа. Кадр при этом не пропадает: стартовое opacity 0 задано в разметке, и анимация ведёт его к 1.",
+  "assetPools": {
+    "hero_1920": {
+      "class": "narrative",
+      "enabled": true,
+      "path": "media/Scenes/1920",
+      "blend": "normal",
+      "opacity": 1.0,
+      "motion": ["focus_pull_zoom", "slow_pan_right", "subtle_zoom", "rotate_zoom_sweep"],
+      "animIn": "fade_in_base"
+    },
+    "black_fly": {
+      "class": "narrative",
+      "enabled": true,
+      "path": "media/Scenes/1920/Black-Fly",
+      "blend": "screen",
+      "opacity": 1.0,
+      "motion": ["fly_down_right"],
+      "animIn": "fade_in_base",
+      "_note": "Падающие фигуры на чёрном фоне. В старой сборке чёрный вырезался SVG-фильтром luma_key_black; в актуальном движке фильтр на слое общего документа не отрисовывается, поэтому здесь тот же результат даёт blend: screen."
+    },
+    "verse_objects": {
+      "class": "narrative",
+      "enabled": true,
+      "path": "media/Scenes/1920/Объекты",
+      "blend": "normal",
+      "opacity": 1.0,
+      "motion": ["organic_drift", "slow_zoom_jitter", "subtle_zoom"],
+      "animIn": "fade_in_base"
+    },
+    "chorus_main_frames": {
+      "class": "narrative",
+      "enabled": true,
+      "path": "media/Scenes/1920/chorus-1",
+      "blend": "normal",
+      "opacity": 1.0,
+      "motion": ["subtle_zoom", "organic_drift", "slow_zoom_jitter"],
+      "animIn": "fade_in_base"
+    },
+    "alt_chorus_frames": {
+      "class": "narrative",
+      "enabled": true,
+      "path": "media/Scenes/1920/alt-chorus-1",
+      "blend": "normal",
+      "opacity": 1.0,
+      "motion": ["organic_drift", "subtle_zoom", "slow_zoom_jitter"],
+      "animIn": "fade_in_base"
+    },
+    "interlude_arts": {
+      "class": "narrative",
+      "enabled": true,
+      "path": "media/Scenes/1920/Арты",
+      "blend": "normal",
+      "opacity": 1.0,
+      "motion": ["slow_pan_left", "slow_pan_right", "subtle_zoom", "focus_pull_zoom"],
+      "animIn": "fade_in_base"
+    },
+    "verse_objects_2": {
+      "class": "narrative",
+      "enabled": true,
+      "path": "media/Scenes/1920/Объекты-2",
+      "blend": "normal",
+      "opacity": 1.0,
+      "motion": ["organic_drift", "slow_zoom_jitter", "subtle_zoom"],
+      "animIn": "fade_in_base"
+    },
+    "breakdown_shadows": {
+      "class": "narrative",
+      "enabled": true,
+      "path": "media/Scenes/1920/Тени",
+      "blend": "normal",
+      "opacity": 1.0,
+      "motion": ["organic_drift", "heavy_impact"],
+      "animIn": "fade_in_base"
+    },
+    "chorus2_frames": {
+      "class": "narrative",
+      "enabled": true,
+      "path": "media/Scenes/1920/chorus-2",
+      "blend": "normal",
+      "opacity": 1.0,
+      "motion": ["subtle_zoom", "organic_drift", "slow_zoom_jitter"],
+      "animIn": "fade_in_base"
+    },
+    "alt_chorus2_frames": {
+      "class": "narrative",
+      "enabled": true,
+      "path": "media/Scenes/1920/alt-chorus-2",
+      "blend": "normal",
+      "opacity": 1.0,
+      "motion": ["organic_drift", "subtle_zoom"],
+      "animIn": "fade_in_base"
+    },
+    "surfaces": {
+      "class": "narrative",
+      "enabled": true,
+      "path": "media/Scenes/1920/Поверхности",
+      "blend": "normal",
+      "opacity": 1.0,
+      "motion": ["subtle_zoom", "dutch_dolly"],
+      "animIn": "fade_in_base"
+    },
+    "bg1_grunge": {
+      "class": "atmosphere",
+      "enabled": true,
+      "persistent": true,
+      "loop": true,
+      "path": "media/SFX/grung_bg",
+      "blend": "screen",
+      "opacity": 0.8,
+      "motion": ["none"],
+      "animIn": "hard_cut"
+    },
+    "bg2_diagonal_light": {
+      "class": "accent",
+      "enabled": true,
+      "persistent": false,
+      "loop": false,
+      "path": "media/SFX/diagonal_light_asset",
+      "blend": "screen",
+      "opacity": 0.1,
+      "motion": ["none"],
+      "animIn": "fade_in_out",
+      "_note": "Не фон, а разовый свет поверх кадра: класс accent держит пул вне постоянных слоёв, появляется он только записями freeOverlays — по одной на конкретный кадр. blend screen убирает чёрный фон файла, отсюда opacity 0.3: поверх своего кадра свет не должен спорить с кадром. Даёт файл diagonal_light_asset.mp4; файл diagonal_light_asset_preview.mp4 в кадр не попадает, потому что freeOverlays называет файл явно."
+    }
+  },
+  "_frontOverlaysNote": "Пусто намеренно. Свет по кадрам был раньше здесь, но у frontOverlays окно задаётся только секундами; когда кадр в монтаже сдвинется, свет уедет мимо. freeOverlays ниже собирается из расписания кадров (compositions/scene_windows.json), поэтому едет вместе с ними.",
+  "frontOverlays": [],
+  "_directorOverridesNote": "freeOverlays — по одной записи на конкретный кадр-клип, кадр назван в комментарии. Окно в секундах посчитано из расписания compositions/scene_windows.json. При пересборке монтажа (смена длин или порядка кадров) пересчитать absStart/duration по новому scene_windows.json.",
+  "directorOverrides": {
+    "sections": {},
+    "freeOverlays": [
+      { "_frame": "ch-31.jpg (57.720–64.000)", "pool": "bg2_diagonal_light", "file": "diagonal_light_asset.mp4", "absStart": 57.72, "duration": 6.28, "z": 50, "blend": "screen", "opacity": 0.1, "animIn": "fade_in_out", "animOut": "", "motion": "none", "loop": false },
+      { "_frame": "ch-91.jpg (138.200–142.590)", "pool": "bg2_diagonal_light", "file": "diagonal_light_asset.mp4", "absStart": 138.2, "duration": 4.39, "z": 50, "blend": "screen", "opacity": 0.1, "animIn": "fade_in_out", "animOut": "", "motion": "none", "loop": false },
+      { "_frame": "Поверхности-11.jpg (157.290–161.533)", "pool": "bg2_diagonal_light", "file": "diagonal_light_asset.mp4", "absStart": 157.29, "duration": 4.243, "z": 50, "blend": "screen", "opacity": 0.1, "animIn": "fade_in_out", "animOut": "", "motion": "none", "loop": false },
+      { "_frame": "ch-21.jpg (214.233–219.000)", "pool": "bg2_diagonal_light", "file": "diagonal_light_asset.mp4", "absStart": 214.233, "duration": 4.767, "z": 50, "blend": "screen", "opacity": 0.1, "animIn": "fade_in_out", "animOut": "", "motion": "none", "loop": false }
+    ],
+    "files": {}
+  },
+  "lint": { "strict": false },
+  "debugMode": { "enabled": true, "logPasses": true }
+}

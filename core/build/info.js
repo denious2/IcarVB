@@ -11,6 +11,7 @@ import path from 'path';
 import { getVideoDurationInSeconds } from 'get-video-duration';
 import ffprobe from 'ffprobe-static';
 import { createLogger, loadConfigs, loadBeats, loadSubtitlesStarts, dataPath } from '../config_loader.js';
+import { isTestMode } from '../utils/render_resolution.js';
 
 const rootDir = process.cwd();
 const log = createLogger(rootDir);
@@ -35,7 +36,7 @@ const log = createLogger(rootDir);
         }
         // -------------------------------------
         
-        const isTest = config.testMode && config.testMode.enabled;
+        const isTest = isTestMode(config);
         const totalDuration = isTest ? config.testMode.duration : config.project.totalDuration;
         const testStart = isTest ? config.testMode.start : 0;
         const testEnd = testStart + totalDuration;

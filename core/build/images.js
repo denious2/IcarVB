@@ -14,6 +14,7 @@ import { scanPools } from '../utils/images/media_scanner.js';
 import { resolveTimeline } from '../utils/timeline_resolver.js';
 import { buildLayersStack, generateGroupHTML, saveComposition } from '../utils/images/html_generator.js';
 import { makeRecord, writeLayerMapPart } from './layer_map.js';
+import { getRenderResolution, isTestMode } from '../utils/render_resolution.js';
 
 const rootDir = process.cwd();
 const log = createLogger(rootDir);
@@ -34,9 +35,11 @@ const log = createLogger(rootDir);
             log(`ℹ️ Магнит ритма: Файл субтитров не найден. Опираемся только на биты.`);
         }
         
-        const isTest = config.testMode && config.testMode.enabled;
+        const isTest = isTestMode(config);
         const totalDuration = isTest ? config.testMode.duration : config.project.totalDuration;
         const testStart = isTest ? config.testMode.start : 0;
+        // Размер кадра из общей точки: в тестовом режиме может быть меньше полного.
+        const renderRes = getRenderResolution(config);
         
         // 2. Генерация базовых CSS стилей и сбор SVG-фильтров из library.json
         let cssLibrary = "";
@@ -266,7 +269,7 @@ const log = createLogger(rootDir);
         writeLayerMapPart(compDirPath, 'scene', layerRecords, log);
 
         // 6. Финальное сохранение
-        saveComposition(path.join(rootDir, 'compositions'), styleBlock, imagesHTML, 'images_scene', config.project.resolution, totalDuration, config, svgFiltersHTML);
+        saveComposition(path.join(rootDir, 'compositions'), styleBlock, imagesHTML, 'images_scene', renderRes, totalDuration, config, svgFiltersHTML);
 
         // Чанк для единого визуального хоста (см. flat_host.js): CSS + разметка + SVG.
         // Лежит в compositions/_chunks — это транспорт между пасами, а не композиция.

@@ -16,6 +16,7 @@ import { expandOverlayNodes } from './overlay_reactors.js';
 import { runLint } from './lint.js';
 import { buildFlatHost } from './flat_host.js';
 import { layerZ } from './layer_z.js';
+import { getRenderResolution, isTestMode } from '../utils/render_resolution.js';
 
 try {
     const rootDir = process.cwd();
@@ -25,9 +26,10 @@ try {
     log("=== СТАРТ ГЕНЕРАЦИИ INDEX.HTML (СБОРКА NODE ENGINE) ===");
     const { config, director, library } = loadConfigs(rootDir);
     
-    const resW = config.project.resolution.width;
-    const resH = config.project.resolution.height;
-    const isTest = config.testMode && config.testMode.enabled;
+    // Размер кадра решается в одном месте (utils/render_resolution.js):
+    // в тестовом режиме с заданным testMode.resolution кадр мельче — рендер быстрее.
+    const { width: resW, height: resH } = getRenderResolution(config);
+    const isTest = isTestMode(config);
     const duration = isTest ? config.testMode.duration : config.project.totalDuration;    const testStart = isTest ? config.testMode.start : 0;
     
     const renderOffset = testStart;

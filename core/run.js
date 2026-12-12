@@ -10,6 +10,7 @@ import { execSync, spawn, spawnSync } from 'child_process';
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
+import { getRenderResolution, isTestMode } from './utils/render_resolution.js';
 
 // Корень ЯДРА определяется по расположению этого файла (core/run.js → ..), а не по
 // текущей папке запуска. Благодаря этому движок можно запускать откуда угодно.
@@ -71,11 +72,16 @@ if (versionArg) {
 // debug_log.txt — журнал ТОЛЬКО текущей сборки, а не бесконечная хроника.
 // Чистим перед стартом и пишем шапку: агент должен мочь прочитать результат сборки
 // сам, без пересылки вывода в чат.
+// В шапке ФАКТИЧЕСКИЙ размер кадра этого прогона, а не проектный: в тестовом режиме
+// кадр мельче, и цифра 1920x1080 в журнале вводила в заблуждение при разборе лога.
+const headerRes = getRenderResolution(config);
+const headerIsTestRes = headerRes.width !== config.project.resolution.width
+    || headerRes.height !== config.project.resolution.height;
 const logPath = path.join(rootDir, 'debug_log.txt');
 fs.writeFileSync(
     logPath,
     `=== СБОРКА ${versionArg || '(без версии)'} — ${new Date().toISOString()} ===\n` +
-    `проект: ${config.project.name} · ${config.project.resolution.width}x${config.project.resolution.height} · ${config.project.totalDuration}s\n`,
+    `проект: ${config.project.name} · ${headerRes.width}x${headerRes.height}${headerIsTestRes ? ` (тест; чистовик ${config.project.resolution.width}x${config.project.resolution.height})` : ''} · ${config.project.totalDuration}s\n`,
     'utf8'
 );
 
@@ -105,26 +111,40 @@ const resW = config.project.resolution.width;
 const resH = config.project.resolution.height;
 const safeProjectName = config.project.name.replace(/[:\\/*?"<>|]/g, '-');
 
-// Проверяем тестовый режим
-const isTest = config.testMode && config.testMode.enabled;
+// Проверяем тестовый режим. Источник — одна функция (utils/render_resolution.js):
+// локальный флаг разошёлся бы с ней при enabled строкой "true".
+const isTest = isTestMode(config);
 const testStart = isTest ? config.testMode.start : 0;
 const testDuration = isTest ? config.testMode.duration : config.project.totalDuration;
 
+// Размер кадра решает общая точка (utils/render_resolution.js): в тестовом режиме
+// с заданным testMode.resolution кадр мельче. Имя файла обязано это отражать,
+// иначе получим 1280x720 с подписью «1920x1080» и путаницу в архиве рендеров.
+const outRes = getRenderResolution(config);
+
 const outputFileName = isTest 
-    ? `${safeProjectName}_TEST_${resW}x${resH}.mp4` 
-    : `${safeProjectName}_${resW}x${resH}.mp4`; 
+    ? `${safeProjectName}_TEST_${outRes.width}x${outRes.height}.mp4` 
+    : `${safeProjectName}_${outRes.width}x${outRes.height}.mp4`; 
 
 if (isTest) {
-    console.log(`🧪 ТЕСТОВЫЙ РЕЖИМ: старт с ${testStart}s, длительность ${testDuration}s, файл "${outputFileName}"\n`);
+    const resNote = (outRes.width !== resW || outRes.height !== resH)
+        ? ` (тест ${outRes.width}x${outRes.height}, чистовик ${resW}x${resH})`
+        : '';
+    console.log(`🧪 ТЕСТОВЫЙ РЕЖИМ: старт с ${testStart}s, длительность ${testDuration}s${resNote}, файл "${outputFileName}"\n`);
 }
 
 // Полное время прогона: от запуска Node до готового файла.
 const runStartedAt = Date.now();
 
-// Читаем настройки рендера
+// Читаем настройки рендера.
+// В тестовом режиме fps берётся из testMode.fps, если он задан: проверочный прогон
+// дешевле и реже (15 fps), а чистовой — своим fps (30). Разрешение решает render_resolution.js.
 const hideDebugLogs = config.render?.hideDebugLogs !== false;
-const renderQuality = config.render?.quality; 
-const renderFps = config.render?.fps;       
+const renderQuality = config.render?.quality;
+const testFpsRaw = Number(config.testMode?.fps);
+const renderFps = isTest && Number.isFinite(testFpsRaw) && testFpsRaw > 0
+    ? testFpsRaw
+    : config.render?.fps;
 
 // Модули сборки (выполняются строго по очереди).
 // images идёт ДО reactors: реакторы берут окна кадров из scene_windows.json,
@@ -146,7 +166,7 @@ function getTime() {
 }
 
 async function runPipeline() {
-    console.log(`[${getTime()}] 🚀 ЗАПУСК ПАЙПЛАЙНА ГЕНЕРАЦИИ ВИДЕО: "${config.project.name}" (${resW}x${resH})\n`);
+    console.log(`[${getTime()}] 🚀 ЗАПУСК ПАЙПЛАЙНА ГЕНЕРАЦИИ ВИДЕО: "${config.project.name}" (${outRes.width}x${outRes.height}, ${config.render?.fps ?? '—'} FPS)\n`);
 
     // Снимок версии в git ДО сборки — но только когда версия задана явно.
     // Тестовые прогоны (без имени версии) в историю не попадают.
