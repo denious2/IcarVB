@@ -10,6 +10,9 @@
     "splashes": { "title": "Разовый эффект: Брызги (акцент в припевах)", "class": "accent", "document": "visuals", "layerIndex": 52 },
     "cctv": { "title": "Разовый эффект: CCTV (глитч-вспышка)", "class": "accent", "document": "visuals", "layerIndex": 53 },
     "glitch_frames": { "title": "Разовый эффект: Глитч-кадры (вспышка)", "class": "accent", "document": "visuals", "layerIndex": 54 },
+    "tv_noise_a": { "title": "Разовый эффект: TV-помехи, слой A (интро)", "class": "accent", "document": "visuals", "layerIndex": 55 },
+    "tv_noise_b": { "title": "Разовый эффект: TV-помехи, слой B (интро, противофаза)", "class": "accent", "document": "visuals", "layerIndex": 56 },
+    "snowfall": { "title": "Разовый эффект: чёрный снег (фон Outro вместо гранжа)", "class": "accent", "document": "visuals", "layerIndex": 57 },
 
     "hero_1920": { "title": "Сюжет: корень Scenes (стиллы + видео)", "class": "narrative", "document": "visuals", "layerIndex": 11 },
     "verse_objects": { "title": "Атмосфера: Объекты", "class": "atmosphere", "document": "visuals", "layerIndex": 22 },
@@ -70,7 +73,7 @@
   "_colorFiltersNote": "Цвет одним механизмом: scope = all | section | frame | range. ВЕСЬ КЛИП ЧЁРНО-БЕЛЫЙ (scope: all → base_mono: grayscale 1 + contrast 1.12), а припевы подкрашены пресетами mood_* с прозрачностью 0.12–0.15 и блендом soft-light. Куплеты и инструменталы почти нейтральны: mood_cold_whisper даёт еле заметный холод на 0.07. silence_reset — mood_night (0.16): секция тихая, но кадры видны; 95% чёрного здесь было ошибкой — оно закрывало всю секцию. Чёрным закрывается только хвост 253–253.753. Слои идут по порядку, поздние выше.",
   "sectionTypeRules": {
     "_note": "allowedLayers — единственный шлюз. -20 (гранж) обязан быть в каждой секции. 11 — СЮЖЕТ (hero_1920). Атмосферные пулы 22–32 идут отдельным пасом и параллельно сюжету. ПОРЯДОК ОТРИСОВКИ задаётся не этими номерами, а зонами в flat_host.js: сюжет лежит в зоне images (выше), атмосфера — в fg (ниже). Номера 22+ нужны только чтобы попасть в зону fg. 50 — диагональный свет.",
-    "verse_intro": { "allowedLayers": [11, -20, 54], "blackout": false, "globalFilter": "none" },
+    "verse_intro": { "allowedLayers": [11, -20, 54, 55, 56], "blackout": false, "globalFilter": "none" },
     "verse_fly": { "allowedLayers": [11, -30, -20], "blackout": false, "globalFilter": "none" },
     "verse_building": { "allowedLayers": [22, -20], "blackout": false, "globalFilter": "none" },
     "chorus_drop": { "allowedLayers": [25, -20, 50, 52], "blackout": false, "globalFilter": "none" },
@@ -86,7 +89,7 @@
     "silence_reset": { "allowedLayers": [11, -20], "blackout": false, "globalFilter": "none" },
     "chorus_ultimate": { "allowedLayers": [25, -20, 50, 52], "blackout": false, "globalFilter": "none" },
     "alt_chorus_ultimate": { "allowedLayers": [11, 23, -20, 52], "blackout": false, "globalFilter": "none" },
-    "outro": { "allowedLayers": [11, 24, -20], "blackout": false, "globalFilter": "none" }
+    "outro": { "allowedLayers": [11, 24, 57], "blackout": false, "globalFilter": "none" }
   },
   "_overlaysNote": "В этом заходе включены только две постоянные накладки: виньетка и зерно. Переходы на стыках, засветка-акцент и придавливание теней выключены до шага эффектов.",
   "overlays": {
@@ -240,10 +243,10 @@
   },
   "_assetPoolsNote": "Только то, что реально работает в этом клипе. Резерв (Цитаты, Геометрия, Перспектива, Арты-2, Глитч, Брызги, Брызги-2, Поверхности-2, CCTV) в пулы не входит. Бленд: Black-Fly — screen (чёрный фон уходит), остальные — normal, потому что чёрный фон у этих кадров заранее не вырезан.",
   "_classesNote": "КЛАСС ПУЛА = РОЛЬ В КАДРЕ, а не папка. narrative — только сюжет (hero_1920, корень Scenes): пас сюжета берёт ОДИН такой пул на секцию. atmosphere — атмосферные серии кадров (Объекты, Тени, Арты, Поверхности, chorus-*, alt-chorus-*, Black-Fly): их ведёт отдельный пас, независимо от сюжета, поэтому в одной секции сюжет и атмосфера показываются параллельно. Раньше все пулы стояли с class narrative, из-за чего движок считал их сюжетными, брал первый из allowedLayers и остальные не показывал.",
-  "_narrativeGhostNote": "Призрачный дубль кадра (перенос из NOMOEX-OLD). Псевдоэлемент ::after наследует background-image родителя, то есть рисует КОПИЮ того же кадра. ghost_drift медленно уводит копию на 3–5% — она плавает вокруг базы; ghost_blink вспыхивает на 0.3 с (0.3 = один удар при 201 bpm), поэтому дубль читается как сбой, а не как второй кадр. Работает только на стиллах: у <video> нет background-image, наследовать нечего. Конечное число повторов вместо infinite — требование HyperFrames: drift 1 проход (6.5 с), blink 2 цикла (5.4 с), этого хватает окну 4 с. Применяет плагин subtitle_gaps: он владеет окнами сюжета.",
+  "_narrativeGhostNote": "Призрачный дубль кадра (перенос из NOMOEX-OLD). Псевдоэлемент ::after наследует background-image родителя, то есть рисует КОПИЮ того же кадра. ghost_drift уводит копию на 3–5% за 4 с (ровно окно кадра); ghost_blink даёт ТРИ длинных вспышки по 0.24–0.32 с за 2 с, два цикла = 4 с. Первая версия мигала по 0.08 с — на 30 fps это 2 кадра, и дубль просто не читался. Работает только на стиллах: у <video> нет background-image. Конечное число повторов — требование HyperFrames.",
   "narrativeGhost": {
     "enabled": true,
-    "css": ".image-layer.ghost::after { content: ''; position: absolute; inset: 0; background-image: inherit; background-size: cover; background-position: center center; opacity: 0; pointer-events: none; animation: ghost_drift 6.5s ease-in-out 1 alternate, ghost_blink 2.7s linear 2; } @keyframes ghost_drift { 0% { transform: translate(-5%, -3%); } 50% { transform: translate(4%, 4%); } 100% { transform: translate(-3%, 5%); } } @keyframes ghost_blink { 0%, 3% { opacity: 0.3; } 4%, 12% { opacity: 0; } 13%, 16% { opacity: 0.3; } 17%, 44% { opacity: 0; } 45%, 48% { opacity: 0.3; } 49%, 100% { opacity: 0; } }"
+    "css": ".image-layer.ghost::after { content: ''; position: absolute; inset: 0; background-image: inherit; background-size: cover; background-position: center center; opacity: 0; pointer-events: none; animation: ghost_drift 4s ease-in-out 1 alternate, ghost_blink 2s linear 2; } @keyframes ghost_drift { 0% { transform: translate(-5%, -3%); } 50% { transform: translate(4%, 4%); } 100% { transform: translate(-3%, 5%); } } @keyframes ghost_blink { 0%, 12% { opacity: 0.42; } 13%, 29% { opacity: 0; } 30%, 42% { opacity: 0.42; } 43%, 62% { opacity: 0; } 63%, 76% { opacity: 0.42; } 77%, 100% { opacity: 0; } }"
   },
   "assetPools": {
     "hero_1920": {
@@ -418,6 +421,19 @@
       "animIn": "fade_in_base",
       "_note": "Брызги — резервный пул, подключается только через freeOverlays короткими вставками в припевах. blend screen убирает чёрный фон кадра, поэтому пятна брызг светятся поверх картинки, а не закрывают её. opacity 0.5: акцент, не заливка."
     },
+    "snowfall": {
+      "class": "accent",
+      "enabled": true,
+      "persistent": false,
+      "loop": true,
+      "path": "media/SFX/black-snowfall",
+      "blend": "screen",
+      "opacity": 0.8,
+      "motion": ["none"],
+      "animIn": "fade_in_base",
+      "animOut": "blend_in_out",
+      "_note": "Чёрный снег — вариация на тему гранжа, но с движением. В Outro заменяет bg1_grunge: гранж из гейта этой секции убран, поэтому фоном идёт снег. blend screen: чёрный фон файла исчезает, остаются летящие точки. opacity 0.8 — ровно столько же, сколько у гранжа (bg1_grunge), чтобы замена не меняла плотность фактуры. loop true — файл короткий, поэтому играет по кругу на весь Outro."
+    },
     "cctv": {
       "class": "accent",
       "enabled": true,
@@ -425,10 +441,10 @@
       "loop": false,
       "path": "media/Scenes/CCTV",
       "blend": "screen",
-      "opacity": 0.85,
-      "motion": ["micro_jitter"],
+      "opacity": 0.7,
+      "motion": ["none"],
       "animIn": "glitch_in_out",
-      "_note": "CCTV — не кадр истории, а глитч-вспышка: кадры почти чёрные, поэтому в сюжете давали пустоту (это отмечено в старом конфиге). Класс accent держит пул вне пасов, появляется только записями freeOverlays. blend screen вытягивает светлое из чёрного, animIn glitch_in_out даёт инверсию на входе и выходе."
+      "_note": "CCTV — не кадр истории, а глитч-вспышка: кадры почти чёрные, поэтому в сюжете давали пустоту. Класс accent держит пул вне пасов, появляется только записями freeOverlays. motion none: micro_jitter двигал картинку на 10% и с ней кадр не читался — снимок должен стоять, а работать должна инверсия на входе и выходе."
     },
     "glitch_frames": {
       "class": "accent",
@@ -437,10 +453,37 @@
       "loop": false,
       "path": "media/Scenes/Глитч",
       "blend": "screen",
-      "opacity": 0.7,
-      "motion": ["glitch_pan_left"],
+      "opacity": 0.22,
+      "style": "-webkit-mask-image: repeating-linear-gradient(0deg, #000 0px, #000 78px, transparent 78px, transparent 98px); mask-image: repeating-linear-gradient(0deg, #000 0px, #000 78px, transparent 78px, transparent 98px); -webkit-mask-size: 100% 98px; mask-size: 100% 98px; -webkit-mask-repeat: repeat; mask-repeat: repeat;",
+      "motion": ["glitch_tear_shake"],
       "animIn": "glitch_in_out",
-      "_note": "Глитч-кадры — второй источник того же приёма: почти чёрные полосы и сдвиги. Появляются вспышкой через freeOverlays, в пасах не участвуют. glitch_pan_left сдвигает картинку влево за время вспышки."
+      "_note": "Глитч-кадры — второй источник того же приёма, но теперь с ГОРИЗОНТАЛЬНЫМ РАЗРЫВОМ: mask-image режет слой на полосы 78/20 px, а движение glitch_tear_shake двигает mask-position вверх-вниз в разные стороны. Прозрачность 0.22 — помеха, а не пятно: первая версия на 0.7 читалась как светлая клякса. Живёт 2–2.5 с, а не 0.5: разрыв успевает прочитаться."
+    },
+    "tv_noise_a": {
+      "class": "accent",
+      "enabled": true,
+      "persistent": false,
+      "loop": false,
+      "path": "media/SFX/horizontal-tv-noise",
+      "blend": "normal",
+      "opacity": 1.0,
+      "style": "animation: tv_blink_80 0.9s steps(1) 9 forwards;",
+      "motion": ["none"],
+      "animIn": "hard_cut",
+      "_note": "TV-помехи, слой A (перенос из NOMOEX-OLD: пул tv_noise с motionCss tv_inv_80). Горизонтальный шум h_tv_noise-11.mp4. Мерцание задаётся opacity-кейфреймом tv_blink_80: скважность 80% (виден 77–97% цикла), 0.9 с на цикл, 9 повторов ≈ 8 с интро. steps(1) — чтобы мигало рывками, как настоящая помеха, а не плавно."
+    },
+    "tv_noise_b": {
+      "class": "accent",
+      "enabled": true,
+      "persistent": false,
+      "loop": false,
+      "path": "media/SFX/horizontal-tv-noise",
+      "blend": "normal",
+      "opacity": 1.0,
+      "style": "animation: tv_blink_50 1.2s steps(1) 7 forwards;",
+      "motion": ["none"],
+      "animIn": "hard_cut",
+      "_note": "TV-помехи, слой B — как в старом проекте делали В ДВА слоя со сдвинутой скважностью: tv_inv_80 и tv_inv_50 работали в противофазе, и помеха не была сплошной стеной, а прорывалась. Здесь то же: свой период 1.2 с и скважность 50%, поэтому слои рассогласованы и мерцание не слипается в один ритм."
     }
   },
   "_frontOverlaysNote": "Пусто намеренно. Свет по кадрам был раньше здесь, но у frontOverlays окно задаётся только секундами; когда кадр в монтаже сдвинется, свет уедет мимо. freeOverlays ниже собирается из расписания кадров (compositions/scene_windows.json), поэтому едет вместе с ними.",
@@ -461,21 +504,24 @@
       { "_frame": "Брызги: финальный припев (210.400–212.400)", "pool": "splashes", "file": "Брызги-01.jpg", "absStart": 210.4, "duration": 2.0, "z": 52, "blend": "screen", "opacity": 0.5, "animIn": "fade_in_base", "animOut": "blend_in_out", "motion": "subtle_zoom", "loop": false },
       { "_frame": "Брызги: alt-припев 3 (227.800–230.000)", "pool": "splashes", "file": "Брызги-03.jpg", "absStart": 227.8, "duration": 2.2, "z": 52, "blend": "screen", "opacity": 0.45, "animIn": "fade_in_base", "animOut": "blend_in_out", "motion": "subtle_zoom", "loop": false },
 
-      { "_frame": "Глитч: вход в Verse 1 (17.300–17.750)", "pool": "glitch_frames", "file": "glitch-11.jpg", "absStart": 17.3, "duration": 0.45, "z": 54, "blend": "screen", "opacity": 0.75, "animIn": "glitch_in_out", "animOut": "blend_in_out", "motion": "glitch_pan_left", "loop": false },
-      { "_frame": "Глитч: стык Verse 6 (181.000–181.500)", "pool": "glitch_frames", "file": "glitch-21.jpg", "absStart": 181.0, "duration": 0.5, "z": 54, "blend": "screen", "opacity": 0.7, "animIn": "glitch_in_out", "animOut": "blend_in_out", "motion": "glitch_pan_left", "loop": false },
-      { "_frame": "CCTV на alt-ch-21, вспышка 1 (68.000–72.000)", "pool": "cctv", "file": "CCTV_SEC-11.jpg", "absStart": 68.5, "duration": 0.6, "z": 53, "blend": "screen", "opacity": 0.85, "animIn": "glitch_in_out", "animOut": "blend_in_out", "motion": "micro_jitter", "loop": false },
-      { "_frame": "CCTV на alt-ch-21, вспышка 2 (68.000–72.000)", "pool": "cctv", "file": "CCTV_SEC-21.jpg", "absStart": 70.4, "duration": 0.6, "z": 53, "blend": "screen", "opacity": 0.8, "animIn": "glitch_in_out", "animOut": "blend_in_out", "motion": "micro_jitter", "loop": false },
-      { "_frame": "CCTV на obj-80, вспышка 1 (102.000–106.000)", "pool": "cctv", "file": "CCTV_SEC-31.jpg", "absStart": 102.5, "duration": 0.6, "z": 53, "blend": "screen", "opacity": 0.85, "animIn": "glitch_in_out", "animOut": "blend_in_out", "motion": "micro_jitter", "loop": false },
-      { "_frame": "CCTV на obj-80, вспышка 2 (102.000–106.000)", "pool": "cctv", "file": "CCTV_SEC-11.jpg", "absStart": 104.4, "duration": 0.6, "z": 53, "blend": "screen", "opacity": 0.8, "animIn": "glitch_in_out", "animOut": "blend_in_out", "motion": "micro_jitter", "loop": false },
-      { "_frame": "CCTV на art-31, вспышка 1 (172.000–176.000)", "pool": "cctv", "file": "CCTV_SEC-21.jpg", "absStart": 172.5, "duration": 0.6, "z": 53, "blend": "screen", "opacity": 0.85, "animIn": "glitch_in_out", "animOut": "blend_in_out", "motion": "micro_jitter", "loop": false },
-      { "_frame": "CCTV на art-31, вспышка 2 (172.000–176.000)", "pool": "cctv", "file": "CCTV_SEC-31.jpg", "absStart": 174.4, "duration": 0.6, "z": 53, "blend": "screen", "opacity": 0.8, "animIn": "glitch_in_out", "animOut": "blend_in_out", "motion": "micro_jitter", "loop": false },
-      { "_frame": "CCTV на art-11, вспышка 1 (176.000–180.000)", "pool": "cctv", "file": "CCTV_SEC-11.jpg", "absStart": 176.5, "duration": 0.6, "z": 53, "blend": "screen", "opacity": 0.85, "animIn": "glitch_in_out", "animOut": "blend_in_out", "motion": "micro_jitter", "loop": false },
-      { "_frame": "CCTV на art-11, вспышка 2 (176.000–180.000)", "pool": "cctv", "file": "CCTV_SEC-21.jpg", "absStart": 178.4, "duration": 0.6, "z": 53, "blend": "screen", "opacity": 0.8, "animIn": "glitch_in_out", "animOut": "blend_in_out", "motion": "micro_jitter", "loop": false },
-      { "_frame": "CCTV на art-21 (180.000–181.000; окно 1 с — одна вспышка)", "pool": "cctv", "file": "CCTV_SEC-31.jpg", "absStart": 180.1, "duration": 0.5, "z": 53, "blend": "screen", "opacity": 0.8, "animIn": "glitch_in_out", "animOut": "blend_in_out", "motion": "micro_jitter", "loop": false },
-      { "_frame": "CCTV на alt-ch-51, вспышка 1 (223.000–227.000)", "pool": "cctv", "file": "CCTV_SEC-11.jpg", "absStart": 223.5, "duration": 0.6, "z": 53, "blend": "screen", "opacity": 0.85, "animIn": "glitch_in_out", "animOut": "blend_in_out", "motion": "micro_jitter", "loop": false },
-      { "_frame": "CCTV на alt-ch-51, вспышка 2 (223.000–227.000)", "pool": "cctv", "file": "CCTV_SEC-21.jpg", "absStart": 225.4, "duration": 0.6, "z": 53, "blend": "screen", "opacity": 0.8, "animIn": "glitch_in_out", "animOut": "blend_in_out", "motion": "micro_jitter", "loop": false },
-      { "_frame": "CCTV на alt-ch-61, вспышка 1 (227.000–231.000)", "pool": "cctv", "file": "CCTV_SEC-31.jpg", "absStart": 227.5, "duration": 0.6, "z": 53, "blend": "screen", "opacity": 0.85, "animIn": "glitch_in_out", "animOut": "blend_in_out", "motion": "micro_jitter", "loop": false },
-      { "_frame": "CCTV на alt-ch-61, вспышка 2 (227.000–231.000)", "pool": "cctv", "file": "CCTV_SEC-11.jpg", "absStart": 229.4, "duration": 0.6, "z": 53, "blend": "screen", "opacity": 0.8, "animIn": "glitch_in_out", "animOut": "blend_in_out", "motion": "micro_jitter", "loop": false }
+      { "_frame": "Чёрный снег: весь Outro (232.770–253.753) вместо grunge", "pool": "snowfall", "file": "bl-snfl-21.mp4", "absStart": 232.77, "duration": 20.983, "z": 57, "blend": "screen", "opacity": 0.8, "animIn": "fade_in_base", "animOut": "blend_in_out", "motion": "none", "loop": true },
+      { "_frame": "TV-помехи, слой A: интро 0–8 с (скважность 80%, период 0.9 с)", "pool": "tv_noise_a", "file": "h_tv_noise-11.mp4", "absStart": 0, "duration": 8, "z": 55, "blend": "normal", "opacity": 1, "animIn": "hard_cut", "animOut": "", "motion": "none", "loop": false },
+      { "_frame": "TV-помехи, слой B: интро 0–8 с (скважность 50%, период 1.2 с — противофаза к A)", "pool": "tv_noise_b", "file": "h_tv_noise-11.mp4", "absStart": 0, "duration": 8, "z": 56, "blend": "normal", "opacity": 1, "animIn": "hard_cut", "animOut": "", "motion": "none", "loop": false },
+      { "_frame": "Глитч с разрывом: конец интро (15.400–17.700)", "pool": "glitch_frames", "file": "glitch-11.jpg", "absStart": 15.4, "duration": 2.3, "z": 54, "blend": "screen", "opacity": 0.22, "animIn": "glitch_in_out", "animOut": "blend_in_out", "motion": "glitch_tear_shake", "loop": false },
+      { "_frame": "Глитч с разрывом: начало Verse 6 (181.200–183.600)", "pool": "glitch_frames", "file": "glitch-21.jpg", "absStart": 181.2, "duration": 2.4, "z": 54, "blend": "screen", "opacity": 0.22, "animIn": "glitch_in_out", "animOut": "blend_in_out", "motion": "glitch_tear_shake", "loop": false },
+      { "_frame": "CCTV на alt-ch-21, вспышка 1 (68.000–72.000)", "pool": "cctv", "file": "CCTV_SEC-11.jpg", "absStart": 68.4, "duration": 1.2, "z": 53, "blend": "screen", "opacity": 0.7, "animIn": "glitch_in_out", "animOut": "blend_in_out", "motion": "none", "loop": false },
+      { "_frame": "CCTV на alt-ch-21, вспышка 2 (68.000–72.000)", "pool": "cctv", "file": "CCTV_SEC-21.jpg", "absStart": 70.3, "duration": 1.2, "z": 53, "blend": "screen", "opacity": 0.65, "animIn": "glitch_in_out", "animOut": "blend_in_out", "motion": "none", "loop": false },
+      { "_frame": "CCTV на obj-80, вспышка 1 (102.000–106.000)", "pool": "cctv", "file": "CCTV_SEC-31.jpg", "absStart": 102.4, "duration": 1.2, "z": 53, "blend": "screen", "opacity": 0.7, "animIn": "glitch_in_out", "animOut": "blend_in_out", "motion": "none", "loop": false },
+      { "_frame": "CCTV на obj-80, вспышка 2 (102.000–106.000)", "pool": "cctv", "file": "CCTV_SEC-11.jpg", "absStart": 104.3, "duration": 1.2, "z": 53, "blend": "screen", "opacity": 0.65, "animIn": "glitch_in_out", "animOut": "blend_in_out", "motion": "none", "loop": false },
+      { "_frame": "CCTV на art-31, вспышка 1 (172.000–176.000)", "pool": "cctv", "file": "CCTV_SEC-21.jpg", "absStart": 172.4, "duration": 1.2, "z": 53, "blend": "screen", "opacity": 0.7, "animIn": "glitch_in_out", "animOut": "blend_in_out", "motion": "none", "loop": false },
+      { "_frame": "CCTV на art-31, вспышка 2 (172.000–176.000)", "pool": "cctv", "file": "CCTV_SEC-31.jpg", "absStart": 174.3, "duration": 1.2, "z": 53, "blend": "screen", "opacity": 0.65, "animIn": "glitch_in_out", "animOut": "blend_in_out", "motion": "none", "loop": false },
+      { "_frame": "CCTV на art-11, вспышка 1 (176.000–180.000)", "pool": "cctv", "file": "CCTV_SEC-11.jpg", "absStart": 176.4, "duration": 1.2, "z": 53, "blend": "screen", "opacity": 0.7, "animIn": "glitch_in_out", "animOut": "blend_in_out", "motion": "none", "loop": false },
+      { "_frame": "CCTV на art-11, вспышка 2 (176.000–180.000)", "pool": "cctv", "file": "CCTV_SEC-21.jpg", "absStart": 178.3, "duration": 1.2, "z": 53, "blend": "screen", "opacity": 0.65, "animIn": "glitch_in_out", "animOut": "blend_in_out", "motion": "none", "loop": false },
+      { "_frame": "CCTV на art-21 (180.000–181.000; окно 1 с — одна вспышка)", "pool": "cctv", "file": "CCTV_SEC-31.jpg", "absStart": 180.05, "duration": 0.85, "z": 53, "blend": "screen", "opacity": 0.65, "animIn": "glitch_in_out", "animOut": "blend_in_out", "motion": "none", "loop": false },
+      { "_frame": "CCTV на alt-ch-51, вспышка 1 (223.000–227.000)", "pool": "cctv", "file": "CCTV_SEC-11.jpg", "absStart": 223.4, "duration": 1.2, "z": 53, "blend": "screen", "opacity": 0.7, "animIn": "glitch_in_out", "animOut": "blend_in_out", "motion": "none", "loop": false },
+      { "_frame": "CCTV на alt-ch-51, вспышка 2 (223.000–227.000)", "pool": "cctv", "file": "CCTV_SEC-21.jpg", "absStart": 225.3, "duration": 1.2, "z": 53, "blend": "screen", "opacity": 0.65, "animIn": "glitch_in_out", "animOut": "blend_in_out", "motion": "none", "loop": false },
+      { "_frame": "CCTV на alt-ch-61, вспышка 1 (227.000–231.000)", "pool": "cctv", "file": "CCTV_SEC-31.jpg", "absStart": 227.4, "duration": 1.2, "z": 53, "blend": "screen", "opacity": 0.7, "animIn": "glitch_in_out", "animOut": "blend_in_out", "motion": "none", "loop": false },
+      { "_frame": "CCTV на alt-ch-61, вспышка 2 (227.000–231.000)", "pool": "cctv", "file": "CCTV_SEC-11.jpg", "absStart": 229.3, "duration": 1.2, "z": 53, "blend": "screen", "opacity": 0.65, "animIn": "glitch_in_out", "animOut": "blend_in_out", "motion": "none", "loop": false }
     ],
     "files": {
       "_note": "Явная длина кадров сюжета. Имя файла — с фактическим расширением: запись .mp4 к файлу .webm не применяется. Длины видео взяты из media_manifest.json, где их измеряет сканер: значение ставится чуть меньше факта, чтобы кадр не застывал на последнем фрейме.",

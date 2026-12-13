@@ -1,6 +1,6 @@
 {
   "_README": "Версия: 2.4.2. Глобальный манифест медиа-файлов проекта. Генерируется автоматически скриптом media_scanner.js. Содержит структуру пулов и умные режимы наложения SFX.",
-  "scannedAt": "2026-12-13T11:36:15.151Z",
+  "scannedAt": "2026-12-13T23:27:52.939Z",
   "audioTracks": [
     {
       "fileName": "The school of life 11.mp3",
@@ -160,6 +160,13 @@
   ],
   "sfx": [
     {
+      "file": "bl_bliz-11.mp4",
+      "path": "media/sfx/black-bltz/bl_bliz-11.mp4",
+      "durationSeconds": 10.914,
+      "background": "dark",
+      "recommendedBlendMode": "screen"
+    },
+    {
       "file": "bl-snfl-21.mp4",
       "path": "media/sfx/black-snowfall/bl-snfl-21.mp4",
       "durationSeconds": 10.31,
@@ -169,13 +176,6 @@
     {
       "file": "diagonal_light_asset.mp4",
       "path": "media/sfx/diagonal_light_asset/diagonal_light_asset.mp4",
-      "durationSeconds": 2.667,
-      "background": "dark",
-      "recommendedBlendMode": "screen"
-    },
-    {
-      "file": "diagonal_light_asset_preview.mp4",
-      "path": "media/sfx/diagonal_light_asset/diagonal_light_asset_preview.mp4",
       "durationSeconds": 2.667,
       "background": "dark",
       "recommendedBlendMode": "screen"
@@ -191,13 +191,6 @@
       "file": "grunge_bg.mp4",
       "path": "media/sfx/grung_bg/grunge_bg.mp4",
       "durationSeconds": 16.487,
-      "background": "dark",
-      "recommendedBlendMode": "screen"
-    },
-    {
-      "file": "bl_bliz-11.mp4",
-      "path": "media/sfx/horizontal-tv-noise/bl_bliz-11.mp4",
-      "durationSeconds": 10.914,
       "background": "dark",
       "recommendedBlendMode": "screen"
     },

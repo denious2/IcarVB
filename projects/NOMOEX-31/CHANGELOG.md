@@ -147,3 +147,18 @@
 - `projects/NOMOEX-31/VERSION.txt`
 - `projects/NOMOEX-31/configs/director-config.json`
 
+## v0.27_sfx — 2026-12-13 23:37
+
+**Что сделано:**
+- снег в Outro вместо гранжа (opacity 0.8, как у гранжа)
+- глитч с горизонтальным разрывом
+- CCTV стоящий и длиннее
+- TV-помехи в интро двумя слоями
+- призрак удлинён
+
+Файлов изменено: 4
+- `configs/library-config.json`
+- `projects/NOMOEX-31/VERSION.txt`
+- `projects/NOMOEX-31/configs/director-config.json`
+- `projects/NOMOEX-31/configs/media_manifest.json`
+
