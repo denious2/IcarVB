@@ -14,6 +14,7 @@ import { resolveTimeline } from '../utils/timeline_resolver.js';
 import { generateVisualGroupHTML, saveComposition } from '../utils/images/html_generator.js';
 import { makeRecord, writeLayerMapPart } from './layer_map.js';
 import { getRenderResolution, isTestMode } from '../utils/render_resolution.js';
+import { SOURCE_Z_BASE } from './flat_host.js';
 
 const rootDir = process.cwd();
 const log = createLogger(rootDir);
@@ -155,6 +156,10 @@ const log = createLogger(rootDir);
             }
         }
 
+        // Фактический z-index каждого эффекта в общем документе (база зоны + номер слоя).
+        // Ключ — сам объект клипа из vfxExpanded: плашки HUD берут из него номер.
+        const finalZByClip = new Map();
+
         for (const clip of vfxExpanded) {
             if (isTest) {
                 const clipAbsEnd = clip.start + clip.duration;
@@ -199,6 +204,11 @@ const log = createLogger(rootDir);
                 pool: clip.poolName,
                 layerClass: (activeAssetPools[clip.poolName] || {}).class || 'atmosphere'
             }));
+
+            // Фактический z-index в общем документе: он равен базе зоны плюс номер слоя.
+            // Нужен для HUD: по одному «-20» нельзя понять, что слой выше всех, если его
+            // зона — screen (база 4000). Так гранж и оказался поверх атмосферы и кадров.
+            finalZByClip.set(clip, (SOURCE_Z_BASE[resolvedHost] || 0) + Number(clip.z || 0));
         }
 
         // ВАЖНО: Объединяем конфиги надежно, чтобы шаблонизатор гарантированно увидел audioReactors
@@ -336,11 +346,12 @@ const log = createLogger(rootDir);
                 // Отступ в пикселях: плашка 20px шрифта + padding ≈ 34px, берём 46px.
                 // Анимация запускается в момент старта эффекта (delay = абсолютное начало),
                 // поэтому появление плашки совпадает с включением слоя.
-                const top = 24 + row * 46;
+                // 46px: высота строки плашки с номером слоя (шрифт 20px + подпись z 13px).
+                const top = 24 + row * 52;
                 // Метка старта: отдельный короткий блик на 0.35 с. CSS-анимация с задержкой
                 // в растеризаторе не запускалась, а отдельный слой с data-start работает всегда.
                 testEffectLabels += `\n            <div id="test-fx-mark-${labelIndex}" class="clip" style="position: absolute; right: 1.4%; top: ${top - 6}px; z-index: 10003; pointer-events: none; width: 96px; height: 40px; background: rgba(255, 255, 255, 0.45); border-radius: 6px;" data-start="${s.toFixed(3)}" data-duration="0.35"></div>`;
-                testEffectLabels += `\n            <div id="test-fx-label-${labelIndex}" class="clip" style="position: absolute; right: 2%; top: ${top}px; z-index: 10002; pointer-events: none; font-family: sans-serif; font-size: 20px; letter-spacing: 0.5px; color: #cfcfcf; background: rgba(0, 0, 0, 0.6); padding: 6px 10px; border-radius: 4px;" data-start="${s.toFixed(3)}" data-duration="${d.toFixed(3)}"><span style="font-size: 11px;">▶</span> ${clip.poolName} <span style="opacity: 0.6; font-size: 15px;">${Math.round((clip.opacity ?? 1) * 100)}%</span></div>`;
+                testEffectLabels += `\n            <div id="test-fx-label-${labelIndex}" class="clip" style="position: absolute; right: 2%; top: ${top}px; z-index: 10002; pointer-events: none; font-family: sans-serif; font-size: 20px; letter-spacing: 0.5px; color: #cfcfcf; background: rgba(0, 0, 0, 0.6); padding: 6px 10px; border-radius: 4px;" data-start="${s.toFixed(3)}" data-duration="${d.toFixed(3)}"><span style="font-size: 11px;">▶</span> ${clip.poolName} <span style="opacity: 0.6; font-size: 15px;">${Math.round((clip.opacity ?? 1) * 100)}%</span> <span style="opacity: 0.75; font-size: 13px; color: #9fd0ff;">z${Number(clip.z)}&nbsp;→&nbsp;${finalZByClip.get(clip) ?? '?'}</span></div>`;
                 labelIndex++;
             }
         }

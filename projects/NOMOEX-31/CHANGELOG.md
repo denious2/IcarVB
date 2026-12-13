@@ -98,3 +98,15 @@
 - `projects/NOMOEX-31/configs/director-config.json`
 - `projects/NOMOEX-31/configs/media_manifest.json`
 
+## v0.22_narrative-free — 2026-12-13 13:06
+
+**Что сделано:**
+- чередование: атмосфера не играет в окнах сюжета, наложений нет
+- чёрно-белый грейд с мягкой подкраской припевов
+
+Файлов изменено: 4
+- `configs/library-config.json`
+- `core/build/visuals.js`
+- `projects/NOMOEX-31/VERSION.txt`
+- `projects/NOMOEX-31/configs/director-config.json`
+
