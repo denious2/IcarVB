@@ -48,7 +48,7 @@
   },
   "_mediaNote": "Путь к треку живёт ТОЛЬКО в project.audioFile. Поля media.audioFile и audioTracks намеренно не заполнены: второй путь к тому же файлу даёт второй аудиотрек и падение рендера «output would be video-only».",
   "media": {
-    "imagesFolder": "media/Scenes/1920",
+    "imagesFolder": "media/Scenes",
     "subtitlesFile": "media/subtitles21.srt"
   },
   "effects": {

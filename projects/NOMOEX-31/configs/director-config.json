@@ -8,7 +8,7 @@
     "bg1_grunge": { "title": "Подложка: гранж-фактура под кадрами", "class": "atmosphere", "document": "visuals", "layerIndex": -20 },
     "bg2_diagonal_light": { "title": "Разовый эффект: диагональный свет поверх кадра", "class": "accent", "document": "visuals", "layerIndex": 50 },
 
-    "hero_1920": { "title": "Сюжет: корень Scenes/1920 (стиллы + mp4)", "class": "narrative", "document": "visuals", "layerIndex": 11 },
+    "hero_1920": { "title": "Сюжет: корень Scenes (стиллы + видео)", "class": "narrative", "document": "visuals", "layerIndex": 11 },
     "verse_objects": { "title": "Атмосфера: Объекты", "class": "atmosphere", "document": "visuals", "layerIndex": 22 },
     "alt_chorus_frames": { "title": "Атмосфера: alt-chorus-1", "class": "atmosphere", "document": "visuals", "layerIndex": 23 },
     "interlude_arts": { "title": "Атмосфера: Арты", "class": "atmosphere", "document": "visuals", "layerIndex": 24 },
@@ -214,12 +214,13 @@
     "nodes": []
   },
   "_assetPoolsNote": "Только то, что реально работает в этом клипе. Резерв (Цитаты, Геометрия, Перспектива, Арты-2, Глитч, Брызги, Брызги-2, Поверхности-2, CCTV) в пулы не входит. Бленд: Black-Fly — screen (чёрный фон уходит), остальные — normal, потому что чёрный фон у этих кадров заранее не вырезан.",
-  "_classesNote": "КЛАСС ПУЛА = РОЛЬ В КАДРЕ, а не папка. narrative — только сюжет (hero_1920, корень Scenes/1920): пас сюжета берёт ОДИН такой пул на секцию. atmosphere — атмосферные серии кадров (Объекты, Тени, Арты, Поверхности, chorus-*, alt-chorus-*, Black-Fly): их ведёт отдельный пас, независимо от сюжета, поэтому в одной секции сюжет и атмосфера показываются параллельно. Раньше все пулы стояли с class narrative, из-за чего движок считал их сюжетными, брал первый из allowedLayers и остальные не показывал.",
+  "_classesNote": "КЛАСС ПУЛА = РОЛЬ В КАДРЕ, а не папка. narrative — только сюжет (hero_1920, корень Scenes): пас сюжета берёт ОДИН такой пул на секцию. atmosphere — атмосферные серии кадров (Объекты, Тени, Арты, Поверхности, chorus-*, alt-chorus-*, Black-Fly): их ведёт отдельный пас, независимо от сюжета, поэтому в одной секции сюжет и атмосфера показываются параллельно. Раньше все пулы стояли с class narrative, из-за чего движок считал их сюжетными, брал первый из allowedLayers и остальные не показывал.",
   "assetPools": {
     "hero_1920": {
       "class": "narrative",
       "enabled": true,
-      "path": "media/Scenes/1920",
+      "path": "media/Scenes",
+      "_note": "Кадры сюжета лежат прямо в media/Scenes: подпапки сканер не читает (в них атмосферные пулы).",
       "blend": "normal",
       "opacity": 1.0,
       "motion": ["focus_pull_zoom", "slow_pan_right", "subtle_zoom", "rotate_zoom_sweep"],
@@ -228,7 +229,7 @@
     "black_fly": {
       "class": "atmosphere",
       "enabled": true,
-      "path": "media/Scenes/1920/Black-Fly",
+      "path": "media/Scenes/Black-Fly",
       "blend": "screen",
       "opacity": 1.0,
       "motion": ["fly_down_right"],
@@ -238,7 +239,7 @@
     "verse_objects": {
       "class": "atmosphere",
       "enabled": true,
-      "path": "media/Scenes/1920/Объекты",
+      "path": "media/Scenes/Объекты",
       "blend": "normal",
       "opacity": 1.0,
       "slotDuration": 4,
@@ -248,7 +249,7 @@
     "chorus_main_frames": {
       "class": "atmosphere",
       "enabled": true,
-      "path": "media/Scenes/1920/chorus-1",
+      "path": "media/Scenes/chorus-1",
       "blend": "normal",
       "opacity": 1.0,
       "slotDuration": 4,
@@ -258,7 +259,7 @@
     "alt_chorus_frames": {
       "class": "atmosphere",
       "enabled": true,
-      "path": "media/Scenes/1920/alt-chorus-1",
+      "path": "media/Scenes/alt-chorus-1",
       "blend": "normal",
       "opacity": 1.0,
       "slotDuration": 4,
@@ -268,7 +269,7 @@
     "interlude_arts": {
       "class": "atmosphere",
       "enabled": true,
-      "path": "media/Scenes/1920/Арты",
+      "path": "media/Scenes/Арты",
       "blend": "normal",
       "opacity": 1.0,
       "slotDuration": 4,
@@ -278,7 +279,7 @@
     "verse_objects_2": {
       "class": "atmosphere",
       "enabled": true,
-      "path": "media/Scenes/1920/Объекты-2",
+      "path": "media/Scenes/Объекты-2",
       "blend": "normal",
       "opacity": 1.0,
       "slotDuration": 4,
@@ -288,7 +289,7 @@
     "breakdown_shadows": {
       "class": "atmosphere",
       "enabled": true,
-      "path": "media/Scenes/1920/Тени",
+      "path": "media/Scenes/Тени",
       "blend": "normal",
       "opacity": 1.0,
       "slotDuration": 4,
@@ -298,7 +299,7 @@
     "chorus2_frames": {
       "class": "atmosphere",
       "enabled": true,
-      "path": "media/Scenes/1920/chorus-2",
+      "path": "media/Scenes/chorus-2",
       "blend": "normal",
       "opacity": 1.0,
       "slotDuration": 4,
@@ -308,7 +309,7 @@
     "alt_chorus2_frames": {
       "class": "atmosphere",
       "enabled": true,
-      "path": "media/Scenes/1920/alt-chorus-2",
+      "path": "media/Scenes/alt-chorus-2",
       "blend": "normal",
       "opacity": 1.0,
       "slotDuration": 4,
@@ -318,7 +319,7 @@
     "surfaces": {
       "class": "atmosphere",
       "enabled": true,
-      "path": "media/Scenes/1920/Поверхности",
+      "path": "media/Scenes/Поверхности",
       "blend": "normal",
       "opacity": 1.0,
       "motion": ["subtle_zoom", "dutch_dolly"],
@@ -360,26 +361,27 @@
       { "_frame": "ch-21.jpg (214.233–219.000)", "pool": "bg2_diagonal_light", "file": "diagonal_light_asset.mp4", "absStart": 214.233, "duration": 4.767, "z": 50, "blend": "screen", "opacity": 0.1, "animIn": "fade_in_out", "animOut": "", "motion": "none", "loop": false }
     ],
     "files": {
-      "_note": "Явная длина кадров сюжета (nm2-*, nm3-*) — 4 с. Без явной длины сюжетный пас подгоняет слот под остаток секции: в Verse 5 один кадр забрал все 6 с окна, и секция стояла с одним файлом. Короткие видео (nm2-0011 3.66, nm2-0043 2.91, nm3-0074 2.83) ограничены длиной самого файла — это норма, слот срезается по файлу.",
-      "_phaseNote": "СДВИГ ФАЗЫ ДЛЯ ЧЕРЕДОВАНИЯ. Атмосферные пулы имеют slotDuration 4, их окна начинаются в начале секции: 76, 80, 84… Сюжетный пас тоже стартует в начале секции, поэтому первый кадр трёх секций, где сюжет идёт вместе с атмосферой, укорочен до 2 с: это сдвигает весь поток сюжета на пол-окна (76.0 → 76.0–78.0, затем 78, 82, 86, 90). Окна 78–80, 82–84, 86–88 не совпадают с атмосферными 76–80, 80–84, 84–88 встык: сюжет идёт поверх Артов, но полосы не совпадают, слои не спорят.",
-      "nm2-0061.jpg": { "media": { "duration": 4.0 } },
-      "nm3-0030.jpg": { "media": { "duration": 4.0 } },
-      "nm3-0070.jpg": { "media": { "duration": 4.0 } },
-      "nm2-0011.mp4": { "media": { "duration": 3.66 } },
-      "nm2-0021.jpg": { "media": { "duration": 4.0 } },
-      "nm2-0023.jpg": { "media": { "duration": 4.0 } },
-      "nm2-0043.mp4": { "media": { "duration": 2.91 } },
-      "nm2-0051.jpg": { "media": { "duration": 4.0 } },
-      "nm2-0062.mp4": { "media": { "duration": 3.74 } },
-      "nm3-0010.jpg": { "media": { "duration": 4.0 } },
-      "nm3-0020.jpg": { "media": { "duration": 4.0 } },
-      "nm3-0041.jpg": { "media": { "duration": 4.0 } },
-      "nm3-0050.jpg": { "media": { "duration": 4.0 } },
-      "nm3-0060.jpg": { "media": { "duration": 4.0 } },
-      "nm3-0074.mp4": { "media": { "duration": 2.83 } },
-      "nm3-0076.jpg": { "media": { "duration": 4.0 } },
-      "nm3-0080.jpg": { "media": { "duration": 4.0 } },
-      "nm3-0090.jpg": { "media": { "duration": 4.0 } }
+      "_note": "Явная длина кадров сюжета. Имя файла — с фактическим расширением: запись .mp4 к файлу .webm не применяется. Видео ограничены длиной самого файла — слот срезается по файлу, и это норма.",
+      "nm2-0011.webm": { "media": { "duration": 3.66 } },
+      "nm2-0021.png": { "media": { "duration": 4.0 } },
+      "nm2-0023.png": { "media": { "duration": 4.0 } },
+      "nm2-0043.webm": { "media": { "duration": 2.91 } },
+      "nm2-0051.png": { "media": { "duration": 4.0 } },
+      "nm2-0061.png": { "media": { "duration": 4.0 } },
+      "nm2-0062.webm": { "media": { "duration": 3.74 } },
+      "nm3-0010.png": { "media": { "duration": 4.0 } },
+      "nm3-0020.png": { "media": { "duration": 4.0 } },
+      "nm3-0030.png": { "media": { "duration": 4.0 } },
+      "nm3-0041.png": { "media": { "duration": 4.0 } },
+      "nm3-0050.png": { "media": { "duration": 4.0 } },
+      "nm3-0055.webm": { "media": { "duration": 3.1 } },
+      "nm3-0057.jpg": { "media": { "duration": 4.0 } },
+      "nm3-0060.png": { "media": { "duration": 4.0 } },
+      "nm3-0070.png": { "media": { "duration": 4.0 } },
+      "nm3-0074.webm": { "media": { "duration": 2.83 } },
+      "nm3-0076.png": { "media": { "duration": 4.0 } },
+      "nm3-0080.png": { "media": { "duration": 4.0 } },
+      "nm3-0090.png": { "media": { "duration": 4.0 } }
     }
   },
   "lint": { "strict": false },

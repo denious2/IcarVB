@@ -209,7 +209,9 @@ function rerunLintAfterPlugins() {
 }
 
 async function runPipeline() {
-    console.log(`[${getTime()}] 🚀 ЗАПУСК ПАЙПЛАЙНА ГЕНЕРАЦИИ ВИДЕО: "${config.project.name}" (${outRes.width}x${outRes.height}, ${config.render?.fps ?? '—'} FPS)\n`);
+    // fps в шапке — ФАКТИЧЕСКИЙ (renderFps), а не config.render.fps: в тестовом режиме
+    // он берётся из testMode.fps, и шапка с чистовиковым 30 вводила в заблуждение.
+    console.log(`[${getTime()}] 🚀 ЗАПУСК ПАЙПЛАЙНА ГЕНЕРАЦИИ ВИДЕО: "${config.project.name}" (${outRes.width}x${outRes.height}, ${renderFps ?? '—'} FPS)\n`);
 
     // Снимок версии в git ДО сборки — но только когда версия задана явно.
     // Тестовые прогоны (без имени версии) в историю не попадают.

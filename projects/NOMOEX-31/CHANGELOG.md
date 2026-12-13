@@ -67,3 +67,18 @@
 - `projects/NOMOEX-31/configs/director-config.json`
 - `tools/diag_slots.js`
 
+## v0.20_narrative-gaps — 2026-12-13 00:10
+
+**Что сделано:**
+- сюжет по инструменталам
+- кадры в пределах длины файла
+- элементы разметки соответствуют типу файла
+- линт чист
+
+Файлов изменено: 5
+- `core/run.js`
+- `projects/NOMOEX-31/VERSION.txt`
+- `projects/NOMOEX-31/configs/config.json`
+- `projects/NOMOEX-31/configs/director-config.json`
+- `projects/NOMOEX-31/configs/media_manifest.json`
+
