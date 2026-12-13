@@ -381,16 +381,22 @@ try {
            применилась бы дважды — к index и к этому документу. */
         #root { animation: none !important; transform: none !important; filter: none !important; }
         .fullscreen-overlay { position: absolute; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; }
-        /* Базовая видимость: если реактор не сработает, накладка всё равно видна.
-           Правила через атрибут, чтобы реакторы могли перебить их своим значением. */
-        [data-overlay="vignette"] { opacity: ${vignetteCfg?.opacity ?? vignetteCfg?.base ?? 0.55}; }
+        /* Базовая видимость лампы: если реактор не сработает, накладка всё равно видна.
+           Виньетка сюда НЕ входит: её сила приходит инлайном из конфига (как у зерна),
+           иначе получалось два источника силы — правило и инлайн-стиль пресета.
+           Побеждал инлайн, и оба поля конфига становились мёртвыми. */
         [data-overlay="lamp"] { opacity: ${lampCfg?.opacity ?? lampCfg?.base ?? 1}; }
         [data-overlay="accentGlow"] { opacity: 0; }
         #shadow-crush-overlay { z-index: ${ovZ.shadow}; ${shadowCss} }
         #accent-glow { z-index: ${ovZ.glow}; ${flashCss} }`;
 
         const ovBody = [
-            vignetteCfg?.enabled ? overlayMarkup('vignette', { ...vignetteCfg, z: ovZ.vignette }, vignetteCss) : '',
+            // Сила виньетки — инлайном из конфига (overlays.vignette.opacity ?? base).
+            // Пресет в библиотеке теперь чистый градиент без opacity, поэтому поле живое.
+            vignetteCfg?.enabled
+                ? overlayMarkup('vignette', { ...vignetteCfg, z: ovZ.vignette }, vignetteCss,
+                    `opacity: ${vignetteCfg?.opacity ?? vignetteCfg?.base ?? 0.55}; `)
+                : '',
             lampCfg?.enabled ? overlayMarkup('lamp', { ...lampCfg, z: ovZ.lamp }, lampCss, lampCfg?.source ? '' : `opacity: ${lampCfg?.opacity ?? 1}; `) : '',
             grainCfg?.enabled ? overlayMarkup('grain', { ...grainCfg, z: ovZ.grain }, grainCss, `opacity: ${grainCfg?.opacity ?? 0.07}; ${grainCfg?.blend ? `mix-blend-mode: ${grainCfg.blend}; ` : ''}${overlayMotionCss(grainCfg)}`) : '',
             shadowCrushEnabled ? `<div id="shadow-crush-overlay" data-overlay="shadow_crush" class="fullscreen-overlay clip" data-start="0" data-duration="${duration}"></div>` : '',

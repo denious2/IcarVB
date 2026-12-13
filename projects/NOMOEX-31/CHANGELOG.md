@@ -123,3 +123,16 @@
 - `projects/NOMOEX-31/VERSION.txt`
 - `projects/NOMOEX-31/configs/director-config.json`
 
+## v0.25_cctv — 2026-12-13 22:38
+
+**Что сделано:**
+- CCTV привязан к кадрам помещений по две вспышки
+- пульс на бит 106
+- рывки по 46 акцентам
+- тени на бочке
+
+Файлов изменено: 3
+- `core/build/index.js`
+- `projects/NOMOEX-31/VERSION.txt`
+- `projects/NOMOEX-31/configs/director-config.json`
+
