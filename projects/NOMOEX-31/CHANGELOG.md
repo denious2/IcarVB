@@ -110,3 +110,16 @@
 - `projects/NOMOEX-31/VERSION.txt`
 - `projects/NOMOEX-31/configs/director-config.json`
 
+## v0.23_effects — 2026-12-13 21:36
+
+**Что сделано:**
+- движения сюжета по layerMotion (4 типа)
+- тряска кадра по барабанам
+- пульс виньетки
+- Брызги, Глитч, CCTV вспышками
+- переходы на стыках
+
+Файлов изменено: 2
+- `projects/NOMOEX-31/VERSION.txt`
+- `projects/NOMOEX-31/configs/director-config.json`
+

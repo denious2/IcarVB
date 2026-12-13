@@ -7,6 +7,9 @@
 
     "bg1_grunge": { "title": "Гранж-фактура: царапины и крошка ПОВЕРХ кадров (blend screen → зона screen, z 3980)", "class": "atmosphere", "document": "visuals", "layerIndex": -20 },
     "bg2_diagonal_light": { "title": "Разовый эффект: диагональный свет поверх кадра", "class": "accent", "document": "visuals", "layerIndex": 50 },
+    "splashes": { "title": "Разовый эффект: Брызги (акцент в припевах)", "class": "accent", "document": "visuals", "layerIndex": 52 },
+    "cctv": { "title": "Разовый эффект: CCTV (глитч-вспышка)", "class": "accent", "document": "visuals", "layerIndex": 53 },
+    "glitch_frames": { "title": "Разовый эффект: Глитч-кадры (вспышка)", "class": "accent", "document": "visuals", "layerIndex": 54 },
 
     "hero_1920": { "title": "Сюжет: корень Scenes (стиллы + видео)", "class": "narrative", "document": "visuals", "layerIndex": 11 },
     "verse_objects": { "title": "Атмосфера: Объекты", "class": "atmosphere", "document": "visuals", "layerIndex": 22 },
@@ -68,22 +71,22 @@
   "_colorFiltersNote": "Цвет одним механизмом: scope = all | section | frame | range. ВЕСЬ КЛИП ЧЁРНО-БЕЛЫЙ (scope: all → base_mono: grayscale 1 + contrast 1.12), а припевы подкрашены пресетами mood_* с прозрачностью 0.12–0.15 и блендом soft-light. Куплеты и инструменталы почти нейтральны: mood_cold_whisper даёт еле заметный холод на 0.07. silence_reset и хвост клипа закрываются чёрным. Слои идут по порядку, поздние выше. enabled: false отключает запись.",
   "sectionTypeRules": {
     "_note": "allowedLayers — единственный шлюз. -20 (гранж) обязан быть в каждой секции. 11 — СЮЖЕТ (hero_1920). Атмосферные пулы 22–32 идут отдельным пасом и параллельно сюжету. ПОРЯДОК ОТРИСОВКИ задаётся не этими номерами, а зонами в flat_host.js: сюжет лежит в зоне images (выше), атмосфера — в fg (ниже). Номера 22+ нужны только чтобы попасть в зону fg. 50 — диагональный свет.",
-    "verse_intro": { "allowedLayers": [11, -20], "blackout": false, "globalFilter": "none" },
+    "verse_intro": { "allowedLayers": [11, -20, 54], "blackout": false, "globalFilter": "none" },
     "verse_fly": { "allowedLayers": [11, 26, -20], "blackout": false, "globalFilter": "none" },
     "verse_building": { "allowedLayers": [22, -20], "blackout": false, "globalFilter": "none" },
-    "chorus_drop": { "allowedLayers": [25, -20, 50], "blackout": false, "globalFilter": "none" },
-    "alt_chorus_sludge": { "allowedLayers": [23, -20], "blackout": false, "globalFilter": "none" },
+    "chorus_drop": { "allowedLayers": [25, -20, 50, 52], "blackout": false, "globalFilter": "none" },
+    "alt_chorus_sludge": { "allowedLayers": [23, -20, 52], "blackout": false, "globalFilter": "none" },
     "interlude": { "allowedLayers": [11, 24, -20], "blackout": false, "globalFilter": "none" },
     "verse_mech": { "allowedLayers": [11, 32, -20], "blackout": false, "globalFilter": "none" },
     "verse_desperate": { "allowedLayers": [11, 27, -20], "blackout": false, "globalFilter": "none" },
-    "chorus_main": { "allowedLayers": [29, -20, 50], "blackout": false, "globalFilter": "none" },
-    "alt_chorus_main": { "allowedLayers": [31, -20], "blackout": false, "globalFilter": "none" },
-    "breakdown": { "allowedLayers": [11, 28, -20, 50], "blackout": false, "globalFilter": "none" },
+    "chorus_main": { "allowedLayers": [29, -20, 50, 52], "blackout": false, "globalFilter": "none" },
+    "alt_chorus_main": { "allowedLayers": [31, -20, 52], "blackout": false, "globalFilter": "none" },
+    "breakdown": { "allowedLayers": [11, 28, -20, 50, 53, 54], "blackout": false, "globalFilter": "none" },
     "verse_creepy": { "allowedLayers": [11, 24, -20], "blackout": false, "globalFilter": "none" },
-    "verse_psychotic": { "allowedLayers": [27, -20], "blackout": false, "globalFilter": "none" },
+    "verse_psychotic": { "allowedLayers": [27, -20, 53, 54], "blackout": false, "globalFilter": "none" },
     "silence_reset": { "allowedLayers": [11, -20], "blackout": false, "globalFilter": "none" },
-    "chorus_ultimate": { "allowedLayers": [25, -20, 50], "blackout": false, "globalFilter": "none" },
-    "alt_chorus_ultimate": { "allowedLayers": [11, 23, -20], "blackout": false, "globalFilter": "none" },
+    "chorus_ultimate": { "allowedLayers": [25, -20, 50, 52], "blackout": false, "globalFilter": "none" },
+    "alt_chorus_ultimate": { "allowedLayers": [11, 23, -20, 52], "blackout": false, "globalFilter": "none" },
     "outro": { "allowedLayers": [11, 24, -20], "blackout": false, "globalFilter": "none" }
   },
   "_overlaysNote": "В этом заходе включены только две постоянные накладки: виньетка и зерно. Переходы на стыках, засветка-акцент и придавливание теней выключены до шага эффектов.",
@@ -128,13 +131,14 @@
       "enabled": false
     },
     "cutTransition": {
-      "enabled": false,
+      "enabled": true,
       "duration": 0.3,
       "z": 10160,
       "style": "cut_white",
       "animation": "cut_fade",
-      "auto": { "style": "cut_black", "animation": "cut_fade", "duration": 0.4, "z": 10160, "enabled": false },
-      "cuts": []
+      "auto": { "style": "cut_black", "animation": "cut_fade", "duration": 0.4, "z": 10160, "enabled": true },
+      "cuts": [],
+      "_note": "auto берёт точки из compositions/cut_points.json: плагин пересчитывает его по фактическим окнам, поэтому переход стоит ровно на стыке. cut_black + cut_fade 0.4 с — короткое затемнение пополам до и после стыка: пунктуация между блоком сюжета и следующей частью песни. cuts — ручные точки, пусто."
     }
   },
   "_subtitlesHint": "Один SRT (media/subtitles21.srt), 146 строк. Пять старых стилей перенесены в библиотеку ядра как raw-CSS на шрифте Rubik Distressed: кегли 150/160/172/176/150 px. Кинетика букв: subs.js разбивает строку на .char и считает отрицательную задержку фазы, сам CSS дрожания приходит из charStyle (@keyframes char_jitter). Конечное число повторов вместо infinite: 14 повторов × 0.3 с = 4.2 с, этого хватает любой строке.",
@@ -186,7 +190,7 @@
       "outro": { "style": "verse_creepy", "animation": { "entrance": "soft_fade", "exit": "none", "motion": "none" } }
     }
   },
-  "_soundNote": "Звуковые механизмы выключены до шага V3: пульс на бит — beatsConfig.enabled, дрожь и засветка — audioReactors, рывки и глитч-вставки — accents.",
+  "_soundNote": "Звук включён на шаге V3. Огибающие bass/drums/vocal читает пас reactors и превращает в CSS-переменные. Реакция сейчас одна — виньетка дышит на барабанах: у #vignette-layer нет инлайн-opacity, поэтому правило из reactors.css её перебивает (у зерна и гранжа инлайн-opacity есть — их так не оживить). Пульс на бит (beatsConfig) пока выключен: он создаёт отдельный клип на каждый из 845 ударов, а растеризатор теряет точность выше ~300 клипов в документе.",
   "beatsConfig": {
     "enabled": false,
     "sourceFile": "beats.json",
@@ -199,10 +203,10 @@
     "intensity": 0.15,
     "blendMode": "overlay"
   },
-  "bass": { "enabled": false, "sourceFile": "bass.json", "decay": 0.4 },
+  "bass": { "enabled": true, "sourceFile": "bass.json", "decay": 0.4 },
   "melody": { "enabled": false, "sourceFile": "melody.json", "decay": 0.4 },
-  "drums": { "enabled": false, "sourceFile": "drums.json", "decay": 0.4 },
-  "vocal": { "enabled": false, "sourceFile": "vocal.json", "decay": 0.2 },
+  "drums": { "enabled": true, "sourceFile": "drums.json", "decay": 0.4 },
+  "vocal": { "enabled": true, "sourceFile": "vocal.json", "decay": 0.2 },
   "accents": {
     "enabled": false,
     "sourceFile": "accents.json",
@@ -211,8 +215,25 @@
     "videoGlitches": { "enabled": false, "duration": 0.75, "ranges": [], "timed": [] }
   },
   "audioReactors": {
-    "enabled": false,
-    "nodes": []
+    "enabled": true,
+    "nodes": [
+      {
+        "name": "vignette_drums",
+        "target": "#vignette-layer",
+        "cssProperty": "opacity",
+        "formula": "calc(0.72 + var(--drums) * 0.28)",
+        "transition": "opacity 0.06s linear",
+        "_note": "Виньетка дышит на бочке: в тишине 0.72, на ударе до 1.0. Мягко, без рывков — бас и барабаны ведут кадр."
+      },
+      {
+        "name": "universe_drums_shake",
+        "target": "#universe",
+        "cssProperty": "transform",
+        "formula": "translate(calc(var(--drums) * 4px), calc(var(--drums) * -3px))",
+        "transition": "transform 0.05s linear",
+        "_note": "Тряска всего кадра по огибающей барабанов. Трясём #universe, а не кадр: у него свободен transform (есть только transform-origin и will-change), поэтому не нужно ставить класс fx-shake каждому кадру. Максимум 4px — кадр дрожит, но не рвётся."
+      }
+    ]
   },
   "_assetPoolsNote": "Только то, что реально работает в этом клипе. Резерв (Цитаты, Геометрия, Перспектива, Арты-2, Глитч, Брызги, Брызги-2, Поверхности-2, CCTV) в пулы не входит. Бленд: Black-Fly — screen (чёрный фон уходит), остальные — normal, потому что чёрный фон у этих кадров заранее не вырезан.",
   "_classesNote": "КЛАСС ПУЛА = РОЛЬ В КАДРЕ, а не папка. narrative — только сюжет (hero_1920, корень Scenes): пас сюжета берёт ОДИН такой пул на секцию. atmosphere — атмосферные серии кадров (Объекты, Тени, Арты, Поверхности, chorus-*, alt-chorus-*, Black-Fly): их ведёт отдельный пас, независимо от сюжета, поэтому в одной секции сюжет и атмосфера показываются параллельно. Раньше все пулы стояли с class narrative, из-за чего движок считал их сюжетными, брал первый из allowedLayers и остальные не показывал.",
@@ -224,7 +245,32 @@
       "_note": "Кадры сюжета лежат прямо в media/Scenes: подпапки сканер не читает (в них атмосферные пулы).",
       "blend": "normal",
       "opacity": 1.0,
-      "motion": ["focus_pull_zoom", "slow_pan_right", "subtle_zoom", "rotate_zoom_sweep"],
+      "cutOn": ["nm2-0043.webm", "nm2-0045.webm", "nm3-0010.jpg", "nm3-0055a.webm", "nm3-0074.webm", "nm3-0090.jpg"],
+      "_cutOnNote": "cutOn — файлы, на КОНЦЕ которых ставится переход на стыке (overlays.cutTransition.auto). Выбраны последние кадры блоков: конец Intro, Verse 1, Interlude, Breakdown, Silence, Outro. Плагин пересчитывает cut_points.json по фактическим окнам, поэтому переход едет вместе с кадром.",
+      "motion": ["focus_pull_zoom"],
+      "_motionNote": "Из массива motion движок берёт ТОЛЬКО первый элемент (core/utils/resolver/motion_for_file.js). Разнообразие даёт layerMotion — движение по имени файла, оно главнее пула. Ниже набор из четырёх движений по кругу: focus_pull_zoom (наезд с блюром), slow_zoom_jitter (медленный зум + дрожь), subtle_zoom (лёгкий зум), rotate_zoom_sweep (поворот с зумом).",
+      "layerMotion": {
+        "nm2-0011.webm": "focus_pull_zoom",
+        "nm2-0021.jpg": "slow_zoom_jitter",
+        "nm2-0023.jpg": "subtle_zoom",
+        "nm2-0043.webm": "rotate_zoom_sweep",
+        "nm2-0045.webm": "focus_pull_zoom",
+        "nm2-0051.jpg": "slow_zoom_jitter",
+        "nm2-0061.jpg": "subtle_zoom",
+        "nm2-0062.webm": "rotate_zoom_sweep",
+        "nm3-0010.jpg": "focus_pull_zoom",
+        "nm3-0020.jpg": "slow_zoom_jitter",
+        "nm3-0030.jpg": "subtle_zoom",
+        "nm3-0041.jpg": "rotate_zoom_sweep",
+        "nm3-0050.jpg": "focus_pull_zoom",
+        "nm3-0055a.webm": "slow_zoom_jitter",
+        "nm3-0060.jpg": "subtle_zoom",
+        "nm3-0070.jpg": "rotate_zoom_sweep",
+        "nm3-0074.webm": "focus_pull_zoom",
+        "nm3-0076.jpg": "slow_zoom_jitter",
+        "nm3-0080.jpg": "subtle_zoom",
+        "nm3-0090.jpg": "rotate_zoom_sweep"
+      },
       "animIn": "fade_in_base"
     },
     "black_fly": {
@@ -349,6 +395,42 @@
       "motion": ["none"],
       "animIn": "fade_in_out",
       "_note": "Не фон, а разовый свет поверх кадра: класс accent держит пул вне постоянных слоёв, появляется он только записями freeOverlays — по одной на конкретный кадр. blend screen убирает чёрный фон файла, отсюда opacity 0.3: поверх своего кадра свет не должен спорить с кадром. Даёт файл diagonal_light_asset.mp4; файл diagonal_light_asset_preview.mp4 в кадр не попадает, потому что freeOverlays называет файл явно."
+    },
+    "splashes": {
+      "class": "accent",
+      "enabled": true,
+      "persistent": false,
+      "loop": false,
+      "path": "media/Scenes/Брызги",
+      "blend": "screen",
+      "opacity": 0.5,
+      "motion": ["subtle_zoom"],
+      "animIn": "fade_in_base",
+      "_note": "Брызги — резервный пул, подключается только через freeOverlays короткими вставками в припевах. blend screen убирает чёрный фон кадра, поэтому пятна брызг светятся поверх картинки, а не закрывают её. opacity 0.5: акцент, не заливка."
+    },
+    "cctv": {
+      "class": "accent",
+      "enabled": true,
+      "persistent": false,
+      "loop": false,
+      "path": "media/Scenes/CCTV",
+      "blend": "screen",
+      "opacity": 0.85,
+      "motion": ["micro_jitter"],
+      "animIn": "glitch_in_out",
+      "_note": "CCTV — не кадр истории, а глитч-вспышка: кадры почти чёрные, поэтому в сюжете давали пустоту (это отмечено в старом конфиге). Класс accent держит пул вне пасов, появляется только записями freeOverlays. blend screen вытягивает светлое из чёрного, animIn glitch_in_out даёт инверсию на входе и выходе."
+    },
+    "glitch_frames": {
+      "class": "accent",
+      "enabled": true,
+      "persistent": false,
+      "loop": false,
+      "path": "media/Scenes/Глитч",
+      "blend": "screen",
+      "opacity": 0.7,
+      "motion": ["glitch_pan_left"],
+      "animIn": "glitch_in_out",
+      "_note": "Глитч-кадры — второй источник того же приёма: почти чёрные полосы и сдвиги. Появляются вспышкой через freeOverlays, в пасах не участвуют. glitch_pan_left сдвигает картинку влево за время вспышки."
     }
   },
   "_frontOverlaysNote": "Пусто намеренно. Свет по кадрам был раньше здесь, но у frontOverlays окно задаётся только секундами; когда кадр в монтаже сдвинется, свет уедет мимо. freeOverlays ниже собирается из расписания кадров (compositions/scene_windows.json), поэтому едет вместе с ними.",
@@ -360,7 +442,19 @@
       { "_frame": "ch-31.jpg (57.720–64.000)", "pool": "bg2_diagonal_light", "file": "diagonal_light_asset.mp4", "absStart": 57.72, "duration": 6.28, "z": 50, "blend": "screen", "opacity": 0.1, "animIn": "fade_in_out", "animOut": "", "motion": "none", "loop": false },
       { "_frame": "ch-91.jpg (138.200–142.590)", "pool": "bg2_diagonal_light", "file": "diagonal_light_asset.mp4", "absStart": 138.2, "duration": 4.39, "z": 50, "blend": "screen", "opacity": 0.1, "animIn": "fade_in_out", "animOut": "", "motion": "none", "loop": false },
       { "_frame": "Поверхности-11.jpg (157.290–161.533)", "pool": "bg2_diagonal_light", "file": "diagonal_light_asset.mp4", "absStart": 157.29, "duration": 4.243, "z": 50, "blend": "screen", "opacity": 0.1, "animIn": "fade_in_out", "animOut": "", "motion": "none", "loop": false },
-      { "_frame": "ch-21.jpg (214.233–219.000)", "pool": "bg2_diagonal_light", "file": "diagonal_light_asset.mp4", "absStart": 214.233, "duration": 4.767, "z": 50, "blend": "screen", "opacity": 0.1, "animIn": "fade_in_out", "animOut": "", "motion": "none", "loop": false }
+      { "_frame": "ch-21.jpg (214.233–219.000)", "pool": "bg2_diagonal_light", "file": "diagonal_light_asset.mp4", "absStart": 214.233, "duration": 4.767, "z": 50, "blend": "screen", "opacity": 0.1, "animIn": "fade_in_out", "animOut": "", "motion": "none", "loop": false },
+
+      { "_frame": "Брызги: припев 1 (49.400–51.800)", "pool": "splashes", "file": "Брызги-01.jpg", "absStart": 49.4, "duration": 2.4, "z": 52, "blend": "screen", "opacity": 0.5, "animIn": "fade_in_base", "animOut": "blend_in_out", "motion": "subtle_zoom", "loop": false },
+      { "_frame": "Брызги: alt-припев 1 (71.600–73.600)", "pool": "splashes", "file": "Брызги-03.jpg", "absStart": 71.6, "duration": 2.0, "z": 52, "blend": "screen", "opacity": 0.45, "animIn": "fade_in_base", "animOut": "blend_in_out", "motion": "subtle_zoom", "loop": false },
+      { "_frame": "Брызги: припев 2 (126.400–128.800)", "pool": "splashes", "file": "Брызги-05.jpg", "absStart": 126.4, "duration": 2.4, "z": 52, "blend": "screen", "opacity": 0.5, "animIn": "fade_in_base", "animOut": "blend_in_out", "motion": "subtle_zoom", "loop": false },
+      { "_frame": "Брызги: припев 2, второй удар (141.800–143.800)", "pool": "splashes", "file": "Брызги-07.jpg", "absStart": 141.8, "duration": 2.0, "z": 52, "blend": "screen", "opacity": 0.45, "animIn": "fade_in_base", "animOut": "blend_in_out", "motion": "subtle_zoom", "loop": false },
+      { "_frame": "Брызги: финальный припев (210.400–212.400)", "pool": "splashes", "file": "Брызги-01.jpg", "absStart": 210.4, "duration": 2.0, "z": 52, "blend": "screen", "opacity": 0.5, "animIn": "fade_in_base", "animOut": "blend_in_out", "motion": "subtle_zoom", "loop": false },
+      { "_frame": "Брызги: alt-припев 3 (227.800–230.000)", "pool": "splashes", "file": "Брызги-03.jpg", "absStart": 227.8, "duration": 2.2, "z": 52, "blend": "screen", "opacity": 0.45, "animIn": "fade_in_base", "animOut": "blend_in_out", "motion": "subtle_zoom", "loop": false },
+
+      { "_frame": "Глитч: вход в Verse 1 (17.300–17.750)", "pool": "glitch_frames", "file": "glitch-11.jpg", "absStart": 17.3, "duration": 0.45, "z": 54, "blend": "screen", "opacity": 0.75, "animIn": "glitch_in_out", "animOut": "blend_in_out", "motion": "glitch_pan_left", "loop": false },
+      { "_frame": "Глитч: стык Verse 6 (181.000–181.500)", "pool": "glitch_frames", "file": "glitch-21.jpg", "absStart": 181.0, "duration": 0.5, "z": 54, "blend": "screen", "opacity": 0.7, "animIn": "glitch_in_out", "animOut": "blend_in_out", "motion": "glitch_pan_left", "loop": false },
+      { "_frame": "CCTV: вспышка в Breakdown (157.400–157.900)", "pool": "cctv", "file": "CCTV_SEC-11.jpg", "absStart": 157.4, "duration": 0.5, "z": 53, "blend": "screen", "opacity": 0.85, "animIn": "glitch_in_out", "animOut": "blend_in_out", "motion": "micro_jitter", "loop": false },
+      { "_frame": "CCTV: вспышка в Verse 6 (188.200–188.700)", "pool": "cctv", "file": "CCTV_SEC-21.jpg", "absStart": 188.2, "duration": 0.5, "z": 53, "blend": "screen", "opacity": 0.85, "animIn": "glitch_in_out", "animOut": "blend_in_out", "motion": "micro_jitter", "loop": false }
     ],
     "files": {
       "_note": "Явная длина кадров сюжета. Имя файла — с фактическим расширением: запись .mp4 к файлу .webm не применяется. Длины видео взяты из media_manifest.json, где их измеряет сканер: значение ставится чуть меньше факта, чтобы кадр не застывал на последнем фрейме.",
