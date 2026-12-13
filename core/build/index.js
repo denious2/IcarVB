@@ -619,15 +619,25 @@ ${cameraShakeCss}
     fs.writeFileSync(indexPath, html, 'utf8');
     log(`✅ ${indexPath} успешно сгенерирован (Clean Root Orchestrator).`);
 
-    // Проверки по свежим файлам: что смонтировано, что пусто, что не имеет канала
-    runLint({
-        rootDir,
-        compDir,
-        library,
-        totalDuration: duration,
-        strict: director.lint?.strict === true,
-        log
-    });
+    // ЛИНТ ЗДЕСЬ НЕ ЗАПУСКАЕТСЯ, ЕСЛИ ВКЛЮЧЕНЫ ПЛАГИНЫ.
+    // Плагины правят окна сюжета ПОСЛЕ этого паса (иначе visuals.html перезапишется),
+    // поэтому проверка сейчас видит промежуточное состояние паса images и выдаёт
+    // предупреждения про кадры, которые плагин через секунду удалит. Итоговую
+    // разметку проверяет core/build/lint_after_plugins.js — после плагинов.
+    const pluginsEnabled = Object.values(config.plugins || {})
+        .some(p => p && p.enabled === true);
+    if (pluginsEnabled) {
+        log('🧹 ЛИНТ: сборку проверят после плагинов (они правят окна кадров).');
+    } else {
+        runLint({
+            rootDir,
+            compDir,
+            library,
+            totalDuration: duration,
+            strict: director.lint?.strict === true,
+            log
+        });
+    }
 
     // Проверка целей реакторов: селектор, который ничего не нашёл, молчит —
     // сборка проходит, а слой не реагирует на звук. Ловим это здесь.

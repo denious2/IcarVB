@@ -1,6 +1,6 @@
 {
   "_README": "Версия: 2.4.2. Глобальный манифест медиа-файлов проекта. Генерируется автоматически скриптом media_scanner.js. Содержит структуру пулов и умные режимы наложения SFX.",
-  "scannedAt": "2026-12-13T00:03:35.955Z",
+  "scannedAt": "2026-12-13T11:36:15.151Z",
   "audioTracks": [
     {
       "fileName": "The school of life 11.mp3",
@@ -11,6 +11,14 @@
     }
   ],
   "scenes": [
+    {
+      "name": "nm2-0011",
+      "file": "nm2-0011.webm",
+      "path": "media/Scenes/nm2-0011.webm",
+      "folder": "Scenes",
+      "layers": [],
+      "durationSeconds": 4.216
+    },
     {
       "name": "nm2-0021",
       "file": "nm2-0021.jpg",
@@ -26,6 +34,22 @@
       "layers": []
     },
     {
+      "name": "nm2-0043",
+      "file": "nm2-0043.webm",
+      "path": "media/Scenes/nm2-0043.webm",
+      "folder": "Scenes",
+      "layers": [],
+      "durationSeconds": 2.87
+    },
+    {
+      "name": "nm2-0045",
+      "file": "nm2-0045.webm",
+      "path": "media/Scenes/nm2-0045.webm",
+      "folder": "Scenes",
+      "layers": [],
+      "durationSeconds": 3.604
+    },
+    {
       "name": "nm2-0051",
       "file": "nm2-0051.jpg",
       "path": "media/Scenes/nm2-0051.jpg",
@@ -38,6 +62,14 @@
       "path": "media/Scenes/nm2-0061.jpg",
       "folder": "Scenes",
       "layers": []
+    },
+    {
+      "name": "nm2-0062",
+      "file": "nm2-0062.webm",
+      "path": "media/Scenes/nm2-0062.webm",
+      "folder": "Scenes",
+      "layers": [],
+      "durationSeconds": 3.821
     },
     {
       "name": "nm3-0010",
@@ -75,11 +107,12 @@
       "layers": []
     },
     {
-      "name": "nm3-0057",
-      "file": "nm3-0057.jpg",
-      "path": "media/Scenes/nm3-0057.jpg",
+      "name": "nm3-0055a",
+      "file": "nm3-0055a.webm",
+      "path": "media/Scenes/nm3-0055a.webm",
       "folder": "Scenes",
-      "layers": []
+      "layers": [],
+      "durationSeconds": 3.087
     },
     {
       "name": "nm3-0060",
@@ -94,6 +127,14 @@
       "path": "media/Scenes/nm3-0070.jpg",
       "folder": "Scenes",
       "layers": []
+    },
+    {
+      "name": "nm3-0074",
+      "file": "nm3-0074.webm",
+      "path": "media/Scenes/nm3-0074.webm",
+      "folder": "Scenes",
+      "layers": [],
+      "durationSeconds": 3.187
     },
     {
       "name": "nm3-0076",

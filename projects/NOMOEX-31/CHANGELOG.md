@@ -82,3 +82,19 @@
 - `projects/NOMOEX-31/configs/director-config.json`
 - `projects/NOMOEX-31/configs/media_manifest.json`
 
+## v0.21_narrative-gaps — 2026-12-13 11:39
+
+**Что сделано:**
+- сюжет по инструменталам
+- кадры в пределах длины файлов
+- сегмент разрезан на два
+- сканер манифеста видит webm
+- линт только после плагинов
+
+Файлов изменено: 5
+- `core/build/index.js`
+- `core/utils/media_scanner.js`
+- `projects/NOMOEX-31/VERSION.txt`
+- `projects/NOMOEX-31/configs/director-config.json`
+- `projects/NOMOEX-31/configs/media_manifest.json`
+

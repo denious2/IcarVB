@@ -33,6 +33,10 @@ const log = createLogger(rootDir);
 
 // Расширения, для которых имеет смысл измерять длительность.
 const VIDEO_EXTENSIONS = ['.mp4', '.mov', '.webm', '.m4v'];
+// Расширения картинок-кадров. Список общий с сюжетным сканером: расхождение
+// означает, что файл попадает в монтаж, но не в манифест (так выпадали .webm
+// и .png — манифест знал только .png/.jpg/.jpeg/.mp4).
+const IMAGE_EXTENSIONS = ['.jpg', '.jpeg', '.png', '.webp'];
 
 function getAllFilesRecursive(dirPath, arrayOfFiles) {
     const files = fs.readdirSync(dirPath);
@@ -233,7 +237,9 @@ function detectSfxProperties(filePath) {
             const baseAssets = allSceneFiles.filter(f => {
                 const ext = path.extname(f).toLowerCase();
                 const isDirect = path.dirname(f) === scenesDir;
-                return isDirect && !f.includes('-prlx-') && ['.png', '.jpg', '.jpeg', '.mp4'].includes(ext);
+                // Не только .mp4: кадры бывают .webm/.png/.webp, и все они должны
+                // попадать в манифест — иначе движок знает файл, а отчёт о нём нет.
+                return isDirect && !f.includes('-prlx-') && [...IMAGE_EXTENSIONS, ...VIDEO_EXTENSIONS].includes(ext);
             });
 
             // Показываем папку и её боевые файлы: так видно, что именно попало в манифест.
