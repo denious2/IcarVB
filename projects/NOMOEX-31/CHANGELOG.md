@@ -136,3 +136,14 @@
 - `projects/NOMOEX-31/VERSION.txt`
 - `projects/NOMOEX-31/configs/director-config.json`
 
+## v0.26_ghost — 2026-12-13 22:44
+
+**Что сделано:**
+- призрачный дубль кадра на 6 стиллах (::after + дрейф + мигание)
+- пустые обёртки кадров удалены (22 из 42)
+- линт чист
+
+Файлов изменено: 2
+- `projects/NOMOEX-31/VERSION.txt`
+- `projects/NOMOEX-31/configs/director-config.json`
+
