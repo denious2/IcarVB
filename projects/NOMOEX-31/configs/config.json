@@ -17,7 +17,7 @@
   "testMode": {
     "enabled": true,
     "start": 0,
-    "duration": 253.753,
+    "duration": 127,
     "hud": true,
     "fps": 10,
     "resolution": {

@@ -162,3 +162,15 @@
 - `projects/NOMOEX-31/configs/director-config.json`
 - `projects/NOMOEX-31/configs/media_manifest.json`
 
+## v0.29_half — 2026-12-14 01:25
+
+**Что сделано:**
+- половина клипа для приёмки: TV-помехи в интро, глитч-пятно, CCTV с жёсткой тряской, призрак кадра (повторы 127/64)
+- окно теста 0-127
+
+Файлов изменено: 4
+- `configs/library-config.json`
+- `projects/NOMOEX-31/VERSION.txt`
+- `projects/NOMOEX-31/configs/config.json`
+- `projects/NOMOEX-31/configs/director-config.json`
+
