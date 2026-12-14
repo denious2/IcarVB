@@ -212,3 +212,12 @@
 - `projects/NOMOEX-31/configs/director-config.json`
 - `projects/NOMOEX-31/configs/media_manifest.json`
 
+## v0.35_end_2 — 2026-12-14 16:36
+
+**Что сделано:**
+- Chorus 3 на chorus3_frames (2×4.5), Alt Chorus 3 на Дрон (4×3.4425), slotDuration 3.4426 против float-хвоста
+- вспышка AND SHINE, ch-21 pan_down_jitter
+
+Файлов изменено: 0
+
+
