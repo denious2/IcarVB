@@ -1,6 +1,6 @@
 {
   "_README": "Версия: 2.4.2. Глобальный манифест медиа-файлов проекта. Генерируется автоматически скриптом media_scanner.js. Содержит структуру пулов и умные режимы наложения SFX.",
-  "scannedAt": "2026-12-14T16:15:28.026Z",
+  "scannedAt": "2026-12-14T21:55:28.994Z",
   "audioTracks": [
     {
       "fileName": "The school of life 11.mp3",
@@ -43,11 +43,11 @@
     },
     {
       "name": "nm2-0045",
-      "file": "nm2-0045.webm",
-      "path": "media/Scenes/nm2-0045.webm",
+      "file": "nm2-0045.mp4",
+      "path": "media/Scenes/nm2-0045.mp4",
       "folder": "Scenes",
       "layers": [],
-      "durationSeconds": 3.604
+      "durationSeconds": 5.155
     },
     {
       "name": "nm2-0051",
@@ -108,11 +108,11 @@
     },
     {
       "name": "nm3-0055a",
-      "file": "nm3-0055a.webm",
-      "path": "media/Scenes/nm3-0055a.webm",
+      "file": "nm3-0055a.mp4",
+      "path": "media/Scenes/nm3-0055a.mp4",
       "folder": "Scenes",
       "layers": [],
-      "durationSeconds": 3.087
+      "durationSeconds": 5.102
     },
     {
       "name": "nm3-0060",

@@ -238,3 +238,19 @@
 - `projects/NOMOEX-31/configs/director-config.json`
 - `tools/snap.js`
 
+## v0.37_fix — 2026-12-14 22:10
+
+**Что сделано:**
+- TV-шум возвращён (animOut hard_cut)
+- вспышка одним белым слоем с остаточным угасанием
+- shadowCrush выключен
+- подсветка цветом по секциям убрана (остался base_mono)
+- Verse 6 на новых V6-*.jpg
+
+Файлов изменено: 5
+- `configs/library-config.json`
+- `projects/NOMOEX-31/VERSION.txt`
+- `projects/NOMOEX-31/configs/config.json`
+- `projects/NOMOEX-31/configs/director-config.json`
+- `projects/NOMOEX-31/configs/media_manifest.json`
+
