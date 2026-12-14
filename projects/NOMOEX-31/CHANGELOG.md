@@ -286,3 +286,14 @@
 - `projects/NOMOEX-31/VERSION.txt`
 - `projects/NOMOEX-31/configs/director-config.json`
 
+## v0.40_vignette — 2026-12-14 22:25
+
+**Что сделано:**
+- виньетка: пресет vignette_noir на весь кадр, base 0.6
+- общее лёгкое затемнение после снятия цветов
+
+Файлов изменено: 3
+- `configs/library-config.json`
+- `projects/NOMOEX-31/VERSION.txt`
+- `projects/NOMOEX-31/configs/director-config.json`
+
