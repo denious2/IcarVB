@@ -17,12 +17,12 @@
   "testMode": {
     "enabled": true,
     "start": 0,
-    "duration": 10,
+    "duration": 253.753,
     "hud": true,
-    "fps": 10,
+    "fps": 15,
     "resolution": {
-      "width": 1280,
-      "height": 720
+      "width": 1920,
+      "height": 1080
     }
   },
   "_pluginsNote": "Необязательные пасы из папки plugins/ ядра. По умолчанию блок не нужен: без него ядро работает как раньше.",

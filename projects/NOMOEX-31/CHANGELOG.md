@@ -297,3 +297,12 @@
 - `projects/NOMOEX-31/VERSION.txt`
 - `projects/NOMOEX-31/configs/director-config.json`
 
+## v0.41_full — 2026-12-14 22:33
+
+**Что сделано:**
+- полный тест 1920x1080: TV-шум средний (пик 0.68, 9 с), вспышка одним белым слоем, shadowCrush выключен, цвет по секциям убран, виньетка vignette_noir на весь кадр (base 0.6), Verse 6 на V6-*.jpg, nm2-0045/nm3-0055a .mp4
+
+Файлов изменено: 2
+- `projects/NOMOEX-31/VERSION.txt`
+- `projects/NOMOEX-31/configs/config.json`
+
