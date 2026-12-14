@@ -1,2 +1,3 @@
-v0.32_full-test2
-полный тест 1920x1080 15 fps: вспышка на AND SHINE (29.4), pan_down_jitter на ch-21, HUD с именем файла атмосферы, Verse 2 ровные 3.25 с, глитч-стробоскоп
+v0.35_end
+Chorus 3 на chorus3_frames (2×4.5), Alt Chorus 3 на Дрон (4×3.4425), slotDuration 3.4426 против float-хвоста
+вспышка AND SHINE, ch-21 pan_down_jitter

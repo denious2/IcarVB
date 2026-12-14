@@ -20,6 +20,8 @@
     "alt_chorus_frames": { "title": "Атмосфера: alt-chorus-1", "class": "atmosphere", "document": "visuals", "layerIndex": 23 },
     "interlude_arts": { "title": "Атмосфера: Арты", "class": "atmosphere", "document": "visuals", "layerIndex": 24 },
     "chorus_main_frames": { "title": "Атмосфера: chorus-1", "class": "atmosphere", "document": "visuals", "layerIndex": 25 },
+    "chorus3_frames": { "title": "Атмосфера: chorus-3 (два кадра Chorus 3)", "class": "atmosphere", "document": "visuals", "layerIndex": 34 },
+    "drone_frames": { "title": "Атмосфера: Дрон (Alt Chorus 3)", "class": "atmosphere", "document": "visuals", "layerIndex": 35 },
     "breakdown_shadows": { "title": "Атмосфера: Тени", "class": "atmosphere", "document": "visuals", "layerIndex": 27 },
     "surfaces": { "title": "Атмосфера: Поверхности", "class": "atmosphere", "document": "visuals", "layerIndex": 28 },
     "black_fly": { "title": "Атмосфера: Black-Fly (падающие фигуры)", "class": "atmosphere", "document": "visuals", "layerIndex": -30 },
@@ -88,8 +90,8 @@
     "verse_creepy": { "allowedLayers": [11, 24, -20], "blackout": false, "globalFilter": "none" },
     "verse_psychotic": { "allowedLayers": [27, -20, 53, 54], "blackout": false, "globalFilter": "none" },
     "silence_reset": { "allowedLayers": [11, -20], "blackout": false, "globalFilter": "none" },
-    "chorus_ultimate": { "allowedLayers": [25, -20, 50, 52], "blackout": false, "globalFilter": "none" },
-    "alt_chorus_ultimate": { "allowedLayers": [11, 23, -20, 52], "blackout": false, "globalFilter": "none" },
+    "chorus_ultimate": { "allowedLayers": [34, -20, 50, 52], "blackout": false, "globalFilter": "none" },
+    "alt_chorus_ultimate": { "allowedLayers": [11, 35, -20, 52], "blackout": false, "globalFilter": "none" },
     "outro": { "allowedLayers": [11, 24, 57], "blackout": false, "globalFilter": "none" }
   },
   "_overlaysNote": "В этом заходе включены только две постоянные накладки: виньетка и зерно. Переходы на стыках, засветка-акцент и придавливание теней выключены до шага эффектов.",
@@ -142,7 +144,9 @@
       "animation": "cut_fade",
       "auto": { "style": "cut_black", "animation": "cut_fade", "duration": 0.4, "z": 10160, "enabled": true },
       "cuts": [
-        { "at": 29.4, "style": "cut_white", "animation": "cut_fade_sharp", "duration": 0.34, "z": 10160 }
+        { "at": 29.4, "style": "flash_core",   "animation": "flash_decay",         "duration": 0.30, "z": 10161 },
+        { "at": 29.4, "style": "flash_bloom",  "animation": "flash_bloom_tail",    "duration": 0.90, "z": 10160 },
+        { "at": 29.4, "style": "flash_streak", "animation": "flash_streak_sweep",  "duration": 0.50, "z": 10159 }
       ],
       "_note": "auto берёт точки из compositions/cut_points.json: плагин пересчитывает его по фактическим окнам, поэтому переход стоит ровно на стыке. cut_black + cut_fade 0.4 с — короткое затемнение пополам до и после стыка: пунктуация между блоком сюжета и следующей частью песни. cuts — ручная вспышка на слове AND SHINE (00:29.333–00:30.066): белая, острая, 0.34 с, центр 29.4."
     }
@@ -324,6 +328,28 @@
       },
       "animIn": "fade_in_base",
       "_layerMotionNote": "ch-21.jpg едет вертикально вниз с дрожью (pan_down_jitter). Остальные кадры пула получают движение из motion пула: layerMotion главнее пула."
+    },
+    "chorus3_frames": {
+      "class": "atmosphere",
+      "enabled": true,
+      "path": "media/Scenes/chorus-3",
+      "blend": "normal",
+      "opacity": 1.0,
+      "slotDuration": 4.5,
+      "motion": ["subtle_zoom", "organic_drift"],
+      "animIn": "fade_in_base",
+      "_note": "Chorus 3 (Ultimate), 210–219 = 9 с. Папка chorus-3 содержит ТОЛЬКО ch3-41 и ch3-11 (копии ch-41/ch-11 из chorus-1), поэтому 9 с / 4.5 = два кадра ровно, без третьего огрызка и без повтора ch-21. Слот 4.5 задан здесь, а не у chorus_main_frames: тот же пул используется и в Chorus 1 (15 с), где 4.5 дало бы 1.5-секундный хвост."
+    },
+    "drone_frames": {
+      "class": "atmosphere",
+      "enabled": true,
+      "path": "media/Scenes/Дрон",
+      "blend": "normal",
+      "opacity": 1.0,
+      "slotDuration": 3.4426,
+      "motion": ["slow_zoom_jitter", "subtle_zoom", "organic_drift"],
+      "animIn": "fade_in_base",
+      "_note": "Alt Chorus 3 (Ultimate), 219.0–232.77 = 13.77 с. В папке Дрон ровно 4 кадра (010/020/030/040-dr.jpg), поэтому 4 слота: 3.4426 вместо ровно 13.77/4 = 3.4425 — чуть больше, чтобы четвёртый слот обрезался по концу секции (Math.min(chunkDur, blockEnd - loopTime)) и float-остаток не рождал пятый клип длиной 0.000 с. Сумма всё равно закрывает секцию ровно."
     },
     "alt_chorus_frames": {
       "class": "atmosphere",
