@@ -141,8 +141,10 @@
       "style": "cut_white",
       "animation": "cut_fade",
       "auto": { "style": "cut_black", "animation": "cut_fade", "duration": 0.4, "z": 10160, "enabled": true },
-      "cuts": [],
-      "_note": "auto берёт точки из compositions/cut_points.json: плагин пересчитывает его по фактическим окнам, поэтому переход стоит ровно на стыке. cut_black + cut_fade 0.4 с — короткое затемнение пополам до и после стыка: пунктуация между блоком сюжета и следующей частью песни. cuts — ручные точки, пусто."
+      "cuts": [
+        { "at": 29.4, "style": "cut_white", "animation": "cut_fade_sharp", "duration": 0.34, "z": 10160 }
+      ],
+      "_note": "auto берёт точки из compositions/cut_points.json: плагин пересчитывает его по фактическим окнам, поэтому переход стоит ровно на стыке. cut_black + cut_fade 0.4 с — короткое затемнение пополам до и после стыка: пунктуация между блоком сюжета и следующей частью песни. cuts — ручная вспышка на слове AND SHINE (00:29.333–00:30.066): белая, острая, 0.34 с, центр 29.4."
     }
   },
   "_subtitlesHint": "Один SRT (media/subtitles21.srt), 146 строк. Пять старых стилей перенесены в библиотеку ядра как raw-CSS на шрифте Rubik Distressed: кегли 150/160/172/176/150 px. Кинетика букв: subs.js разбивает строку на .char и считает отрицательную задержку фазы, сам CSS дрожания приходит из charStyle (@keyframes char_jitter). Конечное число повторов вместо infinite: 14 повторов × 0.3 с = 4.2 с, этого хватает любой строке.",
@@ -304,9 +306,10 @@
       "path": "media/Scenes/Объекты",
       "blend": "normal",
       "opacity": 1.0,
-      "slotDuration": 4,
+      "slotDuration": 3.25,
       "motion": ["organic_drift", "slow_zoom_jitter", "subtle_zoom"],
-      "animIn": "fade_in_base"
+      "animIn": "fade_in_base",
+      "_slotNote": "Verse 2 (36–49) длится 13 с. При сетке 4 с последний кадр получал 1 с (obj-11 на 48.0) и «еле влезал». 3.25 × 4 = 13.0 — секция делится на четыре равных кадра по 3.25 с, хвоста-огрызка нет."
     },
     "chorus_main_frames": {
       "class": "atmosphere",
@@ -316,7 +319,11 @@
       "opacity": 1.0,
       "slotDuration": 4,
       "motion": ["subtle_zoom", "organic_drift", "slow_zoom_jitter"],
-      "animIn": "fade_in_base"
+      "layerMotion": {
+        "ch-21.jpg": "pan_down_jitter"
+      },
+      "animIn": "fade_in_base",
+      "_layerMotionNote": "ch-21.jpg едет вертикально вниз с дрожью (pan_down_jitter). Остальные кадры пула получают движение из motion пула: layerMotion главнее пула."
     },
     "alt_chorus_frames": {
       "class": "atmosphere",
@@ -492,10 +499,11 @@
       "loop": false,
       "path": "media/Scenes/Глитч",
       "blend": "screen",
-      "opacity": 0.5,
-      "motion": ["spectral_drift"],
-      "animIn": "glitch_in_out",
-      "_note": "Глитч-кадры. Прозрачность 0.5, а не 0.2: на 0.2 в screen-бленде светлые части файла почти не отличались от кадра, и эффект не читался вовсе. Композиция та же: spectral_drift уводит пятно на ±7 px (вдвое меньше прежних 14), качает масштаб 1.06–1.08, яркость 1.15–1.65 и blur 0.6–2.2 px."
+      "opacity": 0.85,
+      "motion": ["glitch_strobe"],
+      "animIn": "",
+      "animOut": "",
+      "_note": "Глитч-кадры. Прозрачность 85% — как просил режиссёр; в screen-бленде это светлая помеха поверх кадра. Механика — стробоскоп: один клип 0.8 с, внутри которого glitch_strobe даёт ЧЕТЫРЕ вспышки по 0.06–0.08 с, каждая со своим сдвигом (до 18 px), масштабом 1.04–1.06, blur 1–3.5 px и яркостью 1.5–1.9, между вспышками opacity 0. animIn/animOut пустые намеренно: оба они тоже анимации и, идя ПОСЛЕ motion, перебили бы мерцание прозрачности."
     },
     "tv_noise_a": {
       "class": "accent",
@@ -545,8 +553,10 @@
       { "_frame": "Чёрный снег: весь Outro (232.770–253.753) вместо grunge", "pool": "snowfall", "file": "bl-snfl-21.mp4", "absStart": 232.77, "duration": 20.983, "z": 57, "blend": "screen", "opacity": 0.8, "animIn": "fade_in_base", "animOut": "blend_in_out", "motion": "none", "loop": true },
       { "_frame": "TV-помехи, слой A: интро 0–8 с (скважность 80%, период 0.9 с)", "pool": "tv_noise_a", "file": "h_tv_noise-11.mp4", "absStart": 0, "duration": 8, "z": 55, "blend": "normal", "opacity": 1, "animIn": "hard_cut", "animOut": "", "motion": "none", "loop": false },
       { "_frame": "TV-помехи, слой B: интро 0–8 с (скважность 50%, период 1.2 с — противофаза к A)", "pool": "tv_noise_b", "file": "h_tv_noise-11.mp4", "absStart": 0, "duration": 8, "z": 56, "blend": "normal", "opacity": 1, "animIn": "hard_cut", "animOut": "", "motion": "none", "loop": false },
-      { "_frame": "Глитч: конец интро (15.400–17.700)", "pool": "glitch_frames", "file": "glitch-11.jpg", "absStart": 15.4, "duration": 2.3, "z": 54, "blend": "screen", "opacity": 0.5, "animIn": "glitch_in_out", "animOut": "blend_in_out", "motion": "spectral_drift", "loop": false },
-      { "_frame": "Глитч: начало Verse 6 (181.200–183.600)", "pool": "glitch_frames", "file": "glitch-21.jpg", "absStart": 181.2, "duration": 2.4, "z": 54, "blend": "screen", "opacity": 0.5, "animIn": "glitch_in_out", "animOut": "blend_in_out", "motion": "spectral_drift", "loop": false },
+      { "_frame": "Глитч-стробоскоп: конец интро (15.400–16.200, 4 вспышки за 0.45 с)", "pool": "glitch_frames", "file": "glitch-11.jpg", "absStart": 15.4, "duration": 0.8, "z": 54, "blend": "screen", "opacity": 0.85, "animIn": "", "animOut": "", "motion": "glitch_strobe", "loop": false },
+      { "_frame": "Глитч-стробоскоп: начало Verse 6 (181.200–182.000, 4 вспышки за 0.45 с)", "pool": "glitch_frames", "file": "glitch-21.jpg", "absStart": 181.2, "duration": 0.8, "z": 54, "blend": "screen", "opacity": 0.85, "animIn": "", "animOut": "", "motion": "glitch_strobe", "loop": false },
+      { "_frame": "Глитч-стробоскоп: Breakdown (155.500–156.300) — третий файл", "pool": "glitch_frames", "file": "glitch-31.jpg", "absStart": 155.5, "duration": 0.8, "z": 54, "blend": "screen", "opacity": 0.85, "animIn": "", "animOut": "", "motion": "glitch_strobe", "loop": false },
+      { "_frame": "Глитч-стробоскоп: Verse 6 (187.000–187.800) — четвёртый файл", "pool": "glitch_frames", "file": "glitch-41.jpg", "absStart": 187.0, "duration": 0.8, "z": 54, "blend": "screen", "opacity": 0.85, "animIn": "", "animOut": "", "motion": "glitch_strobe", "loop": false },
       { "_frame": "CCTV на alt-ch-21, вспышка 1 (68.000–72.000)", "pool": "cctv", "file": "CCTV_SEC-11.jpg", "absStart": 68.4, "duration": 1.2, "z": 53, "blend": "screen", "opacity": 0.7, "animIn": "glitch_in_out", "animOut": "blend_in_out", "motion": "hard_jitter", "loop": false },
       { "_frame": "CCTV на alt-ch-21, вспышка 2 (68.000–72.000)", "pool": "cctv", "file": "CCTV_SEC-21.jpg", "absStart": 70.3, "duration": 1.2, "z": 53, "blend": "screen", "opacity": 0.65, "animIn": "glitch_in_out", "animOut": "blend_in_out", "motion": "hard_jitter", "loop": false },
       { "_frame": "CCTV на obj-80, вспышка 1 (102.000–106.000)", "pool": "cctv", "file": "CCTV_SEC-31.jpg", "absStart": 102.4, "duration": 1.2, "z": 53, "blend": "screen", "opacity": 0.7, "animIn": "glitch_in_out", "animOut": "blend_in_out", "motion": "hard_jitter", "loop": false },

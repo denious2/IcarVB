@@ -188,3 +188,15 @@
 - `projects/NOMOEX-31/configs/director-config.json`
 - `projects/NOMOEX-31/configs/media_manifest.json`
 
+## v0.32_full-test2 — 2026-12-14 15:27
+
+**Что сделано:**
+- полный тест 1920x1080 15 fps: вспышка на AND SHINE (29.4), pan_down_jitter на ch-21, HUD с именем файла атмосферы, Verse 2 ровные 3.25 с, глитч-стробоскоп
+
+Файлов изменено: 5
+- `configs/library-config.json`
+- `core/build/visuals.js`
+- `core/utils/resolver/pass_free_vfx.js`
+- `projects/NOMOEX-31/VERSION.txt`
+- `projects/NOMOEX-31/configs/director-config.json`
+

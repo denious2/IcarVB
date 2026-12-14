@@ -88,8 +88,13 @@ export function buildFreeVfxPass(ctx) {
                 opacity: overlay.opacity !== undefined ? overlay.opacity : (targetPool.opacity !== undefined ? targetPool.opacity : 0.5),
                 start: absStart,
                 duration: effectDur,
-                animIn: overlay.animIn || targetPool.animIn || "fade_in_base",
-                animOut: overlay.animOut || targetPool.animOut || "hard_cut",
+                // Пустая строка = «анимации входа/ухода нет» и НЕ должна подменяться
+                // значением пула: иначе стробоскоп глитча (мерцание внутри motion)
+                // перебивался бы fade_in_base/hard_cut, идущими в списке после него.
+                animIn: overlay.animIn !== undefined ? overlay.animIn
+                    : (targetPool.animIn !== undefined ? targetPool.animIn : "fade_in_base"),
+                animOut: overlay.animOut !== undefined ? overlay.animOut
+                    : (targetPool.animOut !== undefined ? targetPool.animOut : "hard_cut"),
                 motion: overlay.motion || motionForFile(targetPool, safeVfxPath, "none"),
                 mediaStartOffsetRatio: null,
                 poolLoop: isLoop

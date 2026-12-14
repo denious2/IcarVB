@@ -339,6 +339,29 @@ const log = createLogger(rootDir);
             }));
         }
 
+        // ТЕСТ: имя текущего медиафайла слева. Сюжетная подпись приходит из images.js,
+        // а атмосферные кадры и эффекты строятся здесь, поэтому слева для них было пусто —
+        // и по кадру нельзя было сказать, какой файл сейчас играет.
+        let testLeftFrameLabels = "";
+        if (isTest && config.testMode.hud !== false) {
+            let leftIndex = 0;
+            const leftRows = [];
+            const sortedLeft = [...vfxExpanded].sort((a, b) => a.start - b.start);
+            for (const clip of sortedLeft) {
+                const end = clip.start + clip.duration;
+                if (end <= testStart || clip.start >= testStart + totalDuration) continue;
+                const s = Math.max(0, clip.start - testStart);
+                const d = Math.min(testStart + totalDuration, end - testStart) - s;
+                if (d <= 0.05) continue;
+                let row = leftRows.findIndex(e => e <= s + 0.01);
+                if (row === -1) { row = leftRows.length; leftRows.push(0); }
+                leftRows[row] = s + d;
+                // 148px — ниже сюжетной строки (она на 104px), чтобы подписи не спорили.
+                const top = 148 + row * 28;
+                testLeftFrameLabels += `\n            <div id="test-hud-media-${leftIndex++}" class="clip" style="position: absolute; left: 2%; top: ${top}px; z-index: 10002; pointer-events: none; font-family: sans-serif; font-size: 16px; letter-spacing: 0.4px; color: #cfcfcf; background: rgba(0, 0, 0, 0.6); padding: 4px 8px; border-radius: 4px;" data-start="${s.toFixed(3)}" data-duration="${d.toFixed(3)}">${path.basename(clip.path)}</div>`;
+            }
+        }
+
         // ТЕСТ: подписи эффектов. В тестовом режиме в кадре должно быть видно,
         // какой пул когда работает — иначе непонятно, что именно смотреть.
         let testEffectLabels = "";
@@ -365,7 +388,7 @@ const log = createLogger(rootDir);
                 // Метка старта: отдельный короткий блик на 0.35 с. CSS-анимация с задержкой
                 // в растеризаторе не запускалась, а отдельный слой с data-start работает всегда.
                 testEffectLabels += `\n            <div id="test-fx-mark-${labelIndex}" class="clip" style="position: absolute; right: 1.4%; top: ${top - 6}px; z-index: 10003; pointer-events: none; width: 96px; height: 40px; background: rgba(255, 255, 255, 0.45); border-radius: 6px;" data-start="${s.toFixed(3)}" data-duration="0.35"></div>`;
-                testEffectLabels += `\n            <div id="test-fx-label-${labelIndex}" class="clip" style="position: absolute; right: 2%; top: ${top}px; z-index: 10002; pointer-events: none; font-family: sans-serif; font-size: 20px; letter-spacing: 0.5px; color: #cfcfcf; background: rgba(0, 0, 0, 0.6); padding: 6px 10px; border-radius: 4px;" data-start="${s.toFixed(3)}" data-duration="${d.toFixed(3)}"><span style="font-size: 11px;">▶</span> ${clip.poolName} <span style="opacity: 0.6; font-size: 15px;">${Math.round((clip.opacity ?? 1) * 100)}%</span> <span style="opacity: 0.75; font-size: 13px; color: #9fd0ff;">z${Number(clip.z)}&nbsp;→&nbsp;${finalZByClip.get(clip) ?? '?'}</span></div>`;
+                testEffectLabels += `\n            <div id="test-fx-label-${labelIndex}" class="clip" style="position: absolute; right: 2%; top: ${top}px; z-index: 10002; pointer-events: none; font-family: sans-serif; font-size: 20px; letter-spacing: 0.5px; color: #cfcfcf; background: rgba(0, 0, 0, 0.6); padding: 6px 10px; border-radius: 4px;" data-start="${s.toFixed(3)}" data-duration="${d.toFixed(3)}"><span style="font-size: 11px;">▶</span> ${clip.poolName} <span style="opacity: 0.75; font-size: 14px; color: #e0e0e0;">${path.basename(clip.path)}</span> <span style="opacity: 0.6; font-size: 15px;">${Math.round((clip.opacity ?? 1) * 100)}%</span> <span style="opacity: 0.75; font-size: 13px; color: #9fd0ff;">z${Number(clip.z)}&nbsp;→&nbsp;${finalZByClip.get(clip) ?? '?'}</span></div>`;
                 labelIndex++;
             }
         }
@@ -390,7 +413,7 @@ const log = createLogger(rootDir);
             writeChunk('_chunk_mul.json', visualMulHTML + visualMulOverlayHTML);
             writeChunk('_chunk_screen.json', visualScreenHTML + visualScreenOverlayHTML);
             // Верхний слой (камень, рамка, слова, титр) — теперь тоже чанк общего документа.
-            writeChunk('_chunk_front.json', visualFrontHTML + testEffectLabels);
+            writeChunk('_chunk_front.json', visualFrontHTML + testEffectLabels + testLeftFrameLabels);
         }
         log(`🪨 Фронт-слой: ${sceneFrontOverlays.length} из сцен + ${(frontOverlays.length - sceneFrontOverlays.length)} глобальных`);
         
