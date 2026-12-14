@@ -153,7 +153,7 @@ const log = createLogger(rootDir);
                 origin: transformOrigin || '',
                 animIn: animIn || '',
                 className: className || '',
-                sectionId: sectionIdAt(clip.start),
+                sectionId: clip.sectionId || sectionIdAt(clip.start),
                 pool: clip.poolName,
                 layerClass: (narrativePools[clip.poolName] || {}).class || 'narrative'
             }));
@@ -162,12 +162,17 @@ const log = createLogger(rootDir);
         for (const clip of narrativeTimeline) {
             // Защита тестового режима: клипы вне окна теста отбрасываем,
             // остальные смещаем к нулю (как это уже делает visuals.js).
+            // Секцию берём по АБСОЛЮТНОМУ времени: в тестовом окне со start > 0
+            // clip.start после сдвига становится относительным, и sectionIdAt
+            // давал бы не ту часть песни (окно 25–31 целиком попадало в intro).
+            const absStartOfClip = clip.start;
             if (isTest) {
                 const clipAbsEnd = clip.start + clip.duration;
                 if (clipAbsEnd <= testStart || clip.start >= testStart + totalDuration) continue;
                 clip.start = Math.max(0, clip.start - testStart);
                 clip.duration = Math.min(totalDuration, clipAbsEnd - testStart) - clip.start;
             }
+            clip.sectionId = sectionIdAt(absStartOfClip);
             
             const poolCfg = director.assetPools?.[clip.poolName] || narrativePools[clip.poolName];
             let poolSvgFilter = poolCfg?.svgFilter || "";
@@ -183,8 +188,8 @@ const log = createLogger(rootDir);
             // только один раз, иначе в отчёте появляется два id на один файл.
             // Якорь для реакторов (layer-depth-*) движок выводит из глубины слоя в имени файла.
             const frontPaths = new Set((stack.front || []).map((f) => f.path));
-            // Секция нужна и записям карты, и атрибутам разметки (data-section)
-            clip.sectionId = sectionIdAt(clip.start);
+            // Секция нужна и записям карты, и атрибутам разметки (data-section).
+            // Уже посчитана по абсолютному старту выше (clip.sectionId).
             for (const l of stack.layers) {
                 if (frontPaths.has(l.path)) continue;
                 // Движение слоя: сначала своё (по имени файла), иначе общее движение клипа.

@@ -1,3 +1,7 @@
-v0.35_end
-Chorus 3 на chorus3_frames (2×4.5), Alt Chorus 3 на Дрон (4×3.4425), slotDuration 3.4426 против float-хвоста
-вспышка AND SHINE, ch-21 pan_down_jitter
+v0.36_full
+полный тест 1920x1080: падение на библиотечном джиттере
+движения кадров без отскока (oneway) с чередованием вперёд/назад
+глитч opacity 0.15
+пул verse6_frames (своя папка)
+Outro mood_cold_whisper
+вспышка AND SHINE трёхслойная

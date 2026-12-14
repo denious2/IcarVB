@@ -23,6 +23,7 @@
     "chorus3_frames": { "title": "Атмосфера: chorus-3 (два кадра Chorus 3)", "class": "atmosphere", "document": "visuals", "layerIndex": 34 },
     "drone_frames": { "title": "Атмосфера: Дрон (Alt Chorus 3)", "class": "atmosphere", "document": "visuals", "layerIndex": 35 },
     "breakdown_shadows": { "title": "Атмосфера: Тени", "class": "atmosphere", "document": "visuals", "layerIndex": 27 },
+    "verse6_frames": { "title": "Атмосфера: Verse 6 (своя папка)", "class": "atmosphere", "document": "visuals", "layerIndex": 36 },
     "surfaces": { "title": "Атмосфера: Поверхности", "class": "atmosphere", "document": "visuals", "layerIndex": 28 },
     "black_fly": { "title": "Атмосфера: Black-Fly (падающие фигуры)", "class": "atmosphere", "document": "visuals", "layerIndex": -30 },
     "chorus2_frames": { "title": "Атмосфера: chorus-2", "class": "atmosphere", "document": "visuals", "layerIndex": 29 },
@@ -71,7 +72,7 @@
     { "scope": "section", "value": "silence_reset", "preset": "mood_night" },
     { "scope": "section", "value": "chorus_ultimate", "preset": "mood_red_hot" },
     { "scope": "section", "value": "alt_chorus_ultimate", "preset": "mood_magenta" },
-    { "scope": "section", "value": "outro", "preset": "mood_night" }
+    { "scope": "section", "value": "outro", "preset": "mood_cold_whisper" }
   ],
   "_colorFiltersNote": "Цвет одним механизмом: scope = all | section | frame | range. ВЕСЬ КЛИП ЧЁРНО-БЕЛЫЙ (scope: all → base_mono: grayscale 1 + contrast 1.12), а припевы подкрашены пресетами mood_* с прозрачностью 0.12–0.15 и блендом soft-light. Куплеты и инструменталы почти нейтральны: mood_cold_whisper даёт еле заметный холод на 0.07. silence_reset — mood_night (0.16): секция тихая, но кадры видны; 95% чёрного здесь было ошибкой — оно закрывало всю секцию. Чёрным закрывается только хвост 253–253.753. Слои идут по порядку, поздние выше.",
   "sectionTypeRules": {
@@ -88,7 +89,7 @@
     "alt_chorus_main": { "allowedLayers": [31, -20, 52], "blackout": false, "globalFilter": "none" },
     "breakdown": { "allowedLayers": [11, 28, -20, 50, 53, 54], "blackout": false, "globalFilter": "none" },
     "verse_creepy": { "allowedLayers": [11, 24, -20], "blackout": false, "globalFilter": "none" },
-    "verse_psychotic": { "allowedLayers": [27, -20, 53, 54], "blackout": false, "globalFilter": "none" },
+    "verse_psychotic": { "allowedLayers": [36, -20, 53, 54], "blackout": false, "globalFilter": "none" },
     "silence_reset": { "allowedLayers": [11, -20], "blackout": false, "globalFilter": "none" },
     "chorus_ultimate": { "allowedLayers": [34, -20, 50, 52], "blackout": false, "globalFilter": "none" },
     "alt_chorus_ultimate": { "allowedLayers": [11, 35, -20, 52], "blackout": false, "globalFilter": "none" },
@@ -144,7 +145,8 @@
       "animation": "cut_fade",
       "auto": { "style": "cut_black", "animation": "cut_fade", "duration": 0.4, "z": 10160, "enabled": true },
       "cuts": [
-        { "at": 29.4, "style": "flash_core",   "animation": "flash_decay",         "duration": 0.30, "z": 10161 },
+        { "at": 29.4, "style": "flash_core_rough", "animation": "flash_rough_decay", "duration": 0.30, "z": 10161 },
+        { "at": 29.4, "style": "flash_noise",     "animation": "flash_noise_flicker", "duration": 0.42, "z": 10162 },
         { "at": 29.4, "style": "flash_bloom",  "animation": "flash_bloom_tail",    "duration": 0.90, "z": 10160 },
         { "at": 29.4, "style": "flash_streak", "animation": "flash_streak_sweep",  "duration": 0.50, "z": 10159 }
       ],
@@ -311,7 +313,7 @@
       "blend": "normal",
       "opacity": 1.0,
       "slotDuration": 3.25,
-      "motion": ["organic_drift", "slow_zoom_jitter", "subtle_zoom"],
+      "motion": ["organic_drift_oneway", "slow_zoom_jitter", "subtle_zoom"],
       "animIn": "fade_in_base",
       "_slotNote": "Verse 2 (36–49) длится 13 с. При сетке 4 с последний кадр получал 1 с (obj-11 на 48.0) и «еле влезал». 3.25 × 4 = 13.0 — секция делится на четыре равных кадра по 3.25 с, хвоста-огрызка нет."
     },
@@ -322,7 +324,7 @@
       "blend": "normal",
       "opacity": 1.0,
       "slotDuration": 4,
-      "motion": ["subtle_zoom", "organic_drift", "slow_zoom_jitter"],
+      "motion": ["subtle_zoom", "organic_drift_oneway", "slow_zoom_jitter"],
       "layerMotion": {
         "ch-21.jpg": "pan_down_jitter"
       },
@@ -336,7 +338,7 @@
       "blend": "normal",
       "opacity": 1.0,
       "slotDuration": 4.5,
-      "motion": ["subtle_zoom", "organic_drift"],
+      "motion": ["subtle_zoom", "organic_drift_oneway"],
       "animIn": "fade_in_base",
       "_note": "Chorus 3 (Ultimate), 210–219 = 9 с. Папка chorus-3 содержит ТОЛЬКО ch3-41 и ch3-11 (копии ch-41/ch-11 из chorus-1), поэтому 9 с / 4.5 = два кадра ровно, без третьего огрызка и без повтора ch-21. Слот 4.5 задан здесь, а не у chorus_main_frames: тот же пул используется и в Chorus 1 (15 с), где 4.5 дало бы 1.5-секундный хвост."
     },
@@ -347,7 +349,7 @@
       "blend": "normal",
       "opacity": 1.0,
       "slotDuration": 3.4426,
-      "motion": ["slow_zoom_jitter", "subtle_zoom", "organic_drift"],
+      "motion": ["slow_zoom_jitter", "subtle_zoom", "organic_drift_oneway"],
       "animIn": "fade_in_base",
       "_note": "Alt Chorus 3 (Ultimate), 219.0–232.77 = 13.77 с. В папке Дрон ровно 4 кадра (010/020/030/040-dr.jpg), поэтому 4 слота: 3.4426 вместо ровно 13.77/4 = 3.4425 — чуть больше, чтобы четвёртый слот обрезался по концу секции (Math.min(chunkDur, blockEnd - loopTime)) и float-остаток не рождал пятый клип длиной 0.000 с. Сумма всё равно закрывает секцию ровно."
     },
@@ -358,7 +360,7 @@
       "blend": "normal",
       "opacity": 1.0,
       "slotDuration": 4,
-      "motion": ["organic_drift", "subtle_zoom", "slow_zoom_jitter"],
+      "motion": ["organic_drift_oneway_back", "subtle_zoom", "slow_zoom_jitter"],
       "animIn": "fade_in_base"
     },
     "interlude_arts": {
@@ -378,7 +380,7 @@
       "blend": "normal",
       "opacity": 1.0,
       "slotDuration": 4,
-      "motion": ["organic_drift", "slow_zoom_jitter", "subtle_zoom"],
+      "motion": ["organic_drift_oneway", "slow_zoom_jitter", "subtle_zoom"],
       "animIn": "fade_in_base"
     },
     "breakdown_shadows": {
@@ -388,8 +390,19 @@
       "blend": "normal",
       "opacity": 1.0,
       "slotDuration": 4,
-      "motion": ["organic_drift", "heavy_impact"],
+      "motion": ["organic_drift_oneway", "heavy_impact_oneway"],
       "animIn": "fade_in_base"
+    },
+    "verse6_frames": {
+      "class": "atmosphere",
+      "enabled": true,
+      "path": "media/Scenes/verse-6",
+      "blend": "normal",
+      "opacity": 1.0,
+      "slotDuration": 4,
+      "motion": ["organic_drift_oneway", "heavy_impact_oneway"],
+      "animIn": "fade_in_base",
+      "_note": "Verse 6 (psychotic, 181–192) раньше брал кадры из пула breakdown_shadows (папка Тени) — те же, что уже были в Verse 4. Теперь у него своя папка media/Scenes/verse-6 с копиями, чтобы можно было заменить кадры, не задев Тени (слой 27 остаётся за Verse 4)."
     },
     "chorus2_frames": {
       "class": "atmosphere",
@@ -398,7 +411,7 @@
       "blend": "normal",
       "opacity": 1.0,
       "slotDuration": 4,
-      "motion": ["subtle_zoom", "organic_drift", "slow_zoom_jitter"],
+      "motion": ["subtle_zoom", "organic_drift_oneway", "slow_zoom_jitter"],
       "animIn": "fade_in_base",
       "layerDepth": {
         "ch-61-prlx-b1.jpeg": -1,
@@ -421,7 +434,7 @@
       "blend": "normal",
       "opacity": 1.0,
       "slotDuration": 4,
-      "motion": ["organic_drift", "subtle_zoom"],
+      "motion": ["organic_drift_oneway_back", "subtle_zoom"],
       "animIn": "fade_in_base"
     },
     "surfaces": {
@@ -525,7 +538,7 @@
       "loop": false,
       "path": "media/Scenes/Глитч",
       "blend": "screen",
-      "opacity": 0.85,
+      "opacity": 0.15,
       "motion": ["glitch_strobe"],
       "animIn": "",
       "animOut": "",
@@ -579,10 +592,10 @@
       { "_frame": "Чёрный снег: весь Outro (232.770–253.753) вместо grunge", "pool": "snowfall", "file": "bl-snfl-21.mp4", "absStart": 232.77, "duration": 20.983, "z": 57, "blend": "screen", "opacity": 0.8, "animIn": "fade_in_base", "animOut": "blend_in_out", "motion": "none", "loop": true },
       { "_frame": "TV-помехи, слой A: интро 0–8 с (скважность 80%, период 0.9 с)", "pool": "tv_noise_a", "file": "h_tv_noise-11.mp4", "absStart": 0, "duration": 8, "z": 55, "blend": "normal", "opacity": 1, "animIn": "hard_cut", "animOut": "", "motion": "none", "loop": false },
       { "_frame": "TV-помехи, слой B: интро 0–8 с (скважность 50%, период 1.2 с — противофаза к A)", "pool": "tv_noise_b", "file": "h_tv_noise-11.mp4", "absStart": 0, "duration": 8, "z": 56, "blend": "normal", "opacity": 1, "animIn": "hard_cut", "animOut": "", "motion": "none", "loop": false },
-      { "_frame": "Глитч-стробоскоп: конец интро (15.400–16.200, 4 вспышки за 0.45 с)", "pool": "glitch_frames", "file": "glitch-11.jpg", "absStart": 15.4, "duration": 0.8, "z": 54, "blend": "screen", "opacity": 0.85, "animIn": "", "animOut": "", "motion": "glitch_strobe", "loop": false },
-      { "_frame": "Глитч-стробоскоп: начало Verse 6 (181.200–182.000, 4 вспышки за 0.45 с)", "pool": "glitch_frames", "file": "glitch-21.jpg", "absStart": 181.2, "duration": 0.8, "z": 54, "blend": "screen", "opacity": 0.85, "animIn": "", "animOut": "", "motion": "glitch_strobe", "loop": false },
-      { "_frame": "Глитч-стробоскоп: Breakdown (155.500–156.300) — третий файл", "pool": "glitch_frames", "file": "glitch-31.jpg", "absStart": 155.5, "duration": 0.8, "z": 54, "blend": "screen", "opacity": 0.85, "animIn": "", "animOut": "", "motion": "glitch_strobe", "loop": false },
-      { "_frame": "Глитч-стробоскоп: Verse 6 (187.000–187.800) — четвёртый файл", "pool": "glitch_frames", "file": "glitch-41.jpg", "absStart": 187.0, "duration": 0.8, "z": 54, "blend": "screen", "opacity": 0.85, "animIn": "", "animOut": "", "motion": "glitch_strobe", "loop": false },
+      { "_frame": "Глитч-стробоскоп: конец интро (15.400–16.200, 4 вспышки за 0.45 с)", "pool": "glitch_frames", "file": "glitch-11.jpg", "absStart": 15.4, "duration": 0.8, "z": 54, "blend": "screen", "opacity": 0.15, "animIn": "", "animOut": "", "motion": "glitch_strobe", "loop": false },
+      { "_frame": "Глитч-стробоскоп: начало Verse 6 (181.200–182.000, 4 вспышки за 0.45 с)", "pool": "glitch_frames", "file": "glitch-21.jpg", "absStart": 181.2, "duration": 0.8, "z": 54, "blend": "screen", "opacity": 0.15, "animIn": "", "animOut": "", "motion": "glitch_strobe", "loop": false },
+      { "_frame": "Глитч-стробоскоп: Breakdown (155.500–156.300) — третий файл", "pool": "glitch_frames", "file": "glitch-31.jpg", "absStart": 155.5, "duration": 0.8, "z": 54, "blend": "screen", "opacity": 0.15, "animIn": "", "animOut": "", "motion": "glitch_strobe", "loop": false },
+      { "_frame": "Глитч-стробоскоп: Verse 6 (187.000–187.800) — четвёртый файл", "pool": "glitch_frames", "file": "glitch-41.jpg", "absStart": 187.0, "duration": 0.8, "z": 54, "blend": "screen", "opacity": 0.15, "animIn": "", "animOut": "", "motion": "glitch_strobe", "loop": false },
       { "_frame": "CCTV на alt-ch-21, вспышка 1 (68.000–72.000)", "pool": "cctv", "file": "CCTV_SEC-11.jpg", "absStart": 68.4, "duration": 1.2, "z": 53, "blend": "screen", "opacity": 0.7, "animIn": "glitch_in_out", "animOut": "blend_in_out", "motion": "hard_jitter", "loop": false },
       { "_frame": "CCTV на alt-ch-21, вспышка 2 (68.000–72.000)", "pool": "cctv", "file": "CCTV_SEC-21.jpg", "absStart": 70.3, "duration": 1.2, "z": 53, "blend": "screen", "opacity": 0.65, "animIn": "glitch_in_out", "animOut": "blend_in_out", "motion": "hard_jitter", "loop": false },
       { "_frame": "CCTV на obj-80, вспышка 1 (102.000–106.000)", "pool": "cctv", "file": "CCTV_SEC-31.jpg", "absStart": 102.4, "duration": 1.2, "z": 53, "blend": "screen", "opacity": 0.7, "animIn": "glitch_in_out", "animOut": "blend_in_out", "motion": "hard_jitter", "loop": false },

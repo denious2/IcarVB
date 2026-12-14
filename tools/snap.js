@@ -72,12 +72,24 @@ const baseArgs = fs.existsSync(hfBin) ? ['snapshot'] : ['hyperframes', 'snapshot
 for (const time of times) {
     const fullArgs = [...baseArgs, '--at', String(time)];
     console.log(`📸 Кадр на ${time}s → ${projectName}`);
+    // Вывод HF пишем в файл: иначе шаги вроде «Extracting video frames 3/40»
+    // видны только в консоли, и по логу нельзя понять, где висит рендер.
     const res = spawnSync(command, fullArgs, {
         cwd: projectDir,
-        stdio: 'inherit',
+        encoding: 'utf8',
         shell: process.platform === 'win32',
         env: { ...process.env, PATH: `${binDir}${path.delimiter}${process.env.PATH || ''}` }
     });
+    const out = `${res.stdout || ''}${res.stderr || ''}`;
+    if (out) process.stdout.write(out);
+    try {
+        const logFile = path.join(projectDir, '.hyperframes', 'snap_log.txt');
+        fs.mkdirSync(path.dirname(logFile), { recursive: true });
+        fs.appendFileSync(logFile, `\n=== SNAP at ${time}s — ${new Date().toISOString()} ===\n${out}\n`, 'utf8');
+        console.log(`📝 Лог снимка: ${logFile}`);
+    } catch (e) {
+        console.error(`⚠️ Не удалось записать лог снимка: ${e.message}`);
+    }
     if (res.status !== 0) {
         console.error(`⚠️ Кадр на ${time}s не снялся (код ${res.status})`);
     }

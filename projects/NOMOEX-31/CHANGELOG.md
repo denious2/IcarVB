@@ -221,3 +221,20 @@
 Файлов изменено: 0
 
 
+## v0.36_full — 2026-12-14 18:01
+
+**Что сделано:**
+- полный тест 1920x1080: падение на библиотечном джиттере
+- движения кадров без отскока (oneway) с чередованием вперёд/назад
+- глитч opacity 0.15
+- пул verse6_frames (своя папка)
+- Outro mood_cold_whisper
+- вспышка AND SHINE трёхслойная
+
+Файлов изменено: 5
+- `configs/library-config.json`
+- `core/build/images.js`
+- `projects/NOMOEX-31/VERSION.txt`
+- `projects/NOMOEX-31/configs/director-config.json`
+- `tools/snap.js`
+
