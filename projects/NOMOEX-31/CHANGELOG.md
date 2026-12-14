@@ -254,3 +254,15 @@
 - `projects/NOMOEX-31/configs/director-config.json`
 - `projects/NOMOEX-31/configs/media_manifest.json`
 
+## v0.37_test10 — 2026-12-14 22:16
+
+**Что сделано:**
+- тест окна 0–10 с
+- 720p
+- 10 fps
+- HUD
+
+Файлов изменено: 2
+- `projects/NOMOEX-31/VERSION.txt`
+- `projects/NOMOEX-31/configs/config.json`
+
