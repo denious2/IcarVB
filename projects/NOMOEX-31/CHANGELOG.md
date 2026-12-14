@@ -266,3 +266,13 @@
 - `projects/NOMOEX-31/VERSION.txt`
 - `projects/NOMOEX-31/configs/config.json`
 
+## v0.38_tv — 2026-12-14 22:20
+
+**Что сделано:**
+- TV-шум сильнее и дольше: пик 0.8, видимая фаза шире, 10 с вместо 8
+
+Файлов изменено: 3
+- `configs/library-config.json`
+- `projects/NOMOEX-31/VERSION.txt`
+- `projects/NOMOEX-31/configs/director-config.json`
+

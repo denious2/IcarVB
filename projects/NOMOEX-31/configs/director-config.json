@@ -532,10 +532,10 @@
       "path": "media/SFX/horizontal-tv-noise",
       "blend": "normal",
       "opacity": 1.0,
-      "style": "animation: tv_blink_80 0.9s steps(1) 9 forwards;",
+      "style": "animation: tv_blink_80 0.9s steps(1) 11 forwards;",
       "motion": ["none"],
       "animIn": "hard_cut",
-      "_note": "TV-помехи, слой A (перенос из NOMOEX-OLD: пул tv_noise с motionCss tv_inv_80). Горизонтальный шум h_tv_noise-11.mp4. Мерцание задаётся opacity-кейфреймом tv_blink_80: скважность 80% (виден 77–97% цикла), 0.9 с на цикл, 9 повторов ≈ 8 с интро. steps(1) — чтобы мигало рывками, как настоящая помеха, а не плавно."
+      "_note": "TV-помехи, слой A (перенос из NOMOEX-OLD: пул tv_noise с motionCss tv_inv_80). Горизонтальный шум h_tv_noise-11.mp4. Мерцание задаётся opacity-кейфреймом tv_blink_80: скважность 80% (виден 70–98% цикла, пик 0.8 — ярче и шире, чем было 0.55/77–97%), 0.9 с на цикл, 11 повторов ≈ 10 с интро. steps(1) — чтобы мигало рывками, как настоящая помеха, а не плавно."
     },
     "tv_noise_b": {
       "class": "accent",
@@ -545,10 +545,10 @@
       "path": "media/SFX/horizontal-tv-noise",
       "blend": "normal",
       "opacity": 1.0,
-      "style": "animation: tv_blink_50 1.2s steps(1) 7 forwards;",
+      "style": "animation: tv_blink_50 1.2s steps(1) 9 forwards;",
       "motion": ["none"],
       "animIn": "hard_cut",
-      "_note": "TV-помехи, слой B — как в старом проекте делали В ДВА слоя со сдвинутой скважностью: tv_inv_80 и tv_inv_50 работали в противофазе, и помеха не была сплошной стеной, а прорывалась. Здесь то же: свой период 1.2 с и скважность 50%, поэтому слои рассогласованы и мерцание не слипается в один ритм."
+      "_note": "TV-помехи, слой B — как в старом проекте делали В ДВА слоя со сдвинутой скважностью: tv_inv_80 и tv_inv_50 работали в противофазе, и помеха не была сплошной стеной, а прорывалась. Здесь то же: свой период 1.2 с и скважность 50% (виден 40–98% цикла, пик 0.8), поэтому слои рассогласованы и мерцание не слипается в один ритм."
     }
   },
   "_frontOverlaysNote": "Пусто намеренно. Свет по кадрам был раньше здесь, но у frontOverlays окно задаётся только секундами; когда кадр в монтаже сдвинется, свет уедет мимо. freeOverlays ниже собирается из расписания кадров (compositions/scene_windows.json), поэтому едет вместе с ними.",
@@ -570,8 +570,8 @@
       { "_frame": "Брызги: alt-припев 3 (227.800–230.000)", "pool": "splashes", "file": "Брызги-03.jpg", "absStart": 227.8, "duration": 2.2, "z": 52, "blend": "screen", "opacity": 0.45, "animIn": "fade_in_base", "animOut": "blend_in_out", "motion": "subtle_zoom", "loop": false },
 
       { "_frame": "Чёрный снег: весь Outro (232.770–253.753) вместо grunge", "pool": "snowfall", "file": "bl-snfl-21.mp4", "absStart": 232.77, "duration": 20.983, "z": 57, "blend": "screen", "opacity": 0.8, "animIn": "fade_in_base", "animOut": "blend_in_out", "motion": "none", "loop": true },
-      { "_frame": "TV-помехи, слой A: интро 0–8 с (скважность 80%, период 0.9 с)", "pool": "tv_noise_a", "file": "h_tv_noise-11.mp4", "absStart": 0, "duration": 8, "z": 55, "blend": "normal", "opacity": 1, "animIn": "", "animOut": "hard_cut", "motion": "none", "loop": false },
-      { "_frame": "TV-помехи, слой B: интро 0–8 с (скважность 50%, период 1.2 с — противофаза к A)", "pool": "tv_noise_b", "file": "h_tv_noise-11.mp4", "absStart": 0, "duration": 8, "z": 56, "blend": "normal", "opacity": 1, "animIn": "", "animOut": "hard_cut", "motion": "none", "loop": false },
+      { "_frame": "TV-помехи, слой A: интро 0–10 с (скважность 80%, период 0.9 с)", "pool": "tv_noise_a", "file": "h_tv_noise-11.mp4", "absStart": 0, "duration": 10, "z": 55, "blend": "normal", "opacity": 1, "animIn": "", "animOut": "hard_cut", "motion": "none", "loop": false },
+      { "_frame": "TV-помехи, слой B: интро 0–10 с (скважность 50%, период 1.2 с — противофаза к A)", "pool": "tv_noise_b", "file": "h_tv_noise-11.mp4", "absStart": 0, "duration": 10, "z": 56, "blend": "normal", "opacity": 1, "animIn": "", "animOut": "hard_cut", "motion": "none", "loop": false },
       { "_frame": "Глитч-стробоскоп: конец интро (15.400–16.200, 4 вспышки за 0.45 с)", "pool": "glitch_frames", "file": "glitch-11.jpg", "absStart": 15.4, "duration": 0.8, "z": 54, "blend": "screen", "opacity": 0.15, "animIn": "", "animOut": "", "motion": "glitch_strobe", "loop": false },
       { "_frame": "Глитч-стробоскоп: начало Verse 6 (181.200–182.000, 4 вспышки за 0.45 с)", "pool": "glitch_frames", "file": "glitch-21.jpg", "absStart": 181.2, "duration": 0.8, "z": 54, "blend": "screen", "opacity": 0.15, "animIn": "", "animOut": "", "motion": "glitch_strobe", "loop": false },
       { "_frame": "Глитч-стробоскоп: Breakdown (155.500–156.300) — третий файл", "pool": "glitch_frames", "file": "glitch-31.jpg", "absStart": 155.5, "duration": 0.8, "z": 54, "blend": "screen", "opacity": 0.15, "animIn": "", "animOut": "", "motion": "glitch_strobe", "loop": false },
