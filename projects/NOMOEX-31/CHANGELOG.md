@@ -306,3 +306,14 @@
 - `projects/NOMOEX-31/VERSION.txt`
 - `projects/NOMOEX-31/configs/config.json`
 
+## v0.43_clean — 2026-12-14 23:16
+
+**Что сделано:**
+- чистовой рендер 1920x1080 30 fps: TV-шум средний, вспышка 0.9, shadowCrush off, цвет по секциям убран, виньетка vignette_noir 0.6, nm2-0011 --base-opacity 0.82, Verse 6 V6-*, nm2-0045/nm3-0055a mp4
+
+Файлов изменено: 4
+- `configs/library-config.json`
+- `projects/NOMOEX-31/VERSION.txt`
+- `projects/NOMOEX-31/configs/config.json`
+- `projects/NOMOEX-31/configs/director-config.json`
+
