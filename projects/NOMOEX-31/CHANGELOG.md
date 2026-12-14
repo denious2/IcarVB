@@ -276,3 +276,13 @@
 - `projects/NOMOEX-31/VERSION.txt`
 - `projects/NOMOEX-31/configs/director-config.json`
 
+## v0.39_tv — 2026-12-14 22:22
+
+**Что сделано:**
+- TV-шум: средние значения — пик 0.68, фазы 73–98%/44–98%, 9 с
+
+Файлов изменено: 3
+- `configs/library-config.json`
+- `projects/NOMOEX-31/VERSION.txt`
+- `projects/NOMOEX-31/configs/director-config.json`
+
