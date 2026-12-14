@@ -13,6 +13,7 @@
     "tv_noise_a": { "title": "Разовый эффект: TV-помехи, слой A (интро)", "class": "accent", "document": "visuals", "layerIndex": 55 },
     "tv_noise_b": { "title": "Разовый эффект: TV-помехи, слой B (интро, противофаза)", "class": "accent", "document": "visuals", "layerIndex": 56 },
     "snowfall": { "title": "Разовый эффект: чёрный снег (фон Outro вместо гранжа)", "class": "accent", "document": "visuals", "layerIndex": 57 },
+    "perspective": { "title": "Атмосфера: Перспектива (пути и коридоры + параллакс)", "class": "atmosphere", "document": "visuals", "layerIndex": 33 },
 
     "hero_1920": { "title": "Сюжет: корень Scenes (стиллы + видео)", "class": "narrative", "document": "visuals", "layerIndex": 11 },
     "verse_objects": { "title": "Атмосфера: Объекты", "class": "atmosphere", "document": "visuals", "layerIndex": 22 },
@@ -246,7 +247,7 @@
   "_narrativeGhostNote": "Призрачный дубль кадра (перенос из NOMOEX-OLD). ::after наследует background-image родителя и рисует КОПИЮ того же кадра. ЧИСЛО ПОВТОРОВ СЧИТАЕТСЯ ОТ ДЛИНЫ КЛИПА, А НЕ ОТ ОКНА КАДРА: в HyperFrames CSS-анимация идёт от нуля документа, поэтому blink 2s×2=4 с заканчивался на 4-й секунде и к появлению кадра (78.283 с) держал opacity: 0 — дубль был невидим навсегда. Теперь 2s×127=254 с и 4s×64=256 с покрывают весь клип, анимация к любому кадру ещё идёт. Старая версия обходила это через infinite, который HyperFrames запрещает. Вспышка 0.24 с против 0.081 с в старом проекте: на 30 fps это 7 кадров вместо 2, иначе глазом не читается. Работает только на стиллах: у <video> нет background-image.",
   "narrativeGhost": {
     "enabled": true,
-    "css": ".image-layer.ghost::after { content: ''; position: absolute; inset: 0; background-image: inherit; background-size: cover; background-position: center center; opacity: 0; pointer-events: none; animation: ghost_drift 4s ease-in-out 64 alternate, ghost_blink 2s linear 127; } @keyframes ghost_drift { 0% { transform: translate(-5%, -3%); } 50% { transform: translate(4%, 4%); } 100% { transform: translate(-3%, 5%); } } @keyframes ghost_blink { 0%, 12% { opacity: 0.42; } 13%, 29% { opacity: 0; } 30%, 42% { opacity: 0.42; } 43%, 62% { opacity: 0; } 63%, 76% { opacity: 0.42; } 77%, 100% { opacity: 0; } }"
+    "css": ".image-layer.ghost::after { content: ''; position: absolute; inset: 0; background-image: inherit; background-size: cover; background-position: center center; opacity: 0; pointer-events: none; animation: ghost_drift 4s ease-in-out 64 alternate, ghost_blink 2s linear 127; } @keyframes ghost_drift { 0% { transform: translate(-2.5%, -1.5%); } 50% { transform: translate(2%, 2%); } 100% { transform: translate(-1.5%, 2.5%); } } @keyframes ghost_blink { 0%, 12% { opacity: 0.42; } 13%, 29% { opacity: 0; } 30%, 42% { opacity: 0.42; } 43%, 62% { opacity: 0; } 63%, 76% { opacity: 0.42; } 77%, 100% { opacity: 0; } }"
   },
   "assetPools": {
     "hero_1920": {
@@ -365,7 +366,20 @@
       "opacity": 1.0,
       "slotDuration": 4,
       "motion": ["subtle_zoom", "organic_drift", "slow_zoom_jitter"],
-      "animIn": "fade_in_base"
+      "animIn": "fade_in_base",
+      "layerDepth": {
+        "ch-61-prlx-b1.jpeg": -1,
+        "ch-81-prlx-b1.jpeg": -1
+      },
+      "layerBlend": {
+        "ch-61-prlx-b1.jpeg": "screen",
+        "ch-81-prlx-b1.jpeg": "screen"
+      },
+      "layerStyle": {
+        "ch-61-prlx-b1.jpeg": "--base-opacity: 0.55;",
+        "ch-81-prlx-b1.jpeg": "--base-opacity: 0.55;"
+      },
+      "_parallaxNote": "Слои ch-61/ch-81 лежат в prlx/ и названы b1, то есть по умолчанию ушли бы ЗА непрозрачную базу-кадр и пропали. layerDepth -1 переносит их вперёд, layerBlend screen съедает чёрный фон JPEG, layerStyle гасит только слой до 0.55 (база остаётся плотной). Движение слою задавать не нужно: по коду core/utils/images/html_generator.js:270-277 слой без своего layerMotion получает parallax_soft_N по глубине, а глубина -1 даёт parallax_soft_3 — то есть база едет subtle_zoom, а слой parallax_soft_3, и они не совпадают."
     },
     "alt_chorus2_frames": {
       "class": "atmosphere",
@@ -396,6 +410,31 @@
       "opacity": 0.8,
       "motion": ["none"],
       "animIn": "hard_cut"
+    },
+    "perspective": {
+      "class": "atmosphere",
+      "enabled": false,
+      "persistent": false,
+      "loop": false,
+      "path": "media/Scenes/Перспектива",
+      "blend": "normal",
+      "opacity": 1.0,
+      "slotDuration": 4,
+      "motion": ["slow_pan_left"],
+      "animIn": "fade_in_base",
+      "layerDepth": {
+        "Перспектива-22-prlx-b1.jpeg": -1,
+        "Перспектива-23-prlx-b1.jpeg": -1
+      },
+      "layerBlend": {
+        "Перспектива-22-prlx-b1.jpeg": "screen",
+        "Перспектива-23-prlx-b1.jpeg": "screen"
+      },
+      "layerStyle": {
+        "Перспектива-22-prlx-b1.jpeg": "--base-opacity: 0.55;",
+        "Перспектива-23-prlx-b1.jpeg": "--base-opacity: 0.55;"
+      },
+      "_note": "Пути и коридоры с параллаксом. База — непрозрачный JPEG, поэтому прозрачность пула остаётся 1 (иначе бледнеет сам кадр), а полупрозрачным делается ТОЛЬКО передний слой: три карты по имени файла решают три задачи. layerDepth -1 ставит слой ПЕРЕД базой (файлы названы b1, то есть по умолчанию ушли бы за непрозрачную базу и пропали). layerBlend screen съедает чёрный фон JPEG. layerStyle задаёт --base-opacity 0.55 — кейфреймы появления читают эту переменную, поэтому слой проявляется до 0.55, а база остаётся плотной. Слой лежит в подпапке prlx рядом с базой: <база>-prlx-b<N>.<ext>."
     },
     "bg2_diagonal_light": {
       "class": "accent",
@@ -453,10 +492,10 @@
       "loop": false,
       "path": "media/Scenes/Глитч",
       "blend": "screen",
-      "opacity": 0.2,
+      "opacity": 0.5,
       "motion": ["spectral_drift"],
       "animIn": "glitch_in_out",
-      "_note": "Глитч-кадры. Первая попытка с mask-image дала полосы на весь экран — это читалось как брак, а не как сбой, поэтому маска убрана. Теперь эффект строится иначе: spectral_drift медленно уводит картинку на ±14 px, качает масштаб 1.06–1.08 и яркость 1.15–1.65, с blur 0.6–2.2 px — пятно живёт как потусторонний отсвет, а не как решётка. Прозрачность 0.2 и screen: светлое проступает, тёмное исчезает. Появление glitch_in_out даёт инверсию на входе и выходе."
+      "_note": "Глитч-кадры. Прозрачность 0.5, а не 0.2: на 0.2 в screen-бленде светлые части файла почти не отличались от кадра, и эффект не читался вовсе. Композиция та же: spectral_drift уводит пятно на ±7 px (вдвое меньше прежних 14), качает масштаб 1.06–1.08, яркость 1.15–1.65 и blur 0.6–2.2 px."
     },
     "tv_noise_a": {
       "class": "accent",
@@ -506,8 +545,8 @@
       { "_frame": "Чёрный снег: весь Outro (232.770–253.753) вместо grunge", "pool": "snowfall", "file": "bl-snfl-21.mp4", "absStart": 232.77, "duration": 20.983, "z": 57, "blend": "screen", "opacity": 0.8, "animIn": "fade_in_base", "animOut": "blend_in_out", "motion": "none", "loop": true },
       { "_frame": "TV-помехи, слой A: интро 0–8 с (скважность 80%, период 0.9 с)", "pool": "tv_noise_a", "file": "h_tv_noise-11.mp4", "absStart": 0, "duration": 8, "z": 55, "blend": "normal", "opacity": 1, "animIn": "hard_cut", "animOut": "", "motion": "none", "loop": false },
       { "_frame": "TV-помехи, слой B: интро 0–8 с (скважность 50%, период 1.2 с — противофаза к A)", "pool": "tv_noise_b", "file": "h_tv_noise-11.mp4", "absStart": 0, "duration": 8, "z": 56, "blend": "normal", "opacity": 1, "animIn": "hard_cut", "animOut": "", "motion": "none", "loop": false },
-      { "_frame": "Глитч: конец интро (15.400–17.700)", "pool": "glitch_frames", "file": "glitch-11.jpg", "absStart": 15.4, "duration": 2.3, "z": 54, "blend": "screen", "opacity": 0.2, "animIn": "glitch_in_out", "animOut": "blend_in_out", "motion": "spectral_drift", "loop": false },
-      { "_frame": "Глитч: начало Verse 6 (181.200–183.600)", "pool": "glitch_frames", "file": "glitch-21.jpg", "absStart": 181.2, "duration": 2.4, "z": 54, "blend": "screen", "opacity": 0.2, "animIn": "glitch_in_out", "animOut": "blend_in_out", "motion": "spectral_drift", "loop": false },
+      { "_frame": "Глитч: конец интро (15.400–17.700)", "pool": "glitch_frames", "file": "glitch-11.jpg", "absStart": 15.4, "duration": 2.3, "z": 54, "blend": "screen", "opacity": 0.5, "animIn": "glitch_in_out", "animOut": "blend_in_out", "motion": "spectral_drift", "loop": false },
+      { "_frame": "Глитч: начало Verse 6 (181.200–183.600)", "pool": "glitch_frames", "file": "glitch-21.jpg", "absStart": 181.2, "duration": 2.4, "z": 54, "blend": "screen", "opacity": 0.5, "animIn": "glitch_in_out", "animOut": "blend_in_out", "motion": "spectral_drift", "loop": false },
       { "_frame": "CCTV на alt-ch-21, вспышка 1 (68.000–72.000)", "pool": "cctv", "file": "CCTV_SEC-11.jpg", "absStart": 68.4, "duration": 1.2, "z": 53, "blend": "screen", "opacity": 0.7, "animIn": "glitch_in_out", "animOut": "blend_in_out", "motion": "hard_jitter", "loop": false },
       { "_frame": "CCTV на alt-ch-21, вспышка 2 (68.000–72.000)", "pool": "cctv", "file": "CCTV_SEC-21.jpg", "absStart": 70.3, "duration": 1.2, "z": 53, "blend": "screen", "opacity": 0.65, "animIn": "glitch_in_out", "animOut": "blend_in_out", "motion": "hard_jitter", "loop": false },
       { "_frame": "CCTV на obj-80, вспышка 1 (102.000–106.000)", "pool": "cctv", "file": "CCTV_SEC-31.jpg", "absStart": 102.4, "duration": 1.2, "z": 53, "blend": "screen", "opacity": 0.7, "animIn": "glitch_in_out", "animOut": "blend_in_out", "motion": "hard_jitter", "loop": false },

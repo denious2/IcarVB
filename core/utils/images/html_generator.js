@@ -504,7 +504,51 @@ export function generateVisualGroupHTML(clip) {
     : "";
   const jitterClose = jitterAnim ? `</div>` : "";
 
-  return `\n<div id="${wrapperId}" class="anim-wrapper ${clip.extraClass || ""}" style="z-index: ${clip.z}; opacity: ${clip.opacity}; ${clip.style || ""}">${jitterOpen}${mediaTag}${jitterClose}</div>`;
+  // ПАРАЛЛАКС НА ГЛОБАЛЬНОМ ЭФФЕКТЕ.
+  // Атмосферные кадры строятся здесь, а не сюжетной веткой, поэтому prlx-слои
+  // раньше в них не попадали вовсе: рядом с базой нечего было класть. Логика та же,
+  // что у кадров сцены: имя <база>-prlx-b<N>, глубина из layerDepth (иначе из имени),
+  // бленд из layerBlend, произвольный CSS из layerStyle, движение из layerMotion
+  // либо parallax_soft_N по глубине.
+  let parallaxTags = "";
+  const pp = clip.poolParallax;
+  if (pp && pp.dirAbs) {
+    const prlxDir = path.join(pp.dirAbs, "prlx");
+    const baseName = path.basename(clip.path, path.extname(clip.path));
+    const prefix = `${pp.layerPresetBase || baseName}-prlx-b`;
+    if (fs.existsSync(prlxDir)) {
+      const pickByFile = (map, fileName) => {
+        const key = Object.keys(map).find((k) => k.toLowerCase() === fileName.toLowerCase());
+        return key ? String(map[key]) : "";
+      };
+      const moves = ["parallax_soft_1", "parallax_soft_2", "parallax_soft_3"];
+      fs.readdirSync(prlxDir).forEach((f) => {
+        if (!f.startsWith(prefix)) return;
+        const forced = pp.layerDepth && pp.layerDepth[f] !== undefined
+          ? parseInt(pp.layerDepth[f], 10)
+          : NaN;
+        const n = !isNaN(forced) ? forced : parseInt(f.slice(prefix.length, f.lastIndexOf(".")), 10);
+        if (isNaN(n) || n === 0) return;
+
+        const relPath = `${pp.relDir}/prlx/${f}`;
+        const blend = pickByFile(pp.layerBlend || {}, f) || "screen";
+        const styleCss = pickByFile(pp.layerStyle || {}, f);
+        const ownMove = pickByFile(pp.layerMotion || {}, f);
+        const idx = n > 0 ? (n - 1) % moves.length : (Math.abs(n) + 1) % moves.length;
+        const move = ownMove || moves[idx];
+
+        // Передний слой (n < 0) лежит выше базы, задний — ниже. Сдвиг на 2 внутри той же зоны.
+        const layerZ = clip.z + (n < 0 ? 2 : -2);
+        const layerAnim = [`${move} ${durStr}s linear forwards`];
+        if (clip.animIn && clip.animIn !== "hard_cut") layerAnim.push(`${clip.animIn} ${durStr}s linear forwards`);
+        if (clip.animOut) layerAnim.push(`${clip.animOut} ${durStr}s linear forwards`);
+
+        parallaxTags += `<div id="${mediaId}-b${n}" class="visual-layer clip ${n < 0 ? "layer-fg" : "layer-bg"}" data-zone="${clip.zone || "overlay"}" data-clip="${baseName}" data-depth="${n}" data-start="${startStr}" data-duration="${durStr}" data-track-index="${layerZ}" style="z-index: ${layerZ}; background-image: url('../${relPath}'); mix-blend-mode: ${blend}; opacity: var(--base-opacity, 1); animation: ${layerAnim.join(", ")}; ${styleCss}"></div>`;
+      });
+    }
+  }
+
+  return `\n<div id="${wrapperId}" class="anim-wrapper ${clip.extraClass || ""}" style="z-index: ${clip.z}; opacity: ${clip.opacity}; ${clip.style || ""}">${jitterOpen}${mediaTag}${parallaxTags}${jitterClose}</div>`;
 }
 
 // СОХРАНЕНИЕ КОМПОЗИЦИИ (С инжектом SVG-фильтров внутрь #root)

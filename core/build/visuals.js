@@ -148,6 +148,20 @@ const log = createLogger(rootDir);
             if (pool.fadeOut && !clip.animOut) clip.animOut = "fade_out_tail";
             // Стиль пула (яркость/контраст точек) — на каждый его слой.
             if (pool.style && !clip.style) clip.style = pool.style;
+            // Параллакс для глобальных эффектов: генератор оверлеев не знает про пул,
+            // поэтому три карты по имени файла передаются вместе с клипом. Дальше
+            // html_generator рядом с базой положит слои из <папка пула>/prlx.
+            if (pool.layerDepth || pool.layerBlend || pool.layerStyle || pool.layerMotion) {
+                clip.poolParallax = {
+                    dirAbs: path.resolve(rootDir, pool.path || ""),
+                    relDir: String(pool.path || ""),
+                    layerDepth: pool.layerDepth || {},
+                    layerBlend: pool.layerBlend || {},
+                    layerStyle: pool.layerStyle || {},
+                    layerMotion: pool.layerMotion || {},
+                    layerPresetBase: pool.layerPresetBase || ""
+                };
+            }
             const pieces = pool.excludeFiles
                 ? subtractWindows(clip.start, clip.start + clip.duration, pool.excludeFiles)
                 : [{ start: clip.start, end: clip.start + clip.duration }];

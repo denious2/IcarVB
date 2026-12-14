@@ -174,3 +174,17 @@
 - `projects/NOMOEX-31/configs/config.json`
 - `projects/NOMOEX-31/configs/director-config.json`
 
+## v0.31_full-test — 2026-12-14 02:12
+
+**Что сделано:**
+- полный тест 1920x1080 15 fps с HUD: параллакс ch-61/ch-81, призрак, CCTV с жёсткой тряской, TV-помехи, снег в Outro
+
+Файлов изменено: 7
+- `configs/library-config.json`
+- `core/build/visuals.js`
+- `core/utils/images/html_generator.js`
+- `projects/NOMOEX-31/VERSION.txt`
+- `projects/NOMOEX-31/configs/config.json`
+- `projects/NOMOEX-31/configs/director-config.json`
+- `projects/NOMOEX-31/configs/media_manifest.json`
+
