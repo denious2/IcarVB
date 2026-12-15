@@ -342,3 +342,15 @@
 - `projects/NOMOEX-31/VERSION.txt`
 - `projects/NOMOEX-31/configs/director-config.json`
 
+## v0.48_grunge_duck — 2026-12-15 18:00
+
+**Что сделано:**
+- гранж приглушается по max(vocal, scene): --base-opacity 0.8→0.36
+- сигнал --scene из scene_windows.json (новый пас scene_envelope)
+
+Файлов изменено: 4
+- `core/build/scene_envelope.js`
+- `core/run.js`
+- `projects/NOMOEX-31/VERSION.txt`
+- `projects/NOMOEX-31/configs/director-config.json`
+

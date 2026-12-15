@@ -242,6 +242,14 @@
         "formula": "brightness(calc(1 + var(--beat) * 0.1))",
         "transition": "filter 0.05s linear",
         "_note": "Световой кик: --beat — острый затухающий импульс на каждом ударе, brightness поднимает весь кадр на 10% на пике и быстро возвращает. Это единственный filter на #universe (will-change: transform, filter уже был заложен в index.html)."
+      },
+      {
+        "name": "grunge_duck_vocal_scene",
+        "target": ".pool-bg1_grunge",
+        "cssProperty": "--base-opacity",
+        "formula": "calc(0.8 * (1 - max(var(--vocal), var(--scene)) * 0.55)) !important",
+        "transition": "--base-opacity 0.12s ease-out",
+        "_note": "Гранж приглушается, когда звучит вокал (--vocal, он же субтитры) и когда в кадре сюжетный кадр (--scene, окна из scene_windows.json). --base-opacity читают кейфреймы vfx_fade_persistent_bg1_grunge (opacity: var(--base-opacity)), поэтому анимацию не ломаем; !important нужен, чтобы перебить инлайн --base-opacity: 0.8 у обёртки пула. Минимум — 45% от 0.8 (opacity ~0.36), не в ноль."
       }
     ],
     "_vignetteNote": "Сила виньетки — overlays.vignette.base (сейчас 0.6), генератор подставляет её инлайном в style элемента, как у зерна. Пресет vignette_noir темнит весь кадр (центр 0.18, край 1.0), а не только углы, поэтому картинка «молочной» больше не выглядит. Пресет содержит только градиент, без opacity, поэтому конфликта источников нет. Реакция на барабаны у виньетки — через transform (scale), а не opacity, чтобы не спорить с этим полем."

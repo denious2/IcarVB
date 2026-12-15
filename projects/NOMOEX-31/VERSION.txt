@@ -1,5 +1,3 @@
-v0.47_drums
-реакторы на барабаны: кик-зум #host-visuals 1.8% по --drums, brightness +10% по --beat
-субтитры chorus_drag холодные
-CCTV jitter a/b
-параллакс chorus-1/3, verse-6, Объекты
+v0.48_grunge_duck
+гранж приглушается по max(vocal, scene): --base-opacity 0.8→0.36
+сигнал --scene из scene_windows.json (новый пас scene_envelope)
