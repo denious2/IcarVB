@@ -329,3 +329,16 @@
 - `projects/NOMOEX-31/configs/director-config.json`
 - `projects/NOMOEX-31/configs/media_manifest.json`
 
+## v0.47_drums — 2026-12-15 17:10
+
+**Что сделано:**
+- реакторы на барабаны: кик-зум #host-visuals 1.8% по --drums, brightness +10% по --beat
+- субтитры chorus_drag холодные
+- CCTV jitter a/b
+- параллакс chorus-1/3, verse-6, Объекты
+
+Файлов изменено: 3
+- `configs/library-config.json`
+- `projects/NOMOEX-31/VERSION.txt`
+- `projects/NOMOEX-31/configs/director-config.json`
+

@@ -226,6 +226,22 @@
         "formula": "scale(calc(1 + var(--drums) * 0.06))",
         "transition": "transform 0.07s linear",
         "_note": "Виньетка дышит на барабанах ЧЕРЕЗ transform, не через opacity: силу задаёт инлайн из overlays.vignette.base, и второй источник (правило реактора на opacity) только спорил бы с ним. На ударе виньетка чуть прижимается к краям — 6% максимум."
+      },
+      {
+        "name": "visuals_drums_kick_zoom",
+        "target": "#host-visuals",
+        "cssProperty": "transform",
+        "formula": "scale(calc(1 + var(--drums) * 0.018))",
+        "transition": "transform 0.06s ease-out",
+        "_note": "Кик-зум картинки на огибающей барабанов: на пике кадр наезжает примерно на 1.8% и возвращается. Целимся в #host-visuals, а не в #universe, чтобы субтитры не масштабировались вместе с кадром (они живут в #host-subs, вне визуального хоста). Масштаб 1.x — картинка всегда больше кадра, края не оголяются."
+      },
+      {
+        "name": "universe_beat_brightness",
+        "target": "#universe",
+        "cssProperty": "filter",
+        "formula": "brightness(calc(1 + var(--beat) * 0.1))",
+        "transition": "filter 0.05s linear",
+        "_note": "Световой кик: --beat — острый затухающий импульс на каждом ударе, brightness поднимает весь кадр на 10% на пике и быстро возвращает. Это единственный filter на #universe (will-change: transform, filter уже был заложен в index.html)."
       }
     ],
     "_vignetteNote": "Сила виньетки — overlays.vignette.base (сейчас 0.6), генератор подставляет её инлайном в style элемента, как у зерна. Пресет vignette_noir темнит весь кадр (центр 0.18, край 1.0), а не только углы, поэтому картинка «молочной» больше не выглядит. Пресет содержит только градиент, без opacity, поэтому конфликта источников нет. Реакция на барабаны у виньетки — через transform (scale), а не opacity, чтобы не спорить с этим полем."
