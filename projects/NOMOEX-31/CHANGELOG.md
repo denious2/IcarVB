@@ -366,3 +366,13 @@
 - `projects/NOMOEX-31/configs/config.json`
 - `projects/NOMOEX-31/configs/director-config.json`
 
+## v0.50_20frames_even — 2026-12-15 23:27
+
+**Что сделано:**
+- субтитры новые
+- subtitle_gaps: 20 окон из 20 файлов, длительности выровнены по паузам, пустышки в начале нет, финал 2×5.66
+
+Файлов изменено: 2
+- `projects/NOMOEX-31/VERSION.txt`
+- `projects/NOMOEX-31/configs/config.json`
+
