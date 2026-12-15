@@ -298,7 +298,17 @@
       "opacity": 1.0,
       "slotDuration": 3.25,
       "motion": ["organic_drift_oneway", "slow_zoom_jitter", "subtle_zoom"],
+      "layerDepth": {
+        "obj-612_cr-prlx-b1.jpg": -1
+      },
+      "layerBlend": {
+        "obj-612_cr-prlx-b1.jpg": "screen"
+      },
+      "layerStyle": {
+        "obj-612_cr-prlx-b1.jpg": "--base-opacity: 0.55;"
+      },
       "animIn": "fade_in_base",
+      "_parallaxNote": "Слой obj-612_cr-prlx-b1 лежит в prlx/ и назван b1: без layerDepth -1 ушёл бы ЗА непрозрачную базу и пропал. Слой впереди, screen съедает чёрный фон JPEG, --base-opacity 0.55 гасит только слой. Движение даёт parallax_soft_3 по глубине -1 (база едет organic_drift_oneway).",
       "_slotNote": "Verse 2 (36–49) длится 13 с. При сетке 4 с последний кадр получал 1 с (obj-11 на 48.0) и «еле влезал». 3.25 × 4 = 13.0 — секция делится на четыре равных кадра по 3.25 с, хвоста-огрызка нет."
     },
     "chorus_main_frames": {
@@ -312,6 +322,18 @@
       "layerMotion": {
         "ch-21.jpg": "pan_down_jitter"
       },
+      "layerDepth": {
+        "ch-11-prlx-b1.jpeg": -1,
+        "ch-31-prlx-b1.jpeg": -1
+      },
+      "layerBlend": {
+        "ch-11-prlx-b1.jpeg": "screen",
+        "ch-31-prlx-b1.jpeg": "screen"
+      },
+      "layerStyle": {
+        "ch-11-prlx-b1.jpeg": "--base-opacity: 0.55;",
+        "ch-31-prlx-b1.jpeg": "--base-opacity: 0.55;"
+      },
       "animIn": "fade_in_base",
       "_layerMotionNote": "ch-21.jpg едет вертикально вниз с дрожью (pan_down_jitter). Остальные кадры пула получают движение из motion пула: layerMotion главнее пула."
     },
@@ -323,7 +345,17 @@
       "opacity": 1.0,
       "slotDuration": 4.5,
       "motion": ["subtle_zoom", "organic_drift_oneway"],
+      "layerDepth": {
+        "ch3-11-prlx-b1.jpeg": -1
+      },
+      "layerBlend": {
+        "ch3-11-prlx-b1.jpeg": "screen"
+      },
+      "layerStyle": {
+        "ch3-11-prlx-b1.jpeg": "--base-opacity: 0.55;"
+      },
       "animIn": "fade_in_base",
+      "_layerStyleNote": "Параллакс-слой ch3-11 лежит в prlx/ как b1: layerDepth -1 выносит его вперёд базы, screen убирает чёрный фон JPEG, 0.55 гасит только слой.",
       "_note": "Chorus 3 (Ultimate), 210–219 = 9 с. Папка chorus-3 содержит ТОЛЬКО ch3-41 и ch3-11 (копии ch-41/ch-11 из chorus-1), поэтому 9 с / 4.5 = два кадра ровно, без третьего огрызка и без повтора ch-21. Слот 4.5 задан здесь, а не у chorus_main_frames: тот же пул используется и в Chorus 1 (15 с), где 4.5 дало бы 1.5-секундный хвост."
     },
     "drone_frames": {
@@ -365,7 +397,17 @@
       "opacity": 1.0,
       "slotDuration": 4,
       "motion": ["organic_drift_oneway", "slow_zoom_jitter", "subtle_zoom"],
-      "animIn": "fade_in_base"
+      "layerDepth": {
+        "obj-61_cr-prlx-b1.jpg": -1
+      },
+      "layerBlend": {
+        "obj-61_cr-prlx-b1.jpg": "screen"
+      },
+      "layerStyle": {
+        "obj-61_cr-prlx-b1.jpg": "--base-opacity: 0.55;"
+      },
+      "animIn": "fade_in_base",
+      "_parallaxNote": "Ожидается файл prlx/obj-61_cr-prlx-b1.jpg (база — obj-61_cr.jpg). Имя должно быть с суффиксом -prlx-b1: сканер параллакса ищет префикс '<база>-prlx-b'. Без него слой не подхватится."
     },
     "breakdown_shadows": {
       "class": "atmosphere",
@@ -385,7 +427,17 @@
       "opacity": 1.0,
       "slotDuration": 4,
       "motion": ["organic_drift_oneway", "heavy_impact_oneway"],
+      "layerDepth": {
+        "V6-55-prlx-b1.jpg": -1
+      },
+      "layerBlend": {
+        "V6-55-prlx-b1.jpg": "screen"
+      },
+      "layerStyle": {
+        "V6-55-prlx-b1.jpg": "--base-opacity: 0.55;"
+      },
       "animIn": "fade_in_base",
+      "_parallaxNote": "Слой V6-55-prlx-b1 лежит в prlx/ как b1: layerDepth -1 выносит его вперёд базы, screen убирает чёрный фон JPEG, 0.55 гасит только слой.",
       "_note": "Verse 6 (psychotic, 181–192) раньше брал кадры из пула breakdown_shadows (папка Тени) — те же, что уже были в Verse 4. Теперь у него своя папка media/Scenes/verse-6 с копиями, чтобы можно было заменить кадры, не задев Тени (слой 27 остаётся за Verse 4)."
     },
     "chorus2_frames": {
@@ -511,9 +563,9 @@
       "path": "media/Scenes/CCTV",
       "blend": "screen",
       "opacity": 0.7,
-      "motion": ["hard_jitter"],
+      "motion": ["cctv_jitter_a"],
       "animIn": "glitch_in_out",
-      "_note": "CCTV — не кадр истории, а глитч-вспышка: кадры почти чёрные, поэтому в сюжете давали пустоту. Класс accent держит пул вне пасов, появляется только записями freeOverlays. Дрожание ЖЁСТКОЕ: hard_jitter даёт 13 скачков за окно — сдвиг до 13 px и поворот до 2.1°, без масштаба. Ключевое отличие от micro_jitter: тот менял размер картинки (1.1), и это читалось как рывок зума, а не как тряска камеры."
+      "_note": "CCTV — не кадр истории, а глитч-вспышка: кадры почти чёрные, поэтому в сюжете давали пустоту. Класс accent держит пул вне пасов, появляется только записями freeOverlays. Покачивание уменьшено вдвое: вместо hard_jitter (±13 px, ±2.1°) работают cctv_jitter_a / cctv_jitter_b — сдвиг до 6 px и поворот до 1°, по 13 шагов за окно, без масштаба. Записи freeOverlays чередуют a/b по очереди, чтобы соседние вспышки не выглядели одинаково. Ключевое отличие от micro_jitter: тот менял размер картинки (1.1) и читался как рывок зума, а не как тряска камеры."
     },
     "glitch_frames": {
       "class": "accent",
@@ -580,19 +632,19 @@
       { "_frame": "Глитч-стробоскоп: начало Verse 6 (181.200–182.000, 4 вспышки за 0.45 с)", "pool": "glitch_frames", "file": "glitch-21.jpg", "absStart": 181.2, "duration": 0.8, "z": 54, "blend": "screen", "opacity": 0.15, "animIn": "", "animOut": "", "motion": "glitch_strobe", "loop": false },
       { "_frame": "Глитч-стробоскоп: Breakdown (155.500–156.300) — третий файл", "pool": "glitch_frames", "file": "glitch-31.jpg", "absStart": 155.5, "duration": 0.8, "z": 54, "blend": "screen", "opacity": 0.15, "animIn": "", "animOut": "", "motion": "glitch_strobe", "loop": false },
       { "_frame": "Глитч-стробоскоп: Verse 6 (187.000–187.800) — четвёртый файл", "pool": "glitch_frames", "file": "glitch-41.jpg", "absStart": 187.0, "duration": 0.8, "z": 54, "blend": "screen", "opacity": 0.15, "animIn": "", "animOut": "", "motion": "glitch_strobe", "loop": false },
-      { "_frame": "CCTV на alt-ch-21, вспышка 1 (68.000–72.000)", "pool": "cctv", "file": "CCTV_SEC-11.jpg", "absStart": 68.4, "duration": 1.2, "z": 53, "blend": "screen", "opacity": 0.7, "animIn": "glitch_in_out", "animOut": "blend_in_out", "motion": "hard_jitter", "loop": false },
-      { "_frame": "CCTV на alt-ch-21, вспышка 2 (68.000–72.000)", "pool": "cctv", "file": "CCTV_SEC-21.jpg", "absStart": 70.3, "duration": 1.2, "z": 53, "blend": "screen", "opacity": 0.65, "animIn": "glitch_in_out", "animOut": "blend_in_out", "motion": "hard_jitter", "loop": false },
-      { "_frame": "CCTV на obj-80, вспышка 1 (102.000–106.000)", "pool": "cctv", "file": "CCTV_SEC-31.jpg", "absStart": 102.4, "duration": 1.2, "z": 53, "blend": "screen", "opacity": 0.7, "animIn": "glitch_in_out", "animOut": "blend_in_out", "motion": "hard_jitter", "loop": false },
-      { "_frame": "CCTV на obj-80, вспышка 2 (102.000–106.000)", "pool": "cctv", "file": "CCTV_SEC-11.jpg", "absStart": 104.3, "duration": 1.2, "z": 53, "blend": "screen", "opacity": 0.65, "animIn": "glitch_in_out", "animOut": "blend_in_out", "motion": "hard_jitter", "loop": false },
-      { "_frame": "CCTV на art-31, вспышка 1 (172.000–176.000)", "pool": "cctv", "file": "CCTV_SEC-21.jpg", "absStart": 172.4, "duration": 1.2, "z": 53, "blend": "screen", "opacity": 0.7, "animIn": "glitch_in_out", "animOut": "blend_in_out", "motion": "hard_jitter", "loop": false },
-      { "_frame": "CCTV на art-31, вспышка 2 (172.000–176.000)", "pool": "cctv", "file": "CCTV_SEC-31.jpg", "absStart": 174.3, "duration": 1.2, "z": 53, "blend": "screen", "opacity": 0.65, "animIn": "glitch_in_out", "animOut": "blend_in_out", "motion": "hard_jitter", "loop": false },
-      { "_frame": "CCTV на art-11, вспышка 1 (176.000–180.000)", "pool": "cctv", "file": "CCTV_SEC-11.jpg", "absStart": 176.4, "duration": 1.2, "z": 53, "blend": "screen", "opacity": 0.7, "animIn": "glitch_in_out", "animOut": "blend_in_out", "motion": "hard_jitter", "loop": false },
-      { "_frame": "CCTV на art-11, вспышка 2 (176.000–180.000)", "pool": "cctv", "file": "CCTV_SEC-21.jpg", "absStart": 178.3, "duration": 1.2, "z": 53, "blend": "screen", "opacity": 0.65, "animIn": "glitch_in_out", "animOut": "blend_in_out", "motion": "hard_jitter", "loop": false },
-      { "_frame": "CCTV на art-21 (180.000–181.000; окно 1 с — одна вспышка)", "pool": "cctv", "file": "CCTV_SEC-31.jpg", "absStart": 180.05, "duration": 0.85, "z": 53, "blend": "screen", "opacity": 0.65, "animIn": "glitch_in_out", "animOut": "blend_in_out", "motion": "hard_jitter", "loop": false },
-      { "_frame": "CCTV на alt-ch-51, вспышка 1 (223.000–227.000)", "pool": "cctv", "file": "CCTV_SEC-11.jpg", "absStart": 223.4, "duration": 1.2, "z": 53, "blend": "screen", "opacity": 0.7, "animIn": "glitch_in_out", "animOut": "blend_in_out", "motion": "hard_jitter", "loop": false },
-      { "_frame": "CCTV на alt-ch-51, вспышка 2 (223.000–227.000)", "pool": "cctv", "file": "CCTV_SEC-21.jpg", "absStart": 225.3, "duration": 1.2, "z": 53, "blend": "screen", "opacity": 0.65, "animIn": "glitch_in_out", "animOut": "blend_in_out", "motion": "hard_jitter", "loop": false },
-      { "_frame": "CCTV на alt-ch-61, вспышка 1 (227.000–231.000)", "pool": "cctv", "file": "CCTV_SEC-31.jpg", "absStart": 227.4, "duration": 1.2, "z": 53, "blend": "screen", "opacity": 0.7, "animIn": "glitch_in_out", "animOut": "blend_in_out", "motion": "hard_jitter", "loop": false },
-      { "_frame": "CCTV на alt-ch-61, вспышка 2 (227.000–231.000)", "pool": "cctv", "file": "CCTV_SEC-11.jpg", "absStart": 229.3, "duration": 1.2, "z": 53, "blend": "screen", "opacity": 0.65, "animIn": "glitch_in_out", "animOut": "blend_in_out", "motion": "hard_jitter", "loop": false }
+      { "_frame": "CCTV на alt-ch-21, вспышка 1 (68.000–72.000)", "pool": "cctv", "file": "CCTV_SEC-11.jpg", "absStart": 68.4, "duration": 1.2, "z": 53, "blend": "screen", "opacity": 0.7, "animIn": "glitch_in_out", "animOut": "blend_in_out", "motion": "cctv_jitter_a", "loop": false },
+      { "_frame": "CCTV на alt-ch-21, вспышка 2 (68.000–72.000)", "pool": "cctv", "file": "CCTV_SEC-21.jpg", "absStart": 70.3, "duration": 1.2, "z": 53, "blend": "screen", "opacity": 0.65, "animIn": "glitch_in_out", "animOut": "blend_in_out", "motion": "cctv_jitter_b", "loop": false },
+      { "_frame": "CCTV на obj-80, вспышка 1 (102.000–106.000)", "pool": "cctv", "file": "CCTV_SEC-31.jpg", "absStart": 102.4, "duration": 1.2, "z": 53, "blend": "screen", "opacity": 0.7, "animIn": "glitch_in_out", "animOut": "blend_in_out", "motion": "cctv_jitter_a", "loop": false },
+      { "_frame": "CCTV на obj-80, вспышка 2 (102.000–106.000)", "pool": "cctv", "file": "CCTV_SEC-11.jpg", "absStart": 104.3, "duration": 1.2, "z": 53, "blend": "screen", "opacity": 0.65, "animIn": "glitch_in_out", "animOut": "blend_in_out", "motion": "cctv_jitter_b", "loop": false },
+      { "_frame": "CCTV на art-31, вспышка 1 (172.000–176.000)", "pool": "cctv", "file": "CCTV_SEC-21.jpg", "absStart": 172.4, "duration": 1.2, "z": 53, "blend": "screen", "opacity": 0.7, "animIn": "glitch_in_out", "animOut": "blend_in_out", "motion": "cctv_jitter_a", "loop": false },
+      { "_frame": "CCTV на art-31, вспышка 2 (172.000–176.000)", "pool": "cctv", "file": "CCTV_SEC-31.jpg", "absStart": 174.3, "duration": 1.2, "z": 53, "blend": "screen", "opacity": 0.65, "animIn": "glitch_in_out", "animOut": "blend_in_out", "motion": "cctv_jitter_b", "loop": false },
+      { "_frame": "CCTV на art-11, вспышка 1 (176.000–180.000)", "pool": "cctv", "file": "CCTV_SEC-11.jpg", "absStart": 176.4, "duration": 1.2, "z": 53, "blend": "screen", "opacity": 0.7, "animIn": "glitch_in_out", "animOut": "blend_in_out", "motion": "cctv_jitter_a", "loop": false },
+      { "_frame": "CCTV на art-11, вспышка 2 (176.000–180.000)", "pool": "cctv", "file": "CCTV_SEC-21.jpg", "absStart": 178.3, "duration": 1.2, "z": 53, "blend": "screen", "opacity": 0.65, "animIn": "glitch_in_out", "animOut": "blend_in_out", "motion": "cctv_jitter_b", "loop": false },
+      { "_frame": "CCTV на art-21 (180.000–181.000; окно 1 с — одна вспышка)", "pool": "cctv", "file": "CCTV_SEC-31.jpg", "absStart": 180.05, "duration": 0.85, "z": 53, "blend": "screen", "opacity": 0.65, "animIn": "glitch_in_out", "animOut": "blend_in_out", "motion": "cctv_jitter_a", "loop": false },
+      { "_frame": "CCTV на alt-ch-51, вспышка 1 (223.000–227.000)", "pool": "cctv", "file": "CCTV_SEC-11.jpg", "absStart": 223.4, "duration": 1.2, "z": 53, "blend": "screen", "opacity": 0.7, "animIn": "glitch_in_out", "animOut": "blend_in_out", "motion": "cctv_jitter_b", "loop": false },
+      { "_frame": "CCTV на alt-ch-51, вспышка 2 (223.000–227.000)", "pool": "cctv", "file": "CCTV_SEC-21.jpg", "absStart": 225.3, "duration": 1.2, "z": 53, "blend": "screen", "opacity": 0.65, "animIn": "glitch_in_out", "animOut": "blend_in_out", "motion": "cctv_jitter_a", "loop": false },
+      { "_frame": "CCTV на alt-ch-61, вспышка 1 (227.000–231.000)", "pool": "cctv", "file": "CCTV_SEC-31.jpg", "absStart": 227.4, "duration": 1.2, "z": 53, "blend": "screen", "opacity": 0.7, "animIn": "glitch_in_out", "animOut": "blend_in_out", "motion": "cctv_jitter_b", "loop": false },
+      { "_frame": "CCTV на alt-ch-61, вспышка 2 (227.000–231.000)", "pool": "cctv", "file": "CCTV_SEC-11.jpg", "absStart": 229.3, "duration": 1.2, "z": 53, "blend": "screen", "opacity": 0.65, "animIn": "glitch_in_out", "animOut": "blend_in_out", "motion": "cctv_jitter_a", "loop": false }
     ],
     "files": {
       "_note": "Явная длина кадров сюжета. Имя файла — с фактическим расширением: запись .mp4 к файлу .webm не применяется. Длины видео взяты из media_manifest.json, где их измеряет сканер: значение ставится чуть меньше факта, чтобы кадр не застывал на последнем фрейме.",

@@ -317,3 +317,15 @@
 - `projects/NOMOEX-31/configs/config.json`
 - `projects/NOMOEX-31/configs/director-config.json`
 
+## v0.45_cctv — 2026-12-15 16:14
+
+**Что сделано:**
+- CCTV: амплитуда покачивания вдвое меньше (±6 px, ±1°)
+- два движения cctv_jitter_a/b чередуются по вспышкам
+
+Файлов изменено: 4
+- `configs/library-config.json`
+- `projects/NOMOEX-31/VERSION.txt`
+- `projects/NOMOEX-31/configs/director-config.json`
+- `projects/NOMOEX-31/configs/media_manifest.json`
+
