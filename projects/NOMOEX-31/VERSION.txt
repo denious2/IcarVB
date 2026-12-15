@@ -1,3 +1,3 @@
-v0.48_grunge_duck
-гранж приглушается по max(vocal, scene): --base-opacity 0.8→0.36
-сигнал --scene из scene_windows.json (новый пас scene_envelope)
+v0.49_subtle_tilt
+субтитры: sludge и chorus_drag без цветного свечения (белый)
+новые движения tilt_zoom_in/out_left/right для ch-11, ch-81, ch3-*, alt-ch-*, 2alt-ch-*

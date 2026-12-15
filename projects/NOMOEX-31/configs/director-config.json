@@ -344,7 +344,8 @@
       "slotDuration": 4,
       "motion": ["subtle_zoom", "organic_drift_oneway", "slow_zoom_jitter"],
       "layerMotion": {
-        "ch-21.jpg": "pan_down_jitter"
+        "ch-21.jpg": "pan_down_jitter",
+        "ch-11.jpg": "tilt_zoom_in_left"
       },
       "layerDepth": {
         "ch-11-prlx-b1.jpeg": -1,
@@ -369,6 +370,10 @@
       "opacity": 1.0,
       "slotDuration": 4.5,
       "motion": ["subtle_zoom", "organic_drift_oneway"],
+      "layerMotion": {
+        "ch3-11.jpg": "tilt_zoom_in_right",
+        "ch3-41.jpg": "tilt_zoom_out_left"
+      },
       "layerDepth": {
         "ch3-11-prlx-b1.jpeg": -1
       },
@@ -401,6 +406,11 @@
       "opacity": 1.0,
       "slotDuration": 4,
       "motion": ["organic_drift_oneway_back", "subtle_zoom", "slow_zoom_jitter"],
+      "layerMotion": {
+        "alt-ch-12.jpg": "tilt_zoom_in_left",
+        "alt-ch-41.jpg": "tilt_zoom_out_left",
+        "alt-ch-51.jpg": "tilt_zoom_in_right"
+      },
       "animIn": "fade_in_base"
     },
     "interlude_arts": {
@@ -472,6 +482,9 @@
       "opacity": 1.0,
       "slotDuration": 4,
       "motion": ["subtle_zoom", "organic_drift_oneway", "slow_zoom_jitter"],
+      "layerMotion": {
+        "ch-81.jpg": "tilt_zoom_out_right"
+      },
       "animIn": "fade_in_base",
       "layerDepth": {
         "ch-61-prlx-b1.jpeg": -1,
@@ -495,6 +508,10 @@
       "opacity": 1.0,
       "slotDuration": 4,
       "motion": ["organic_drift_oneway_back", "subtle_zoom"],
+      "layerMotion": {
+        "2alt-ch-52.jpg": "tilt_zoom_out_left",
+        "2alt-ch-72.jpg": "tilt_zoom_in_right"
+      },
       "animIn": "fade_in_base"
     },
     "surfaces": {

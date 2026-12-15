@@ -354,3 +354,15 @@
 - `projects/NOMOEX-31/VERSION.txt`
 - `projects/NOMOEX-31/configs/director-config.json`
 
+## v0.49_subtle_tilt — 2026-12-15 21:48
+
+**Что сделано:**
+- субтитры: sludge и chorus_drag без цветного свечения (белый)
+- новые движения tilt_zoom_in/out_left/right для ch-11, ch-81, ch3-*, alt-ch-*, 2alt-ch-*
+
+Файлов изменено: 4
+- `configs/library-config.json`
+- `projects/NOMOEX-31/VERSION.txt`
+- `projects/NOMOEX-31/configs/config.json`
+- `projects/NOMOEX-31/configs/director-config.json`
+
