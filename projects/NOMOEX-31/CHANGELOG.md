@@ -398,3 +398,11 @@
 - `core/utils/render_cost.js`
 - `projects/NOMOEX-31/VERSION.txt`
 
+## v0.54_nomoex_parallax — 2026-12-16 14:11
+
+**Что сделано:**
+- правки кадров и mp3-ozone-master
+
+Файлов изменено: 1
+- `projects/NOMOEX-31/VERSION.txt`
+
