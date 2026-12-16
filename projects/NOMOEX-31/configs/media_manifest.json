@@ -1,6 +1,6 @@
 {
   "_README": "Версия: 2.4.2. Глобальный манифест медиа-файлов проекта. Генерируется автоматически скриптом media_scanner.js. Содержит структуру пулов и умные режимы наложения SFX.",
-  "scannedAt": "2026-12-15T16:05:25.912Z",
+  "scannedAt": "2026-12-16T00:12:55.783Z",
   "audioTracks": [
     {
       "fileName": "The school of life 11.mp3",
@@ -156,6 +156,18 @@
       "path": "media/Scenes/nm3-0090.jpg",
       "folder": "Scenes",
       "layers": []
+    },
+    {
+      "name": "nomoex-11",
+      "file": "nomoex-11.jpeg",
+      "path": "media/Scenes/nomoex-11.jpeg",
+      "folder": "Scenes",
+      "layers": [
+        {
+          "file": "nomoex-11-prlx-b-1.jpeg",
+          "path": "media/Scenes/prlx/nomoex-11-prlx-b-1.jpeg"
+        }
+      ]
     }
   ],
   "sfx": [

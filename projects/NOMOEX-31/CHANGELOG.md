@@ -376,3 +376,15 @@
 - `projects/NOMOEX-31/VERSION.txt`
 - `projects/NOMOEX-31/configs/config.json`
 
+## v0.52_nomoex_parallax — 2026-12-16 00:30
+
+**Что сделано:**
+- nomoex-11: база focus_pull_zoom + слой parallax_soft_3 (screen, 0.55, depth -1)
+- 21 окно из 21
+
+Файлов изменено: 4
+- `projects/NOMOEX-31/VERSION.txt`
+- `projects/NOMOEX-31/configs/config.json`
+- `projects/NOMOEX-31/configs/director-config.json`
+- `projects/NOMOEX-31/configs/media_manifest.json`
+

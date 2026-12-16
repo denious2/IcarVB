@@ -295,12 +295,21 @@
         "nm3-0074.webm": "focus_pull_zoom",
         "nm3-0076.jpg": "slow_zoom_jitter",
         "nm3-0080.jpg": "subtle_zoom",
-        "nm3-0090.jpg": "rotate_zoom_sweep"
+        "nm3-0090.jpg": "rotate_zoom_sweep",
+        "nomoex-11.jpeg": "focus_pull_zoom",
+        "nomoex-11-prlx-b-1.jpeg": "parallax_soft_3"
+      },
+      "layerDepth": {
+        "nomoex-11-prlx-b-1.jpeg": -1
+      },
+      "layerBlend": {
+        "nomoex-11-prlx-b-1.jpeg": "screen"
       },
       "layerStyle": {
-        "nm2-0011.webm": "--base-opacity: 0.82;"
+        "nm2-0011.webm": "--base-opacity: 0.82;",
+        "nomoex-11-prlx-b-1.jpeg": "--base-opacity: 0.55;"
       },
-      "_layerStyleNote": "nm2-0011 чуть темнее (режиссёр: убрать избыточную белизну). Через --base-opacity, а не filter: у кадра анимация focus_pull_zoom владеет filter (блюр), и инлайн-фильтр был бы ею перебит. --base-opacity читает fade_in_base, поэтому кадр просто становится на 18% прозрачнее поверх чёрного.",
+      "_layerStyleNote": "nm2-0011 чуть темнее (режиссёр: убрать избыточную белизну). Через --base-opacity, а не filter: у кадра анимация focus_pull_zoom владеет filter (блюр), и инлайн-фильтр был бы ею перебит. --base-opacity читает fade_in_base, поэтому кадр просто становится на 18% прозрачнее поверх чёрного. Для финальной концовки nomoex-11 добавлен слой prlx/nomoex-11-prlx-b-1.jpeg: глубина -1 из имени (b-1), screen, --base-opacity 0.55 — фоновый скан-шум и размытый логотип едут поверх базы, база остаётся плотной. Движение слоя — parallax_soft_3 по глубине -1; сама концовка идёт на focus_pull_zoom (проявление из блюра в резкость и медленный наезд).",
       "animIn": "fade_in_base"
     },
     "black_fly": {
@@ -432,16 +441,19 @@
       "slotDuration": 4,
       "motion": ["organic_drift_oneway", "slow_zoom_jitter", "subtle_zoom"],
       "layerDepth": {
-        "obj-61_cr-prlx-b1.jpg": -1
+        "obj-61_cr-prlx-b1.jpeg": -1,
+        "obj-91-prlx-b1.jpg": -1
       },
       "layerBlend": {
-        "obj-61_cr-prlx-b1.jpg": "screen"
+        "obj-61_cr-prlx-b1.jpeg": "screen",
+        "obj-91-prlx-b1.jpg": "screen"
       },
       "layerStyle": {
-        "obj-61_cr-prlx-b1.jpg": "--base-opacity: 0.55;"
+        "obj-61_cr-prlx-b1.jpeg": "--base-opacity: 0.55;",
+        "obj-91-prlx-b1.jpg": "--base-opacity: 0.55;"
       },
       "animIn": "fade_in_base",
-      "_parallaxNote": "Ожидается файл prlx/obj-61_cr-prlx-b1.jpg (база — obj-61_cr.jpg). Имя должно быть с суффиксом -prlx-b1: сканер параллакса ищет префикс '<база>-prlx-b'. Без него слой не подхватится."
+      "_parallaxNote": "Слои prlx/obj-61_cr-prlx-b1.jpeg (база — obj-61_cr.jpeg) и prlx/obj-91-prlx-b1.jpg (база — obj-91.jpg). Ключи карт — ПОЛНОЕ имя файла слоя с фактическим расширением; база obj-61_cr переименована в .jpeg, поэтому старый ключ .jpg не применялся. Глубина -1 выносит слой вперёд базы, screen съедает чёрный фон JPEG, --base-opacity 0.55 гасит только слой. Движение слою не задаём: параллакс получает parallax_soft_3 по глубине -1."
     },
     "breakdown_shadows": {
       "class": "atmosphere",
