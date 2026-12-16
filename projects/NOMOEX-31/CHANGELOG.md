@@ -388,3 +388,13 @@
 - `projects/NOMOEX-31/configs/director-config.json`
 - `projects/NOMOEX-31/configs/media_manifest.json`
 
+## v0.53_nomoex_parallax — 2026-12-16 01:18
+
+**Что сделано:**
+- правки в субтитрах
+
+Файлов изменено: 3
+- `core/run.js`
+- `core/utils/render_cost.js`
+- `projects/NOMOEX-31/VERSION.txt`
+

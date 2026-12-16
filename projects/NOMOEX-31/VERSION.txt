@@ -1,3 +1,2 @@
-v0.52_nomoex_parallax
-nomoex-11: база focus_pull_zoom + слой parallax_soft_3 (screen, 0.55, depth -1)
-21 окно из 21
+v0.53_nomoex_parallax
+правки в субтитрах

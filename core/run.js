@@ -11,6 +11,7 @@ import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import { getRenderResolution, isTestMode } from './utils/render_resolution.js';
+import { estimateRenderCost, formatRenderCost } from './utils/render_cost.js';
 
 // Корень ЯДРА определяется по расположению этого файла (core/run.js → ..), а не по
 // текущей папке запуска. Благодаря этому движок можно запускать откуда угодно.
@@ -279,6 +280,23 @@ async function runPipeline() {
                 }
                 rerunLintAfterPlugins();
             }
+        }
+
+        // Оценка стоимости рендера: считается по готовым документам (после плагинов),
+        // потому что HyperFrames извлекает кадры из каждого видео в композиции.
+        // Показываем до запуска, чтобы «долго» было видно до ожидания, а не после.
+        try {
+            const cost = estimateRenderCost({ rootDir, config, compDir: path.join(rootDir, 'compositions') });
+            const costText = formatRenderCost(cost);
+            console.log(costText);
+            appendLog(costText);
+            fs.writeFileSync(
+                path.join(rootDir, 'compositions', 'render_cost.json'),
+                JSON.stringify(cost, null, 2),
+                'utf8'
+            );
+        } catch (e) {
+            console.log(`⚠️ Оценка рендера не посчитана: ${e.message}`);
         }
 
         // Быстрый цикл: собрать всё, но не рендерить. Дальше кадр снимается
