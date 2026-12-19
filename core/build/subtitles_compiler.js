@@ -1,11 +1,12 @@
 /**
  * Файл: core/build/subtitles_compiler.js
- * Версия: 3.9.0 (Tree-Shaking textStyles by director.subtitlesConfig)
+ * Версия: 3.10.0 (Tree-Shaking textStyles + fonts by director.subtitlesConfig)
  * Описание: Умный компилятор стилей и шрифтов для субтитров из library.json.
  *           Очищен от хардкодных цветов и блокирующих !important для корректной работы анимаций.
- *           При переданном director компилирует только те textStyles, которые реально
- *           используются в director.subtitlesConfig (defaultStyle + overrideBySectionType),
- *           чтобы чужие стили из общей библиотеки не засоряли reactors.css и линтер HyperFrames.
+ *           При переданном director компилирует только те textStyles и только те шрифты,
+ *           которые реально используются в director.subtitlesConfig (defaultStyle, accentStyle,
+ *           overrideBySectionType), чтобы чужие стили и @import'ы из общей библиотеки
+ *           не засоряли reactors.css и линтер HyperFrames.
  */
 
 import fs from 'fs';
@@ -40,17 +41,44 @@ export function compileSubtitlesStyles(library, director = null) {
     const webFontsOn = pool.webFontsEnabled === true;
     const webFonts = webFontsOn ? (pool.webFonts || {}) : {};
     const fonts = { ...localFonts, ...webFonts };
+
+    // Умный поиск стилей текста
+    const textStyles = library?.textStyles || library?.effectsPool?.textStyles || {};
+    const usedStyles = collectUsedTextStyles(director);
+
+    // Шрифты — тоже только нужные: @import на каждый шрифт библиотеки (15 штук)
+    // замедляет рендер и тянет сеть даже там, где шрифт не используется.
+    // Сравниваем ПО СЕМЕЙСТВУ, а не по ключу: у локальных шрифтов ключ
+    // `RubikDistressed`, а в стиле — `font-family: 'Rubik Distressed'`.
+    // По ключу @font-face выпадал, и HF ругался font_family_without_font_face.
+    const normFamily = (s) => String(s || '').toLowerCase().replace(/['"]/g, '').replace(/\s+/g, '').trim();
+    const usedFonts = new Set();
+    if (usedStyles) {
+        for (const [styleKey, styleData] of Object.entries(textStyles)) {
+            if (!usedStyles.has(styleKey)) continue;
+            if (styleData && typeof styleData === 'object' && styleData.font) {
+                usedFonts.add(normFamily(styleData.font));
+            } else if (typeof styleData === 'string') {
+                // Легаси-стиль строкой: вытаскиваем font-family из CSS.
+                const m = styleData.match(/font-family:\s*['"]?([^;'"]+)/i);
+                if (m) usedFonts.add(normFamily(m[1]));
+            }
+        }
+    }
+
     for (const [fontName, fontFaceRule] of Object.entries(fonts)) {
+        if (usedStyles) {
+            const ruleFamily = String(fontFaceRule).match(/font-family:\s*['"]?([^;'")]+)/i)?.[1];
+            const importFamily = String(fontFaceRule).match(/family=([A-Za-z0-9+%]+)/i)?.[1]?.replace(/\+/g, ' ');
+            const candidates = [fontName, ruleFamily, importFamily].map(normFamily).filter(Boolean);
+            if (!candidates.some(c => usedFonts.has(c))) continue;
+        }
         css += `${fontFaceRule}\n`;
     }
     if (!webFontsOn && Object.keys(pool.webFonts || {}).length > 0) {
         css += "/* webFonts отключены: effectsPool.webFontsEnabled = false (детерминизм) */\n";
     }
     css += "\n";
-
-    // Умный поиск стилей текста
-    const textStyles = library?.textStyles || library?.effectsPool?.textStyles || {};
-    const usedStyles = collectUsedTextStyles(director);
 
     for (const [styleKey, styleData] of Object.entries(textStyles)) {
         if (usedStyles && !usedStyles.has(styleKey)) continue;

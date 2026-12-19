@@ -58,6 +58,7 @@ fg +2000, mul +3000, screen +4000).
 - `kinetic`: `true` разбивает каждую строку на `.word` (слова) и `.char` (буквы). При `false` рендерится целая строка `.subtitle-text-inline`, а реакторы на `.char` простаивают.
 - `defaultStyle`, `defaultAnimIn`, `defaultAnimOut`: базовый шрифт/стиль и анимации входа/выхода из `library-config.json`.
 - `accentWords` + `accentMotion`: массив ключевых слов и CSS-анимация их подсветки (работает даже при `kinetic: false`).
+- `accentStyle`: ключ `textStyles` **только для ударных слов** из `accentWords`. Класс `sub-style-<ключ>` вешается на тот же `.acc`-span; анимация `accentMotion` остаётся инлайновой и не конфликтует с классом. Если поле не задано, ударные слова наследуют стиль строки.
 - `handDrawn`: `{ enabled, svgFilter, maxRotate, maxOffsetY }` — эффект рукописных чернил и живой разброс угла/высоты строк.
 - `overrideBySectionType`: объект вида `{ "2": { ... } }` для переопределения стиля текста в конкретной секции.
 

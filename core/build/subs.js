@@ -295,7 +295,11 @@ try {
                 : '';
 
             if (seg.type === 'accent') {
-                htmlOut += `<span class="acc" style="display: inline-block;${chaosStyle}${accentStyle}">${innerText}</span>`;
+                // Ударные слова могут иметь свой стиль: subtitlesConfig.accentStyle.
+                // Класс вешается на тот же span — так стиль применяется к слову целиком,
+                // а animation остаётся инлайновой и не конфликтует с классом.
+                const accentClass = subsConfig.accentStyle ? ` sub-style-${subsConfig.accentStyle}` : '';
+                htmlOut += `<span class="acc${accentClass}" style="display: inline-block;${chaosStyle}${accentStyle}">${innerText}</span>`;
             } else {
                 htmlOut += `<span class="word" style="display: inline-block;${chaosStyle}">${innerText}</span>`;
             }

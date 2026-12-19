@@ -491,19 +491,21 @@ try {
             }
         });
 
-        // ТАЙМКОД: не JS-часами, а тиками по 0.1 с. Рендер идёт seek'ом,
+        // ТАЙМКОД: не JS-часами, а тиками по 0.2 с (5 раз в секунду). Рендер идёт seek'ом,
         // живые часы показали бы время машины, а timed-элементы точны на каждом кадре.
         if (hudOn) {
             const hudStyle = "position: absolute; left: 2%; top: 20px; z-index: 10005; pointer-events: none; font-family: monospace; font-size: 26px; line-height: 1; color: #f2f2f2; text-shadow: 0 0 6px rgba(0,0,0,0.95);";
             const total = Number(config.project.totalDuration) || duration;
             const totalMm = String(Math.floor(total / 60)).padStart(2, '0');
             const totalSs = (total % 60).toFixed(1).padStart(4, '0');
-            for (let t = 0; t < duration; t += 0.1) {
+            const hudTimeStep = 0.2;
+            for (let t = 0; t < duration; t += hudTimeStep) {
                 const absT = testStart + t;
                 const mm = String(Math.floor(absT / 60)).padStart(2, '0');
                 const ss = String(Math.floor(absT % 60)).padStart(2, '0');
                 const ds = Math.floor((absT % 1) * 10);
-                labelParts.push(`\n            <div id="test-hud-time-${Math.round(t * 10)}" class="clip" style="${hudStyle}" data-start="${t.toFixed(3)}" data-duration="0.1">${mm}:${ss}.${ds} <span style="font-size:16px; color:#9a9a9a;">/ ${totalMm}:${totalSs}</span></div>`);
+                const stepDur = Math.min(hudTimeStep, duration - t);
+                labelParts.push(`\n            <div id="test-hud-time-${Math.round(t * 10)}" class="clip" style="${hudStyle}" data-start="${t.toFixed(3)}" data-duration="${stepDur.toFixed(3)}">${mm}:${ss}.${ds} <span style="font-size:16px; color:#9a9a9a;">/ ${totalMm}:${totalSs}</span></div>`);
             }
 
             // ШКАЛА КЛИПА: тонкая полоса внизу с заливкой и бегунком.
@@ -520,28 +522,30 @@ try {
             labelParts.push(`\n            <style>@keyframes ${hudBarId} { 0% { width: ${startPct.toFixed(3)}%; } 100% { width: ${endPct.toFixed(3)}%; } }</style>`);
             labelParts.push(`\n            <div id="test-hud-track" class="clip" style="${trackStyle}" data-start="0" data-duration="${duration.toFixed(3)}"><div id="test-hud-fill" style="${fillStyle} animation: ${hudBarId} ${duration.toFixed(3)}s linear forwards;"><div id="test-hud-dot" style="${dotStyle}"></div></div></div>`);
 
+            // Статические элементы HUD (засечки частей, засечки кадров, график баса)
+            // складываются в ОДИН timed-контейнер: ~1400 отдельных clip-элементов на полном клипе
+            // вешают линтер HyperFrames.
+            const staticHudChildren = [];
+
             // Отметки границ частей на шкале: по ним видно, где кончается секция.
-            structure.forEach((blk, i) => {
+            structure.forEach((blk) => {
                 if (blk.time <= testStart || blk.time >= testStart + duration) return;
                 const pct = ((blk.time - testStart) / duration) * 100;
-                const tickStyle = `position: absolute; left: ${pct.toFixed(3)}%; bottom: 12px; width: 1px; height: 32px; background: rgba(255,255,255,0.5); z-index: 10006; pointer-events: none;`;
-                labelParts.push(`\n            <div id="test-hud-tick-${i}" class="clip" style="${tickStyle}" data-start="0" data-duration="${duration.toFixed(3)}"></div>`);
+                const tickStyle = `position: absolute; left: ${pct.toFixed(3)}%; bottom: 12px; width: 1px; height: 32px; background: rgba(255,255,255,0.5); pointer-events: none;`;
+                staticHudChildren.push(`<div style="${tickStyle}"></div>`);
             });
 
             // Мелкие засечки — границы кадров внутри частей: видно каждый слот монтажа.
-            // В тестовом режиме scene_windows уже сдвинут к началу окна, поэтому
-            // вычитаем testStart только для обычной сборки.
-            frameWindows.forEach((w, i) => {
+            frameWindows.forEach((w) => {
                 const rel = isTest ? w.start : w.start - testStart;
                 if (rel <= 0 || rel >= duration) return;
                 const pct = (rel / duration) * 100;
-                const tickStyle = `position: absolute; left: ${pct.toFixed(3)}%; bottom: 12px; width: 1px; height: 12px; background: rgba(255,255,255,0.35); z-index: 10005; pointer-events: none;`;
-                labelParts.push(`\n            <div id="test-hud-clip-tick-${i}" class="clip" style="${tickStyle}" data-start="0" data-duration="${duration.toFixed(3)}"></div>`);
+                const tickStyle = `position: absolute; left: ${pct.toFixed(3)}%; bottom: 12px; width: 1px; height: 12px; background: rgba(255,255,255,0.35); pointer-events: none;`;
+                staticHudChildren.push(`<div style="${tickStyle}"></div>`);
             });
 
             // ГРАФИК ОГИБАЮЩЕЙ над шкалой. Источник — бас: он изгибается плавно
-            // и читается как «дыхание» кадра. Стем читаем из data/, столбики
-            // статичные: высота каждого посчитана заранее, не в рантайме.
+            // и читается как «дыхание» кадра.
             try {
                 const bassFrames = JSON.parse(fs.readFileSync(path.join(rootDir, 'data', 'bass.json'), 'utf8'))?.frames || [];
                 const fps = 30;
@@ -554,10 +558,14 @@ try {
                     const v = Math.max(0, Math.min(1, Number(bassFrames[frameIdx]) || 0));
                     const h = Math.max(1, v * maxH);
                     const pct = ((i * stepSec) / duration) * 100;
-                    const barStyle = `position: absolute; left: ${pct.toFixed(3)}%; bottom: 52px; width: 0.28%; height: ${h.toFixed(1)}px; background: rgba(233,188,91,0.55); z-index: 10005; pointer-events: none;`;
-                    labelParts.push(`\n            <div id="test-hud-env-${i}" class="clip" style="${barStyle}" data-start="0" data-duration="${duration.toFixed(3)}"></div>`);
+                    const barStyle = `position: absolute; left: ${pct.toFixed(3)}%; bottom: 52px; width: 0.28%; height: ${h.toFixed(1)}px; background: rgba(233,188,91,0.55); pointer-events: none;`;
+                    staticHudChildren.push(`<div style="${barStyle}"></div>`);
                 }
             } catch { /* нет данных огибающей — график просто не рисуется */ }
+
+            if (staticHudChildren.length > 0) {
+                labelParts.push(`\n            <div id="test-hud-static" class="clip" style="position: absolute; inset: 0; z-index: 10005; pointer-events: none;" data-start="0" data-duration="${duration.toFixed(3)}">${staticHudChildren.join('')}</div>`);
+            }
         }
         testOverlay = labelParts.join('');
     }

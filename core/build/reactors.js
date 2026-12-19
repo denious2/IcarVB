@@ -133,39 +133,95 @@ try {
     });
     css += `\n`;
 
-    // Отслеживаем состояние гейтов на предыдущем кадре, чтобы фиксировать моменты фронтов (вкл/выкл)
-    const prevGateStates = {};
-
-    css += `@keyframes global-audio-reactors {\n`;
-    for(let i = 0; i < totalFrames; i++) {
-        const percent = (i / (totalFrames - 1) * 100).toFixed(3);
-        const b = frames.bass[i].toFixed(3);
-        const m = frames.melody[i].toFixed(3);
-        const v = frames.vocal[i].toFixed(3);
-        const bt = frames.beat[i].toFixed(3);
-        const dr = frames.drums[i].toFixed(3);
-
-        let gatesStr = "";
-        let anyGateActive = false;
-        let stateChanged = false;
-
-        activeGates.forEach(g => {
-            const isActive = (i >= g.startFrame && i <= g.endFrame);
-            if (isActive) anyGateActive = true;
-
-            if (prevGateStates[g.name] !== isActive) {
-                stateChanged = true;
+    // Определяем, какие аудио-сигналы реально используются в активных узлах реакторов.
+    // Неиспользуемые каналы не раздувают @keyframes в reactors.css.
+    const usedSignals = new Set();
+    if (director.audioReactors && director.audioReactors.enabled && director.audioReactors.nodes) {
+        for (const node of director.audioReactors.nodes) {
+            if (node.enabled === false) continue;
+            const expr = node.formulaParts
+                ? node.formulaParts.map(p => p.code || '').join(' ')
+                : String(node.formula || '');
+            for (const sig of ['--bass', '--melody', '--vocal', '--beat', '--drums']) {
+                if (expr.includes(sig)) usedSignals.add(sig);
             }
-            prevGateStates[g.name] = isActive;
+        }
+    }
 
-            gatesStr += ` ${g.name}: ${isActive ? '1.000' : '0.000'};`;
-        });
+    // Ограничение плотности ключевых кадров аудио-огибающих:
+    // Парсер линтера HyperFrames имеет квадратичную сложность по числу блоков в @keyframes:
+    // при ~1600 строках линт идёт ~17 с, при ~5500 — >2 мин, при ~9800 — >6 мин (а с 13 гейтами >40 мин).
+    // Поэтому для длинных клипов огибающие сводятся на общую сетку (~1500–1700 кадров,
+    // с сохранением пиков в окне, чтобы ни один удар бита/баса не пропал),
+    // а все тайм-гейты (--gate-*) по-прежнему пишутся с точностью 1/30 с.
+    // Потолок можно переопределить в director.audioReactors.maxKeyframes.
+    const maxKeyframes = Number(director.audioReactors?.maxKeyframes) > 0
+        ? Number(director.audioReactors.maxKeyframes)
+        : 1600;
+    const sampleStep = Math.max(1, Math.ceil(totalFrames / maxKeyframes));
 
-        if (b > 0 || m > 0 || v > 0 || bt > 0 || dr > 0 || anyGateActive || stateChanged || i === 0 || i === totalFrames - 1) {
-             css += `  ${percent}% { --bass: ${b}; --melody: ${m}; --vocal: ${v}; --beat: ${bt}; --drums: ${dr};${gatesStr} }\n`;
+    const fmtVal = (v) => v.toFixed(3);
+    const gateVal = (g, idx) => (idx >= g.startFrame && idx <= g.endFrame);
+    const gateChanged = (g, idx) => {
+        if (idx === 0 || idx === totalFrames - 1) return true;
+        const cur = gateVal(g, idx);
+        return cur !== gateVal(g, idx - 1) || cur !== gateVal(g, idx + 1);
+    };
+
+    const allSignalEntries = [
+        ['--bass', frames.bass],
+        ['--melody', frames.melody],
+        ['--vocal', frames.vocal],
+        ['--beat', frames.beat],
+        ['--drums', frames.drums]
+    ];
+    const activeSignalEntries = allSignalEntries
+        .filter(([cssVar]) => usedSignals.size === 0 || usedSignals.has(cssVar));
+
+    // Значение сигнала в опорной точке сетки: берём пик в окне [i, i + sampleStep),
+    // чтобы короткие импульсы (--beat, удары баса) не сглаживались и не терялись.
+    const sampleAt = (arr, idx) => {
+        if (sampleStep <= 1) return arr[idx];
+        const end = Math.min(totalFrames, idx + sampleStep);
+        let peak = arr[idx];
+        for (let k = idx + 1; k < end; k++) {
+            if (arr[k] > peak) peak = arr[k];
+        }
+        return peak;
+    };
+
+    let emittedKeyframes = 0;
+    const prevSigOut = {};
+    css += `@keyframes global-audio-reactors {\n`;
+    for (let i = 0; i < totalFrames; i++) {
+        const isGrid = (i === 0 || i === totalFrames - 1 || (i % sampleStep === 0));
+        const parts = [];
+
+        if (isGrid) {
+            for (const [cssVar, arr] of activeSignalEntries) {
+                const vStr = fmtVal(sampleAt(arr, i));
+                const nextIdx = Math.min(totalFrames - 1, i + sampleStep);
+                const nextStr = fmtVal(sampleAt(arr, nextIdx));
+                // Пишем сигнал на краях плато и при изменении (или на 0%/100%)
+                if (i === 0 || i === totalFrames - 1 || vStr !== prevSigOut[cssVar] || vStr !== nextStr) {
+                    parts.push(`${cssVar}: ${vStr};`);
+                    prevSigOut[cssVar] = vStr;
+                }
+            }
+        }
+        for (const g of activeGates) {
+            if (gateChanged(g, i)) {
+                parts.push(`${g.name}: ${gateVal(g, i) ? '1.000' : '0.000'};`);
+            }
+        }
+        if (parts.length > 0) {
+            const percent = (i / (totalFrames - 1) * 100).toFixed(3);
+            css += `  ${percent}% { ${parts.join(' ')} }\n`;
+            emittedKeyframes++;
         }
     }
     css += `}\n\n`;
+    log(`📉 Огибающие реакторов: ${emittedKeyframes} ключевых кадров из ${totalFrames} (шаг ${sampleStep}, каналы: ${activeSignalEntries.map(e => e[0]).join(', ') || 'нет'})`);
     css += `:root { animation: global-audio-reactors ${duration}s linear forwards; }\n\n`;
 
     // 2. Генерация правил из director-config.json (Ноды + Огибающие + Гейты)
