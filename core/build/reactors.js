@@ -253,7 +253,7 @@ try {
     let subsCss = "";
     if (library) {
         log("🎨 Сборка стилей типографики и субтитров...");
-        subsCss = compileSubtitlesStyles(library);
+        subsCss = compileSubtitlesStyles(library, director);
     }
 
     // Объединяем с реакторами и записываем в reactors.css

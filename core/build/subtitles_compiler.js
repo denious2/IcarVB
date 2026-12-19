@@ -1,14 +1,35 @@
 /**
  * Файл: core/build/subtitles_compiler.js
- * Версия: 3.8.1 (Pure Data-Driven, No !important on Animatable Props)
+ * Версия: 3.9.0 (Tree-Shaking textStyles by director.subtitlesConfig)
  * Описание: Умный компилятор стилей и шрифтов для субтитров из library.json.
  *           Очищен от хардкодных цветов и блокирующих !important для корректной работы анимаций.
+ *           При переданном director компилирует только те textStyles, которые реально
+ *           используются в director.subtitlesConfig (defaultStyle + overrideBySectionType),
+ *           чтобы чужие стили из общей библиотеки не засоряли reactors.css и линтер HyperFrames.
  */
 
 import fs from 'fs';
 import path from 'path';
 
-export function compileSubtitlesStyles(library) {
+function collectUsedTextStyles(director) {
+    if (!director || typeof director !== 'object') return null;
+    const subsCfg = director.subtitlesConfig;
+    if (!subsCfg || subsCfg.enabled === false) return new Set();
+
+    const used = new Set();
+    used.add(subsCfg.defaultStyle || 'base_box');
+    if (subsCfg.accentStyle) used.add(subsCfg.accentStyle);
+
+    const overrides = subsCfg.overrideBySectionType || {};
+    for (const ov of Object.values(overrides)) {
+        if (ov && typeof ov === 'object' && ov.style) {
+            used.add(ov.style);
+        }
+    }
+    return used;
+}
+
+export function compileSubtitlesStyles(library, director = null) {
     let css = "/* === COMPILED SUBTITLES & FONTS === */\n\n";
 
     // Умный поиск: ищем шрифты в корне или в effectsPool
@@ -29,8 +50,10 @@ export function compileSubtitlesStyles(library) {
 
     // Умный поиск стилей текста
     const textStyles = library?.textStyles || library?.effectsPool?.textStyles || {};
-    
+    const usedStyles = collectUsedTextStyles(director);
+
     for (const [styleKey, styleData] of Object.entries(textStyles)) {
+        if (usedStyles && !usedStyles.has(styleKey)) continue;
         css += `.sub-style-${styleKey} {\n`;
         
         // Защита от легаси: если стиль передан сырой строкой
