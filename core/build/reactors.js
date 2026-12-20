@@ -178,13 +178,15 @@ try {
     const activeSignalEntries = allSignalEntries
         .filter(([cssVar]) => usedSignals.size === 0 || usedSignals.has(cssVar));
 
-    // Значение сигнала в опорной точке сетки: берём пик в окне [i, i + sampleStep),
-    // чтобы короткие импульсы (--beat, удары баса) не сглаживались и не терялись.
+    // Значение сигнала в опорной точке сетки: берём пик в центрированном окне вокруг idx,
+    // чтобы короткие импульсы (--beat, удары баса) не терялись и не опережали звук.
+    const halfStep = Math.floor(sampleStep / 2);
     const sampleAt = (arr, idx) => {
         if (sampleStep <= 1) return arr[idx];
-        const end = Math.min(totalFrames, idx + sampleStep);
-        let peak = arr[idx];
-        for (let k = idx + 1; k < end; k++) {
+        const from = Math.max(0, idx - halfStep);
+        const to = Math.min(totalFrames, idx + (sampleStep - halfStep));
+        let peak = arr[from];
+        for (let k = from + 1; k < to; k++) {
             if (arr[k] > peak) peak = arr[k];
         }
         return peak;
@@ -247,8 +249,22 @@ try {
             }
 
             // ТОЧНАЯ ПОДСТАНОВКА СТАБИЛЬНОГО ИНДЕКСА ГЕЙТА (включая записи с фолбэком вроде var(--gate-0, 0))
+            // Если у узла заданы activeFrom/activeDuration, но в формуле не написан var(--gate),
+            // автоматически ограничиваем аудио-сигналы этим гейтом — иначе узел молча «протекает»
+            // на весь клип вопреки конфигу.
+            const signalVarRegex = /var\(--(bass|melody|vocal|beat|drums)\b([^)]*)\)/g;
             if (node.activeFrom !== undefined && node.activeDuration !== undefined && node.__gateIndex !== undefined) {
-                finalFormula = finalFormula.replace(gateRegex, `var(--gate-${node.__gateIndex}, 0)`);
+                const gateRef = `var(--gate-${node.__gateIndex}, 0)`;
+                if (gateRegex.test(finalFormula)) {
+                    gateRegex.lastIndex = 0;
+                    finalFormula = finalFormula.replace(gateRegex, gateRef);
+                } else if (signalVarRegex.test(finalFormula)) {
+                    signalVarRegex.lastIndex = 0;
+                    finalFormula = finalFormula.replace(signalVarRegex, (match) => `calc(${match} * ${gateRef})`);
+                    log(`🔒 Гейт --gate-${node.__gateIndex} автоматически применён к сигналам узла «${node.name || node.target}» (${node.activeFrom}s–${(node.activeFrom + node.activeDuration).toFixed(1)}s).`);
+                } else {
+                    log(`⚠️ Узел «${node.name || node.target}» имеет activeFrom/activeDuration, но его формула статична (нет --gate и аудио-сигналов) — окно не ограничивает эффект.`);
+                }
             } else {
                 finalFormula = finalFormula.replace(gateRegex, `1`);
             }

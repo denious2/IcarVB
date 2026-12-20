@@ -16,7 +16,7 @@ const DEFAULT_COLORS = {
     vocal: '#ffffff',
     melody: '#8cc8ff',
     beats: '#ffffff',
-    accents: '#ffffff'
+    accents: '#ff5a5f'
 };
 
 /**
@@ -130,29 +130,37 @@ export function buildHudGraph({ rootDir, config, director, testStart = 0, durati
     const colors = { ...DEFAULT_COLORS, ...(graphCfg?.colors || {}) };
 
     const testEnd = testStart + duration;
-    const markerElements = [];
+    const backMarkerElements = [];
+    const frontMarkerElements = [];
     const pathElements = [];
     const drawnSources = [];
     const markerStats = {};
 
-    // 1. Метки (beats и accents) в той же системе координат viewBox 0..1000 x 0..100
+    const beatsHeightPx = Number(graphCfg?.beatsHeight) > 0 ? Number(graphCfg.beatsHeight) : 8;
+    const beatsOpacity = graphCfg?.beatsOpacity !== undefined ? Number(graphCfg.beatsOpacity) : 0.35;
+    const accentsHeightPx = Number(graphCfg?.accentsHeight) > 0 ? Number(graphCfg.accentsHeight) : 52;
+    const accentsOpacity = graphCfg?.accentsOpacity !== undefined ? Number(graphCfg.accentsOpacity) : 0.9;
+    const accentsWidth = Number(graphCfg?.accentsWidth) > 0 ? Number(graphCfg.accentsWidth) : 2;
+
+    // 1. Метки (beats — на задний план под кривые, accents — высокие контрастные поверх кривых)
     for (const markerName of markers) {
         const times = readMarkersFile(rootDir, markerName, director);
         if (!times) continue;
 
         const isAccent = markerName === 'accents';
-        const lineHeightPx = isAccent ? 20 : 8;
-        const lineOpacity = isAccent ? 0.6 : 0.35;
-        const lineWidth = isAccent ? 1.5 : 1;
+        const lineHeightPx = isAccent ? accentsHeightPx : beatsHeightPx;
+        const lineOpacity = isAccent ? accentsOpacity : beatsOpacity;
+        const lineWidth = isAccent ? accentsWidth : 1;
         const y2 = Math.max(0, 100 - (lineHeightPx / height) * 100).toFixed(1);
-        const color = colors[markerName] || '#ffffff';
+        const color = colors[markerName] || (isAccent ? '#ff5a5f' : '#ffffff');
+        const targetList = isAccent ? frontMarkerElements : backMarkerElements;
 
         let count = 0;
         for (const rawT of times) {
             const tAbs = Number(rawT);
             if (!Number.isFinite(tAbs) || tAbs < testStart || tAbs > testEnd) continue;
             const x = (((tAbs - testStart) / duration) * 1000).toFixed(1);
-            markerElements.push(
+            targetList.push(
                 `<line x1="${x}" y1="100" x2="${x}" y2="${y2}" stroke="${color}" stroke-opacity="${lineOpacity}" stroke-width="${lineWidth}" vector-effect="non-scaling-stroke"/>`
             );
             count++;
@@ -175,22 +183,22 @@ export function buildHudGraph({ rootDir, config, director, testStart = 0, durati
         drawnSources.push({ name: srcName, color });
     }
 
-    if (markerElements.length === 0 && pathElements.length === 0) {
+    if (backMarkerElements.length === 0 && frontMarkerElements.length === 0 && pathElements.length === 0) {
         return { svgHtml: '', legendHtml: '', stats: { sources: [], markers: {} } };
     }
 
     const svgStyle = `position: absolute; left: 2%; width: 96%; bottom: ${bottom}px; height: ${height}px; z-index: 10005; pointer-events: none; overflow: visible;`;
-    const svgHtml = `\n            <svg id="test-hud-env" class="clip" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 100" preserveAspectRatio="none" style="${svgStyle}" data-start="0" data-duration="${duration.toFixed(3)}">${markerElements.join('')}${pathElements.join('')}</svg>`;
+    const svgHtml = `\n            <svg id="test-hud-env" class="clip" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 100" preserveAspectRatio="none" style="${svgStyle}" data-start="0" data-duration="${duration.toFixed(3)}">${backMarkerElements.join('')}${pathElements.join('')}${frontMarkerElements.join('')}</svg>`;
 
     // Компактная легенда справа над графиком (живёт внутри #test-hud-static — 0 лишних clip-элементов)
     const legendItems = drawnSources.map(
         (s) => `<span style="display:inline-flex;align-items:center;gap:4px;"><span style="display:inline-block;width:10px;height:2px;background:${s.color};opacity:${opacity};"></span>${s.name}</span>`
     );
     if (markerStats.beats) {
-        legendItems.push(`<span style="opacity:0.55;">| beats(${markerStats.beats})</span>`);
+        legendItems.push(`<span style="display:inline-flex;align-items:center;gap:4px;opacity:0.65;"><span style="display:inline-block;width:1px;height:7px;background:${colors.beats};opacity:0.6;"></span>beats(${markerStats.beats})</span>`);
     }
     if (markerStats.accents) {
-        legendItems.push(`<span style="opacity:0.8;">| accents(${markerStats.accents})</span>`);
+        legendItems.push(`<span style="display:inline-flex;align-items:center;gap:4px;color:${colors.accents};"><span style="display:inline-block;width:2px;height:11px;background:${colors.accents};"></span>accents(${markerStats.accents})</span>`);
     }
     const legendHtml = legendItems.length
         ? `<div style="position:absolute;right:2%;bottom:${bottom + height + 4}px;display:flex;gap:10px;font-family:monospace;font-size:12px;line-height:1;color:#d8d8d8;background:rgba(0,0,0,0.48);padding:3px 7px;border-radius:3px;pointer-events:none;">${legendItems.join('')}</div>`
