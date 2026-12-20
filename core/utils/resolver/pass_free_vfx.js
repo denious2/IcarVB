@@ -45,17 +45,44 @@ export function buildFreeVfxPass(ctx) {
 
         // Расчет абсолютного времени
         const absStart = overlay.absStart !== undefined ? parseFloat(overlay.absStart) : 0;
-        let effectDur = overlay.duration !== undefined ? parseFloat(overlay.duration) : 
-                       (overlay.absEnd !== undefined ? (parseFloat(overlay.absEnd) - absStart) : 10.0);
-        
-        if (effectDur <= 0) continue;
         if (absStart >= totalDuration) continue;
-        
+
+        const candidateFile = targetPool.files[targetPool.currentIndex % targetPool.files.length];
+        const rawMediaDur = Number(candidateFile?.realDuration);
+        const safeMediaDur = (Number.isFinite(rawMediaDur) && rawMediaDur > 0.1)
+            ? Math.max(0.1, rawMediaDur - 0.05)
+            : null;
+
+        // Проверка по строгому классу atmosphere для дефолтного лупа
+        const isAtmosphere = targetPool.class === 'atmosphere';
+        const defaultLoop = isAtmosphere || targetPool.loop === true;
+        const isLoop = overlay.loop !== undefined ? overlay.loop : defaultLoop;
+
+        // Длительность: если не задана или "auto" — берём полную длину видеофайла (без зависания в конце)
+        const isAutoDur = overlay.duration === 'auto' || (overlay.duration === undefined && overlay.absEnd === undefined);
+        let effectDur;
+        if (isAutoDur) {
+            effectDur = safeMediaDur !== null ? safeMediaDur : 10.0;
+        } else if (overlay.duration !== undefined) {
+            effectDur = parseFloat(overlay.duration);
+        } else {
+            effectDur = parseFloat(overlay.absEnd) - absStart;
+        }
+
+        if (!Number.isFinite(effectDur) || effectDur <= 0) continue;
+
+        // Для разовых видео-оверлеев (loop: false) ограничиваем слот реальной длиной файла,
+        // чтобы в конце не возникало зависания на последнем стоп-кадре.
+        if (!isLoop && safeMediaDur !== null && effectDur > safeMediaDur) {
+            effectDur = safeMediaDur;
+        }
+
         // Ограничиваем концом клипа
         effectDur = Math.min(effectDur, totalDuration - absStart);
+        if (effectDur <= 0) continue;
 
         if (!(isTest && (absStart + effectDur <= testStart || absStart >= testEnd))) {
-            const vfxFileObj = targetPool.files[targetPool.currentIndex % targetPool.files.length];
+            const vfxFileObj = candidateFile;
             targetPool.currentIndex++;
             
             const safeVfxPath = vfxFileObj.path || vfxFileObj.file || "";
@@ -69,11 +96,6 @@ export function buildFreeVfxPass(ctx) {
 
             const rawZ = overlay.z !== undefined ? overlay.z : overlay.layerIndex;
             const finalZ = typeof rawZ === 'string' ? parseInt(rawZ, 10) : (rawZ !== undefined ? rawZ : 99);
-
-            // Проверка по строгому классу atmosphere для дефолтного лупа
-            const isAtmosphere = targetPool.class === 'atmosphere';
-            const defaultLoop = isAtmosphere || targetPool.loop === true;
-            const isLoop = overlay.loop !== undefined ? overlay.loop : defaultLoop;
 
             const timeRangeStr = `${absStart.toFixed(1)}s - ${(absStart + effectDur).toFixed(1)}s`;
             if (isDebugEnabled) logDebugReport("FreeVFX", timeRangeStr, ["ANY"], targetPoolName, finalZ, "ACTIVE", "Свободный оверлей запущен");

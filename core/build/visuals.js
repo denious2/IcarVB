@@ -7,6 +7,8 @@
 
 import path from 'path';
 import fs from 'fs';
+import { getVideoDurationInSeconds } from 'get-video-duration';
+import ffprobe from 'ffprobe-static';
 
 import { createLogger, loadConfigs, loadBeats, loadSubtitlesStarts } from '../config_loader.js';
 import { scanPools } from '../utils/images/media_scanner.js';
@@ -74,6 +76,8 @@ const log = createLogger(rootDir);
         }
 
         const vfxPools = {};
+        const vfxVideoExts = ['.mp4', '.mov', '.webm', '.m4v'];
+        const vfxDurationCache = new Map();
         const activeAssetPools = director.assetPools || config.assetPools || {};
         for (const [poolName, pool] of Object.entries(activeAssetPools)) {
             if (pool.enabled === false) continue;
@@ -81,17 +85,33 @@ const log = createLogger(rootDir);
             
             let paths = Array.isArray(pool.path) ? pool.path : [pool.path];
             let files = [];
-            paths.forEach(p => {
+            for (const p of paths) {
                 const fullPath = path.join(rootDir, p);
                 if (fs.existsSync(fullPath)) {
                     const folderContents = fs.readdirSync(fullPath);
                     const validFiles = folderContents
                         // Служебные превью (например, g-bdts-11.mp4_snapshot.jpg) — не эффекты.
                         .filter(f => !/_snapshot/i.test(f))
-                        .filter(f => ['.jpg', '.jpeg', '.png', '.webp', '.mp4', '.mov', '.webm'].includes(path.extname(f).toLowerCase()));
-                    files.push(...validFiles.map(f => ({ path: `${p}/${f}`, file: f })));
+                        .filter(f => ['.jpg', '.jpeg', '.png', '.webp', '.mp4', '.mov', '.webm', '.m4v'].includes(path.extname(f).toLowerCase()));
+                    for (const f of validFiles) {
+                        let realDuration = null;
+                        if (vfxVideoExts.includes(path.extname(f).toLowerCase())) {
+                            const fullFilePath = path.join(fullPath, f);
+                            if (vfxDurationCache.has(fullFilePath)) {
+                                realDuration = vfxDurationCache.get(fullFilePath);
+                            } else {
+                                try {
+                                    realDuration = await getVideoDurationInSeconds(fullFilePath, ffprobe.path);
+                                } catch (err) {
+                                    log(`⚠️ VFX Пул '${poolName}': ошибка чтения длины видео ${f}: ${err.message}`);
+                                }
+                                vfxDurationCache.set(fullFilePath, realDuration);
+                            }
+                        }
+                        files.push({ path: `${p}/${f}`, file: f, realDuration });
+                    }
                 }
-            });
+            }
             
             vfxPools[poolName] = { ...pool, files, currentIndex: 0 };
             log(`📂 VFX Пул '${poolName}': найдено ${files.length} файлов.`);
