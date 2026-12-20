@@ -240,7 +240,7 @@ export function lintCompositionHtml({ compDir }) {
             continue;
         }
 
-        const tagRe = /<(div|video|img|section|span)\b[^>]*>/gi;
+        const tagRe = /<(div|video|img|section|span|svg)\b[^>]*>/gi;
 
         // Композиция без временных элементов не рисуется вовсе: HyperFrames показывает
         // содержимое по data-start. Это тихая ошибка — файл есть, кадра нет.

@@ -12,6 +12,7 @@ import path from 'path';
 import { fileURLToPath } from 'url';
 import { getRenderResolution, isTestMode } from './utils/render_resolution.js';
 import { estimateRenderCost, formatRenderCost } from './utils/render_cost.js';
+import { applyTestOverrides } from './config_loader.js';
 
 // Корень ЯДРА определяется по расположению этого файла (core/run.js → ..), а не по
 // текущей папке запуска. Благодаря этому движок можно запускать откуда угодно.
@@ -20,8 +21,53 @@ const engineDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..
 // Клип выбирается флагом --project <имя>: папка projects/<имя>.
 // Без флага работаем как раньше — с текущей папкой (обратная совместимость).
 const cliArgs = process.argv.slice(2);
-const projectFlagIndex = cliArgs.indexOf('--project');
-const projectArg = projectFlagIndex >= 0 ? cliArgs[projectFlagIndex + 1] : null;
+const consumedArgIndices = new Set();
+
+function readCliOption(flagName) {
+    for (let i = 0; i < cliArgs.length; i++) {
+        const arg = cliArgs[i];
+        if (arg === flagName) {
+            consumedArgIndices.add(i);
+            if (i + 1 < cliArgs.length) {
+                consumedArgIndices.add(i + 1);
+                return cliArgs[i + 1];
+            }
+            return '';
+        }
+        if (arg.startsWith(`${flagName}=`)) {
+            consumedArgIndices.add(i);
+            return arg.slice(flagName.length + 1);
+        }
+    }
+    return null;
+}
+
+const projectArg = readCliOption('--project');
+const notesRaw = readCliOption('--notes') || '';
+const cliStart = readCliOption('--start');
+const cliDuration = readCliOption('--duration');
+const cliFps = readCliOption('--fps');
+const cliHud = cliArgs.includes('--no-hud') ? 'false' : (cliArgs.includes('--hud') ? 'true' : null);
+
+// Пробрасываем CLI-переопределения тестового окна в дочерние пасы через env
+// (config.json на диске остаётся нетронутым).
+const cliOverrideNotes = [];
+if (cliStart !== null && cliStart !== '') {
+    process.env.ICAR_TEST_START = String(cliStart);
+    cliOverrideNotes.push(`start=${cliStart}s`);
+}
+if (cliDuration !== null && cliDuration !== '') {
+    process.env.ICAR_TEST_DURATION = String(cliDuration);
+    cliOverrideNotes.push(`duration=${cliDuration}s`);
+}
+if (cliFps !== null && cliFps !== '') {
+    process.env.ICAR_TEST_FPS = String(cliFps);
+    cliOverrideNotes.push(`fps=${cliFps}`);
+}
+if (cliHud !== null) {
+    process.env.ICAR_TEST_HUD = cliHud;
+    cliOverrideNotes.push(`hud=${cliHud}`);
+}
 
 const projectsDir = path.join(engineDir, 'projects');
 let rootDir = process.cwd();
@@ -44,7 +90,10 @@ if (!fs.existsSync(configPath)) {
     console.error(`❌ Ошибка: Файл config.json не найден в ${path.dirname(configPath)}`);
     process.exit(1);
 }
-const config = JSON.parse(fs.readFileSync(configPath, 'utf8'));
+const config = applyTestOverrides(JSON.parse(fs.readFileSync(configPath, 'utf8')));
+if (cliOverrideNotes.length) {
+    console.log(`⚡ CLI-переопределение теста (${cliOverrideNotes.join(', ')}) — config.json не изменён.`);
+}
 
 // Умолчания публикации из библиотеки ядра: клип их перебивает своими полями.
 let enginePublishDefaults = {};
@@ -54,10 +103,8 @@ try {
 } catch { /* библиотеки может не быть */ }
 
 // Имя версии можно передать одной строкой: npm start -- v0.11_что-изменилось
-// Значение --notes не должно попасть ни в имя версии, ни в аргументы рендера.
-const notesIdx = cliArgs.indexOf('--notes');
-const notesRaw = notesIdx >= 0 ? String(cliArgs[notesIdx + 1] || '') : '';
-const versionArg = cliArgs.find(a => !a.startsWith('-') && a !== projectArg && a !== notesRaw);
+// Значения служебных флагов (--project, --notes, --start, --duration, --fps) не считаются версией.
+const versionArg = cliArgs.find((a, idx) => !a.startsWith('-') && !consumedArgIndices.has(idx));
 if (versionArg) {
     // Первая строка VERSION.txt — имя версии. Строки ниже — описание правок для CHANGELOG:
     // передаются флагом --notes "правка; вторая правка" и пишутся по одной на строку.
@@ -325,14 +372,19 @@ async function runPipeline() {
         }
 
         // Флаги вида --lint-verbose пробрасываются в hyperframes как есть.
-        // Наши собственные флаги (--project, --build-only, --notes) пробрасывать нельзя:
-        // HyperFrames их не знает и падает с «Unknown flag». Значение --notes тоже
-        // не должно уехать в рендер как позиционный аргумент.
-        const OWN_FLAGS = new Set(['--project', '--build-only', '--no-publish', '--publish', '--notes']);
-        const notesValue = cliArgs.includes('--notes') ? cliArgs[cliArgs.indexOf('--notes') + 1] : null;
-        const passThroughFlags = process.argv.slice(2)
-            .filter(a => a.startsWith('--') && !OWN_FLAGS.has(a))
-            .filter(a => a !== notesValue);
+        // Наши собственные флаги (--project, --build-only, --notes, --start, --duration, --fps, --hud/--no-hud)
+        // пробрасывать нельзя: HyperFrames их не знает и падает с «Unknown flag».
+        const OWN_FLAGS = new Set([
+            '--project', '--build-only', '--no-publish', '--publish', '--notes',
+            '--start', '--duration', '--fps', '--hud', '--no-hud'
+        ]);
+        const passThroughFlags = cliArgs
+            .filter((a, idx) => {
+                if (consumedArgIndices.has(idx)) return false;
+                if (!a.startsWith('--')) return false;
+                const flagKey = a.includes('=') ? a.slice(0, a.indexOf('=')) : a;
+                return !OWN_FLAGS.has(flagKey);
+            });
         if (passThroughFlags.length) {
             renderArgs.push(...passThroughFlags);
             console.log(`🔎 Флаги рендера: ${passThroughFlags.join(' ')}`);

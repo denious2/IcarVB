@@ -62,6 +62,59 @@ export function resolveProjectCwd(importMetaUrl, label = 'скрипт') {
     return process.cwd();
 }
 
+/**
+ * Переопределения тестового окна из CLI-флагов run.js (--start, --duration, --fps, --hud/--no-hud).
+ * Передаются дочерним пасам через переменные окружения ICAR_TEST_*, чтобы быстрый
+ * прогон фрагмента не требовал править и потом откатывать config.json.
+ */
+export function applyTestOverrides(config, env = process.env) {
+    if (!config || typeof config !== 'object') return config;
+    const rawStart = env.ICAR_TEST_START;
+    const rawDur = env.ICAR_TEST_DURATION;
+    const rawFps = env.ICAR_TEST_FPS;
+    const rawHud = env.ICAR_TEST_HUD;
+
+    const hasStart = rawStart !== undefined && rawStart !== '';
+    const hasDur = rawDur !== undefined && rawDur !== '';
+    const hasFps = rawFps !== undefined && rawFps !== '';
+    const hasHud = rawHud === 'true' || rawHud === 'false';
+
+    if (!hasStart && !hasDur && !hasFps && !hasHud) return config;
+
+    const total = Number(config.project?.totalDuration) || 0;
+    const tm = { ...(config.testMode || {}), enabled: true };
+
+    if (hasStart) {
+        const s = Number(rawStart);
+        if (Number.isFinite(s) && s >= 0) tm.start = total > 0 ? Math.min(s, Math.max(0, total - 0.5)) : s;
+    } else if (!Number.isFinite(Number(tm.start))) {
+        tm.start = 0;
+    }
+
+    if (hasDur) {
+        const d = Number(rawDur);
+        if (Number.isFinite(d) && d > 0) tm.duration = d;
+    } else if (!Number.isFinite(Number(tm.duration)) || Number(tm.duration) <= 0) {
+        tm.duration = total > 0 ? Math.max(0.5, total - tm.start) : 10;
+    }
+
+    if (total > 0 && tm.start + tm.duration > total) {
+        tm.duration = Math.max(0.5, Number((total - tm.start).toFixed(3)));
+    }
+
+    if (hasFps) {
+        const f = Number(rawFps);
+        if (Number.isFinite(f) && f > 0) tm.fps = f;
+    }
+
+    if (hasHud) {
+        tm.hud = rawHud === 'true';
+    }
+
+    config.testMode = tm;
+    return config;
+}
+
 export function loadConfigs(rootDir) {
     const configPath = path.join(rootDir, 'configs', 'config.json');
     const directorPath = path.join(rootDir, 'configs', 'director-config.json');
@@ -73,7 +126,7 @@ export function loadConfigs(rootDir) {
     if (!fs.existsSync(directorPath)) throw new Error(`director-config.json не найден по пути: ${directorPath}`);
     if (!fs.existsSync(libraryPath)) throw new Error(`library-config.json не найден ни у клипа, ни в ядре: ${libraryPath}`);
 
-    const config = JSON.parse(fs.readFileSync(configPath, 'utf8'));
+    const config = applyTestOverrides(JSON.parse(fs.readFileSync(configPath, 'utf8')));
     const director = JSON.parse(fs.readFileSync(directorPath, 'utf8'));
 
     // ЕДИНСТВЕННЫЙ ИСТОЧНИК НОМЕРА СЛОЯ — реестр layers.

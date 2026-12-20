@@ -16,6 +16,7 @@ import { expandOverlayNodes } from './overlay_reactors.js';
 import { runLint } from './lint.js';
 import { buildFlatHost } from './flat_host.js';
 import { layerZ } from './layer_z.js';
+import { buildHudGraph } from './hud_graph.js';
 import { getRenderResolution, isTestMode } from '../utils/render_resolution.js';
 
 try {
@@ -529,41 +530,45 @@ try {
             // вешают линтер HyperFrames.
             const staticHudChildren = [];
 
-            // Отметки границ частей на шкале: по ним видно, где кончается секция.
+            // Отметки границ частей и кадров выровнены по той же сетке left:2% / width:96%,
+            // что и шкала прогресса (#test-hud-track) и SVG-график (#test-hud-env),
+            // чтобы бегунок проходил ровно через засечки и пики кривой.
+            const tickChildren = [];
             structure.forEach((blk) => {
                 if (blk.time <= testStart || blk.time >= testStart + duration) return;
                 const pct = ((blk.time - testStart) / duration) * 100;
                 const tickStyle = `position: absolute; left: ${pct.toFixed(3)}%; bottom: 12px; width: 1px; height: 32px; background: rgba(255,255,255,0.5); pointer-events: none;`;
-                staticHudChildren.push(`<div style="${tickStyle}"></div>`);
+                tickChildren.push(`<div style="${tickStyle}"></div>`);
             });
 
-            // Мелкие засечки — границы кадров внутри частей: видно каждый слот монтажа.
             frameWindows.forEach((w) => {
                 const rel = isTest ? w.start : w.start - testStart;
                 if (rel <= 0 || rel >= duration) return;
                 const pct = (rel / duration) * 100;
                 const tickStyle = `position: absolute; left: ${pct.toFixed(3)}%; bottom: 12px; width: 1px; height: 12px; background: rgba(255,255,255,0.35); pointer-events: none;`;
-                staticHudChildren.push(`<div style="${tickStyle}"></div>`);
+                tickChildren.push(`<div style="${tickStyle}"></div>`);
             });
 
-            // ГРАФИК ОГИБАЮЩЕЙ над шкалой. Источник — бас: он изгибается плавно
-            // и читается как «дыхание» кадра.
-            try {
-                const bassFrames = JSON.parse(fs.readFileSync(path.join(rootDir, 'data', 'bass.json'), 'utf8'))?.frames || [];
-                const fps = 30;
-                const stepSec = 0.25;
-                const barCount = Math.floor(duration / stepSec);
-                const maxH = 46;
-                for (let i = 0; i < barCount; i++) {
-                    const absT = testStart + i * stepSec;
-                    const frameIdx = Math.min(bassFrames.length - 1, Math.round(absT * fps));
-                    const v = Math.max(0, Math.min(1, Number(bassFrames[frameIdx]) || 0));
-                    const h = Math.max(1, v * maxH);
-                    const pct = ((i * stepSec) / duration) * 100;
-                    const barStyle = `position: absolute; left: ${pct.toFixed(3)}%; bottom: 52px; width: 0.28%; height: ${h.toFixed(1)}px; background: rgba(233,188,91,0.55); pointer-events: none;`;
-                    staticHudChildren.push(`<div style="${barStyle}"></div>`);
-                }
-            } catch { /* нет данных огибающей — график просто не рисуется */ }
+            if (tickChildren.length > 0) {
+                staticHudChildren.push(`<div style="position: absolute; left: 2%; width: 96%; top: 0; bottom: 0; pointer-events: none;">${tickChildren.join('')}</div>`);
+            }
+
+            // ГРАФИК ОГИБАЮЩЕЙ над шкалой: одна векторная <svg id="test-hud-env" class="clip">
+            // вместо сотен div-столбиков (см. docs/HUD_SVG_TASK.md и core/build/hud_graph.js).
+            const { svgHtml, legendHtml } = buildHudGraph({
+                rootDir,
+                config,
+                director,
+                testStart,
+                duration,
+                log
+            });
+            if (svgHtml) {
+                labelParts.push(svgHtml);
+            }
+            if (legendHtml) {
+                staticHudChildren.push(legendHtml);
+            }
 
             if (staticHudChildren.length > 0) {
                 labelParts.push(`\n            <div id="test-hud-static" class="clip" style="position: absolute; inset: 0; z-index: 10005; pointer-events: none;" data-start="0" data-duration="${duration.toFixed(3)}">${staticHudChildren.join('')}</div>`);
