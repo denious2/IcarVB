@@ -451,9 +451,9 @@ export function generateVisualGroupHTML(clip) {
   }
 
   if (!isStrobe) {
-    if (clip.animIn && clip.animIn !== "hard_cut")
+    if (clip.animIn && clip.animIn !== "hard_cut" && clip.animIn !== "none")
       animParts.push(`${clip.animIn} ${durStr}s linear forwards`);
-    if (clip.animOut)
+    if (clip.animOut && clip.animOut !== "none")
       animParts.push(`${clip.animOut} ${durStr}s linear forwards`);
   }
 

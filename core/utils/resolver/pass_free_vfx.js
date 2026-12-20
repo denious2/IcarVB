@@ -78,6 +78,14 @@ export function buildFreeVfxPass(ctx) {
             const timeRangeStr = `${absStart.toFixed(1)}s - ${(absStart + effectDur).toFixed(1)}s`;
             if (isDebugEnabled) logDebugReport("FreeVFX", timeRangeStr, ["ANY"], targetPoolName, finalZ, "ACTIVE", "Свободный оверлей запущен");
 
+            const resolvedAnimIn = overlay.animIn !== undefined ? overlay.animIn
+                : (targetPool.animIn !== undefined ? targetPool.animIn : "fade_in_base");
+            // Если animIn сам управляет входом и выходом (*_in_out, напр. blend_in_out / pop_in_out),
+            // не подставляем дефолтный hard_cut — иначе он перебивает opacity и ломает плавный fade-out.
+            const hasBuiltInOut = /_in_out$/i.test(String(resolvedAnimIn || ""));
+            const resolvedAnimOut = overlay.animOut !== undefined ? overlay.animOut
+                : (targetPool.animOut !== undefined ? targetPool.animOut : (hasBuiltInOut ? "" : "hard_cut"));
+
             vfxCounter++;
             vfxTimeline.push({
                 id: `${targetPoolName}_free_${vfxCounter}`,
@@ -89,13 +97,8 @@ export function buildFreeVfxPass(ctx) {
                 opacity: overlay.opacity !== undefined ? overlay.opacity : (targetPool.opacity !== undefined ? targetPool.opacity : 0.5),
                 start: absStart,
                 duration: effectDur,
-                // Пустая строка = «анимации входа/ухода нет» и НЕ должна подменяться
-                // значением пула: иначе стробоскоп глитча (мерцание внутри motion)
-                // перебивался бы fade_in_base/hard_cut, идущими в списке после него.
-                animIn: overlay.animIn !== undefined ? overlay.animIn
-                    : (targetPool.animIn !== undefined ? targetPool.animIn : "fade_in_base"),
-                animOut: overlay.animOut !== undefined ? overlay.animOut
-                    : (targetPool.animOut !== undefined ? targetPool.animOut : "hard_cut"),
+                animIn: resolvedAnimIn,
+                animOut: resolvedAnimOut,
                 motion: overlay.motion || motionForFile(targetPool, safeVfxPath, "none"),
                 mediaStartOffsetRatio: null,
                 poolLoop: isLoop

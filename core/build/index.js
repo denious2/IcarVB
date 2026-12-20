@@ -315,11 +315,13 @@ try {
         }));
     } catch { /* расписания нет — область frame просто не сработает */ }
 
-    const colorEntries = Array.isArray(director.colorFilters) && director.colorFilters.length
+    const baseColorEntries = Array.isArray(director.colorFilters) && director.colorFilters.length
         ? director.colorFilters
         : Object.entries(sectionRulesMap)
             .filter(([, r]) => r && r.globalFilter && r.globalFilter !== 'none')
             .map(([type, r]) => ({ scope: 'section', value: type, preset: r.globalFilter }));
+    const extraColorEntries = Array.isArray(director.extraColorFilters) ? director.extraColorFilters : [];
+    const colorEntries = [...baseColorEntries, ...extraColorEntries];
 
     for (const entry of colorEntries) {
         if (entry && entry.enabled === false) continue;

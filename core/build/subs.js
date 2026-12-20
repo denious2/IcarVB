@@ -314,77 +314,102 @@ try {
     }
 
     const blocks = srt.replace(/\r/g, '').trim().split(/\n\s*\n/);
-    let subIndex = 0;
-
-    blocks.forEach(block => {
+    const parsedSubs = [];
+    for (const block of blocks) {
         const lines = block.split('\n');
         const timeIndex = lines.findIndex(l => l.includes('-->'));
-        if (timeIndex !== -1) {
-            const times = lines[timeIndex].split(/\s*-->\s*/);
-            if (times.length >= 2) {
-                const absStart = timeToSec(times[0]);
-                const absEnd = timeToSec(times[1]);
+        if (timeIndex === -1) continue;
+        const times = lines[timeIndex].split(/\s*-->\s*/);
+        if (times.length < 2) continue;
+        const absStart = timeToSec(times[0]);
+        const absEnd = timeToSec(times[1]);
+        const rawText = lines.slice(timeIndex + 1).join('<br>');
+        parsedSubs.push({ absStart, absEnd, rawText });
+    }
 
-                if (isTest && (absEnd <= testStart || absStart >= testEnd)) return;
+    // Управляемое продление времени чтения строк (без наезда на следующую фразу):
+    //   minDuration — минимальное время на экране (тянем в паузу после строки);
+    //   tailPad     — дополнительный хвост после конца строки;
+    //   minGap      — минимальный зазор до следующей строки (по умолчанию 0.06s).
+    const minSubDuration = Number(subsConfig.minDuration) > 0 ? Number(subsConfig.minDuration) : 0;
+    const tailPad = Number(subsConfig.tailPad) > 0 ? Number(subsConfig.tailPad) : 0;
+    const minGap = subsConfig.minGap !== undefined ? Math.max(0, Number(subsConfig.minGap)) : 0.06;
+    const clipEndLimit = Number(config.project?.totalDuration) || totalDuration;
 
-                const renderStart = isTest ? Math.max(0, absStart - testStart) : absStart;
-                const renderEnd = isTest ? Math.min(totalDuration, absEnd - testStart) : absEnd;
-                const duration = renderEnd - renderStart;
+    let subIndex = 0;
 
-                const rawText = lines.slice(timeIndex + 1).join('<br>');
-                const processedHtmlText = processTextForBass(rawText, subIndex);
+    parsedSubs.forEach((item, idx) => {
+        const absStart = item.absStart;
+        let absEnd = item.absEnd;
+        const nextStart = idx + 1 < parsedSubs.length ? parsedSubs[idx + 1].absStart : clipEndLimit;
+        const maxAllowedEnd = Math.max(absEnd, Math.min(clipEndLimit, nextStart - minGap));
+        if (tailPad > 0) absEnd = Math.min(maxAllowedEnd, absEnd + tailPad);
+        if (minSubDuration > 0 && (absEnd - absStart) < minSubDuration) {
+            absEnd = Math.min(maxAllowedEnd, absStart + minSubDuration);
+        }
 
-                const subId = `sub-clip-${subIndex}`;
-                const styleData = getStyleDataForTime(absStart);
+        if (isTest && (absEnd <= testStart || absStart >= testEnd)) return;
 
-                // Сборка составной анимации (появление, базовое движение).
-                // Движение "none" в список НЕ попадает: `animation: none 0.15s infinite`
-                // — невалидное значение, и тогда не проигрывает вся строка.
-                const animParts = [`${styleData.animIn} ${styleData.durIn}s linear forwards`];
-                if (styleData.motion && styleData.motion !== "none") {
-                    animParts.push(`${styleData.motion} 0.15s infinite`);
-                }
-                let animationString = animParts.join(', ');
+        const renderStart = isTest ? Math.max(0, absStart - testStart) : absStart;
+        const renderEnd = isTest ? Math.min(totalDuration, absEnd - testStart) : absEnd;
+        const duration = renderEnd - renderStart;
 
-                // Если задано исчезновение — добавляем его в конец с нужной задержкой
-                if (styleData.animOut && styleData.animOut !== "none") {
-                    const delayOut = Math.max(0, duration - styleData.durOut).toFixed(3);
-                    animationString += `, ${styleData.animOut} ${styleData.durOut}s linear ${delayOut}s forwards`;
-                }
+        const processedHtmlText = processTextForBass(item.rawText, subIndex);
 
-                // ПЛАШКА — это КОНТЕЙНЕР строки, а не отдельный блок рядом:
-                // плашка задаёт padding в em, текст физически лежит внутри, поэтому
-                // размеры совпадают всегда и без измерений в рантайме.
-                // Движение плашки живёт на контейнере; если нужен неподвижный текст,
-                // на сам текст навешивается обратное движение (counterMotion).
-                const plateCfg = subsConfig.plate || {};
-                let plateOpen = "";
-                let plateClose = "";
-                let counterStyle = "";
-                if (plateCfg.enabled && styleData.plateEnabled) {
-                    const plateStyle = styleData.plateStyle || plateCfg.style || "stone_slab";
-                    const motionCss = (m) => {
-                        if (!m || !m.keyframes) return "";
-                        return `animation: ${m.keyframes} ${m.duration ?? 7}s ${m.timing || 'ease-in-out'} ${m.iterations ?? 'infinite'};`;
-                    };
-                    plateOpen = `<span id="${subId}-plate" class="sub-line plate-${plateStyle}" style="${motionCss(plateCfg.motion)}">`;
-                    plateClose = `</span>`;
-                    counterStyle = motionCss(plateCfg.counterMotion);
-                }
-                // Инлайн-стиль текста нужен только под движение плашки (counterMotion).
-                // Кегль сюда НЕ пишется: он живёт в библиотечном правиле .sub-style-*
-                // в единицах vw, поэтому сам масштабируется от ширины документа.
-                const textStyleAttr = counterStyle ? ` style="${counterStyle}"` : "";
+        const subId = `sub-clip-${subIndex}`;
+        const styleData = getStyleDataForTime(absStart);
 
-                subsHTML += `
+        // На очень коротких строках сжимаем вход/выход (не более 30% длительности каждый),
+        // чтобы строка успевала выйти на 100% читаемости, а не исчезала полупрозрачной.
+        const effDurIn = Math.min(styleData.durIn, +(duration * 0.3).toFixed(3));
+        const effDurOut = Math.min(styleData.durOut, +(duration * 0.3).toFixed(3));
+
+        // Сборка составной анимации (появление, базовое движение).
+        // Движение "none" в список НЕ попадает: `animation: none 0.15s infinite`
+        // — невалидное значение, и тогда не проигрывает вся строка.
+        const animParts = [`${styleData.animIn} ${effDurIn}s linear forwards`];
+        if (styleData.motion && styleData.motion !== "none") {
+            animParts.push(`${styleData.motion} 0.15s infinite`);
+        }
+        let animationString = animParts.join(', ');
+
+        // Если задано исчезновение — добавляем его в конец с нужной задержкой
+        if (styleData.animOut && styleData.animOut !== "none") {
+            const delayOut = Math.max(0, duration - effDurOut).toFixed(3);
+            animationString += `, ${styleData.animOut} ${effDurOut}s linear ${delayOut}s forwards`;
+        }
+
+        // ПЛАШКА — это КОНТЕЙНЕР строки, а не отдельный блок рядом:
+        // плашка задаёт padding в em, текст физически лежит внутри, поэтому
+        // размеры совпадают всегда и без измерений в рантайме.
+        // Движение плашки живёт на контейнере; если нужен неподвижный текст,
+        // на сам текст навешивается обратное движение (counterMotion).
+        const plateCfg = subsConfig.plate || {};
+        let plateOpen = "";
+        let plateClose = "";
+        let counterStyle = "";
+        if (plateCfg.enabled && styleData.plateEnabled) {
+            const plateStyle = styleData.plateStyle || plateCfg.style || "stone_slab";
+            const motionCss = (m) => {
+                if (!m || !m.keyframes) return "";
+                return `animation: ${m.keyframes} ${m.duration ?? 7}s ${m.timing || 'ease-in-out'} ${m.iterations ?? 'infinite'};`;
+            };
+            plateOpen = `<span id="${subId}-plate" class="sub-line plate-${plateStyle}" style="${motionCss(plateCfg.motion)}">`;
+            plateClose = `</span>`;
+            counterStyle = motionCss(plateCfg.counterMotion);
+        }
+        // Инлайн-стиль текста нужен только под движение плашки (counterMotion).
+        // Кегль сюда НЕ пишется: он живёт в библиотечном правиле .sub-style-*
+        // в единицах vw, поэтому сам масштабируется от ширины документа.
+        const textStyleAttr = counterStyle ? ` style="${counterStyle}"` : "";
+
+        subsHTML += `
 <div id="${subId}" class="clip subtitle-wrapper" data-start="${renderStart.toFixed(3)}" data-duration="${duration.toFixed(3)}" data-track-index="6">
     <div class="subtitle-animator" style="animation: ${animationString};">
         ${plateOpen}<span class="subtitle-text-inline ${styleData.styleClass}"${textStyleAttr}>${processedHtmlText}</span>${plateClose}
     </div>
 </div>`;
-                subIndex++;
-            }
-        }
+        subIndex++;
     });
     log(`Обработано ${subIndex} титульных строк.`);
 
