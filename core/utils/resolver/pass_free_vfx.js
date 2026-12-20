@@ -85,6 +85,7 @@ export function buildFreeVfxPass(ctx) {
                 path: safeVfxPath,
                 z: finalZ,
                 blend: smartBlend,
+                blendScope: overlay.blendScope || targetPool.blendScope || null,
                 opacity: overlay.opacity !== undefined ? overlay.opacity : (targetPool.opacity !== undefined ? targetPool.opacity : 0.5),
                 start: absStart,
                 duration: effectDur,

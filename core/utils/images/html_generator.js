@@ -485,25 +485,6 @@ export function generateVisualGroupHTML(clip) {
   const activeSvgFilterDisc = clip.svgFilter || "";
   const discFilterCss = activeSvgFilterDisc ? `filter: url(#${activeSvgFilterDisc});` : "";
 
-  if (isVideoPath(clip.path)) {
-    // Цикл — только по конфигу: пул атмосферы обычно зациклен, оверлей-переход нет
-    const loopAttr = clip.loop === true || clip.poolLoop === true ? " loop" : "";
-    mediaTag = `<video id="${mediaId}" src="../${clip.path}" class="video-asset-layer clip"${dataAttributes({ zone: clip.zone || "overlay", clipId: overlayClipId, sectionId: clip.sectionId })} ${mediaStartAttr} data-start="${startStr}" data-hf-media-start-basis="global" data-duration="${durStr}" data-track-index="${clip.z}" style="z-index: ${clip.z}; ${discFilterCss} mix-blend-mode: ${clip.blend}; opacity: ${initialOpacity}; ${animCss}" autoplay muted${loopAttr} playsinline></video>`;
-  } else {
-    mediaTag = `<div id="${mediaId}" class="visual-layer clip"${dataAttributes({ zone: clip.zone || "overlay", clipId: overlayClipId, sectionId: clip.sectionId })} data-start="${startStr}" data-duration="${durStr}" data-track-index="${clip.z}" style="z-index: ${clip.z}; ${discFilterCss} background-image: url('../${clip.path}'); mix-blend-mode: ${clip.blend}; opacity: ${initialOpacity}; ${animCss}"></div>`;
-  }
-
-  // z-index ставим и на обёртку: реакторы вешают на неё transform, а трансформ создаёт
-  // stacking context — без z-index на обёртке порядок оверлеев ломался бы на DOM-порядок.
-  // Постоянная мелкая дрожь живёт на отдельном вложенном элементе: иначе её анимация
-  // конфликтовала бы с анимацией входа/ухода (обе владеют transform).
-  // Имя и параметры анимации приходят из конфига (jitterAnimation), а не зашиты в код.
-  const jitterAnim = clip.jitter ? String(clip.jitterAnimation || "").trim() : "";
-  const jitterOpen = jitterAnim
-    ? `<div class="jitter-inner" style="position: absolute; inset: 0; animation: ${jitterAnim};">`
-    : "";
-  const jitterClose = jitterAnim ? `</div>` : "";
-
   // ПАРАЛЛАКС НА ГЛОБАЛЬНОМ ЭФФЕКТЕ.
   // Атмосферные кадры строятся здесь, а не сюжетной веткой, поэтому prlx-слои
   // раньше в них не попадали вовсе: рядом с базой нечего было класть. Логика та же,
@@ -548,7 +529,36 @@ export function generateVisualGroupHTML(clip) {
     }
   }
 
-  return `\n<div id="${wrapperId}" class="anim-wrapper ${clip.extraClass || ""}" style="z-index: ${clip.z}; opacity: ${clip.opacity}; ${clip.style || ""}">${jitterOpen}${mediaTag}${parallaxTags}${jitterClose}</div>`;
+  // Блендинг дискретных VFX (см. dom_and_reactors.md §1.1.2 «Группа ломает бленд»):
+  // обёртка с z-index и opacity < 1 создаёт stacking context, изолируя mix-blend-mode
+  // дочернего элемента. Поэтому без параллакса бленд по умолчанию вешается на обёртку
+  // (как в persistent-ветке), а при наличии параллакса — на детей. Управляется из
+  // конфига полем blendScope: "wrapper" | "media".
+  const hasParallax = parallaxTags.length > 0;
+  const blendScope = clip.blendScope || (hasParallax ? "media" : "wrapper");
+  const wrapperBlendCss = (blendScope === "wrapper" && clip.blend) ? `mix-blend-mode: ${clip.blend}; ` : "";
+  const mediaBlendCss = (blendScope === "media" && clip.blend) ? `mix-blend-mode: ${clip.blend}; ` : "";
+
+  if (isVideoPath(clip.path)) {
+    // Цикл — только по конфигу: пул атмосферы обычно зациклен, оверлей-переход нет
+    const loopAttr = clip.loop === true || clip.poolLoop === true ? " loop" : "";
+    mediaTag = `<video id="${mediaId}" src="../${clip.path}" class="video-asset-layer clip"${dataAttributes({ zone: clip.zone || "overlay", clipId: overlayClipId, sectionId: clip.sectionId })} ${mediaStartAttr} data-start="${startStr}" data-hf-media-start-basis="global" data-duration="${durStr}" data-track-index="${clip.z}" style="z-index: ${clip.z}; ${discFilterCss} ${mediaBlendCss}opacity: ${initialOpacity}; ${animCss}" autoplay muted${loopAttr} playsinline></video>`;
+  } else {
+    mediaTag = `<div id="${mediaId}" class="visual-layer clip"${dataAttributes({ zone: clip.zone || "overlay", clipId: overlayClipId, sectionId: clip.sectionId })} data-start="${startStr}" data-duration="${durStr}" data-track-index="${clip.z}" style="z-index: ${clip.z}; ${discFilterCss} background-image: url('../${clip.path}'); ${mediaBlendCss}opacity: ${initialOpacity}; ${animCss}"></div>`;
+  }
+
+  // z-index ставим и на обёртку: реакторы вешают на неё transform, а трансформ создаёт
+  // stacking context — без z-index на обёртке порядок оверлеев ломался бы на DOM-порядок.
+  // Постоянная мелкая дрожь живёт на отдельном вложенном элементе: иначе её анимация
+  // конфликтовала бы с анимацией входа/ухода (обе владеют transform).
+  // Имя и параметры анимации приходят из конфига (jitterAnimation), а не зашиты в код.
+  const jitterAnim = clip.jitter ? String(clip.jitterAnimation || "").trim() : "";
+  const jitterOpen = jitterAnim
+    ? `<div class="jitter-inner" style="position: absolute; inset: 0; animation: ${jitterAnim};">`
+    : "";
+  const jitterClose = jitterAnim ? `</div>` : "";
+
+  return `\n<div id="${wrapperId}" class="anim-wrapper ${clip.extraClass || ""}" style="z-index: ${clip.z}; ${wrapperBlendCss}opacity: ${clip.opacity}; ${clip.style || ""}">${jitterOpen}${mediaTag}${parallaxTags}${jitterClose}</div>`;
 }
 
 // СОХРАНЕНИЕ КОМПОЗИЦИИ (С инжектом SVG-фильтров внутрь #root)

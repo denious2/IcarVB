@@ -67,13 +67,32 @@ export function compileSubtitlesStyles(library, director = null) {
     }
 
     for (const [fontName, fontFaceRule] of Object.entries(fonts)) {
+        const ruleStr = String(fontFaceRule || '');
+        const isFontDeclaration = /^\s*@(font-face|import)\b/i.test(ruleStr);
         if (usedStyles) {
-            const ruleFamily = String(fontFaceRule).match(/font-family:\s*['"]?([^;'")]+)/i)?.[1];
-            const importFamily = String(fontFaceRule).match(/family=([A-Za-z0-9+%]+)/i)?.[1]?.replace(/\+/g, ' ');
-            const candidates = [fontName, ruleFamily, importFamily].map(normFamily).filter(Boolean);
-            if (!candidates.some(c => usedFonts.has(c))) continue;
+            if (isFontDeclaration) {
+                const ruleFamily = ruleStr.match(/font-family:\s*['"]?([^;'")]+)/i)?.[1];
+                const importFamily = ruleStr.match(/family=([A-Za-z0-9+%]+)/i)?.[1]?.replace(/\+/g, ' ');
+                const candidates = [fontName, ruleFamily, importFamily].map(normFamily).filter(Boolean);
+                if (!candidates.some(c => usedFonts.has(c))) continue;
+            } else {
+                // Вспомогательные CSS-правила (::before плашек, @keyframes и др.) не являются
+                // объявлениями шрифтов: если правило привязано к .sub-style-<key>, включаем
+                // только для используемых стилей; общие правила сохраняем всегда.
+                const subStyleMatches = [...ruleStr.matchAll(/\.sub-style-([A-Za-z0-9_-]+)/g)].map(m => m[1]);
+                if (subStyleMatches.length > 0 && !subStyleMatches.some(k => usedStyles.has(k))) continue;
+            }
         }
         css += `${fontFaceRule}\n`;
+    }
+    const customCssPool = library?.customCss || pool.customCss || {};
+    for (const [, customRule] of Object.entries(customCssPool)) {
+        const ruleStr = String(customRule || '');
+        if (usedStyles) {
+            const subStyleMatches = [...ruleStr.matchAll(/\.sub-style-([A-Za-z0-9_-]+)/g)].map(m => m[1]);
+            if (subStyleMatches.length > 0 && !subStyleMatches.some(k => usedStyles.has(k))) continue;
+        }
+        css += `${ruleStr}\n`;
     }
     if (!webFontsOn && Object.keys(pool.webFonts || {}).length > 0) {
         css += "/* webFonts отключены: effectsPool.webFontsEnabled = false (детерминизм) */\n";
