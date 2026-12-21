@@ -191,10 +191,11 @@ Dense-BQ/                        ← корень репозитория = ЯД�
 **Команды:**
 
 ```
-npm run new-clip -- My-Clip                     # создать папку нового клипа
-npm run build -- --project <клип>               # пасы без рендера
-npm run snap  -- --project <клип> --at 20       # один кадр
-npm start -- vX.Y_имя --project <клип>          # сборка + рендер
+npm run new-clip -- My-Clip                                              # создать папку нового клипа
+npm run build -- --project <клип>                                        # пасы без рендера
+npm run snap  -- --project <клип> --build --at 20                        # быстрый кадр (1 fps, авто-окно; --full для всего клипа)
+npm start -- --project <клип> --start 20 --duration 12 --fps 10          # быстрый тест фрагмента без правки config.json
+npm start -- vX.Y_имя --notes "правка; вторая" --project <клип>          # коммит + сборка + рендер (полный формат)
 ```
 
 **Как читать проект клипа:** `projects/<клип>/PROJECT_BRIEF.md` → `AGENTS.md` →

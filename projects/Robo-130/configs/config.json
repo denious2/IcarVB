@@ -1,0 +1,72 @@
+{
+  "_AI_DIRECTOR_MANUAL": "Проект Robo-130. Вертикальный short 9:16, электронный синематик грув. Инструментальный цикличный трек без вокала и субтитров. Рисованная минималистичная сцена: робот в кресле на холме слушает космическое радио, многослойный параллакс (небо, звёзды, облака, холм с огнями города, робот, радиостанция) + слой огней города в SFX. Плавный кинематографичный темп и бесшовный цикл.",
+  "project": {
+    "name": "Robo-130",
+    "totalDuration": 110.211,
+    "resolution": {
+      "width": 1080,
+      "height": 1920
+    },
+    "audioFile": "media/Robo-130-11.mp3"
+  },
+  "debugMode": {
+    "enabled": true,
+    "logPasses": true
+  },
+  "testMode": {
+    "enabled": false,
+    "start": 0,
+    "duration": 15
+  },
+  "render": {
+    "_options_quality": [
+      "draft",
+      "standard",
+      "high"
+    ],
+    "quality": "standard",
+    "hideDebugLogs": true,
+    "fps": 15
+  },
+  "media": {
+    "subtitlesFile": "",
+    "imagesFolder": "media/scenes"
+  },
+  "effects": {
+    "_note": "Здесь только тайминги монтажа. Всё, что про вид кадра (свет, шум, виньетка, цвет, вспышки), живёт в режиссёрском конфиге.",
+    "imageDuration": 110.211,
+    "minImageDuration": 5,
+    "videoDuration": 10,
+    "safeMargin": 0.3
+  },
+  "audioAnalysis": {
+    "_note": "Параметры фильтров экстракторов (core/utils/generate_*.js).",
+    "accents": {
+      "threshold": 0.8,
+      "cooldownMs": 250,
+      "targetMin": 15,
+      "targetMax": 50
+    },
+    "beats": {
+      "minBpm": 70,
+      "maxBpm": 230,
+      "targetMinBeats": 30
+    },
+    "bass": {
+      "lowpassHz": 120
+    },
+    "drums": {
+      "highpassHz": 30,
+      "smoothWindow": 2
+    },
+    "melody": {
+      "highpassHz": 500,
+      "lowpassHz": 6000,
+      "smoothWindow": 5
+    },
+    "vocal": {
+      "highpassHz": 300,
+      "lowpassHz": 3000
+    }
+  }
+}

@@ -1,0 +1,259 @@
+{
+  "_README": "Режиссёрский конфиг проекта Robo-130. Вертикальный 9:16, электронный синематик грув, бесшовный цикл 110.211 с, без вокала и субтитров.",
+  "_layersNote": "Реестр живых слоёв проекта Robo-130. Огни города перенесены в стек параллакса scene_main (глубина 1, строго между холмом и роботом).",
+  "layers": {
+    "audio": { "title": "Основной звуковой трек", "class": "audio", "document": "audio", "layerIndex": -1 },
+    "subs": { "title": "Субтитры (отключены)", "class": "text", "document": "subs", "layerIndex": 10000 },
+    "beats": { "title": "Вспышки по битам (отключены)", "class": "accent", "document": "visuals", "layerIndex": 5000 },
+    "accents": { "title": "Видео-вставки на акцентах (отключены)", "class": "transition", "document": "visuals", "layerIndex": 6000 },
+    "color": { "title": "Цвет: слои colorFilters", "class": "grade", "document": "visuals", "layerIndex": 10080 },
+    "vignette": { "title": "Виньетка (мягкое обрамление)", "class": "grade", "document": "visuals", "layerIndex": 10110 },
+    "grain_layer": { "title": "Плёночное зерно", "class": "grade", "document": "visuals", "layerIndex": 10120 },
+    "lamp": { "title": "Лампа (резерв)", "class": "grade", "document": "visuals", "layerIndex": 10130 },
+    "shadow_crush": { "title": "Придавливание теней (резерв)", "class": "grade", "document": "visuals", "layerIndex": 10140 },
+    "screen_flash": { "title": "Засветка-выгорание для бесшовного цикла", "class": "grade", "document": "visuals", "layerIndex": 10150 },
+    "flash_cut": { "title": "Переход на стыке (резерв)", "class": "transition", "document": "visuals", "layerIndex": 10160 },
+    "scene_main": { "title": "Сюжет: робот на холме и 6 слоёв параллакса (включая огни города)", "class": "narrative", "pool": true, "document": "visuals", "layerIndex": 20 }
+  },
+  "songStructure": [
+    { "time": 0.0, "name": "001_Full_Loop", "type": "full_loop" }
+  ],
+  "colorFilters": [],
+  "sectionTypeRules": {
+    "full_loop": { "allowedLayers": [20], "blackout": false, "globalFilter": "none" }
+  },
+  "overlays": {
+    "shadowCrush": {
+      "style": "shadow_crush_default",
+      "target": "[data-overlay=\"shadow_crush\"]",
+      "source": "bass",
+      "strength": 0.15,
+      "decay": 0.25,
+      "enabled": false
+    },
+    "vignette": {
+      "style": "vignette_soft",
+      "target": "[data-overlay=\"vignette\"]",
+      "z": 10110,
+      "scope": "all",
+      "base": 0.32,
+      "strength": 0.22,
+      "decay": 0.25,
+      "source": "bass",
+      "enabled": true
+    },
+    "grain_overlay": {
+      "style": "grain_svg",
+      "target": "#grain-layer",
+      "z": 10120,
+      "opacity": 0.14,
+      "blend": "screen",
+      "motion": { "keyframes": "grain_drift", "duration": 6, "timing": "steps(24)", "iterations": "infinite" },
+      "enabled": true
+    },
+    "lamp": {
+      "style": "lamp_spot_wide",
+      "target": "[data-overlay=\"lamp\"]",
+      "z": 10130,
+      "scope": "all",
+      "source": "melody",
+      "base": 0.2,
+      "strength": 0.25,
+      "decay": 0.35,
+      "enabled": false
+    },
+    "cutTransition": {
+      "enabled": false,
+      "duration": 0.3,
+      "z": 10170,
+      "style": "cut_black",
+      "animation": "cut_fade",
+      "auto": { "enabled": false },
+      "cuts": []
+    },
+    "accentGlow": {
+      "style": "cut_warm",
+      "target": "[data-overlay=\"accentGlow\"]",
+      "z": 10150,
+      "enabled": true,
+      "_note": "Тёплое оранжево-белое выгорание (screen) для бесшовного цикла: быстрый уход на старте (0–3.2 с) и долгое нарастание в финале (96–110.211 с) до того же пика 0.95."
+    },
+    "colorGrade": {
+      "enabled": false
+    },
+    "globalFilter": {
+      "style": "per_section",
+      "target": "#global-filter",
+      "z": 10080,
+      "enabled": true
+    }
+  },
+  "subtitlesConfig": {
+    "enabled": false,
+    "defaultStyle": "sub_gold",
+    "defaultAnimIn": "drift_in",
+    "defaultAnimOut": "drift_out",
+    "defaultMotion": "none",
+    "defaultDurIn": 0.25,
+    "defaultDurOut": 0.2,
+    "kinetic": false,
+    "handDrawn": { "enabled": false, "svgFilter": "", "maxRotate": 0, "maxOffsetY": 0 },
+    "accentWords": [],
+    "accentMotion": "none",
+    "wordStyle": "",
+    "overrideBySectionType": {
+      "full_loop": {}
+    }
+  },
+  "beatsConfig": {
+    "enabled": false,
+    "sourceFile": "beats.json",
+    "decay": 0.15,
+    "multiplier": 0.3,
+    "type": "solid",
+    "dynamics": "soft",
+    "color": "#ffffff",
+    "intensity": 0.15,
+    "duration": 0.08,
+    "blendMode": "screen"
+  },
+  "bass": { "enabled": true, "sourceFile": "bass.json", "decay": 0.32 },
+  "melody": { "enabled": true, "sourceFile": "melody.json", "decay": 0.35 },
+  "vocal": { "enabled": false, "sourceFile": "vocal.json", "decay": 0.2 },
+  "drums": { "enabled": true, "sourceFile": "drums.json", "decay": 0.18 },
+  "accents": {
+    "enabled": false,
+    "sourceFile": "accents.json",
+    "shakes": { "enabled": false, "duration": 0.2, "pool": ["capcut_shake_v1"] },
+    "videoGlitches": { "enabled": false }
+  },
+  "audioReactors": {
+    "enabled": true,
+    "nodes": [
+      {
+        "name": "Мягкое дыхание сцены (Бас)",
+        "description": "Деликатное дыхание всей сцены в такт груву; запас масштаба 1.5% держит края без обрезки.",
+        "target": "#root",
+        "cssProperty": "transform",
+        "formulaParts": [
+          { "code": "scale(calc(1.015 + var(--bass) * 0.012))", "note": "Мягкий пульс кадра на басу" }
+        ],
+        "transition": "transform 0.12s ease-out"
+      },
+      {
+        "name": "Мерцание звёзд (Мелодия)",
+        "description": "Слой звёзд (robo-prlx-b3-11.png, data-depth=3) переливается и разгорается на мелодических пассажах.",
+        "target": "[data-depth=\"3\"]",
+        "cssProperty": "filter",
+        "formulaParts": [
+          { "code": "brightness(calc(0.75 + var(--melody) * 0.85)) ", "note": "Яркость звёздного неба от мелодии" },
+          { "code": "contrast(calc(1 + var(--melody) * 0.2))", "note": "Контраст звёзд на пиках" }
+        ],
+        "transition": "filter 0.18s ease-out"
+      },
+      {
+        "name": "Мерцание огней города (Мелодия + Бит)",
+        "description": "Огни долины (robo-prlx-b5-lights.png, data-depth=5, z=1005 строго за роботом) мерцают в такт мелодии и биту.",
+        "target": "[data-depth=\"5\"]",
+        "cssProperty": "filter",
+        "formulaParts": [
+          { "code": "brightness(calc(0.55 + var(--melody) * 0.95 + var(--beat) * 0.25)) ", "note": "Мерцание огней города" },
+          { "code": "saturate(calc(1 + var(--melody) * 0.35))", "note": "Тёплое насыщение на пиках" }
+        ],
+        "transition": "filter 0.14s ease-out"
+      },
+      {
+        "name": "Джиттер героя-робота (Драм + Бит)",
+        "description": "Робот слегка вибрирует и покачивается в ритм космического грува (ось вращения внизу у ног стула).",
+        "target": ".layer-hero",
+        "cssProperty": "transform",
+        "formulaParts": [
+          { "code": "translate(calc(var(--drums) * -1.8px + var(--beat) * 1.4px), calc(var(--drums) * 1.6px - var(--beat) * 1.2px)) ", "note": "Живой микроджиттер в такт" },
+          { "code": "rotate(calc(var(--drums) * 0.16deg))", "note": "Лёгкий крен корпуса от ударных" }
+        ],
+        "transition": "transform 0.06s ease-out"
+      },
+      {
+        "name": "Выгорание цикла (Старт быстрый, Финал долгий)",
+        "description": "Бесшовный переход YouTube Shorts: старт 0.95 → 0 за 3.2 с, финал 0 → 0.95 плавно с 96 с до 110.211 с.",
+        "target": "#accent-glow",
+        "cssProperty": "opacity",
+        "formulaParts": [
+          { "code": "var(--env)", "note": "Огибающая тёплой засветки для бесшовного цикла" }
+        ],
+        "envelope": {
+          "mode": "curve",
+          "points": [
+            { "x": 0.0000, "y": 0.95 },
+            { "x": 0.0073, "y": 0.55 },
+            { "x": 0.0181, "y": 0.15 },
+            { "x": 0.0290, "y": 0.00 },
+            { "x": 0.8711, "y": 0.00 },
+            { "x": 0.9074, "y": 0.18 },
+            { "x": 0.9436, "y": 0.48 },
+            { "x": 0.9754, "y": 0.78 },
+            { "x": 1.0000, "y": 0.95 }
+          ]
+        }
+      }
+    ]
+  },
+  "assetPools": {
+    "scene_main": {
+      "enabled": true,
+      "class": "narrative",
+      "path": "media/scenes",
+      "layerPresetBase": "robo",
+      "blend": "normal",
+      "baseOpacity": 1.0,
+      "parallax": true,
+      "layerDepth": {
+        "robo-prlx-b4-11.png": 5,
+        "robo-prlx-b3-11.png": 4,
+        "robo-prlx-b2-11.png": 3,
+        "robo-prlx-b1-11.png": 2,
+        "robo-prlx-b5-lights.png": 1
+      },
+      "layerBlend": {
+        "robo-prlx-b5-lights.png": "screen"
+      },
+      "layerMotion": {
+        "robo-prlx-b4-11.png": "none",
+        "robo-prlx-b3-11.png": "none",
+        "robo-prlx-b2-11.png": "clouds_drift_x",
+        "robo-prlx-b1-11.png": "none",
+        "robo-prlx-b5-lights.png": "title_jitter",
+        "robo-11.png": "none",
+        "robo-prlx-b-1-11.png": "none"
+      },
+      "layerMotionCycle": {
+        "robo-prlx-b2-11.png": 55.105,
+        "robo-prlx-b5-lights.png": 0.5
+      },
+      "layerTransformOrigin": {
+        "robo-11.png": "50% 85%"
+      },
+      "layerStyle": {
+        "robo-prlx-b2-11.png": "animation-iteration-count: 2; animation-timing-function: ease-in-out;",
+        "robo-prlx-b5-lights.png": "animation-iteration-count: 220; animation-timing-function: steps(4);",
+        "robo-11.png": "animation: none;"
+      },
+      "motion": ["none"],
+      "defaultAppearance": "hard_cut"
+    }
+  },
+  "frontOverlays": [],
+  "layerStackExclude": [],
+  "lint": { "strict": false },
+  "directorOverrides": {
+    "sections": {},
+    "freeOverlays": [],
+    "files": {
+      "robo-11.png": { "media": { "duration": 110.211 } }
+    }
+  },
+  "debugMode": {
+    "enabled": true,
+    "logPasses": true
+  }
+}

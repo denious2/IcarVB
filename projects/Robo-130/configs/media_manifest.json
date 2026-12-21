@@ -1,0 +1,23 @@
+{
+  "_README": "Версия: 2.4.2. Глобальный манифест медиа-файлов проекта. Генерируется автоматически скриптом media_scanner.js. Содержит структуру пулов и умные режимы наложения SFX.",
+  "scannedAt": "2026-12-21T19:17:39.729Z",
+  "audioTracks": [
+    {
+      "fileName": "Robo-130-11.mp3",
+      "path": "media/Robo-130-11.mp3",
+      "sizeBytes": 4408423,
+      "isMainCandidate": true,
+      "durationSeconds": 110.211
+    }
+  ],
+  "scenes": [
+    {
+      "name": "robo-11",
+      "file": "robo-11.png",
+      "path": "media/scenes/robo-11.png",
+      "folder": "scenes",
+      "layers": []
+    }
+  ],
+  "sfx": []
+}
