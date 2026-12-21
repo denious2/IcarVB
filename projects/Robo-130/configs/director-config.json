@@ -1,19 +1,19 @@
 {
-  "_README": "Режиссёрский конфиг проекта Robo-130. Вертикальный 9:16, электронный синематик грув, бесшовный цикл 110.211 с, 9 секций, без вокала и субтитров.",
-  "_layersNote": "Реестр живых слоёв проекта Robo-130. Огни города в стеке параллакса scene_main (z=1005, строго за роботом).",
+  "_README": "Режиссёрский конфиг проекта Robo-130. Вертикальный 9:16, электронный синематик грув, бесшовный цикл 110.211 с, 9 секций, стиль Newsprint robo-130-12 с динамическим хроматическим сдвигом и глитч-фазой.",
+  "_layersNote": "Реестр живых слоёв проекта Robo-130. Звёзды разбиты на 3 асинхронных слоя (b3, b6, b7), огни города (b5) лежат строго за роботом (z=1005).",
   "layers": {
     "audio": { "title": "Основной звуковой трек", "class": "audio", "document": "audio", "layerIndex": -1 },
     "subs": { "title": "Субтитры (отключены)", "class": "text", "document": "subs", "layerIndex": 10000 },
     "beats": { "title": "Вспышки по битам (отключены)", "class": "accent", "document": "visuals", "layerIndex": 5000 },
     "accents": { "title": "Видео-вставки на акцентах (отключены)", "class": "transition", "document": "visuals", "layerIndex": 6000 },
-    "color": { "title": "Цвет: слои colorFilters", "class": "grade", "document": "visuals", "layerIndex": 10080 },
-    "vignette": { "title": "Виньетка (мягкое обрамление)", "class": "grade", "document": "visuals", "layerIndex": 10110 },
-    "grain_layer": { "title": "Плёночное зерно", "class": "grade", "document": "visuals", "layerIndex": 10120 },
+    "color": { "title": "Цвет: Newsprint warmth + black-lift", "class": "grade", "document": "visuals", "layerIndex": 10080 },
+    "vignette": { "title": "Виньетка (Newsprint optic vignette)", "class": "grade", "document": "visuals", "layerIndex": 10110 },
+    "grain_layer": { "title": "Плёночное зерно (Paper Boil)", "class": "grade", "document": "visuals", "layerIndex": 10120 },
     "lamp": { "title": "Лампа (резерв)", "class": "grade", "document": "visuals", "layerIndex": 10130 },
     "shadow_crush": { "title": "Затухание в темноту (секция 006_Dark_Fade, 60–68 с)", "class": "grade", "document": "visuals", "layerIndex": 10140 },
     "screen_flash": { "title": "Засветка-выгорание для бесшовного цикла", "class": "grade", "document": "visuals", "layerIndex": 10150 },
     "flash_cut": { "title": "Переход на стыке (резерв)", "class": "transition", "document": "visuals", "layerIndex": 10160 },
-    "scene_main": { "title": "Сюжет: робот на холме и 6 слоёв параллакса (включая огни города)", "class": "narrative", "pool": true, "document": "visuals", "layerIndex": 20 }
+    "scene_main": { "title": "Сюжет: робот на холме и 8 слоёв параллакса (3 слоя звёзд + огни города)", "class": "narrative", "pool": true, "document": "visuals", "layerIndex": 20 }
   },
   "songStructure": [
     { "time": 0.0,  "name": "001_Intro_Space",   "type": "intro_space" },
@@ -26,7 +26,10 @@
     { "time": 82.0, "name": "008_Outro_Pulse",   "type": "outro_pulse" },
     { "time": 96.0, "name": "009_Outro_Burnout", "type": "outro_burnout" }
   ],
-  "colorFilters": [],
+  "colorFilters": [
+    { "scope": "all", "preset": "ns_warmth" },
+    { "scope": "all", "preset": "ns_black_lift" }
+  ],
   "sectionTypeRules": {
     "intro_space":   { "allowedLayers": [20], "blackout": false, "globalFilter": "none" },
     "groove_entry":  { "allowedLayers": [20], "blackout": false, "globalFilter": "none" },
@@ -44,27 +47,28 @@
       "target": "#shadow-crush-overlay",
       "z": 10140,
       "enabled": true,
-      "_note": "Уход в темноту и восстановление в секции 006_Dark_Fade (59.5–68.5 с, пик 0.90 на 65–65.8 с). Управляется огибающей в audioReactors."
+      "_note": "Уход в темноту и восстановление в секции 006_Dark_Fade (59.5–68.5 с, пик 0.90 на 65–65.8 с)."
     },
     "vignette": {
-      "style": "vignette_soft",
+      "style": "ns_vignette",
       "target": "[data-overlay=\"vignette\"]",
       "z": 10110,
       "scope": "all",
-      "base": 0.32,
-      "strength": 0.22,
+      "base": 0.65,
+      "strength": 0.35,
       "decay": 0.25,
       "source": "bass",
       "enabled": true
     },
     "grain_overlay": {
-      "style": "grain_svg",
+      "style": "grain_svg_coarse",
       "target": "#grain-layer",
       "z": 10120,
-      "opacity": 0.14,
-      "blend": "screen",
-      "motion": { "keyframes": "grain_drift", "duration": 6, "timing": "steps(24)", "iterations": "infinite" },
-      "enabled": true
+      "opacity": 0.18,
+      "blend": "overlay",
+      "motion": { "keyframes": "grain_drift", "duration": 1.2, "timing": "steps(12)", "iterations": "infinite" },
+      "enabled": true,
+      "_note": "Newsprint grain (overlay, 0.18) + быстрый Paper Boil (steps(12) / 1.2s)."
     },
     "lamp": {
       "style": "lamp_spot_wide",
@@ -164,54 +168,114 @@
         "transition": "transform 0.12s ease-out"
       },
       {
-        "name": "Мерцание звёзд (Мелодия + Бит)",
-        "description": "Выраженное мерцание звёздного неба (robo-prlx-b3-11.png, data-depth=3): широкий диапазон opacity + вспышка яркости на бите и мелодии.",
-        "target": "[data-depth=\"3\"]",
+        "name": "Newsprint Color Adjust + Басовая волна (82–97 с)",
+        "description": "Базовый грейд пресета robo-130-12 (contrast 124%, brightness 102%, saturate 94%) + усиление контраста, притемнение и микро-расфокус внутри тайм-гейта 82–97 с.",
+        "target": "#universe",
         "cssProperty": "filter",
+        "activeFrom": 82,
+        "activeDuration": 15,
         "formulaParts": [
-          { "code": "opacity(calc(0.22 + var(--melody) * 0.78)) ", "note": "Заметное дыхание видимости звёзд" },
-          { "code": "brightness(calc(0.55 + var(--melody) * 1.45 + var(--beat) * 0.75))", "note": "Искристое мерцание на бите и мелодии" }
-        ],
-        "transition": "filter 0.08s ease-out"
-      },
-      {
-        "name": "Мерцание огней города (Мелодия + Бит)",
-        "description": "Огни долины (robo-prlx-b5-lights.png, data-depth=5, z=1005 строго за роботом) мерцают в такт мелодии и биту.",
-        "target": "[data-depth=\"5\"]",
-        "cssProperty": "filter",
-        "formulaParts": [
-          { "code": "opacity(calc(0.45 + var(--melody) * 0.55)) ", "note": "Пульсация огней долины" },
-          { "code": "brightness(calc(0.65 + var(--melody) * 1.0 + var(--beat) * 0.45)) ", "note": "Мерцание на бите" },
-          { "code": "saturate(calc(1 + var(--melody) * 0.35))", "note": "Тёплое насыщение на пиках" }
+          { "code": "contrast(calc(124% + var(--drums) * 28% * var(--gate, 0))) ", "note": "База Newsprint 124% + уплотнение на 82–97 с" },
+          { "code": "brightness(calc(102% - var(--bass) * 32% * var(--gate, 0))) ", "note": "База Newsprint 102% + тяжесть баса на 82–97 с" },
+          { "code": "saturate(94%) ", "note": "Базовая насыщенность Newsprint 94%" },
+          { "code": "blur(calc(var(--bass) * 3.2px * var(--gate, 0)))", "note": "Сабвуферный микро-расфокус на 82–97 с" }
         ],
         "transition": "filter 0.1s ease-out"
       },
       {
         "name": "Басовая волна (1:22–1:37): гравитационный зум и крен",
-        "description": "Связка вариантов 1+3 на секции 008_Outro_Pulse (82–97 с): глубокое дыхание масштаба (+3.6% на пике баса) и лёгкий тяжёлый крен (+0.36°) по --bass внутри гейта.",
+        "description": "На секции 008_Outro_Pulse (82–97 с): глубокое дыхание масштаба (+3.6% на пике баса) и лёгкий крен (+0.36°).",
         "target": "#universe",
         "cssProperty": "transform",
         "activeFrom": 82,
         "activeDuration": 15,
         "formulaParts": [
-          { "code": "scale(calc(1 + var(--bass) * 0.14 * var(--gate, 0))) ", "note": "Глубокое сжатие/дыхание кадра от баса" },
-          { "code": "rotate(calc(var(--bass) * 1.4deg * var(--gate, 0)))", "note": "Лёгкий гравитационный крен на низких частотах" }
+          { "code": "scale(calc(1 + var(--bass) * 0.14 * var(--gate, 0))) ", "note": "Глубокое дыхание кадра от баса" },
+          { "code": "rotate(calc(var(--bass) * 1.4deg * var(--gate, 0)))", "note": "Лёгкий гравитационный крен" }
         ],
         "transition": "transform 0.1s ease-out"
       },
       {
-        "name": "Басовая волна (1:22–1:37): контраст и сабвуферный микро-расфокус",
-        "description": "Связка вариантов 1+3 на секции 008_Outro_Pulse (82–97 с): уплотнение контраста по --drums, лёгкое сгущение теней и микро-расфокус (до 0.8px) на пиках баса.",
-        "target": "#universe",
-        "cssProperty": "filter",
-        "activeFrom": 82,
-        "activeDuration": 15,
+        "name": "Глитч-фаза VHS (горизонтальный сдвиг трекинга)",
+        "description": "Динамическая VHS глитч-фаза по всему визуалу: лёгкий горизонтальный перекос/трекинг на ударах бита и ударных (переменная фаза влево/вправо).",
+        "target": "#host-visuals",
+        "cssProperty": "transform",
         "formulaParts": [
-          { "code": "contrast(calc(1 + var(--drums) * 0.28 * var(--gate, 0))) ", "note": "Уплотнение контраста на ударных" },
-          { "code": "brightness(calc(1 - var(--bass) * 0.32 * var(--gate, 0))) ", "note": "Лёгкая тяжесть/притемнение на пиках баса" },
-          { "code": "blur(calc(var(--bass) * 3.2px * var(--gate, 0)))", "note": "Мягкий микро-расфокус (сабвуферная вибрация)" }
+          { "code": "skewX(calc(var(--beat) * 0.55deg - var(--drums) * 0.45deg)) ", "note": "Динамическая глитч-фаза VHS-трекинга" },
+          { "code": "translateX(calc(var(--beat) * 2.2px - var(--drums) * 1.8px))", "note": "Микро-сдвиг строки по фазе ритма" }
         ],
-        "transition": "filter 0.1s ease-out"
+        "transition": "transform 0.04s linear"
+      },
+      {
+        "name": "Newsprint Хроматика + Halation на герое (Динамическая)",
+        "description": "Хроматический RGB-сдвиг (база ±2.7px + динамика по ударным и биту) и тёплый плёночный ореол #ff7b42 вокруг робота.",
+        "target": ".layer-hero",
+        "cssProperty": "filter",
+        "formulaParts": [
+          { "code": "drop-shadow(calc(2.0px + var(--drums) * 2.2px + var(--beat) * 1.8px) 0 0 rgba(255, 45, 25, 0.36)) ", "note": "Красный канал RGB-сдвига (деликатная динамика вокруг 2.7px)" },
+          { "code": "drop-shadow(calc(-2.0px - var(--drums) * 2.2px - var(--beat) * 1.8px) 0 0 rgba(0, 225, 255, 0.36)) ", "note": "Голубой канал RGB-сдвига (деликатная динамика вокруг 2.7px)" },
+          { "code": "drop-shadow(0 0 calc(12px + var(--bass) * 10px) rgba(255, 123, 66, 0.50))", "note": "Тёплый киноплёночный halation #ff7b42" }
+        ],
+        "transition": "filter 0.06s ease-out"
+      },
+      {
+        "name": "Newsprint Хроматика + Halation на радиостанции (Динамическая)",
+        "description": "Хроматический RGB-сдвиг на антенне и радиостойке (data-depth=-1) + тёплое свечение экрана.",
+        "target": "[data-depth=\"-1\"]",
+        "cssProperty": "filter",
+        "formulaParts": [
+          { "code": "drop-shadow(calc(2.0px + var(--drums) * 2.5px + var(--beat) * 2.0px) 0 0 rgba(255, 45, 25, 0.38)) ", "note": "Красный канал RGB-сдвига на радио и антенне" },
+          { "code": "drop-shadow(calc(-2.0px - var(--drums) * 2.5px - var(--beat) * 2.0px) 0 0 rgba(0, 225, 255, 0.38)) ", "note": "Голубой канал RGB-сдвига на радио и антенне" },
+          { "code": "drop-shadow(0 0 calc(10px + var(--melody) * 8px) rgba(255, 123, 66, 0.45))", "note": "Тёплый halation-ореол радиостанции" }
+        ],
+        "transition": "filter 0.06s ease-out"
+      },
+      {
+        "name": "Звёзды группа A (Мелодия + Бит)",
+        "description": "Первая треть звёзд (robo-prlx-b3-11.png, data-depth=3): яркие вспышки от мелодии и бита с холодным сиянием.",
+        "target": "[data-depth=\"3\"]",
+        "cssProperty": "filter",
+        "formulaParts": [
+          { "code": "opacity(calc(0.15 + var(--melody) * 0.85)) ", "note": "Широкий диапазон видимости группы A" },
+          { "code": "brightness(calc(0.55 + var(--melody) * 2.0 + var(--beat) * 1.4)) ", "note": "Яркие вспышки на бите" },
+          { "code": "drop-shadow(0 0 4px rgba(185, 235, 255, 0.9))", "note": "Свечение звёзд" }
+        ],
+        "transition": "filter 0.07s ease-out"
+      },
+      {
+        "name": "Звёзды группа B (Противофаза + Ударные)",
+        "description": "Вторая треть звёзд (robo-prlx-b6-stars2.png, data-depth=6): разгорается в противофазе к группе A и искрит от ударных.",
+        "target": "[data-depth=\"6\"]",
+        "cssProperty": "filter",
+        "formulaParts": [
+          { "code": "opacity(calc(0.18 + (1 - var(--melody)) * 0.52 + var(--drums) * 0.45)) ", "note": "Противофазное мерцание группы B" },
+          { "code": "brightness(calc(0.65 + var(--drums) * 2.4)) ", "note": "Вспышки на ударных" },
+          { "code": "drop-shadow(0 0 4px rgba(255, 200, 150, 0.85))", "note": "Тёплый отблеск звёзд группы B" }
+        ],
+        "transition": "filter 0.08s ease-out"
+      },
+      {
+        "name": "Звёзды группа C (Асинхронный пульс + Бас)",
+        "description": "Третья треть звёзд (robo-prlx-b7-stars3.png, data-depth=7): собственный CSS-ритм stars_twinkle_c + вспышки от баса и бита.",
+        "target": "[data-depth=\"7\"]",
+        "cssProperty": "filter",
+        "formulaParts": [
+          { "code": "brightness(calc(0.75 + var(--bass) * 2.6 + var(--beat) * 1.3)) ", "note": "Яркое искрение группы C" },
+          { "code": "drop-shadow(0 0 5px rgba(210, 240, 255, 0.92))", "note": "Ореол звёзд группы C" }
+        ],
+        "transition": "filter 0.08s ease-out"
+      },
+      {
+        "name": "Мерцание огней города + Halation (Мелодия + Бит)",
+        "description": "Огни долины (robo-prlx-b5-lights.png, data-depth=5, z=1007 строго за роботом): яркое мерцание и тёплый halation.",
+        "target": "[data-depth=\"5\"]",
+        "cssProperty": "filter",
+        "formulaParts": [
+          { "code": "opacity(calc(0.45 + var(--melody) * 0.55)) ", "note": "Пульсация огней долины" },
+          { "code": "brightness(calc(0.75 + var(--melody) * 1.2 + var(--beat) * 0.6)) ", "note": "Мерцание на бите" },
+          { "code": "drop-shadow(0 0 8px rgba(255, 123, 66, 0.7))", "note": "Тёплое свечение огней города" }
+        ],
+        "transition": "filter 0.09s ease-out"
       },
       {
         "name": "Затухание в темноту (Секция 006_Dark_Fade, 60–68 с)",
@@ -271,8 +335,10 @@
       "baseOpacity": 1.0,
       "parallax": true,
       "layerDepth": {
-        "robo-prlx-b4-11.png": 5,
-        "robo-prlx-b3-11.png": 4,
+        "robo-prlx-b4-11.png": 7,
+        "robo-prlx-b3-11.png": 6,
+        "robo-prlx-b6-stars2.png": 5,
+        "robo-prlx-b7-stars3.png": 4,
         "robo-prlx-b2-11.png": 3,
         "robo-prlx-b1-11.png": 2,
         "robo-prlx-b5-lights.png": 1
@@ -283,15 +349,22 @@
       "layerMotion": {
         "robo-prlx-b4-11.png": "none",
         "robo-prlx-b3-11.png": "none",
-        "robo-prlx-b2-11.png": "none",
+        "robo-prlx-b6-stars2.png": "none",
+        "robo-prlx-b7-stars3.png": "stars_twinkle_c",
+        "robo-prlx-b2-11.png": "clouds_drift_x",
         "robo-prlx-b1-11.png": "none",
         "robo-prlx-b5-lights.png": "none",
         "robo-11.png": "none",
         "robo-prlx-b-1-11.png": "none"
       },
+      "layerMotionCycle": {
+        "robo-prlx-b7-stars3.png": 1.7
+      },
       "layerStyle": {
-        "robo-prlx-b2-11.png": "animation: clouds_drift_x 110.211s ease-in-out forwards;",
-        "robo-11.png": "animation: none;"
+        "robo-prlx-b2-11.png": "animation-timing-function: ease-in-out;",
+        "robo-prlx-b7-stars3.png": "animation-iteration-count: 14; animation-timing-function: ease-in-out;",
+        "robo-11.png": "animation: none;",
+        "robo-prlx-b-1-11.png": "animation: none;"
       },
       "motion": ["none"],
       "defaultAppearance": "hard_cut"

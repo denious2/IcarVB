@@ -1,7 +1,5 @@
-v0.4_robo-130-outro-bass-wave
-9 секций songStructure
-убран джиттер героя
-темнота 60-68 с
-дрейф облаков и мерцание звёзд
-басовая волна 82-97 с на #universe
-фикс envelope в reactors.js
+v0.5_robo-130-newsprint-stars-clouds
+стиль Newsprint robo-130-12
+динамический chroma-shift и VHS глитч-фаза
+3 асинхронных слоя звёзд
+пинг-понг облаков внутри секций

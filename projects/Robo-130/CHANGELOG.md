@@ -46,3 +46,17 @@
 - `projects/Robo-130/VERSION.txt`
 - `projects/Robo-130/configs/director-config.json`
 
+## v0.5_robo-130-newsprint-stars-clouds — 2026-12-21 20:56
+
+**Что сделано:**
+- стиль Newsprint robo-130-12
+- динамический chroma-shift и VHS глитч-фаза
+- 3 асинхронных слоя звёзд
+- пинг-понг облаков внутри секций
+
+Файлов изменено: 4
+- `configs/library-config.json`
+- `projects/Robo-130/CHECKLIST_v0.5.md`
+- `projects/Robo-130/VERSION.txt`
+- `projects/Robo-130/configs/director-config.json`
+
