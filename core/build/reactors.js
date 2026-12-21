@@ -232,6 +232,7 @@ try {
         
         const compiledMap = {}; 
         const gateRegex = /var\(--gate(?:-\d+)?(?:\s*,\s*[^)]+)?\)/g;
+        let envCounter = 0;
         
         director.audioReactors.nodes.forEach((node) => {
             if (node.enabled === false) return;
@@ -271,12 +272,13 @@ try {
 
             // ОБРАБОТКА ОГИБАЮЩИХ (ENVELOPES)
             if (node.envelope) {
-                const envVar = `--env_${node.__gateIndex !== undefined ? node.__gateIndex : '0'}`; 
+                const envId = envCounter++;
+                const envVar = `--env_${envId}`; 
                 finalFormula = finalFormula.replace(/--env/g, envVar); 
 
                 let envData = typeof node.envelope === 'string' ? library?.effectsPool?.envelopes?.[node.envelope] : node.envelope;
                 if (envData && envData.points) {
-                    const kfName = `env_anim_${node.__gateIndex !== undefined ? node.__gateIndex : '0'}`;
+                    const kfName = `env_anim_${envId}`;
                     css += `@property ${envVar} { syntax: '<number>'; inherits: true; initial-value: 1; }\n`;
                     css += `@keyframes ${kfName} {\n`;
                     envData.points.forEach(pt => {

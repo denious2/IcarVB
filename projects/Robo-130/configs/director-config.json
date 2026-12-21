@@ -1,6 +1,6 @@
 {
-  "_README": "Режиссёрский конфиг проекта Robo-130. Вертикальный 9:16, электронный синематик грув, бесшовный цикл 110.211 с, без вокала и субтитров.",
-  "_layersNote": "Реестр живых слоёв проекта Robo-130. Огни города перенесены в стек параллакса scene_main (глубина 1, строго между холмом и роботом).",
+  "_README": "Режиссёрский конфиг проекта Robo-130. Вертикальный 9:16, электронный синематик грув, бесшовный цикл 110.211 с, 9 секций, без вокала и субтитров.",
+  "_layersNote": "Реестр живых слоёв проекта Robo-130. Огни города в стеке параллакса scene_main (z=1005, строго за роботом).",
   "layers": {
     "audio": { "title": "Основной звуковой трек", "class": "audio", "document": "audio", "layerIndex": -1 },
     "subs": { "title": "Субтитры (отключены)", "class": "text", "document": "subs", "layerIndex": 10000 },
@@ -10,26 +10,41 @@
     "vignette": { "title": "Виньетка (мягкое обрамление)", "class": "grade", "document": "visuals", "layerIndex": 10110 },
     "grain_layer": { "title": "Плёночное зерно", "class": "grade", "document": "visuals", "layerIndex": 10120 },
     "lamp": { "title": "Лампа (резерв)", "class": "grade", "document": "visuals", "layerIndex": 10130 },
-    "shadow_crush": { "title": "Придавливание теней (резерв)", "class": "grade", "document": "visuals", "layerIndex": 10140 },
+    "shadow_crush": { "title": "Затухание в темноту (секция 006_Dark_Fade, 60–68 с)", "class": "grade", "document": "visuals", "layerIndex": 10140 },
     "screen_flash": { "title": "Засветка-выгорание для бесшовного цикла", "class": "grade", "document": "visuals", "layerIndex": 10150 },
     "flash_cut": { "title": "Переход на стыке (резерв)", "class": "transition", "document": "visuals", "layerIndex": 10160 },
     "scene_main": { "title": "Сюжет: робот на холме и 6 слоёв параллакса (включая огни города)", "class": "narrative", "pool": true, "document": "visuals", "layerIndex": 20 }
   },
   "songStructure": [
-    { "time": 0.0, "name": "001_Full_Loop", "type": "full_loop" }
+    { "time": 0.0,  "name": "001_Intro_Space",   "type": "intro_space" },
+    { "time": 8.0,  "name": "002_Groove_Entry",  "type": "groove_entry" },
+    { "time": 14.0, "name": "003_Build_Melody",  "type": "build_melody" },
+    { "time": 22.0, "name": "004_Main_Peak",     "type": "main_peak" },
+    { "time": 44.0, "name": "005_Cosmic_Drift",  "type": "cosmic_drift" },
+    { "time": 60.0, "name": "006_Dark_Fade",     "type": "dark_fade" },
+    { "time": 68.0, "name": "007_Ambient_Swell", "type": "ambient_swell" },
+    { "time": 82.0, "name": "008_Outro_Pulse",   "type": "outro_pulse" },
+    { "time": 96.0, "name": "009_Outro_Burnout", "type": "outro_burnout" }
   ],
   "colorFilters": [],
   "sectionTypeRules": {
-    "full_loop": { "allowedLayers": [20], "blackout": false, "globalFilter": "none" }
+    "intro_space":   { "allowedLayers": [20], "blackout": false, "globalFilter": "none" },
+    "groove_entry":  { "allowedLayers": [20], "blackout": false, "globalFilter": "none" },
+    "build_melody":  { "allowedLayers": [20], "blackout": false, "globalFilter": "none" },
+    "main_peak":     { "allowedLayers": [20], "blackout": false, "globalFilter": "none" },
+    "cosmic_drift":  { "allowedLayers": [20], "blackout": false, "globalFilter": "none" },
+    "dark_fade":     { "allowedLayers": [20], "blackout": false, "globalFilter": "none" },
+    "ambient_swell": { "allowedLayers": [20], "blackout": false, "globalFilter": "none" },
+    "outro_pulse":   { "allowedLayers": [20], "blackout": false, "globalFilter": "none" },
+    "outro_burnout": { "allowedLayers": [20], "blackout": false, "globalFilter": "none" }
   },
   "overlays": {
     "shadowCrush": {
       "style": "shadow_crush_default",
-      "target": "[data-overlay=\"shadow_crush\"]",
-      "source": "bass",
-      "strength": 0.15,
-      "decay": 0.25,
-      "enabled": false
+      "target": "#shadow-crush-overlay",
+      "z": 10140,
+      "enabled": true,
+      "_note": "Уход в темноту и восстановление в секции 006_Dark_Fade (59.5–68.5 с, пик 0.90 на 65–65.8 с). Управляется огибающей в audioReactors."
     },
     "vignette": {
       "style": "vignette_soft",
@@ -73,10 +88,10 @@
     },
     "accentGlow": {
       "style": "cut_warm",
-      "target": "[data-overlay=\"accentGlow\"]",
+      "target": "#accent-glow",
       "z": 10150,
       "enabled": true,
-      "_note": "Тёплое оранжево-белое выгорание (screen) для бесшовного цикла: быстрый уход на старте (0–3.2 с) и долгое нарастание в финале (96–110.211 с) до того же пика 0.95."
+      "_note": "Тёплое оранжево-белое выгорание (screen) для бесшовного цикла: быстрый уход на старте (0–3.2 с) и долгое нарастание в финале (96–110.211 с) до 0.95."
     },
     "colorGrade": {
       "enabled": false
@@ -102,7 +117,15 @@
     "accentMotion": "none",
     "wordStyle": "",
     "overrideBySectionType": {
-      "full_loop": {}
+      "intro_space": {},
+      "groove_entry": {},
+      "build_melody": {},
+      "main_peak": {},
+      "cosmic_drift": {},
+      "dark_fade": {},
+      "ambient_swell": {},
+      "outro_pulse": {},
+      "outro_burnout": {}
     }
   },
   "beatsConfig": {
@@ -141,15 +164,15 @@
         "transition": "transform 0.12s ease-out"
       },
       {
-        "name": "Мерцание звёзд (Мелодия)",
-        "description": "Слой звёзд (robo-prlx-b3-11.png, data-depth=3) переливается и разгорается на мелодических пассажах.",
+        "name": "Мерцание звёзд (Мелодия + Бит)",
+        "description": "Выраженное мерцание звёздного неба (robo-prlx-b3-11.png, data-depth=3): широкий диапазон opacity + вспышка яркости на бите и мелодии.",
         "target": "[data-depth=\"3\"]",
         "cssProperty": "filter",
         "formulaParts": [
-          { "code": "brightness(calc(0.75 + var(--melody) * 0.85)) ", "note": "Яркость звёздного неба от мелодии" },
-          { "code": "contrast(calc(1 + var(--melody) * 0.2))", "note": "Контраст звёзд на пиках" }
+          { "code": "opacity(calc(0.22 + var(--melody) * 0.78)) ", "note": "Заметное дыхание видимости звёзд" },
+          { "code": "brightness(calc(0.55 + var(--melody) * 1.45 + var(--beat) * 0.75))", "note": "Искристое мерцание на бите и мелодии" }
         ],
-        "transition": "filter 0.18s ease-out"
+        "transition": "filter 0.08s ease-out"
       },
       {
         "name": "Мерцание огней города (Мелодия + Бит)",
@@ -157,21 +180,61 @@
         "target": "[data-depth=\"5\"]",
         "cssProperty": "filter",
         "formulaParts": [
-          { "code": "brightness(calc(0.55 + var(--melody) * 0.95 + var(--beat) * 0.25)) ", "note": "Мерцание огней города" },
+          { "code": "opacity(calc(0.45 + var(--melody) * 0.55)) ", "note": "Пульсация огней долины" },
+          { "code": "brightness(calc(0.65 + var(--melody) * 1.0 + var(--beat) * 0.45)) ", "note": "Мерцание на бите" },
           { "code": "saturate(calc(1 + var(--melody) * 0.35))", "note": "Тёплое насыщение на пиках" }
         ],
-        "transition": "filter 0.14s ease-out"
+        "transition": "filter 0.1s ease-out"
       },
       {
-        "name": "Джиттер героя-робота (Драм + Бит)",
-        "description": "Робот слегка вибрирует и покачивается в ритм космического грува (ось вращения внизу у ног стула).",
-        "target": ".layer-hero",
+        "name": "Басовая волна (1:22–1:37): гравитационный зум и крен",
+        "description": "Связка вариантов 1+3 на секции 008_Outro_Pulse (82–97 с): глубокое дыхание масштаба (+3.6% на пике баса) и лёгкий тяжёлый крен (+0.36°) по --bass внутри гейта.",
+        "target": "#universe",
         "cssProperty": "transform",
+        "activeFrom": 82,
+        "activeDuration": 15,
         "formulaParts": [
-          { "code": "translate(calc(var(--drums) * -1.8px + var(--beat) * 1.4px), calc(var(--drums) * 1.6px - var(--beat) * 1.2px)) ", "note": "Живой микроджиттер в такт" },
-          { "code": "rotate(calc(var(--drums) * 0.16deg))", "note": "Лёгкий крен корпуса от ударных" }
+          { "code": "scale(calc(1 + var(--bass) * 0.14 * var(--gate, 0))) ", "note": "Глубокое сжатие/дыхание кадра от баса" },
+          { "code": "rotate(calc(var(--bass) * 1.4deg * var(--gate, 0)))", "note": "Лёгкий гравитационный крен на низких частотах" }
         ],
-        "transition": "transform 0.06s ease-out"
+        "transition": "transform 0.1s ease-out"
+      },
+      {
+        "name": "Басовая волна (1:22–1:37): контраст и сабвуферный микро-расфокус",
+        "description": "Связка вариантов 1+3 на секции 008_Outro_Pulse (82–97 с): уплотнение контраста по --drums, лёгкое сгущение теней и микро-расфокус (до 0.8px) на пиках баса.",
+        "target": "#universe",
+        "cssProperty": "filter",
+        "activeFrom": 82,
+        "activeDuration": 15,
+        "formulaParts": [
+          { "code": "contrast(calc(1 + var(--drums) * 0.28 * var(--gate, 0))) ", "note": "Уплотнение контраста на ударных" },
+          { "code": "brightness(calc(1 - var(--bass) * 0.32 * var(--gate, 0))) ", "note": "Лёгкая тяжесть/притемнение на пиках баса" },
+          { "code": "blur(calc(var(--bass) * 3.2px * var(--gate, 0)))", "note": "Мягкий микро-расфокус (сабвуферная вибрация)" }
+        ],
+        "transition": "filter 0.1s ease-out"
+      },
+      {
+        "name": "Затухание в темноту (Секция 006_Dark_Fade, 60–68 с)",
+        "description": "Практическое затухание всей картинки в темноту на спаде звука после 1:00 (пик 0.90 на 65 с) и восстановление к 68.5 с.",
+        "target": "#shadow-crush-overlay",
+        "cssProperty": "opacity",
+        "formulaParts": [
+          { "code": "var(--env)", "note": "Огибающая ухода в темноту и восстановления" }
+        ],
+        "envelope": {
+          "mode": "curve",
+          "points": [
+            { "x": 0.0000, "y": 0.00 },
+            { "x": 0.5399, "y": 0.00 },
+            { "x": 0.5580, "y": 0.32 },
+            { "x": 0.5762, "y": 0.68 },
+            { "x": 0.5898, "y": 0.90 },
+            { "x": 0.5970, "y": 0.90 },
+            { "x": 0.6097, "y": 0.35 },
+            { "x": 0.6215, "y": 0.00 },
+            { "x": 1.0000, "y": 0.00 }
+          ]
+        }
       },
       {
         "name": "Выгорание цикла (Старт быстрый, Финал долгий)",
@@ -220,22 +283,14 @@
       "layerMotion": {
         "robo-prlx-b4-11.png": "none",
         "robo-prlx-b3-11.png": "none",
-        "robo-prlx-b2-11.png": "clouds_drift_x",
+        "robo-prlx-b2-11.png": "none",
         "robo-prlx-b1-11.png": "none",
-        "robo-prlx-b5-lights.png": "title_jitter",
+        "robo-prlx-b5-lights.png": "none",
         "robo-11.png": "none",
         "robo-prlx-b-1-11.png": "none"
       },
-      "layerMotionCycle": {
-        "robo-prlx-b2-11.png": 55.105,
-        "robo-prlx-b5-lights.png": 0.5
-      },
-      "layerTransformOrigin": {
-        "robo-11.png": "50% 85%"
-      },
       "layerStyle": {
-        "robo-prlx-b2-11.png": "animation-iteration-count: 2; animation-timing-function: ease-in-out;",
-        "robo-prlx-b5-lights.png": "animation-iteration-count: 220; animation-timing-function: steps(4);",
+        "robo-prlx-b2-11.png": "animation: clouds_drift_x 110.211s ease-in-out forwards;",
         "robo-11.png": "animation: none;"
       },
       "motion": ["none"],

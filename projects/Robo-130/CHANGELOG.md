@@ -30,3 +30,19 @@
 Файлов изменено: 0
 
 
+## v0.4_robo-130-outro-bass-wave — 2026-12-21 20:12
+
+**Что сделано:**
+- 9 секций songStructure
+- убран джиттер героя
+- темнота 60-68 с
+- дрейф облаков и мерцание звёзд
+- басовая волна 82-97 с на #universe
+- фикс envelope в reactors.js
+
+Файлов изменено: 4
+- `configs/library-config.json`
+- `core/build/reactors.js`
+- `projects/Robo-130/VERSION.txt`
+- `projects/Robo-130/configs/director-config.json`
+
