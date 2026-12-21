@@ -87,3 +87,16 @@
 - `projects/Robo-130/VERSION.txt`
 - `projects/Robo-130/configs/director-config.json`
 
+## v1.1_robo-130-polish — 2026-12-21 23:25
+
+**Что сделано:**
+- убрано свечение героя и радио
+- robo-31 пересобран в пинг-понг для бесшовного стыка
+- голубая вспышка cut_cyan_soft на стыках радио
+- зум-дрейф звёзд вправо-вверх и jitter дальних холмов в финале
+
+Файлов изменено: 3
+- `configs/library-config.json`
+- `projects/Robo-130/VERSION.txt`
+- `projects/Robo-130/configs/director-config.json`
+
