@@ -75,3 +75,15 @@
 - `projects/Robo-130/configs/director-config.json`
 - `projects/Robo-130/configs/media_manifest.json`
 
+## v1.0_robo-130-radio-anim-inner-glow-quake — 2026-12-21 23:01
+
+**Что сделано:**
+- синхронное землетрясение холма+робота+радио
+- внутреннее свечение без ореола
+- анимация радиостанции на 44-53.95с
+- падающие звёзды в 4.5 раза реже
+
+Файлов изменено: 2
+- `projects/Robo-130/VERSION.txt`
+- `projects/Robo-130/configs/director-config.json`
+

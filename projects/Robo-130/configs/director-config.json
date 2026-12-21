@@ -1,6 +1,6 @@
 {
-  "_README": "Режиссёрский конфиг проекта Robo-130. Вертикальный 9:16, электронный синематик грув, бесшовный цикл 110.211 с, 10 секций (оживший робот robo-21a/b.webm на 24-34с и 70-80с), стиль Newsprint robo-130-12, быстрый пульс halation и падающие звёзды.",
-  "_layersNote": "Реестр живых слоёв проекта Robo-130. scene_main (20) — статичный robo-11.png; scene_anim (21) — анимированный робот с альфа-каналом на 24-34с и 70-80с; falling_stars (70) — падающие звёзды поверх неба.",
+  "_README": "Режиссёрский конфиг проекта Robo-130. Вертикальный 9:16, электронный синематик грув, бесшовный цикл 110.211 с, 11 секций (2 видео-робота + 1 видео-радиостанция), стиль Newsprint robo-130-12, внутренний пульс свечения, синхронное землетрясение холма+робота+радио и редкие падающие звёзды.",
+  "_layersNote": "Реестр живых слоёв проекта Robo-130. scene_main (20) — статика; scene_anim (21) — робот 1 (24-33.95с); scene_anim_2 (22) — робот 2 (70-79.95с); scene_radio (23) — анимация радиостанции (44-53.95с); falling_stars (70) — редкие падающие звёзды (цикл 45с).",
   "layers": {
     "audio": { "title": "Основной звуковой трек", "class": "audio", "document": "audio", "layerIndex": -1 },
     "subs": { "title": "Субтитры (отключены)", "class": "text", "document": "subs", "layerIndex": 10000 },
@@ -10,41 +10,44 @@
     "vignette": { "title": "Виньетка (Newsprint optic vignette)", "class": "grade", "document": "visuals", "layerIndex": 10110 },
     "grain_layer": { "title": "Плёночное зерно (Paper Boil)", "class": "grade", "document": "visuals", "layerIndex": 10120 },
     "lamp": { "title": "Лампа (резерв)", "class": "grade", "document": "visuals", "layerIndex": 10130 },
-    "shadow_crush": { "title": "Затухание в темноту (секция 007_Dark_Fade, 60–68.5 с)", "class": "grade", "document": "visuals", "layerIndex": 10140 },
+    "shadow_crush": { "title": "Затухание в темноту (секция 008_Dark_Fade, 60–68.5 с)", "class": "grade", "document": "visuals", "layerIndex": 10140 },
     "screen_flash": { "title": "Засветка-выгорание для бесшовного цикла", "class": "grade", "document": "visuals", "layerIndex": 10150 },
     "flash_cut": { "title": "Переход на стыке (резерв)", "class": "transition", "document": "visuals", "layerIndex": 10160 },
-    "scene_main": { "title": "Сюжет (статика): робот на холме + 8 слоёв параллакса", "class": "narrative", "pool": true, "document": "visuals", "layerIndex": 20 },
+    "scene_main": { "title": "Сюжет (статика): робот на холме + 9 слоёв параллакса", "class": "narrative", "pool": true, "document": "visuals", "layerIndex": 20 },
     "scene_anim": { "title": "Сюжет (видео 1): оживший робот robo-21a.webm (24-33.95с) + параллакс", "class": "narrative", "pool": true, "document": "visuals", "layerIndex": 21 },
-    "scene_anim_2": { "title": "Сюжет (видео 2): оживший робот robo-31.webm (70-79.95с, хромакей #00d2ff) + параллакс", "class": "narrative", "pool": true, "document": "visuals", "layerIndex": 22 },
-    "falling_stars": { "title": "Падающие звёзды поверх неба (fsrs-11.mp4)", "class": "atmosphere", "pool": true, "document": "visuals", "layerIndex": 70 }
+    "scene_anim_2": { "title": "Сюжет (видео 2): оживший робот robo-31.webm (70-79.95с) + параллакс", "class": "narrative", "pool": true, "document": "visuals", "layerIndex": 22 },
+    "scene_radio": { "title": "Сюжет (радио): анимированная радиостанция robo-prlx-b-1-11.webm (44-53.95с)", "class": "narrative", "pool": true, "document": "visuals", "layerIndex": 23 },
+    "falling_stars": { "title": "Редкие падающие звёзды поверх неба (fsrs-sparse-11.mp4, 45с)", "class": "atmosphere", "pool": true, "document": "visuals", "layerIndex": 70 }
   },
   "songStructure": [
-    { "time": 0.0,  "name": "001_Intro_Space",    "type": "intro_space" },
-    { "time": 8.0,  "name": "002_Groove_Entry",   "type": "groove_entry" },
-    { "time": 14.0, "name": "003_Build_Melody",   "type": "build_melody" },
-    { "time": 24.0,  "name": "004_Main_Peak_Anim", "type": "main_peak_anim" },
-    { "time": 33.95, "name": "005_Main_Peak_Hold", "type": "main_peak" },
-    { "time": 44.0,  "name": "006_Cosmic_Drift",   "type": "cosmic_drift" },
-    { "time": 60.0,  "name": "007_Dark_Fade",      "type": "dark_fade" },
-    { "time": 70.0,  "name": "008_Wake_Anim",      "type": "wake_anim" },
-    { "time": 79.95, "name": "009_Outro_Pulse",    "type": "outro_pulse" },
-    { "time": 96.0, "name": "010_Outro_Burnout",  "type": "outro_burnout" }
+    { "time": 0.0,   "name": "001_Intro_Space",       "type": "intro_space" },
+    { "time": 8.0,   "name": "002_Groove_Entry",      "type": "groove_entry" },
+    { "time": 14.0,  "name": "003_Build_Melody",      "type": "build_melody" },
+    { "time": 24.0,  "name": "004_Main_Peak_Anim",    "type": "main_peak_anim" },
+    { "time": 33.95, "name": "005_Main_Peak_Hold",    "type": "main_peak" },
+    { "time": 44.0,  "name": "006_Cosmic_Radio_Anim", "type": "cosmic_radio_anim" },
+    { "time": 53.95, "name": "007_Cosmic_Drift",      "type": "cosmic_drift" },
+    { "time": 60.0,  "name": "008_Dark_Fade",         "type": "dark_fade" },
+    { "time": 70.0,  "name": "009_Wake_Anim",         "type": "wake_anim" },
+    { "time": 79.95, "name": "010_Outro_Pulse",       "type": "outro_pulse" },
+    { "time": 96.0,  "name": "011_Outro_Burnout",     "type": "outro_burnout" }
   ],
   "colorFilters": [
     { "scope": "all", "preset": "ns_warmth" },
     { "scope": "all", "preset": "ns_black_lift" }
   ],
   "sectionTypeRules": {
-    "intro_space":    { "allowedLayers": [20, 70], "blackout": false, "globalFilter": "none" },
-    "groove_entry":   { "allowedLayers": [20, 70], "blackout": false, "globalFilter": "none" },
-    "build_melody":   { "allowedLayers": [20, 70], "blackout": false, "globalFilter": "none" },
-    "main_peak_anim": { "allowedLayers": [21, 70], "blackout": false, "globalFilter": "none" },
-    "main_peak":      { "allowedLayers": [20, 70], "blackout": false, "globalFilter": "none" },
-    "cosmic_drift":   { "allowedLayers": [20, 70], "blackout": false, "globalFilter": "none" },
-    "dark_fade":      { "allowedLayers": [20, 70], "blackout": false, "globalFilter": "none" },
-    "wake_anim":      { "allowedLayers": [22, 70], "blackout": false, "globalFilter": "none" },
-    "outro_pulse":    { "allowedLayers": [20, 70], "blackout": false, "globalFilter": "none" },
-    "outro_burnout":  { "allowedLayers": [20, 70], "blackout": false, "globalFilter": "none" }
+    "intro_space":       { "allowedLayers": [20, 70], "blackout": false, "globalFilter": "none" },
+    "groove_entry":      { "allowedLayers": [20, 70], "blackout": false, "globalFilter": "none" },
+    "build_melody":      { "allowedLayers": [20, 70], "blackout": false, "globalFilter": "none" },
+    "main_peak_anim":    { "allowedLayers": [21, 70], "blackout": false, "globalFilter": "none" },
+    "main_peak":         { "allowedLayers": [20, 70], "blackout": false, "globalFilter": "none" },
+    "cosmic_radio_anim": { "allowedLayers": [23, 70], "blackout": false, "globalFilter": "none" },
+    "cosmic_drift":      { "allowedLayers": [20, 70], "blackout": false, "globalFilter": "none" },
+    "dark_fade":         { "allowedLayers": [20, 70], "blackout": false, "globalFilter": "none" },
+    "wake_anim":         { "allowedLayers": [22, 70], "blackout": false, "globalFilter": "none" },
+    "outro_pulse":       { "allowedLayers": [20, 70], "blackout": false, "globalFilter": "none" },
+    "outro_burnout":     { "allowedLayers": [20, 70], "blackout": false, "globalFilter": "none" }
   },
   "overlays": {
     "shadowCrush": {
@@ -52,7 +55,7 @@
       "target": "#shadow-crush-overlay",
       "z": 10140,
       "enabled": true,
-      "_note": "Уход в темноту и восстановление в секции 007_Dark_Fade (59.5–68.5 с, пик 0.90 на 65–65.8 с)."
+      "_note": "Уход в темноту и восстановление в секции 008_Dark_Fade (59.5–68.5 с, пик 0.90 на 65–65.8 с)."
     },
     "vignette": {
       "style": "ns_vignette",
@@ -131,6 +134,7 @@
       "build_melody": {},
       "main_peak_anim": {},
       "main_peak": {},
+      "cosmic_radio_anim": {},
       "cosmic_drift": {},
       "dark_fade": {},
       "wake_anim": {},
@@ -190,7 +194,7 @@
       },
       {
         "name": "Басовая волна (1:22–1:37): гравитационный зум и крен",
-        "description": "На секции 009_Outro_Pulse (82–97 с): глубокое дыхание масштаба (+3.6% на пике баса) и лёгкий крен (+0.36°).",
+        "description": "На секции 010_Outro_Pulse (82–97 с): глубокое дыхание масштаба (+3.6% на пике баса) и лёгкий крен (+0.36°).",
         "target": "#universe",
         "cssProperty": "transform",
         "activeFrom": 82,
@@ -202,34 +206,69 @@
         "transition": "transform 0.1s ease-out"
       },
       {
-        "name": "Герой: быстрый пульс Glow/Halation (0.3–1.0, ~2.1 Гц) + Хроматика",
-        "description": "Быстрое колебание свечения и ореола #ff7b42 от 0.30 до 1.00 в такт биту (125 BPM = 2.08/с) на статичном и анимированном роботе.",
+        "name": "Землетрясение — ближний холм (пики Драм + Бас)",
+        "description": "Ближний холм (b1) на общем scale(1.03) вздрагивает синхронно с роботом и радио на главных пиках ударных и баса.",
+        "target": "[data-depth=\"1\"]",
+        "cssProperty": "transform",
+        "formulaParts": [
+          { "code": "scale(1.03) ", "note": "Общий масштаб 1.03 с роботом и радио" },
+          { "code": "translate(calc(max(0, var(--drums) - 0.72) * -22px + max(0, var(--bass) - 0.45) * 16px), calc(max(0, var(--drums) - 0.72) * 14px))", "note": "Единый толчок землетрясения на главных пиках" }
+        ],
+        "transition": "transform 0.04s linear"
+      },
+      {
+        "name": "Землетрясение — робот (синхронно с холмом)",
+        "description": "Робот (.layer-hero) получает тот же scale(1.03) и сдвиг, что и холм b1 — стоит точно в своей тени и вздрагивает вместе с землёй.",
+        "target": ".layer-hero",
+        "cssProperty": "transform",
+        "formulaParts": [
+          { "code": "scale(1.03) ", "note": "Общий масштаб 1.03 — обувь и тень состыкованы 1-в-1" },
+          { "code": "translate(calc(max(0, var(--drums) - 0.72) * -22px + max(0, var(--bass) - 0.45) * 16px), calc(max(0, var(--drums) - 0.72) * 14px))", "note": "Единый толчок землетрясения на главных пиках" }
+        ],
+        "transition": "transform 0.04s linear"
+      },
+      {
+        "name": "Землетрясение — радиостанция (синхронно с холмом)",
+        "description": "Радиостанция (b-1) получает тот же scale(1.03) и сдвиг, что и холм b1 — стоит плотно на земле и вздрагивает вместе с ней.",
+        "target": "[data-depth=\"-1\"]",
+        "cssProperty": "transform",
+        "formulaParts": [
+          { "code": "scale(1.03) ", "note": "Общий масштаб 1.03 — радио и провода на земле 1-в-1" },
+          { "code": "translate(calc(max(0, var(--drums) - 0.72) * -22px + max(0, var(--bass) - 0.45) * 16px), calc(max(0, var(--drums) - 0.72) * 14px))", "note": "Единый толчок землетрясения на главных пиках" }
+        ],
+        "transition": "transform 0.04s linear"
+      },
+      {
+        "name": "Герой: внутренний пульс свечения (лицо и куртка) + тонкая хроматика",
+        "description": "Свечение самого изображения (без внешнего ореола вокруг силуэта): лицо и оранжевая куртка ярко вспыхивают 2+ раза/сек на бите (brightness + contrast + saturate) + деликатный RGB-сдвиг.",
         "target": ".layer-hero",
         "cssProperty": "filter",
         "formulaParts": [
-          { "code": "brightness(calc(1.0 + var(--beat) * 0.16)) ", "note": "Пульс яркости лица и куртки 2+ раза/сек" },
-          { "code": "drop-shadow(calc(2.0px + var(--drums) * 2.2px + var(--beat) * 1.8px) 0 0 rgba(255, 45, 25, 0.34)) ", "note": "Красный канал RGB-сдвига" },
-          { "code": "drop-shadow(calc(-2.0px - var(--drums) * 2.2px - var(--beat) * 1.8px) 0 0 rgba(0, 225, 255, 0.34)) ", "note": "Голубой канал RGB-сдвига" },
-          { "code": "drop-shadow(0 0 calc(8px + var(--beat) * 18px) rgb(255 123 66 / calc(0.30 + var(--beat) * 0.70)))", "note": "Быстрое колебание Halation 0.30 → 1.00 на бите" }
+          { "code": "brightness(calc(0.95 + var(--beat) * 0.32)) ", "note": "Внутреннее свечение лица и куртки в такт биту" },
+          { "code": "contrast(calc(1.00 + var(--beat) * 0.16)) ", "note": "Подъём бликов при сохранении глубоких теней" },
+          { "code": "saturate(calc(0.95 + var(--beat) * 0.28)) ", "note": "Тёплое сияние оранжевого свитера на пиках" },
+          { "code": "drop-shadow(calc(1.8px + var(--drums) * 2.0px) 0 0 rgba(255, 45, 25, 0.28)) ", "note": "Тонкий красный RGB-сдвиг" },
+          { "code": "drop-shadow(calc(-1.8px - var(--drums) * 2.0px) 0 0 rgba(0, 225, 255, 0.28))", "note": "Тонкий голубой RGB-сдвиг" }
         ],
         "transition": "filter 0.05s ease-out"
       },
       {
-        "name": "Радиостанция: быстрый пульс Glow/Halation (0.3–1.0, ~2.1 Гц) + Хроматика",
-        "description": "Быстрое колебание свечения экранов радио и ореола #ff7b42 от 0.30 до 1.00 в такт биту + деликатный RGB chroma-shift на антенне.",
+        "name": "Радиостанция: внутренний пульс свечения (экраны) + тонкая хроматика",
+        "description": "Внутреннее свечение самой радиостанции (без внешнего ореола): янтарные экраны и индикаторы ярко пульсируют 2+ раза/сек на бите + тонкий RGB-сдвиг.",
         "target": "[data-depth=\"-1\"]",
         "cssProperty": "filter",
         "formulaParts": [
-          { "code": "brightness(calc(1.0 + var(--beat) * 0.18)) ", "note": "Пульс яркости экранов радио 2+ раза/сек" },
-          { "code": "drop-shadow(calc(2.0px + var(--drums) * 2.5px + var(--beat) * 2.0px) 0 0 rgba(255, 45, 25, 0.36)) ", "note": "Красный канал RGB-сдвига на радио" },
-          { "code": "drop-shadow(calc(-2.0px - var(--drums) * 2.5px - var(--beat) * 2.0px) 0 0 rgba(0, 225, 255, 0.36)) ", "note": "Голубой канал RGB-сдвига на радио" },
-          { "code": "drop-shadow(0 0 calc(8px + var(--beat) * 18px) rgb(255 123 66 / calc(0.30 + var(--beat) * 0.70)))", "note": "Быстрое колебание Halation 0.30 → 1.00 на радио" }
+          { "code": "brightness(calc(0.95 + var(--beat) * 0.34)) ", "note": "Внутреннее свечение экранов радио в такт биту" },
+          { "code": "contrast(calc(1.00 + var(--beat) * 0.18)) ", "note": "Контрастное свечение дисплеев" },
+          { "code": "saturate(calc(0.95 + var(--beat) * 0.30)) ", "note": "Насыщение янтарных экранов" },
+          { "code": "drop-shadow(calc(1.8px + var(--drums) * 2.2px) 0 0 rgba(255, 45, 25, 0.30)) ", "note": "Тонкий красный RGB-сдвиг" },
+          { "code": "drop-shadow(calc(-1.8px - var(--drums) * 2.2px) 0 0 rgba(0, 225, 255, 0.30))", "note": "Тонкий голубой RGB-сдвиг" }
         ],
         "transition": "filter 0.05s ease-out"
       },
       {
         "name": "Падающие звёзды: смена позиции, масштаба и угла каждые 2 с",
-        "description": "Слой fsrs-11.mp4 каждые 2 секунды скачкообразно меняет X/Y, масштаб (±10%) и угол (±5..12°), чтобы метеоры падали в разные участки верхнего неба.",
+        "description": "Слой fsrs-sparse-11.mp4 (10 с метеоров + 35 с паузы) меняет X/Y, масштаб и угол, чтобы редкие метеоры падали в разные участки верхнего неба.",
         "target": "[data-pool=\"falling_stars\"]",
         "cssProperty": "animation",
         "formulaParts": [
@@ -284,18 +323,7 @@
         "transition": "filter 0.09s ease-out"
       },
       {
-        "name": "Лёгкое землетрясение ближнего холма (пики Драм + Бас)",
-        "description": "Слой robo-prlx-b1-11.png (data-depth=1) неподвижен почти всю песню и вздрагивает на 3–8 px только на самых мощных пиках ударных (drums > 0.72) и баса (bass > 0.45): 14.5с, 23.2с, 31.3с, 39.4с.",
-        "target": "[data-depth=\"1\"]",
-        "cssProperty": "transform",
-        "formulaParts": [
-          { "code": "scale(1.03) ", "note": "Запас 1.5% по краям на случай сдвига" },
-          { "code": "translate(calc(max(0, var(--drums) - 0.72) * -22px + max(0, var(--bass) - 0.45) * 16px), calc(max(0, var(--drums) - 0.72) * 14px))", "note": "Точечный толчок землетрясения на главных пиках" }
-        ],
-        "transition": "transform 0.04s linear"
-      },
-      {
-        "name": "Затухание в темноту (Секция 007_Dark_Fade, 60–68.5 с)",
+        "name": "Затухание в темноту (Секция 008_Dark_Fade, 60–68.5 с)",
         "description": "Практическое затухание всей картинки в темноту на спаде звука после 1:00 (пик 0.90 на 65 с) и восстановление к 68.5 с.",
         "target": "#shadow-crush-overlay",
         "cssProperty": "opacity",
@@ -420,7 +448,6 @@
         "robo-prlx-b1-11.png": "none",
         "robo-prlx-b5-lights.png": "none",
         "robo-21a.webm": "none",
-        "robo-21b.webm": "none",
         "robo-prlx-b-1-11.png": "none"
       },
       "layerMotionCycle": {
@@ -431,7 +458,6 @@
         "robo-prlx-b7-stars3.png": "animation-iteration-count: 14; animation-timing-function: ease-in-out;",
         "robo-prlx-b1-11.png": "animation: none;",
         "robo-21a.webm": "animation: none;",
-        "robo-21b.webm": "animation: none;",
         "robo-prlx-b-1-11.png": "animation: none;"
       },
       "motion": ["none"],
@@ -483,10 +509,56 @@
       "motion": ["none"],
       "defaultAppearance": "hard_cut"
     },
+    "scene_radio": {
+      "enabled": true,
+      "class": "narrative",
+      "path": "media/scenes_radio",
+      "layerPresetBase": "robo",
+      "blend": "normal",
+      "baseOpacity": 1.0,
+      "parallax": true,
+      "layerDepth": {
+        "robo-prlx-b4-11.png": 8,
+        "robo-prlx-b3-11.png": 7,
+        "robo-prlx-b6-stars2.png": 6,
+        "robo-prlx-b7-stars3.png": 5,
+        "robo-prlx-b2-11.png": 4,
+        "robo-prlx-b82-11.png": 3,
+        "robo-prlx-b5-lights.png": 2,
+        "robo-prlx-b1-11.png": 1
+      },
+      "layerBlend": {
+        "robo-prlx-b5-lights.png": "screen"
+      },
+      "layerMotion": {
+        "robo-prlx-b4-11.png": "none",
+        "robo-prlx-b3-11.png": "none",
+        "robo-prlx-b6-stars2.png": "none",
+        "robo-prlx-b7-stars3.png": "stars_twinkle_c",
+        "robo-prlx-b2-11.png": "clouds_drift_x",
+        "robo-prlx-b82-11.png": "none",
+        "robo-prlx-b1-11.png": "none",
+        "robo-prlx-b5-lights.png": "none",
+        "robo-11.png": "none",
+        "robo-prlx-b-1-11.webm": "none"
+      },
+      "layerMotionCycle": {
+        "robo-prlx-b7-stars3.png": 1.7
+      },
+      "layerStyle": {
+        "robo-prlx-b2-11.png": "animation-timing-function: ease-in-out;",
+        "robo-prlx-b7-stars3.png": "animation-iteration-count: 14; animation-timing-function: ease-in-out;",
+        "robo-prlx-b1-11.png": "animation: none;",
+        "robo-11.png": "animation: none;",
+        "robo-prlx-b-1-11.webm": "animation: none;"
+      },
+      "motion": ["none"],
+      "defaultAppearance": "hard_cut"
+    },
     "falling_stars": {
       "enabled": true,
       "class": "atmosphere",
-      "path": "media/SFX/falling-stars-11",
+      "path": "media/SFX/falling-stars-sparse",
       "persistent": true,
       "loop": true,
       "opacity": 0.95,
