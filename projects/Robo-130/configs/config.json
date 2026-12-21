@@ -26,7 +26,7 @@
     ],
     "quality": "standard",
     "hideDebugLogs": true,
-    "fps": 15
+    "fps": 24
   },
   "media": {
     "subtitlesFile": "",

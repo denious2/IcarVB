@@ -100,3 +100,18 @@
 - `projects/Robo-130/VERSION.txt`
 - `projects/Robo-130/configs/director-config.json`
 
+## v1.2_robo-130-cuts-stars-jitter — 2026-12-21 23:55
+
+**Что сделано:**
+- мастер 24 fps
+- джиттер дальних холмов уменьшен в 2 раза
+- голубые вспышки cut_cyan_robo с отложенным остыванием на стыках видео робота
+- падающие звёзды прорежены до 3 одиночных 2с-слайсов за 40с без первого слайса
+
+Файлов изменено: 5
+- `configs/library-config.json`
+- `projects/Robo-130/Robo-130-11.mp3`
+- `projects/Robo-130/VERSION.txt`
+- `projects/Robo-130/configs/config.json`
+- `projects/Robo-130/configs/director-config.json`
+

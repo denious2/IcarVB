@@ -98,10 +98,14 @@
       "animation": "cut_fade",
       "auto": { "enabled": false },
       "cuts": [
-        { "at": 44.0,  "style": "cut_cyan_soft", "duration": 0.9 },
-        { "at": 53.95, "style": "cut_cyan_soft", "duration": 0.8 }
+        { "at": 24.0,  "style": "cut_cyan_robo", "animation": "cut_cooldown_tail", "duration": 2.0 },
+        { "at": 33.95, "style": "cut_cyan_robo", "animation": "cut_cooldown_tail", "duration": 2.0 },
+        { "at": 44.0,  "style": "cut_cyan_soft", "animation": "cut_fade",          "duration": 0.9 },
+        { "at": 53.95, "style": "cut_cyan_soft", "animation": "cut_fade",          "duration": 0.8 },
+        { "at": 70.0,  "style": "cut_cyan_robo", "animation": "cut_cooldown_tail", "duration": 2.0 },
+        { "at": 79.95, "style": "cut_cyan_robo", "animation": "cut_cooldown_tail", "duration": 2.0 }
       ],
-      "_note": "Голубая полупрозрачная вспышка на старте (44.0 с) и выходе (53.95 с) анимированной радиостанции — мягко маскирует сияние антенны."
+      "_note": "Голубые вспышки на стыках: вокруг фигуры робота с отложенным остыванием (24.0, 33.95, 70.0, 79.95 с) и мягкий свет антенны (44.0, 53.95 с)."
     },
     "accentGlow": {
       "style": "cut_warm",
@@ -266,12 +270,12 @@
         "transition": "filter 0.05s ease-out"
       },
       {
-        "name": "Падающие звёзды: смена позиции, масштаба и угла каждые 2 с",
-        "description": "Слой fsrs-sparse-11.mp4 (10 с метеоров + 35 с паузы) меняет X/Y, масштаб и угол, чтобы редкие метеоры падали в разные участки верхнего неба.",
+        "name": "Падающие звёзды: редкие 2-секундные слайсы в разных точках неба",
+        "description": "Из fsrs-11.mp4 (цикл 10 с) показываются только 3 одиночных 2-секундных слайса за каждые 40 с (первый неудачный слайс 0–2 с и по 5–7 промежуточных слайсов скрыты).",
         "target": "[data-pool=\"falling_stars\"]",
         "cssProperty": "animation",
         "formulaParts": [
-          { "code": "falling_stars_jump 20s steps(1) 6 forwards", "note": "10 разных позиций по 2 секунды (6 полных циклов)" }
+          { "code": "falling_stars_slices 40s linear 3 forwards", "note": "3 редких 2с-слайса за 40с (паузы 10–14с, без 1-го слайса)" }
         ]
       },
       {
@@ -581,7 +585,7 @@
         "robo-prlx-b6-stars2.png": "stars_outro_drift",
         "robo-prlx-b7-stars3.png": "stars_outro_drift",
         "robo-prlx-b2-11.png": "clouds_drift_x",
-        "robo-prlx-b82-11.png": "stop_motion_jitter",
+        "robo-prlx-b82-11.png": "hills_micro_jitter",
         "robo-prlx-b1-11.png": "none",
         "robo-prlx-b5-lights.png": "none",
         "robo-11.png": "none",
@@ -606,7 +610,7 @@
     "falling_stars": {
       "enabled": true,
       "class": "atmosphere",
-      "path": "media/SFX/falling-stars-sparse",
+      "path": "media/SFX/falling-stars-11",
       "persistent": true,
       "loop": true,
       "opacity": 0.95,
