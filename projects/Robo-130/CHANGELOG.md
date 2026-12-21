@@ -60,3 +60,18 @@
 - `projects/Robo-130/VERSION.txt`
 - `projects/Robo-130/configs/director-config.json`
 
+## v0.9_robo-130-hills-quake — 2026-12-21 22:32
+
+**Что сделано:**
+- дальние холмы robo-prlx-b82-11.png
+- землетрясение ближнего холма на пиках drums/bass
+- два видео-робота robo-21a.webm (24-33.95с) и robo-31.webm (70-79.95с)
+- замедленные облака
+- падающие звёзды и быстрый пульс Glow/Halation
+
+Файлов изменено: 4
+- `configs/library-config.json`
+- `projects/Robo-130/VERSION.txt`
+- `projects/Robo-130/configs/director-config.json`
+- `projects/Robo-130/configs/media_manifest.json`
+
