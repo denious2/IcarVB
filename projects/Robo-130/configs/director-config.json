@@ -248,6 +248,17 @@
         "transition": "transform 0.04s linear"
       },
       {
+        "name": "Землетрясение — кипящая тень робота (синхронно с холмом)",
+        "description": "Живая кипящая тень (b91, только в видео-сегментах 24–33.95 с и 70–79.95 с) получает тот же scale(1.03) и сдвиг, что холм b1 и робот.",
+        "target": "[data-depth=\"91\"]",
+        "cssProperty": "transform",
+        "formulaParts": [
+          { "code": "scale(1.03) ", "note": "Общий масштаб 1.03 — тень лежит точно на холме под роботом" },
+          { "code": "translate(calc(max(0, var(--drums) - 0.72) * -22px + max(0, var(--bass) - 0.45) * 16px), calc(max(0, var(--drums) - 0.72) * 14px))", "note": "Единый толчок землетрясения на главных пиках" }
+        ],
+        "transition": "transform 0.04s linear"
+      },
+      {
         "name": "Герой: тонкий динамический RGB-сдвиг (без свечения)",
         "description": "Свечение убрано (будет сделано внешней утилитой), оставлен только деликатный Newsprint RGB chroma-shift.",
         "target": ".layer-hero",
@@ -429,14 +440,15 @@
       "baseOpacity": 1.0,
       "parallax": true,
       "layerDepth": {
-        "robo-prlx-b4-11.png": 8,
-        "robo-prlx-b3-11.png": 7,
-        "robo-prlx-b6-stars2.png": 6,
-        "robo-prlx-b7-stars3.png": 5,
-        "robo-prlx-b2-11.png": 4,
-        "robo-prlx-b82-11.png": 3,
-        "robo-prlx-b5-lights.png": 2,
-        "robo-prlx-b1-11.png": 1
+        "robo-prlx-b4-11.png": 9,
+        "robo-prlx-b3-11.png": 8,
+        "robo-prlx-b6-stars2.png": 7,
+        "robo-prlx-b7-stars3.png": 6,
+        "robo-prlx-b2-11.png": 5,
+        "robo-prlx-b82-11.png": 4,
+        "robo-prlx-b5-lights.png": 3,
+        "robo-prlx-b1-11.png": 2,
+        "robo-prlx-b91-shadow.webm": 1
       },
       "layerBlend": {
         "robo-prlx-b5-lights.png": "screen"
@@ -450,6 +462,7 @@
         "robo-prlx-b82-11.png": "none",
         "robo-prlx-b1-11.png": "none",
         "robo-prlx-b5-lights.png": "none",
+        "robo-prlx-b91-shadow.webm": "none",
         "robo-21a.webm": "none",
         "robo-prlx-b-1-11.png": "none"
       },
@@ -460,6 +473,7 @@
         "robo-prlx-b2-11.png": "animation-timing-function: ease-in-out;",
         "robo-prlx-b7-stars3.png": "animation-iteration-count: 14; animation-timing-function: ease-in-out;",
         "robo-prlx-b1-11.png": "animation: none;",
+        "robo-prlx-b91-shadow.webm": "animation: none; --base-opacity: 0.85; opacity: 0.85;",
         "robo-21a.webm": "animation: none;",
         "robo-prlx-b-1-11.png": "animation: none;"
       },
@@ -475,14 +489,15 @@
       "baseOpacity": 1.0,
       "parallax": true,
       "layerDepth": {
-        "robo-prlx-b4-11.png": 8,
-        "robo-prlx-b3-11.png": 7,
-        "robo-prlx-b6-stars2.png": 6,
-        "robo-prlx-b7-stars3.png": 5,
-        "robo-prlx-b2-11.png": 4,
-        "robo-prlx-b82-11.png": 3,
-        "robo-prlx-b5-lights.png": 2,
-        "robo-prlx-b1-11.png": 1
+        "robo-prlx-b4-11.png": 9,
+        "robo-prlx-b3-11.png": 8,
+        "robo-prlx-b6-stars2.png": 7,
+        "robo-prlx-b7-stars3.png": 6,
+        "robo-prlx-b2-11.png": 5,
+        "robo-prlx-b82-11.png": 4,
+        "robo-prlx-b5-lights.png": 3,
+        "robo-prlx-b1-11.png": 2,
+        "robo-prlx-b91-shadow.webm": 1
       },
       "layerBlend": {
         "robo-prlx-b5-lights.png": "screen"
@@ -496,6 +511,7 @@
         "robo-prlx-b82-11.png": "none",
         "robo-prlx-b1-11.png": "none",
         "robo-prlx-b5-lights.png": "none",
+        "robo-prlx-b91-shadow.webm": "none",
         "robo-31.webm": "none",
         "robo-prlx-b-1-11.png": "none"
       },
@@ -506,6 +522,7 @@
         "robo-prlx-b2-11.png": "animation-timing-function: ease-in-out;",
         "robo-prlx-b7-stars3.png": "animation-iteration-count: 14; animation-timing-function: ease-in-out;",
         "robo-prlx-b1-11.png": "animation: none;",
+        "robo-prlx-b91-shadow.webm": "animation: none; --base-opacity: 0.85; opacity: 0.85;",
         "robo-31.webm": "animation: none;",
         "robo-prlx-b-1-11.png": "animation: none;"
       },

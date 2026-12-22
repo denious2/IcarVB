@@ -115,3 +115,12 @@
 - `projects/Robo-130/configs/config.json`
 - `projects/Robo-130/configs/director-config.json`
 
+## v1.3_robo-130-boiling-shadow — 2026-12-22 10:17
+
+**Что сделано:**
+- добавлена кипящая тень робота (b91-shadow.webm, opacity 0.85, смена каждые 2-3 кадра) между холмом и роботом в обоих видео-фрагментах синхронно с землетрясением
+
+Файлов изменено: 2
+- `projects/Robo-130/VERSION.txt`
+- `projects/Robo-130/configs/director-config.json`
+
