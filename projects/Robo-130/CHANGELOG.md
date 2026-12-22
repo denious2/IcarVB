@@ -124,3 +124,14 @@
 - `projects/Robo-130/VERSION.txt`
 - `projects/Robo-130/configs/director-config.json`
 
+## v1.4_robo-130-shadow-stars-tune — 2026-12-22 10:48
+
+**Что сделано:**
+- кипящая тень продлена на всю длительность клипа (17с webm, opacity 0.75 во всех 5 пулах)
+- падающие звёзды подняты выше и смещены влево
+
+Файлов изменено: 3
+- `configs/library-config.json`
+- `projects/Robo-130/VERSION.txt`
+- `projects/Robo-130/configs/director-config.json`
+
