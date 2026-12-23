@@ -169,3 +169,13 @@
 - `projects/Robo-130/VERSION.txt`
 - `projects/Robo-130/configs/director-config.json`
 
+## v1.8_robo-130-stars-visible-drift — 2026-12-23 11:16
+
+**Что сделано:**
+- заметный бесшовный дрейф звёзд вправо (repeat-x 0->1080px + scale 1.36->1, скорость 11-15 px/с) с идеальной стыковкой на 96с
+
+Файлов изменено: 3
+- `configs/library-config.json`
+- `projects/Robo-130/VERSION.txt`
+- `projects/Robo-130/configs/director-config.json`
+

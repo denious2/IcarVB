@@ -409,7 +409,10 @@
         "robo-prlx-b2-11.png": 36
       },
       "layerStyle": {
-        "robo-prlx-b2-11.png": "animation-timing-function: ease-in-out;"
+        "robo-prlx-b2-11.png": "animation-timing-function: ease-in-out;",
+        "robo-prlx-b3-11.png": "background-size: 1080px 1920px; background-repeat: repeat-x;",
+        "robo-prlx-b6-stars2.png": "background-size: 1080px 1920px; background-repeat: repeat-x;",
+        "robo-prlx-b7-stars3.png": "background-size: 1080px 1920px; background-repeat: repeat-x;"
       },
       "motion": ["none"],
       "defaultAppearance": "hard_cut"
