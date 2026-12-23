@@ -157,3 +157,15 @@
 - `projects/Robo-130/VERSION.txt`
 - `projects/Robo-130/configs/director-config.json`
 
+## v1.7_robo-130-stars-speed-clean-bass — 2026-12-23 09:16
+
+**Что сделано:**
+- усилен дрейф звёзд stars_slow_drift (-19%, scale 1.46 -> 1) со стыком в 96с
+- убран механический --beat из холма, оставлено чистое дыхание от баса и пики землетрясения
+
+Файлов изменено: 4
+- `configs/library-config.json`
+- `docs/Review_qustions.md`
+- `projects/Robo-130/VERSION.txt`
+- `projects/Robo-130/configs/director-config.json`
+
