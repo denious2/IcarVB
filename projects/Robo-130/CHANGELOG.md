@@ -135,3 +135,14 @@
 - `projects/Robo-130/VERSION.txt`
 - `projects/Robo-130/configs/director-config.json`
 
+## v1.5_robo-130-persistent-parallax — 2026-12-23 01:26
+
+**Что сделано:**
+- перевод Robo-130 на сквозной параллакс layerPersistent + extends/prlxPath + единый узел землетрясения
+- облака увеличены до scale(1.16) с 3 плавными циклами хода ±5.5% за весь клип без рывков на стыках секций
+
+Файлов изменено: 3
+- `configs/library-config.json`
+- `projects/Robo-130/VERSION.txt`
+- `projects/Robo-130/configs/director-config.json`
+

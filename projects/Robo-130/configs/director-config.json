@@ -215,45 +215,12 @@
         "transition": "transform 0.1s ease-out"
       },
       {
-        "name": "Землетрясение — ближний холм (пики Драм + Бас)",
-        "description": "Ближний холм (b1) на общем scale(1.03) вздрагивает синхронно с роботом и радио на главных пиках ударных и баса.",
-        "target": "[data-depth=\"1\"]",
+        "name": "Землетрясение — земля, кипящая тень, робот и радио (синхронно)",
+        "description": "Ближний холм (b1), кипящая тень (b91), робот (.layer-hero) и радиостанция (b-1) делят один scale(1.03) и синхронный толчок землетрясения на главных пиках ударных и баса.",
+        "target": "[data-depth=\"1\"], [data-depth=\"91\"], .layer-hero, [data-depth=\"-1\"]",
         "cssProperty": "transform",
         "formulaParts": [
-          { "code": "scale(1.03) ", "note": "Общий масштаб 1.03 с роботом и радио" },
-          { "code": "translate(calc(max(0, var(--drums) - 0.72) * -22px + max(0, var(--bass) - 0.45) * 16px), calc(max(0, var(--drums) - 0.72) * 14px))", "note": "Единый толчок землетрясения на главных пиках" }
-        ],
-        "transition": "transform 0.04s linear"
-      },
-      {
-        "name": "Землетрясение — робот (синхронно с холмом)",
-        "description": "Робот (.layer-hero) получает тот же scale(1.03) и сдвиг, что и холм b1 — стоит точно в своей тени и вздрагивает вместе с землёй.",
-        "target": ".layer-hero",
-        "cssProperty": "transform",
-        "formulaParts": [
-          { "code": "scale(1.03) ", "note": "Общий масштаб 1.03 — обувь и тень состыкованы 1-в-1" },
-          { "code": "translate(calc(max(0, var(--drums) - 0.72) * -22px + max(0, var(--bass) - 0.45) * 16px), calc(max(0, var(--drums) - 0.72) * 14px))", "note": "Единый толчок землетрясения на главных пиках" }
-        ],
-        "transition": "transform 0.04s linear"
-      },
-      {
-        "name": "Землетрясение — радиостанция (синхронно с холмом)",
-        "description": "Радиостанция (b-1) получает тот же scale(1.03) и сдвиг, что и холм b1 — стоит плотно на земле и вздрагивает вместе с ней.",
-        "target": "[data-depth=\"-1\"]",
-        "cssProperty": "transform",
-        "formulaParts": [
-          { "code": "scale(1.03) ", "note": "Общий масштаб 1.03 — радио и провода на земле 1-в-1" },
-          { "code": "translate(calc(max(0, var(--drums) - 0.72) * -22px + max(0, var(--bass) - 0.45) * 16px), calc(max(0, var(--drums) - 0.72) * 14px))", "note": "Единый толчок землетрясения на главных пиках" }
-        ],
-        "transition": "transform 0.04s linear"
-      },
-      {
-        "name": "Землетрясение — кипящая тень робота (синхронно с холмом)",
-        "description": "Живая кипящая тень (b91, на всю длительность клипа, opacity 0.75) получает тот же scale(1.03) и сдвиг, что холм b1 и робот.",
-        "target": "[data-depth=\"91\"]",
-        "cssProperty": "transform",
-        "formulaParts": [
-          { "code": "scale(1.03) ", "note": "Общий масштаб 1.03 — тень лежит точно на холме под роботом" },
+          { "code": "scale(1.03) ", "note": "Общий масштаб 1.03 — обувь, тень, земля и провода состыкованы 1-в-1" },
           { "code": "translate(calc(max(0, var(--drums) - 0.72) * -22px + max(0, var(--bass) - 0.45) * 16px), calc(max(0, var(--drums) - 0.72) * 14px))", "note": "Единый толчок землетрясения на главных пиках" }
         ],
         "transition": "transform 0.04s linear"
@@ -393,6 +360,17 @@
       "blend": "normal",
       "baseOpacity": 1.0,
       "parallax": true,
+      "layerPersistent": [
+        "robo-prlx-b4-11.png",
+        "robo-prlx-b3-11.png",
+        "robo-prlx-b6-stars2.png",
+        "robo-prlx-b7-stars3.png",
+        "robo-prlx-b2-11.png",
+        "robo-prlx-b82-11.png",
+        "robo-prlx-b5-lights.png",
+        "robo-prlx-b1-11.png",
+        "robo-prlx-b91-shadow.webm"
+      ],
       "layerDepth": {
         "robo-prlx-b4-11.png": 9,
         "robo-prlx-b3-11.png": 8,
@@ -406,6 +384,12 @@
       },
       "layerBlend": {
         "robo-prlx-b5-lights.png": "screen"
+      },
+      "layerOpacity": {
+        "robo-prlx-b91-shadow.webm": 0.75
+      },
+      "layerLoop": {
+        "robo-prlx-b91-shadow.webm": true
       },
       "layerMotion": {
         "robo-prlx-b4-11.png": "none",
@@ -421,217 +405,58 @@
         "robo-prlx-b-1-11.png": "none"
       },
       "layerMotionCycle": {
+        "robo-prlx-b2-11.png": 36,
         "robo-prlx-b7-stars3.png": 1.7
       },
       "layerStyle": {
         "robo-prlx-b2-11.png": "animation-timing-function: ease-in-out;",
-        "robo-prlx-b7-stars3.png": "animation-iteration-count: 14; animation-timing-function: ease-in-out;",
-        "robo-prlx-b1-11.png": "animation: none;",
-        "robo-prlx-b91-shadow.webm": "animation: none; --base-opacity: 0.75; opacity: 0.75;",
-        "robo-11.png": "animation: none;",
-        "robo-prlx-b-1-11.png": "animation: none;"
+        "robo-prlx-b7-stars3.png": "animation-timing-function: ease-in-out;"
       },
       "motion": ["none"],
       "defaultAppearance": "hard_cut"
     },
     "scene_anim": {
-      "enabled": true,
-      "class": "narrative",
+      "extends": "scene_main",
       "path": "media/scenes_anim",
-      "layerPresetBase": "robo",
-      "blend": "normal",
-      "baseOpacity": 1.0,
-      "parallax": true,
-      "layerDepth": {
-        "robo-prlx-b4-11.png": 9,
-        "robo-prlx-b3-11.png": 8,
-        "robo-prlx-b6-stars2.png": 7,
-        "robo-prlx-b7-stars3.png": 6,
-        "robo-prlx-b2-11.png": 5,
-        "robo-prlx-b82-11.png": 4,
-        "robo-prlx-b5-lights.png": 3,
-        "robo-prlx-b1-11.png": 2,
-        "robo-prlx-b91-shadow.webm": 1
-      },
-      "layerBlend": {
-        "robo-prlx-b5-lights.png": "screen"
-      },
+      "prlxPath": "media/scenes/prlx",
       "layerMotion": {
-        "robo-prlx-b4-11.png": "none",
-        "robo-prlx-b3-11.png": "none",
-        "robo-prlx-b6-stars2.png": "none",
-        "robo-prlx-b7-stars3.png": "stars_twinkle_c",
-        "robo-prlx-b2-11.png": "clouds_drift_x",
-        "robo-prlx-b82-11.png": "none",
-        "robo-prlx-b1-11.png": "none",
-        "robo-prlx-b5-lights.png": "none",
-        "robo-prlx-b91-shadow.webm": "none",
-        "robo-21a.webm": "none",
-        "robo-prlx-b-1-11.png": "none"
-      },
-      "layerMotionCycle": {
-        "robo-prlx-b7-stars3.png": 1.7
-      },
-      "layerStyle": {
-        "robo-prlx-b2-11.png": "animation-timing-function: ease-in-out;",
-        "robo-prlx-b7-stars3.png": "animation-iteration-count: 14; animation-timing-function: ease-in-out;",
-        "robo-prlx-b1-11.png": "animation: none;",
-        "robo-prlx-b91-shadow.webm": "animation: none; --base-opacity: 0.75; opacity: 0.75;",
-        "robo-21a.webm": "animation: none;",
-        "robo-prlx-b-1-11.png": "animation: none;"
-      },
-      "motion": ["none"],
-      "defaultAppearance": "hard_cut"
+        "robo-21a.webm": "none"
+      }
     },
     "scene_anim_2": {
-      "enabled": true,
-      "class": "narrative",
+      "extends": "scene_main",
       "path": "media/scenes_anim_2",
-      "layerPresetBase": "robo",
-      "blend": "normal",
-      "baseOpacity": 1.0,
-      "parallax": true,
-      "layerDepth": {
-        "robo-prlx-b4-11.png": 9,
-        "robo-prlx-b3-11.png": 8,
-        "robo-prlx-b6-stars2.png": 7,
-        "robo-prlx-b7-stars3.png": 6,
-        "robo-prlx-b2-11.png": 5,
-        "robo-prlx-b82-11.png": 4,
-        "robo-prlx-b5-lights.png": 3,
-        "robo-prlx-b1-11.png": 2,
-        "robo-prlx-b91-shadow.webm": 1
-      },
-      "layerBlend": {
-        "robo-prlx-b5-lights.png": "screen"
-      },
+      "prlxPath": "media/scenes/prlx",
       "layerMotion": {
-        "robo-prlx-b4-11.png": "none",
-        "robo-prlx-b3-11.png": "none",
-        "robo-prlx-b6-stars2.png": "none",
-        "robo-prlx-b7-stars3.png": "stars_twinkle_c",
-        "robo-prlx-b2-11.png": "clouds_drift_x",
-        "robo-prlx-b82-11.png": "none",
-        "robo-prlx-b1-11.png": "none",
-        "robo-prlx-b5-lights.png": "none",
-        "robo-prlx-b91-shadow.webm": "none",
-        "robo-31.webm": "none",
-        "robo-prlx-b-1-11.png": "none"
-      },
-      "layerMotionCycle": {
-        "robo-prlx-b7-stars3.png": 1.7
-      },
-      "layerStyle": {
-        "robo-prlx-b2-11.png": "animation-timing-function: ease-in-out;",
-        "robo-prlx-b7-stars3.png": "animation-iteration-count: 14; animation-timing-function: ease-in-out;",
-        "robo-prlx-b1-11.png": "animation: none;",
-        "robo-prlx-b91-shadow.webm": "animation: none; --base-opacity: 0.75; opacity: 0.75;",
-        "robo-31.webm": "animation: none;",
-        "robo-prlx-b-1-11.png": "animation: none;"
-      },
-      "motion": ["none"],
-      "defaultAppearance": "hard_cut"
+        "robo-31.webm": "none"
+      }
     },
     "scene_radio": {
-      "enabled": true,
-      "class": "narrative",
+      "extends": "scene_main",
       "path": "media/scenes_radio",
-      "layerPresetBase": "robo",
-      "blend": "normal",
-      "baseOpacity": 1.0,
-      "parallax": true,
-      "layerDepth": {
-        "robo-prlx-b4-11.png": 9,
-        "robo-prlx-b3-11.png": 8,
-        "robo-prlx-b6-stars2.png": 7,
-        "robo-prlx-b7-stars3.png": 6,
-        "robo-prlx-b2-11.png": 5,
-        "robo-prlx-b82-11.png": 4,
-        "robo-prlx-b5-lights.png": 3,
-        "robo-prlx-b1-11.png": 2,
-        "robo-prlx-b91-shadow.webm": 1
-      },
-      "layerBlend": {
-        "robo-prlx-b5-lights.png": "screen"
-      },
       "layerMotion": {
-        "robo-prlx-b4-11.png": "none",
-        "robo-prlx-b3-11.png": "none",
-        "robo-prlx-b6-stars2.png": "none",
-        "robo-prlx-b7-stars3.png": "stars_twinkle_c",
-        "robo-prlx-b2-11.png": "clouds_drift_x",
-        "robo-prlx-b82-11.png": "none",
-        "robo-prlx-b1-11.png": "none",
-        "robo-prlx-b5-lights.png": "none",
-        "robo-prlx-b91-shadow.webm": "none",
-        "robo-11.png": "none",
         "robo-prlx-b-1-11.webm": "none"
-      },
-      "layerMotionCycle": {
-        "robo-prlx-b7-stars3.png": 1.7
-      },
-      "layerStyle": {
-        "robo-prlx-b2-11.png": "animation-timing-function: ease-in-out;",
-        "robo-prlx-b7-stars3.png": "animation-iteration-count: 14; animation-timing-function: ease-in-out;",
-        "robo-prlx-b1-11.png": "animation: none;",
-        "robo-prlx-b91-shadow.webm": "animation: none; --base-opacity: 0.75; opacity: 0.75;",
-        "robo-11.png": "animation: none;",
-        "robo-prlx-b-1-11.webm": "animation: none;"
-      },
-      "motion": ["none"],
-      "defaultAppearance": "hard_cut"
+      }
     },
     "scene_outro": {
-      "enabled": true,
-      "class": "narrative",
+      "extends": "scene_main",
       "path": "media/scenes",
-      "layerPresetBase": "robo",
-      "blend": "normal",
-      "baseOpacity": 1.0,
-      "parallax": true,
-      "layerDepth": {
-        "robo-prlx-b4-11.png": 9,
-        "robo-prlx-b3-11.png": 8,
-        "robo-prlx-b6-stars2.png": 7,
-        "robo-prlx-b7-stars3.png": 6,
-        "robo-prlx-b2-11.png": 5,
-        "robo-prlx-b82-11.png": 4,
-        "robo-prlx-b5-lights.png": 3,
-        "robo-prlx-b1-11.png": 2,
-        "robo-prlx-b91-shadow.webm": 1
-      },
-      "layerBlend": {
-        "robo-prlx-b5-lights.png": "screen"
-      },
       "layerMotion": {
-        "robo-prlx-b4-11.png": "none",
         "robo-prlx-b3-11.png": "stars_outro_drift",
         "robo-prlx-b6-stars2.png": "stars_outro_drift",
         "robo-prlx-b7-stars3.png": "stars_outro_drift",
-        "robo-prlx-b2-11.png": "clouds_drift_x",
-        "robo-prlx-b82-11.png": "hills_micro_jitter",
-        "robo-prlx-b1-11.png": "none",
-        "robo-prlx-b5-lights.png": "none",
-        "robo-prlx-b91-shadow.webm": "none",
-        "robo-11.png": "none",
-        "robo-prlx-b-1-11.png": "none"
+        "robo-prlx-b82-11.png": "hills_micro_jitter"
       },
       "layerMotionCycle": {
+        "robo-prlx-b7-stars3.png": null,
         "robo-prlx-b82-11.png": 0.25
       },
       "layerStyle": {
-        "robo-prlx-b2-11.png": "animation-timing-function: ease-in-out;",
         "robo-prlx-b3-11.png": "animation-timing-function: ease-in;",
         "robo-prlx-b6-stars2.png": "animation-timing-function: ease-in;",
         "robo-prlx-b7-stars3.png": "animation-timing-function: ease-in;",
-        "robo-prlx-b82-11.png": "animation-iteration-count: 57; animation-timing-function: steps(4);",
-        "robo-prlx-b1-11.png": "animation: none;",
-        "robo-prlx-b91-shadow.webm": "animation: none; --base-opacity: 0.75; opacity: 0.75;",
-        "robo-11.png": "animation: none;",
-        "robo-prlx-b-1-11.png": "animation: none;"
-      },
-      "motion": ["none"],
-      "defaultAppearance": "hard_cut"
+        "robo-prlx-b82-11.png": "animation-timing-function: steps(4);"
+      }
     },
     "falling_stars": {
       "enabled": true,
