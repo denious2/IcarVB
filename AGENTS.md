@@ -108,6 +108,8 @@
 - `references/config_timeline.md` — монтаж, слои, пулы, оверрайды;
 - `references/dom_and_reactors.md` — селекторы, реакторы, субтитры, акценты;
 - `references/transitions.md` — модель расчёта переходов на стыках (вспышка, кроссфейд, бленд, наплыв).
+- `tools/README.md` — каталог готовых утилит ядра (**загляни сюда перед любой подготовкой медиа**: хромакей/пинг-понг, кипящее видео/кадры из PNG, анализ стемов, снимки — не пиши ручные `ffmpeg`-скрипты заново).
+- `docs/CASES.md` — проверенные практические кейсы и рецепты сборки.
 
 Порядок чтения проекта: `PROJECT_BRIEF.md` → этот файл → `configs/library-config.json` →
 `configs/director-config.json` → `configs/media_manifest.json`.
@@ -137,7 +139,7 @@ npx hyperframes docs examples
 `npm start` → `core/run.js` → строго по очереди:
 
 ```
-audio → images → beats → accents → reactors → visuals → subs → info → index → hyperframes render
+audio → images → beats → accents → reactors → visuals → subs → index → hyperframes render
 ```
 
 `images` идёт **до** `beats` и `reactors`: они читают `compositions/scene_windows.json`
@@ -207,7 +209,7 @@ npm start -- vX.Y_имя --notes "правка; вторая" --project <кли�
 1. Правки в `configs/` или `core/`.
 2. `VERSION.txt` — имя версии и строки описания (или флаг `--notes`).
 3. `npm start -- vX.Y_что-изменилось --notes "правка; вторая" --project <клип>` — снимок в git, сборка, рендер.
-4. `npm run backup:push` — отправить снимок на GitHub (отдельно: нужна сеть).
+4. `npm run backup:push` — отправить снимок на GitHub (отдельно: нужна сеть; **обязательно** после итогового релиза клипа и после ревью проекта).
 
 Снимок делает `tools/backup.js` автоматически перед сборкой; при отсутствии git пайплайн
 не падает, а пишет предупреждение.

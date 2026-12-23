@@ -14,18 +14,15 @@
 !/docs/
 !/projects/
 
-# Клипы: конфиги, бриф и версия версионируются, всё остальное — нет
+# Клипы: версионируются ТОЛЬКО конфиги, бриф, версия, журнал и чек-листы;
+# медиа, data, сборка, рендеры и случайные файлы в папке клипа — локально.
+projects/*/*
 !/projects/*/configs/
 !/projects/*/PROJECT_BRIEF.md
 !/projects/*/VERSION.txt
-projects/*/media/
-projects/*/data/
-projects/*/compositions/
-projects/*/index.html
-projects/*/debug_log.txt
-projects/*/render_log.txt
-projects/*/*.mp4
-projects/*/.hyperframes/
+!/projects/*/CHANGELOG.md
+!/projects/*/CHECKLIST*.md
+projects/*/configs/configs/
 tools/hf-probe/.hyperframes/
 
 # Служебное

@@ -36,8 +36,8 @@ function readAll(dirs, files) {
     return texts;
 }
 
-/** Есть ли в разметке хоть один элемент под такой селектор. */
-function matchesSelector(texts, selector) {
+/** Есть ли в разметке хоть один элемент под одиночный селектор. */
+function matchSingleSelector(texts, selector) {
     const sel = String(selector).trim();
     if (!sel) return { found: 0, where: [] };
 
@@ -81,6 +81,52 @@ function matchesSelector(texts, selector) {
     return { found, where: [...where] };
 }
 
+/** Проверяет одиночный селектор или список селекторов через запятую (`a, b, c`). */
+function matchesSelector(texts, selector) {
+    const parts = String(selector || '')
+        .split(',')
+        .map(s => s.trim())
+        .filter(Boolean);
+    if (!parts.length) return { found: 0, where: [], missing: [] };
+
+    let totalFound = 0;
+    const where = new Set();
+    const missing = [];
+
+    for (const part of parts) {
+        const res = matchSingleSelector(texts, part);
+        if (res.found > 0) {
+            totalFound += res.found;
+            res.where.forEach(w => where.add(w));
+        } else {
+            missing.push(part);
+        }
+    }
+
+    return { found: missing.length === 0 ? totalFound : 0, where: [...where], missing };
+}
+
+/** Определяет наличие drop-shadow с ненулевым размытием (3-й аргумент != 0) в формуле узла. */
+function hasHeavyDropShadow(node) {
+    if (String(node.cssProperty || '').toLowerCase() !== 'filter') return false;
+    const formula = Array.isArray(node.formulaParts)
+        ? node.formulaParts.map(p => p?.code || '').join(' ')
+        : String(node.formula || '');
+    const re = /drop-shadow\(\s*((?:[^()]|\([^()]*\))*)\)/gi;
+    let m;
+    while ((m = re.exec(formula)) !== null) {
+        // Схлопываем вложенные вызовы calc(...)/var(...)/rgba(...) в один токен,
+        // чтобы пробелы внутри calc() не сдвигали индекс 3-го аргумента (blur).
+        const collapsed = m[1].replace(/\b[\w-]+\([^()]*\)/g, (fn) => fn.replace(/\s+/g, ''));
+        const tokens = collapsed.trim().split(/\s+/);
+        const blur = tokens[2];
+        if (blur && !/^0(?:px|em|rem|%)?$/i.test(blur) && !/^rgba?\(|^#/i.test(blur)) {
+            return true;
+        }
+    }
+    return false;
+}
+
 /**
  * Проверяет все узлы audioReactors против сгенерированной разметки.
  * @returns {{checked:number, ok:number, dead:Array}}
@@ -106,13 +152,17 @@ export function checkReactorTargets({ director, rootDir, log = console.log }) {
         const res = matchesSelector(texts, target);
         if (res.found > 0) {
             ok += 1;
+            if (hasHeavyDropShadow(node)) {
+                log(`ℹ️ Реактор «${node.name || target}»: drop-shadow с размытием на ${target} может заметно замедлить рендер`);
+            }
         } else if (node.optional === true) {
             // Узел навешен на слой, который в этой сборке отключён (например, субтитры).
             // Это не ошибка, но и не «всё хорошо» — фиксируем отдельно.
             optionalMissing.push(node.name || target);
         } else {
-            dead.push({ name: node.name || target, target });
-            log(`⚠️ Реактор «${node.name || target}»: цель ${target} не найдена ни в одной композиции — реакция не сработает`);
+            const missingStr = res.missing && res.missing.length ? res.missing.join(', ') : target;
+            dead.push({ name: node.name || target, target: missingStr });
+            log(`⚠️ Реактор «${node.name || target}»: цель ${missingStr} не найдена ни в одной композиции — реакция не сработает`);
         }
     }
 

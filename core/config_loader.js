@@ -129,13 +129,49 @@ export function loadConfigs(rootDir) {
     const config = applyTestOverrides(JSON.parse(fs.readFileSync(configPath, 'utf8')));
     const director = JSON.parse(fs.readFileSync(directorPath, 'utf8'));
 
-    // ЕДИНСТВЕННЫЙ ИСТОЧНИК НОМЕРА СЛОЯ — реестр layers.
-    // В assetPools номера больше не пишутся: пул получает его здесь, при загрузке.
-    // Так номер объявлен один раз, а пасы продолжают читать pool.layerIndex как раньше.
+    // НАСЛЕДОВАНИЕ ПУЛОВ (`extends: "scene_main"`):
+    // Дочерний пул перенимает все поля базового и поэлементно сливает словари слоёв
+    // (layerDepth, layerBlend, layerMotion, layerOpacity, layerLoop, layerStyle и т.д.).
+    // Значение null в словаре дочернего пула удаляет унаследованный ключ.
+    // Поле layerIndex всегда берётся из реестра layers для КАЖДОГО пула отдельно.
+    const POOL_MAP_KEYS = [
+        'layerDepth', 'layerBlend', 'layerFilter', 'layerMotion',
+        'layerMotionSeconds', 'layerMotionCycle', 'layerOpacity',
+        'layerLoop', 'layerTransformOrigin', 'layerStyle'
+    ];
     if (director.assetPools) {
-        for (const [poolName, pool] of Object.entries(director.assetPools)) {
+        const rawPools = director.assetPools;
+        const resolved = {};
+        const resolvePool = (name, stack = new Set()) => {
+            if (resolved[name]) return resolved[name];
+            const own = rawPools[name];
+            if (!own || typeof own !== 'object') return own;
+            if (!own.extends || !rawPools[own.extends] || stack.has(name)) {
+                resolved[name] = { ...own };
+                return resolved[name];
+            }
+            stack.add(name);
+            const base = resolvePool(own.extends, stack);
+            const merged = { ...base, ...own };
+            delete merged.extends;
+            for (const key of POOL_MAP_KEYS) {
+                if (base?.[key] || own?.[key]) {
+                    const map = { ...(base?.[key] || {}), ...(own?.[key] || {}) };
+                    for (const [k, v] of Object.entries(map)) {
+                        if (v === null) delete map[k];
+                    }
+                    merged[key] = map;
+                }
+            }
+            resolved[name] = merged;
+            return merged;
+        };
+
+        for (const poolName of Object.keys(rawPools)) {
+            if (poolName.startsWith('_')) continue;
+            rawPools[poolName] = resolvePool(poolName);
             const regZ = Number(director.layers?.[poolName]?.layerIndex);
-            if (Number.isFinite(regZ)) pool.layerIndex = regZ;
+            if (Number.isFinite(regZ)) rawPools[poolName].layerIndex = regZ;
         }
     }
 

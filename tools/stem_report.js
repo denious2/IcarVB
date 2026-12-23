@@ -28,12 +28,12 @@ const BUCKET = 0.5;   // секунд на строку отчёта
 const PEAKS = 8;      // сколько пиков печатать в сводке
 
 function readJson(relPath) {
-    const abs = path.join(rootDir, relPath);
+    const abs = path.join(rootDir, 'data', relPath);
     if (!fs.existsSync(abs)) return null;
     try {
         return JSON.parse(fs.readFileSync(abs, 'utf8'));
     } catch (e) {
-        console.log(`⚠️ Не читается ${relPath}: ${e.message}`);
+        console.log(`⚠️ Не читается data/${relPath}: ${e.message}`);
         return null;
     }
 }

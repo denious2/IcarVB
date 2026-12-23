@@ -236,7 +236,9 @@ try {
     // Точки бывают двух родов:
     //   auto  — стыки, помеченные в пуле (cutOn) → их пишет images.js в cut_points.json;
     //   cuts  — заданные руками: число или объект { at, style, duration, animation, z }.
-    // Переход всегда центрируется: половина длительности до стыка, половина после.
+    // Переход на стыке: по умолчанию центрируется 50/50 вокруг `at` (dur/2 до и dur/2 после).
+    // Если заданы `leadIn` и/или `leadOut` (в секундах до и после стыка), окно строится асимметрично:
+    // start = at - leadIn, dur = leadIn + leadOut — удобно для быстрого входа и долгого остывания.
     let cutTransitionHtml = "";
     const flashCutsPath = path.join(compDir, 'cut_points.json');
     const cutTransitionCfgs = director.overlays?.cutTransition || null;
@@ -245,7 +247,13 @@ try {
         const isObj = cut && typeof cut === 'object';
         const at = Number(isObj ? (cut.at ?? cut.time) : cut);
         if (!Number.isFinite(at)) return '';
-        const dur = Number(isObj && cut.duration > 0 ? cut.duration : baseCfg.duration) || 0.3;
+        const rawLeadIn = isObj && cut.leadIn !== undefined ? Number(cut.leadIn) : Number(baseCfg.leadIn);
+        const rawLeadOut = isObj && cut.leadOut !== undefined ? Number(cut.leadOut) : Number(baseCfg.leadOut);
+        const hasAsym = Number.isFinite(rawLeadIn) || Number.isFinite(rawLeadOut);
+        const baseDur = Number(isObj && cut.duration > 0 ? cut.duration : baseCfg.duration) || 0.3;
+        const leadIn = hasAsym ? Math.max(0, Number.isFinite(rawLeadIn) ? rawLeadIn : baseDur / 2) : baseDur / 2;
+        const leadOut = hasAsym ? Math.max(0, Number.isFinite(rawLeadOut) ? rawLeadOut : baseDur / 2) : baseDur / 2;
+        const dur = Math.max(0.05, leadIn + leadOut);
         const styleKey = (isObj && cut.style) || baseCfg.style || "screen_flash_white";
         const libStyles = library.effectsPool?.overlayStyles || {};
         // Если пресета нет, нельзя подставлять имя как CSS: получится невидимый переход.
@@ -253,7 +261,7 @@ try {
         const styleCss = libStyles[styleKey] || libStyles.screen_flash_white || "background: #ffffff; mix-blend-mode: screen;";
         const anim = (isObj && cut.animation) || baseCfg.animation || "black_flash_cut";
         const z = isObj && cut.z !== undefined ? cut.z : (baseCfg.z ?? 10200);
-        const start = Math.max(0, at - dur / 2);
+        const start = Math.max(0, at - leadIn);
         if (isTest && (at < testStart || at > testEnd)) return '';
         // Окно элемента задаём напрямую, а анимацию запускаем без задержки:
         // отложенные анимации растеризатор не проигрывает, и переход не появлялся.

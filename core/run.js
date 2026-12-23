@@ -205,7 +205,6 @@ const scripts = [
     path.join('core', 'build', 'reactors.js'),   
     path.join('core', 'build', 'visuals.js'),   
     path.join('core', 'build', 'subs.js'),
-    path.join('core', 'build', 'info.js'),
     path.join('core', 'build', 'index.js'),
     // Идёт ПОСЛЕ index.js (и, значит, после плагинов, которые срабатывают на шаге index):
     // дописывает в reactors.css сигнал --scene по окончательным окнам сюжетных кадров.

@@ -139,13 +139,13 @@ export function buildFlatHost({ compDir, config, log = console.log }) {
     const html = `<!DOCTYPE html>
 <html>
 <head>
-<link rel="stylesheet" href="reactors.css">
-<link rel="stylesheet" href="accents_camera.css">
 <style>
     body { margin: 0; background: transparent; overflow: hidden; }
     #root { position: absolute; width: 100vw; height: 100vh; pointer-events: none; }
 ${cssParts.join('\n')}
 </style>
+<link rel="stylesheet" href="reactors.css">
+<link rel="stylesheet" href="accents_camera.css">
 </head>
 <body>
     <div id="root" data-composition-id="visuals" data-width="${resolution.width}" data-height="${resolution.height}" data-duration="${total}">
