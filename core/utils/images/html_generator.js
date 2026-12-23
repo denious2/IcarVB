@@ -500,9 +500,16 @@ export function generatePersistentParallaxHTML(seg) {
 }
 
 // Генерация HTML для визуальных эффектов (VFX, Глитчи, Атмосфера)
-export function generateVisualGroupHTML(clip) {
+export function generateVisualGroupHTML(clip, extraKeyframes = null) {
   const durStr = clip.duration.toFixed(3);
   const startStr = clip.start.toFixed(3);
+
+  // Реальный переход/плавный вход-выход на .clip-элементе (работает в ЛЮБУЮ секунду клипа,
+  // в отличие от старого startsAtZero на обёртке!).
+  const vfxTransitionKf = buildCombinedTransitionKeyframe(clip, clip.duration);
+  if (vfxTransitionKf && Array.isArray(extraKeyframes)) {
+    extraKeyframes.push(vfxTransitionKf.css);
+  }
 
   // ---------------------------------------------------------
   // АРХИТЕКТУРА PERSISTENT: Отрезки фонов, привязанные к таймлайну
@@ -561,6 +568,23 @@ export function generateVisualGroupHTML(clip) {
       mediaStartAttr = `data-media-start-ratio="${clip.mediaStartOffsetRatio}"`;
     }
 
+    const persistentAnimParts = [];
+    if (motionName && motionName !== "none") {
+      persistentAnimParts.push(`${motionName} ${durStr}s linear forwards`);
+    }
+    if (loopFadeCss) {
+      persistentAnimParts.push(loopFadeCss.replace(/^animation:\s*/i, '').replace(/;\s*$/, ''));
+    }
+    if (vfxTransitionKf) {
+      persistentAnimParts.push(`${vfxTransitionKf.name} ${durStr}s linear forwards`);
+    }
+    const mediaAnimCss = persistentAnimParts.length
+      ? `animation: ${persistentAnimParts.join(", ")};`
+      : "";
+    const mediaInitOpacityCss = vfxTransitionKf?.initialStyle
+      ? vfxTransitionKf.initialStyle
+      : "opacity: 1;";
+
     if (isVideoPath(clip.path)) {
       // Цикл только если явно разрешён в конфиге (loop: true у пула/оверлея).
       // Для слоёв сцены цикл запрещён всегда — кадр не должен повторяться.
@@ -569,23 +593,19 @@ export function generateVisualGroupHTML(clip) {
       // При data-media-start глобальная база складывает абсолютное время клипа со сдвигом,
       // и видео уезжает за свой конец (на экране остаётся тёмный последний кадр).
       const basisAttr = clip.mediaStartOffsetSeconds ? '' : ' data-hf-media-start-basis="global"';
-      mediaTag = `<video id="${mediaId}" src="../${clip.path}" class="persistent-asset video-asset-layer clip"${dataAttributes({ zone: "vfx", pool: clip.poolName })} ${mediaStartAttr} data-start="${startStr}"${basisAttr} data-duration="${durStr}" data-track-index="${clip.z}" style="opacity: 1; ${persistentStyleCss} ${motionCss} ${loopFadeCss}" autoplay muted${loopAttr} playsinline></video>`;
+      mediaTag = `<video id="${mediaId}" src="../${clip.path}" class="persistent-asset video-asset-layer clip"${dataAttributes({ zone: "vfx", pool: clip.poolName })} ${mediaStartAttr} data-start="${startStr}"${basisAttr} data-duration="${durStr}" data-track-index="${clip.z}" style="--base-opacity: 1; ${mediaInitOpacityCss} ${persistentStyleCss} ${mediaAnimCss}" autoplay muted${loopAttr} playsinline></video>`;
     } else {
-      mediaTag = `<div id="${mediaId}" class="persistent-asset visual-layer clip"${dataAttributes({ zone: "vfx", pool: clip.poolName })} data-start="${startStr}" data-duration="${durStr}" style="background-image: url('../${clip.path}'); opacity: 1; ${persistentStyleCss} ${motionCss}"></div>`;
+      mediaTag = `<div id="${mediaId}" class="persistent-asset visual-layer clip"${dataAttributes({ zone: "vfx", pool: clip.poolName })} data-start="${startStr}" data-duration="${durStr}" style="background-image: url('../${clip.path}'); --base-opacity: 1; ${mediaInitOpacityCss} ${persistentStyleCss} ${mediaAnimCss}"></div>`;
     }
 
-    // Появление и уход: длительность в СЕКУНДАХ, но БЕЗ задержки — растеризатор
-    // отложенные CSS-анимации не проигрывает. Поэтому под каждый клип считается
-    // свой кейфрейм, где 1.8 с переведены в проценты от его окна.
+    // Если уже применён новый точный переход vfxTransitionKf прямо на .clip-элементе,
+    // старый фолбэк startsAtZero на обёртке не нужен.
     const FADE_SEC = Number(clip.fadeSeconds) > 0 ? Number(clip.fadeSeconds) : 1.8;
     const clipDur = Math.max(0.1, Number(durStr));
     const fadePct = Math.min(45, (FADE_SEC / clipDur) * 100);
     const keyName = `vfx_fade_${String(clip.id || "x").replace(/[^a-zA-Z0-9_]/g, "_")}`;
-    // Анимация прозрачности считается от НУЛЯ документа. У слоя, который начинается позже,
-    // она успевает закончиться до его появления и гасит его навсегда (opacity 0 держится
-    // из-за forwards). Поэтому плавный вход/уход — только у слоёв, стартующих с нуля.
     const startsAtZero = Number(startStr) < 0.01;
-    const needFade = startsAtZero && ((clip.animIn && clip.animIn !== "hard_cut") || clip.animOut);
+    const needFade = !vfxTransitionKf && startsAtZero && ((clip.animIn && clip.animIn !== "hard_cut") || clip.animOut);
     const keyframesCss = needFade
       ? `<style>@keyframes ${keyName} { 0% { opacity: ${clip.animIn && clip.animIn !== "hard_cut" ? 0 : "var(--base-opacity, 1)"}; } ${fadePct.toFixed(2)}% { opacity: var(--base-opacity, 1); } ${(100 - fadePct).toFixed(2)}% { opacity: var(--base-opacity, 1); } 100% { opacity: ${clip.animOut ? 0 : "var(--base-opacity, 1)"}; } }</style>`
       : "";
@@ -614,10 +634,14 @@ export function generateVisualGroupHTML(clip) {
   }
 
   if (!isStrobe) {
-    if (clip.animIn && clip.animIn !== "hard_cut" && clip.animIn !== "none")
-      animParts.push(`${clip.animIn} ${durStr}s linear forwards`);
-    if (clip.animOut && clip.animOut !== "none")
-      animParts.push(`${clip.animOut} ${durStr}s linear forwards`);
+    if (vfxTransitionKf) {
+      animParts.push(`${vfxTransitionKf.name} ${durStr}s linear forwards`);
+    } else {
+      if (clip.animIn && clip.animIn !== "hard_cut" && clip.animIn !== "none")
+        animParts.push(`${clip.animIn} ${durStr}s linear forwards`);
+      if (clip.animOut && clip.animOut !== "none")
+        animParts.push(`${clip.animOut} ${durStr}s linear forwards`);
+    }
   }
 
   // engine_kill_switch больше не нужен: HyperFrames сам скрывает клип по
@@ -704,12 +728,16 @@ export function generateVisualGroupHTML(clip) {
   const wrapperBlendCss = (blendScope === "wrapper" && clip.blend) ? `mix-blend-mode: ${clip.blend}; ` : "";
   const mediaBlendCss = (blendScope === "media" && clip.blend) ? `mix-blend-mode: ${clip.blend}; ` : "";
 
+  const discInitCss = vfxTransitionKf?.initialStyle
+    ? `--base-opacity: 1; ${vfxTransitionKf.initialStyle}`
+    : `--base-opacity: 1; opacity: ${initialOpacity};`;
+
   if (isVideoPath(clip.path)) {
     // Цикл — только по конфигу: пул атмосферы обычно зациклен, оверлей-переход нет
     const loopAttr = clip.loop === true || clip.poolLoop === true ? " loop" : "";
-    mediaTag = `<video id="${mediaId}" src="../${clip.path}" class="video-asset-layer clip"${dataAttributes({ zone: clip.zone || "overlay", clipId: overlayClipId, sectionId: clip.sectionId })} ${mediaStartAttr} data-start="${startStr}" data-hf-media-start-basis="global" data-duration="${durStr}" data-track-index="${clip.z}" style="z-index: ${clip.z}; ${discFilterCss} ${mediaBlendCss}opacity: ${initialOpacity}; ${animCss}" autoplay muted${loopAttr} playsinline></video>`;
+    mediaTag = `<video id="${mediaId}" src="../${clip.path}" class="video-asset-layer clip"${dataAttributes({ zone: clip.zone || "overlay", clipId: overlayClipId, sectionId: clip.sectionId })} ${mediaStartAttr} data-start="${startStr}" data-hf-media-start-basis="global" data-duration="${durStr}" data-track-index="${clip.z}" style="z-index: ${clip.z}; ${discFilterCss} ${mediaBlendCss}${discInitCss} ${animCss}" autoplay muted${loopAttr} playsinline></video>`;
   } else {
-    mediaTag = `<div id="${mediaId}" class="visual-layer clip"${dataAttributes({ zone: clip.zone || "overlay", clipId: overlayClipId, sectionId: clip.sectionId })} data-start="${startStr}" data-duration="${durStr}" data-track-index="${clip.z}" style="z-index: ${clip.z}; ${discFilterCss} background-image: url('../${clip.path}'); ${mediaBlendCss}opacity: ${initialOpacity}; ${animCss}"></div>`;
+    mediaTag = `<div id="${mediaId}" class="visual-layer clip"${dataAttributes({ zone: clip.zone || "overlay", clipId: overlayClipId, sectionId: clip.sectionId })} data-start="${startStr}" data-duration="${durStr}" data-track-index="${clip.z}" style="z-index: ${clip.z}; ${discFilterCss} background-image: url('../${clip.path}'); ${mediaBlendCss}${discInitCss} ${animCss}"></div>`;
   }
 
   // z-index ставим и на обёртку: реакторы вешают на неё transform, а трансформ создаёт

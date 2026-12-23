@@ -14,6 +14,7 @@ import { createLogger, loadConfigs, loadBeats, loadSubtitlesStarts } from '../co
 import { scanPools } from '../utils/images/media_scanner.js';
 import { resolveTimeline } from '../utils/timeline_resolver.js';
 import { generateVisualGroupHTML, saveComposition } from '../utils/images/html_generator.js';
+import { expandVfxLoopCrossfade, applyVfxTransitions, adjustTransitionForTestCut } from '../utils/images/transitions.js';
 import { makeRecord, writeLayerMapPart } from './layer_map.js';
 import { getRenderResolution, isTestMode } from '../utils/render_resolution.js';
 import { SOURCE_Z_BASE } from './flat_host.js';
@@ -185,25 +186,48 @@ const log = createLogger(rootDir);
             const pieces = pool.excludeFiles
                 ? subtractWindows(clip.start, clip.start + clip.duration, pool.excludeFiles)
                 : [{ start: clip.start, end: clip.start + clip.duration }];
-            for (const p of pieces) {
-                vfxExpanded.push({ ...clip, start: p.start, duration: p.end - p.start });
-            }
+            pieces.forEach((p, pieceIdx) => {
+                vfxExpanded.push({
+                    ...clip,
+                    id: pieces.length > 1 ? `${clip.id}_p${pieceIdx}` : clip.id,
+                    start: p.start,
+                    duration: p.end - p.start
+                });
+            });
         }
 
+        // 1) Разворачиваем атмосферные loopCrossfade-петли в перекрывающиеся копии с бесшовным кроссфейдом;
+        // 2) Применяем переходы на стыках дискретных VFX-отрезков и плавный вход/выход (в любую секунду клипа!).
+        const vfxWithLoops = expandVfxLoopCrossfade(vfxExpanded, activeAssetPools, vfxPools, { log });
+        const vfxTransitionsCount = applyVfxTransitions(vfxWithLoops, activeAssetPools, vfxPools, {
+            totalDuration: config.project.totalDuration,
+            log
+        });
+        if (vfxTransitionsCount > 0) {
+            log(`🔀 VFX-переходов и плавных входов/выходов применено: ${vfxTransitionsCount}`);
+        }
+        const vfxTransitionKeyframes = [];
+
         // Фактический z-index каждого эффекта в общем документе (база зоны + номер слоя).
-        // Ключ — сам объект клипа из vfxExpanded: плашки HUD берут из него номер.
+        // Ключ — сам объект клипа из vfxWithLoops: плашки HUD берут из него номер.
         const finalZByClip = new Map();
 
-        for (const clip of vfxExpanded) {
+        for (const clip of vfxWithLoops) {
             if (isTest) {
+                const clipAbsStart = clip.start;
                 const clipAbsEnd = clip.start + clip.duration;
-                if (clipAbsEnd <= testStart || clip.start >= testStart + totalDuration) continue;
+                if (clipAbsEnd <= testStart || clipAbsStart >= testStart + totalDuration) continue;
                 
-                clip.start = Math.max(0, clip.start - testStart);
+                clip.start = Math.max(0, clipAbsStart - testStart);
                 clip.duration = Math.min(totalDuration, clipAbsEnd - testStart) - clip.start;
+                const cutFront = Math.max(0, testStart - clipAbsStart);
+                const cutBack = Math.max(0, clipAbsEnd - (testStart + totalDuration));
+                if (cutFront > 0 || cutBack > 0) {
+                    adjustTransitionForTestCut(clip, cutFront, cutBack);
+                }
             }
 
-            const htmlChunk = generateVisualGroupHTML(clip);
+            const htmlChunk = generateVisualGroupHTML(clip, vfxTransitionKeyframes);
 
             // Смешивание работает только на уровне отдельного host-слоя:
             // внутри суб-композиции mix-blend-mode не видит кадр под собой.
@@ -252,10 +276,14 @@ const log = createLogger(rootDir);
             audioReactors: director.audioReactors || config.audioReactors 
         };
 
-        saveComposition(path.join(rootDir, 'compositions'), styleBlock, visualBgHTML, 'visuals_bg_scene', renderRes, totalDuration, mergedConfig);
-        saveComposition(path.join(rootDir, 'compositions'), styleBlock, visualFgHTML, 'visuals_fg_scene', renderRes, totalDuration, mergedConfig);
-        saveComposition(path.join(rootDir, 'compositions'), styleBlock, visualMulHTML, 'visuals_mul_scene', renderRes, totalDuration, mergedConfig);
-        saveComposition(path.join(rootDir, 'compositions'), styleBlock, visualScreenHTML, 'visuals_screen_scene', renderRes, totalDuration, mergedConfig);
+        const finalStyleBlock = vfxTransitionKeyframes.length > 0
+            ? styleBlock.replace('</style>', `\n                ${vfxTransitionKeyframes.join('\n                ')}\n            </style>`)
+            : styleBlock;
+
+        saveComposition(path.join(rootDir, 'compositions'), finalStyleBlock, visualBgHTML, 'visuals_bg_scene', renderRes, totalDuration, mergedConfig);
+        saveComposition(path.join(rootDir, 'compositions'), finalStyleBlock, visualFgHTML, 'visuals_fg_scene', renderRes, totalDuration, mergedConfig);
+        saveComposition(path.join(rootDir, 'compositions'), finalStyleBlock, visualMulHTML, 'visuals_mul_scene', renderRes, totalDuration, mergedConfig);
+        saveComposition(path.join(rootDir, 'compositions'), finalStyleBlock, visualScreenHTML, 'visuals_screen_scene', renderRes, totalDuration, mergedConfig);
 
         // --- ФРОНТ-ОВЕРЛЕИ: адресуются конкретным файлом, а не папкой ---
         // blend: normal   -> отдельный хост ВЫШЕ субтитров (#host-visuals-front, z 10050);
@@ -366,7 +394,7 @@ const log = createLogger(rootDir);
         if (isTest && config.testMode.hud !== false) {
             let leftIndex = 0;
             const leftRows = [];
-            const sortedLeft = [...vfxExpanded].sort((a, b) => a.start - b.start);
+            const sortedLeft = [...vfxWithLoops].sort((a, b) => a.start - b.start);
             for (const clip of sortedLeft) {
                 const end = clip.start + clip.duration;
                 if (end <= testStart || clip.start >= testStart + totalDuration) continue;
@@ -390,7 +418,7 @@ const log = createLogger(rootDir);
             // Плашки не должны наезжать друг на друга: каждой назначается своя
             // строка — первая, где предыдущая плашка уже закончилась.
             const rowEnds = [];
-            const sorted = [...vfxExpanded].sort((a, b) => a.start - b.start);
+            const sorted = [...vfxWithLoops].sort((a, b) => a.start - b.start);
             for (const clip of sorted) {
                 const end = clip.start + clip.duration;
                 if (end <= testStart || clip.start >= testStart + totalDuration) continue;
@@ -413,9 +441,9 @@ const log = createLogger(rootDir);
             }
         }
 
-        saveComposition(path.join(rootDir, 'compositions'), styleBlock, visualMulHTML + visualMulOverlayHTML, 'visuals_mul_scene', renderRes, totalDuration, mergedConfig);
-        saveComposition(path.join(rootDir, 'compositions'), styleBlock, visualScreenHTML + visualScreenOverlayHTML, 'visuals_screen_scene', renderRes, totalDuration, mergedConfig);
-        saveComposition(path.join(rootDir, 'compositions'), styleBlock, visualFrontHTML, 'visuals_front_scene', renderRes, totalDuration, mergedConfig);
+        saveComposition(path.join(rootDir, 'compositions'), finalStyleBlock, visualMulHTML + visualMulOverlayHTML, 'visuals_mul_scene', renderRes, totalDuration, mergedConfig);
+        saveComposition(path.join(rootDir, 'compositions'), finalStyleBlock, visualScreenHTML + visualScreenOverlayHTML, 'visuals_screen_scene', renderRes, totalDuration, mergedConfig);
+        saveComposition(path.join(rootDir, 'compositions'), finalStyleBlock, visualFrontHTML, 'visuals_front_scene', renderRes, totalDuration, mergedConfig);
         writeLayerMapPart(path.join(rootDir, 'compositions'), 'visuals', visualRecords, log);
 
         // Чанки по источникам для единого визуального хоста (см. flat_host.js).
@@ -425,7 +453,7 @@ const log = createLogger(rootDir);
             if (!fs.existsSync(chunkDir)) fs.mkdirSync(chunkDir, { recursive: true });
             const writeChunk = (name, body) => fs.writeFileSync(
                 path.join(chunkDir, name),
-                JSON.stringify({ css: styleBlock, body, svg: '' }),
+                JSON.stringify({ css: finalStyleBlock, body, svg: '' }),
                 'utf8'
             );
             writeChunk('_chunk_bg.json', visualBgHTML);

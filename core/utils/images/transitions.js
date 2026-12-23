@@ -404,6 +404,225 @@ export function buildCombinedTransitionKeyframe(clip, renderDur) {
     };
 }
 
+/**
+ * Разворачивает `persistent: true` видео-атмосферу с `loopCrossfade` (в секундах или объект перехода)
+ * в серию перекрывающихся копий того же файла с бесшовным dual-alpha кроссфейдом прямо в движке
+ * (альтернатива офлайн-утилите `npm run make-loop`).
+ */
+export function expandVfxLoopCrossfade(vfxClips, activeAssetPools = {}, vfxPools = {}, { log = () => {} } = {}) {
+    const result = [];
+
+    for (const clip of vfxClips) {
+        const pool = activeAssetPools[clip.poolName] || {};
+        const rawLc = pool.loopCrossfade;
+        if (!rawLc || !clip.isPersistent) {
+            result.push(clip);
+            continue;
+        }
+
+        const lcCfg = typeof rawLc === 'number'
+            ? { type: 'crossfade', duration: rawLc, easing: 'linear' }
+            : normalizeTransition(typeof rawLc === 'object' ? { type: 'crossfade', ...rawLc } : null);
+        if (!lcCfg || !(lcCfg.duration > 0)) {
+            result.push(clip);
+            continue;
+        }
+
+        // Узнаём реальную длительность видео из отсканированного vfxPools
+        const poolFiles = vfxPools[clip.poolName]?.files || [];
+        const fileMeta = poolFiles.find(f =>
+            String(f.path || '').replace(/\\/g, '/').toLowerCase() === String(clip.path || '').replace(/\\/g, '/').toLowerCase()
+        ) || poolFiles[0];
+        const realDur = Number(fileMeta?.realDuration) || Number(pool.loopSeconds) || 0;
+        const usableDur = realDur > 0 ? Math.max(0.2, realDur - 0.05) : 0;
+
+        if (!(usableDur > lcCfg.duration * 2 + 0.1) || clip.duration <= usableDur + 0.05) {
+            // Файл короче двойного кроссфейда или окно короче файла — разворачивать нечего
+            result.push(clip);
+            continue;
+        }
+
+        const D = lcCfg.duration;
+        const step = usableDur - D;
+        const winStart = clip.start;
+        const winEnd = clip.start + clip.duration;
+        let cur = winStart;
+        let partIdx = 0;
+
+        while (cur < winEnd - 0.05) {
+            const isFirstPart = partIdx === 0;
+            const partEnd = Math.min(winEnd, cur + usableDur);
+            const isLastPart = partEnd >= winEnd - 0.05;
+            const partDur = Number((partEnd - cur).toFixed(3));
+            if (partDur <= 0.05) break;
+
+            const partClip = {
+                ...clip,
+                id: `${clip.id}_lp${partIdx}`,
+                start: Number(cur.toFixed(3)),
+                duration: partDur,
+                // Копии уже перекрываются вручную — браузерный loop не нужен
+                loop: false,
+                poolLoop: false,
+                isPersistent: true,
+                __loopCrossfadePart: true,
+                __isFirstLoopPart: isFirstPart,
+                __isLastLoopPart: isLastPart,
+                realDuration: realDur
+            };
+
+            if (!isFirstPart) {
+                partClip.transitionInMeta = {
+                    ...lcCfg,
+                    duration: Math.min(D, partDur * 0.48),
+                    progressOffset: 0,
+                    useGroupWrapper: false
+                };
+            }
+            if (!isLastPart) {
+                partClip.transitionOutMeta = {
+                    ...lcCfg,
+                    duration: Math.min(D, partDur * 0.48),
+                    fadeOutA: true,
+                    useGroupWrapper: false
+                };
+            }
+
+            result.push(partClip);
+            if (isLastPart) break;
+            cur += step;
+            partIdx++;
+        }
+
+        log(`🔁 Атмосферный кроссфейд-луп [${clip.poolName}]: ${partIdx + 1} отрезков (файл ${realDur.toFixed(2)}s, стык ${D.toFixed(2)}s)`);
+    }
+
+    return result;
+}
+
+/**
+ * Применяет переходы и плавные входы/выходы к атмосферным / VFX клипам (`visuals.js`):
+ *   1. Между смежными клипами одного пула (`persistent: false` с `transitionOut` / `transitionIn`) —
+ *      перекрытие на D секунд с dual-alpha (без провала и без щелчка).
+ *   2. Вход/выход любого атмосферного окна (`fadeIn`, `fadeOut`, `fadeSeconds`, `transitionIn`, `transitionOut`) —
+ *      работает в ЛЮБУЮ секунду клипа (не только с 0.00 с!).
+ */
+export function applyVfxTransitions(vfxClips, activeAssetPools = {}, vfxPools = {}, { totalDuration = 0, log = () => {} } = {}) {
+    if (!Array.isArray(vfxClips) || !vfxClips.length) return 0;
+
+    let applied = 0;
+
+    const getRealDur = (clip) => {
+        if (Number(clip.realDuration) > 0) return Number(clip.realDuration);
+        const poolFiles = vfxPools[clip.poolName]?.files || [];
+        const hit = poolFiles.find(f =>
+            String(f.path || '').replace(/\\/g, '/').toLowerCase() === String(clip.path || '').replace(/\\/g, '/').toLowerCase()
+        );
+        return Number(hit?.realDuration) || 0;
+    };
+
+    // Группируем по пулу, чтобы найти смежные отрезки внутри одного пула
+    const byPool = new Map();
+    for (const clip of vfxClips) {
+        if (!clip.poolName) continue;
+        if (!byPool.has(clip.poolName)) byPool.set(clip.poolName, []);
+        byPool.get(clip.poolName).push(clip);
+    }
+
+    for (const [poolName, list] of byPool) {
+        const pool = activeAssetPools[poolName] || {};
+        list.sort((a, b) => a.start - b.start);
+
+        const poolTr = normalizeTransition(pool.transitionOut || pool.transitionIn);
+        const fadeInSec = Number(pool.fadeIn) > 0 ? Number(pool.fadeIn) : (Number(pool.fadeSeconds) > 0 ? Number(pool.fadeSeconds) : 0);
+        const fadeOutSec = Number(pool.fadeOut) > 0 ? Number(pool.fadeOut) : (Number(pool.fadeSeconds) > 0 ? Number(pool.fadeSeconds) : 0);
+
+        // 1. Стыки между смежными дискретными отрезками одного пула (не loopCrossfade — те уже разведены)
+        if (poolTr && !pool.persistent) {
+            for (let i = 0; i < list.length - 1; i++) {
+                const clipA = list[i];
+                const clipB = list[i + 1];
+                if (clipA.__loopCrossfadePart || clipB.__loopCrossfadePart) continue;
+                const T = clipA.start + clipA.duration;
+                if (Math.abs(clipB.start - T) > 0.08) continue;
+
+                const isVidA = /\.(mp4|mov|webm|m4v)$/i.test(String(clipA.path || ''));
+                const isVidB = /\.(mp4|mov|webm|m4v)$/i.test(String(clipB.path || ''));
+                const realA = getRealDur(clipA);
+                const realB = getRealDur(clipB);
+                const maxA = (isVidA && !clipA.poolLoop && !clipA.loop && realA > 0) ? Math.max(0.1, realA - 0.05) : Infinity;
+                const maxB = (isVidB && !clipB.poolLoop && !clipB.loop && realB > 0) ? Math.max(0.1, realB - 0.05) : Infinity;
+
+                const headroomA = Math.max(0, Math.min(
+                    clipB.duration * 0.45,
+                    totalDuration > 0 ? (totalDuration - T) : Infinity,
+                    Number.isFinite(maxA) ? Math.max(0, maxA - clipA.duration) : Infinity
+                ));
+                const headroomB = Math.max(0, Math.min(
+                    clipA.duration * 0.45,
+                    T,
+                    Number.isFinite(maxB) ? Math.max(0, maxB - clipB.duration) : Infinity
+                ));
+
+                let tailA = poolTr.duration * poolTr.aShare;
+                let leadB = poolTr.duration * (1 - poolTr.aShare);
+                if (tailA > headroomA) { const d = tailA - headroomA; tailA = headroomA; leadB = Math.min(headroomB, leadB + d); }
+                if (leadB > headroomB) { const d = leadB - headroomB; leadB = headroomB; tailA = Math.min(headroomA, tailA + d); }
+
+                const actualD = Number((leadB + tailA).toFixed(3));
+                if (actualD < 0.05) continue;
+
+                clipA.duration = Number((clipA.duration + tailA).toFixed(3));
+                clipB.start = Number((clipB.start - leadB).toFixed(3));
+                clipB.duration = Number((clipB.duration + leadB).toFixed(3));
+
+                clipA.transitionOutMeta = { ...poolTr, duration: actualD, fadeOutA: true, useGroupWrapper: false };
+                clipB.transitionInMeta = { ...poolTr, duration: actualD, progressOffset: 0, useGroupWrapper: false };
+                applied++;
+                log(`🔀 VFX-переход [${poolName}: ${poolTr.type}] на стыке ${T.toFixed(2)}s (${actualD.toFixed(2)}s)`);
+            }
+        }
+
+        // 2. Внешние границы окон (плавный вход/выход секции в любую секунду клипа!)
+        const inCfg = normalizeTransition(pool.transitionIn) || (fadeInSec > 0 ? { type: 'crossfade', duration: fadeInSec, easing: 'linear' } : null);
+        const outCfg = normalizeTransition(pool.transitionOut) || (fadeOutSec > 0 ? { type: 'crossfade', duration: fadeOutSec, easing: 'linear' } : null);
+
+        for (let i = 0; i < list.length; i++) {
+            const clip = list[i];
+            const isStartOfWindow = clip.__loopCrossfadePart ? clip.__isFirstLoopPart : !clip.transitionInMeta;
+            const isEndOfWindow = clip.__loopCrossfadePart ? clip.__isLastLoopPart : !clip.transitionOutMeta;
+
+            // Для persistent-пула без явного fadeIn/fadeOut/fadeSeconds/transitionIn/transitionOut ничего не трогаем
+            if (isStartOfWindow && inCfg && !clip.transitionInMeta) {
+                const allowIn = pool.fadeIn !== undefined || pool.fadeSeconds !== undefined || pool.transitionIn !== undefined;
+                if (allowIn) {
+                    clip.transitionInMeta = {
+                        ...inCfg,
+                        duration: Math.min(inCfg.duration, clip.duration * 0.48),
+                        progressOffset: 0,
+                        useGroupWrapper: false
+                    };
+                    applied++;
+                }
+            }
+            if (isEndOfWindow && outCfg && !clip.transitionOutMeta) {
+                const allowOut = pool.fadeOut !== undefined || pool.fadeSeconds !== undefined || pool.transitionOut !== undefined;
+                if (allowOut) {
+                    clip.transitionOutMeta = {
+                        ...outCfg,
+                        duration: Math.min(outCfg.duration, clip.duration * 0.48),
+                        fadeOutA: true,
+                        useGroupWrapper: false
+                    };
+                    applied++;
+                }
+            }
+        }
+    }
+
+    return applied;
+}
+
 function lerp(a, b, t) {
     return a + (b - a) * t;
 }
