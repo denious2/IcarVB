@@ -12,7 +12,7 @@ import fs from 'fs';
 import { createLogger, loadConfigs, loadBeats, loadSubtitlesStarts } from '../config_loader.js';
 import { scanPools } from '../utils/images/media_scanner.js';
 import { resolveTimeline } from '../utils/timeline_resolver.js';
-import { buildLayersStack, generateGroupHTML, saveComposition } from '../utils/images/html_generator.js';
+import { buildLayersStack, generateGroupHTML, generatePersistentParallaxHTML, saveComposition } from '../utils/images/html_generator.js';
 import { makeRecord, writeLayerMapPart } from './layer_map.js';
 import { getRenderResolution, isTestMode } from '../utils/render_resolution.js';
 
@@ -159,13 +159,118 @@ const log = createLogger(rootDir);
             }));
         };
         
+        // Предварительный проход: собираем стеки всех клипов по АБСОЛЮТНЫМ таймкодам
+        // и склеиваем смежные `layerPersistent`-слои поверх секций/пулов в единые непрерывные окна.
+        const preparedClips = [];
+        const persistentSegments = [];
+        const openPersistBySig = new Map();
+        let collapsedPersistCount = 0;
+
         for (const clip of narrativeTimeline) {
+            const absStart = clip.start;
+            const absEnd = clip.start + clip.duration;
+            const stack = buildLayersStack(clip.fileObj, clip.path, narrativePools[clip.poolName], clip.isVideo, rootDir, stackExcludedPaths, director.layers || {});
+            const frontPaths = new Set((stack.front || []).map((f) => f.path));
+
+            const regularLayers = [];
+            for (const l of stack.layers) {
+                if (l.persistent && l.id !== 'fg' && !frontPaths.has(l.path)) {
+                    collapsedPersistCount++;
+                    const sig = [
+                        path.basename(l.path).toLowerCase(),
+                        l.zIndex,
+                        l.blend || clip.blend || 'normal',
+                        l.motion || 'none',
+                        l.motionCycle || 0,
+                        l.motionSeconds || 0,
+                        l.opacity !== null && l.opacity !== undefined ? l.opacity : '',
+                        l.loop ? 1 : 0,
+                        l.styleCss || '',
+                        l.filter || '',
+                        l.transformOrigin || '',
+                        clip.shakeClass || '',
+                        clip.accentShakeClass || ''
+                    ].join('|');
+
+                    const prev = openPersistBySig.get(sig);
+                    if (prev && Math.abs(absStart - prev.absEnd) <= 0.08) {
+                        prev.absEnd = Math.max(prev.absEnd, absEnd);
+                    } else {
+                        const seg = {
+                            sig,
+                            layer: l,
+                            absStart,
+                            absEnd,
+                            zBase: (clip.z || 20) * 1000,
+                            poolName: clip.poolName,
+                            sectionId: sectionIdAt(absStart),
+                            clipId: path.basename(clip.path, path.extname(clip.path)),
+                            opacity: clip.opacity,
+                            blend: clip.blend,
+                            shakeClass: clip.shakeClass || '',
+                            accentShakeClass: clip.accentShakeClass || ''
+                        };
+                        persistentSegments.push(seg);
+                        openPersistBySig.set(sig, seg);
+                    }
+                } else {
+                    regularLayers.push(l);
+                }
+            }
+
+            stack.layers = regularLayers;
+            preparedClips.push({ clip, stack, absStart, absEnd, frontPaths });
+        }
+
+        // Рендерим сквозные параллакс-слои (с учётом тестового окна)
+        let persistRendered = 0;
+        persistentSegments.forEach((seg, idx) => {
+            let start = seg.absStart;
+            let duration = seg.absEnd - seg.absStart;
+            if (isTest) {
+                if (seg.absEnd <= testStart || seg.absStart >= testStart + totalDuration) return;
+                start = Math.max(0, seg.absStart - testStart);
+                duration = Math.min(totalDuration, seg.absEnd - testStart) - start;
+            }
+            if (duration <= 0.001) return;
+
+            imagesHTML += generatePersistentParallaxHTML({ ...seg, start, duration, index: idx });
+            persistRendered++;
+
+            const match = path.basename(seg.layer.path).match(/prlx-b(-?\d+)/i);
+            const depth = match ? parseInt(match[1], 10) : 0;
+            const role = match ? `b${match[1]}` : path.basename(seg.layer.path, path.extname(seg.layer.path));
+            layerRecords.push(makeRecord({
+                id: `persist.${role}@${Number(start).toFixed(2)}`,
+                kind: 'parallax',
+                file: seg.layer.path,
+                zone: 'images',
+                z: seg.layer.zIndex,
+                depth,
+                start,
+                end: start + duration,
+                blend: seg.layer.blend || seg.blend || 'normal',
+                opacity: seg.layer.opacity !== null && seg.layer.opacity !== undefined ? seg.layer.opacity : seg.opacity,
+                motion: seg.layer.motion || 'none',
+                motionCycle: seg.layer.motionCycle || 0,
+                origin: seg.layer.transformOrigin || '',
+                animIn: '',
+                className: '',
+                sectionId: seg.sectionId,
+                pool: seg.poolName,
+                layerClass: (narrativePools[seg.poolName] || {}).class || 'narrative'
+            }));
+        });
+        if (persistRendered > 0) {
+            log(`🌊 Сквозных параллакс-слоёв (layerPersistent): ${persistRendered} (схлопнуто ${collapsedPersistCount} копий)`);
+        }
+
+        for (const { clip, stack, absStart: absStartOfClip, frontPaths } of preparedClips) {
             // Защита тестового режима: клипы вне окна теста отбрасываем,
             // остальные смещаем к нулю (как это уже делает visuals.js).
             // Секцию берём по АБСОЛЮТНОМУ времени: в тестовом окне со start > 0
             // clip.start после сдвига становится относительным, и sectionIdAt
             // давал бы не ту часть песни (окно 25–31 целиком попадало в intro).
-            const absStartOfClip = clip.start;
             if (isTest) {
                 const clipAbsEnd = clip.start + clip.duration;
                 if (clipAbsEnd <= testStart || clip.start >= testStart + totalDuration) continue;
@@ -181,13 +286,10 @@ const log = createLogger(rootDir);
                 poolSvgFilter = "";
             }
 
-            const stack = buildLayersStack(clip.fileObj, clip.path, narrativePools[clip.poolName], clip.isVideo, rootDir, stackExcludedPaths, director.layers || {});
-
             // Карта слоёв: что реально попало в кадр и куда.
             // Фронт-слои лежат в stack.layers и одновременно в stack.front — их пишем
             // только один раз, иначе в отчёте появляется два id на один файл.
             // Якорь для реакторов (layer-depth-*) движок выводит из глубины слоя в имени файла.
-            const frontPaths = new Set((stack.front || []).map((f) => f.path));
             // Секция нужна и записям карты, и атрибутам разметки (data-section).
             // Уже посчитана по абсолютному старту выше (clip.sectionId).
             for (const l of stack.layers) {

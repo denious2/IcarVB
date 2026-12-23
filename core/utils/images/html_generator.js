@@ -50,6 +50,7 @@ export function buildLayersStack(fileObj, file, activePool, isVideo, rootDir, ex
   const motionCycleMap = activePool?.layerMotionCycle || {};
   const opacityMap = activePool?.layerOpacity || {};
   const loopMap = activePool?.layerLoop || {};
+  const persistentCfg = activePool?.layerPersistent || null;
   const transformOriginMap = activePool?.layerTransformOrigin || {};
   const layerStyleMap = activePool?.layerStyle || {};
 
@@ -132,6 +133,20 @@ export function buildLayersStack(fileObj, file, activePool, isVideo, rootDir, ex
     return hit ? Boolean(loopMap[hit]) : false;
   };
 
+  // Сквозной параллакс-слой поверх секций (`layerPersistent`): массив имён или объект { "файл": true }.
+  const persistentFor = (relPath) => {
+    if (!persistentCfg) return false;
+    const name = path.basename(relPath).toLowerCase();
+    if (Array.isArray(persistentCfg)) {
+      return persistentCfg.some((item) => String(item).toLowerCase() === name);
+    }
+    if (typeof persistentCfg === "object") {
+      const hit = Object.keys(persistentCfg).find((k) => k.toLowerCase() === name);
+      return hit ? Boolean(persistentCfg[hit]) : false;
+    }
+    return false;
+  };
+
   // SVG-фильтр на конкретный слой: нужен для вырезки чёрного фона (black_key),
   // когда видео потеряло альфу при экспорте.
   const filterFor = (relPath) => {
@@ -178,7 +193,7 @@ export function buildLayersStack(fileObj, file, activePool, isVideo, rootDir, ex
       // а не за придуманную роль слоя.
       const depthClass = `layer-depth-${n < 0 ? `n${Math.abs(n)}` : `p${n}`}`;
 
-      const entry = { id: `b${n}`, path: relPath, n, depthClass, blend: blendFor(relPath), filter: filterFor(relPath), motion: motionFor(relPath), motionCycle: motionCycleFor(relPath), motionSeconds: motionSecondsFor(relPath), opacity: opacityFor(relPath), loop: loopFor(relPath), styleCss: styleFor(relPath) };
+      const entry = { id: `b${n}`, path: relPath, n, depthClass, blend: blendFor(relPath), filter: filterFor(relPath), motion: motionFor(relPath), motionCycle: motionCycleFor(relPath), motionSeconds: motionSecondsFor(relPath), opacity: opacityFor(relPath), loop: loopFor(relPath), persistent: persistentFor(relPath), transformOrigin: originFor(relPath), styleCss: styleFor(relPath) };
       if (isFrontDepth(n)) frontLayers.push(entry);
       else if (n > 0) bgLayers.push(entry);
       else fgLayers.push(entry);
@@ -198,13 +213,15 @@ export function buildLayersStack(fileObj, file, activePool, isVideo, rootDir, ex
       motionSeconds: layer.motionSeconds,
       opacity: layer.opacity,
       loop: layer.loop,
+      persistent: layer.persistent,
+      transformOrigin: layer.transformOrigin,
       styleCss: layer.styleCss,
       depthClass: layer.depthClass,
     }),
   );
 
   currentZIndex += 10;
-  layersToRender.push({ id: "fg", path: file, zIndex: currentZIndex++, depthClass: "layer-depth-p0", blend: blendFor(file), filter: filterFor(file), motion: motionFor(file), motionCycle: motionCycleFor(file), motionSeconds: motionSecondsFor(file), opacity: opacityFor(file), loop: loopFor(file), transformOrigin: originFor(file), styleCss: styleFor(file) });
+  layersToRender.push({ id: "fg", path: file, zIndex: currentZIndex++, depthClass: "layer-depth-p0", blend: blendFor(file), filter: filterFor(file), motion: motionFor(file), motionCycle: motionCycleFor(file), motionSeconds: motionSecondsFor(file), opacity: opacityFor(file), loop: loopFor(file), persistent: false, transformOrigin: originFor(file), styleCss: styleFor(file) });
 
   currentZIndex += 10;
   fgLayers.sort((a, b) => b.n - a.n);
@@ -220,6 +237,8 @@ export function buildLayersStack(fileObj, file, activePool, isVideo, rootDir, ex
       motionSeconds: layer.motionSeconds,
       opacity: layer.opacity,
       loop: layer.loop,
+      persistent: layer.persistent,
+      transformOrigin: layer.transformOrigin,
       styleCss: layer.styleCss,
       depthClass: layer.depthClass,
     }),
@@ -379,6 +398,73 @@ export function generateGroupHTML(params) {
 
   groupHTML += `</div></div>`;
   return groupHTML;
+}
+
+/**
+ * Генерация HTML для сквозного параллакс-слоя (`layerPersistent`), объединённого
+ * поверх смежных секций и пулов в единое непрерывное окно [start .. start + duration].
+ * Живёт в том же `_chunk_images.json` на своём родном `z-index` (строго между соседними слоями сцены).
+ */
+export function generatePersistentParallaxHTML(seg) {
+  const { layer, start, duration, zBase, poolName, sectionId, clipId, opacity, blend, index, shakeClass, accentShakeClass } = seg;
+  const startStr = Number(start).toFixed(3);
+  const durStr = Number(duration).toFixed(3);
+
+  const layerN = parseInt(String(layer.id || '').replace('b', ''), 10);
+  const depthClass = !isNaN(layerN) ? (layerN > 0 ? 'layer-bg' : 'layer-fg') : 'layer-bg';
+
+  let finalMove = layer.motion || 'none';
+  if (!layer.motion) {
+    const parallaxMoves = ['parallax_soft_1', 'parallax_soft_2', 'parallax_soft_3'];
+    const depth = !isNaN(layerN) ? layerN : 1;
+    const idx = depth > 0 ? (depth - 1) % parallaxMoves.length : (Math.abs(depth) + 1) % parallaxMoves.length;
+    finalMove = parallaxMoves[idx];
+  }
+
+  let moveDurStr = `${durStr}s`;
+  let moveIterStr = '';
+  if (layer.motionCycle > 0) {
+    const rawCycles = duration / layer.motionCycle;
+    const low = Math.max(1, Math.floor(rawCycles));
+    const high = Math.max(1, Math.ceil(rawCycles));
+    const lowErr = Math.abs(duration / low - layer.motionCycle);
+    const highErr = Math.abs(duration / high - layer.motionCycle);
+    const cycles = lowErr <= highErr ? low : high;
+    moveDurStr = `${(duration / cycles).toFixed(3)}s`;
+    moveIterStr = ` ${cycles}`;
+  } else if (layer.motionSeconds > 0) {
+    moveDurStr = `${layer.motionSeconds}s`;
+  }
+
+  const animCss = finalMove && finalMove !== 'none'
+    ? `animation: ${finalMove} ${moveDurStr} linear${moveIterStr} forwards;`
+    : '';
+
+  const finalZ = (zBase || 20000) + layer.zIndex;
+  const layerBlend = layer.blend || blend || 'normal';
+  const layerFilterCss = layer.filter ? `filter: url(#${layer.filter}) !important;` : '';
+  const layerBaseOpacity = layer.opacity !== null && layer.opacity !== undefined ? layer.opacity : (opacity ?? 1);
+  const layerLoopAttr = layer.loop ? ' loop' : '';
+
+  const depthMatch = path.basename(layer.path).match(/prlx-b(-?\d+)/i);
+  const layerDepth = depthMatch ? parseInt(depthMatch[1], 10) : 0;
+  const layerAttrs = dataAttributes({
+    zone: 'parallax',
+    clipId: clipId || 'persist',
+    sectionId: sectionId || '',
+    depth: layerDepth,
+    pool: poolName || ''
+  });
+
+  const elId = `prlx-persist-${index}-${layer.id}`;
+  const mediaHtml = isVideoPath(layer.path)
+    ? `<video id="${elId}" src="../${layer.path}" class="video-layer clip ${depthClass}"${layerAttrs} data-start="${startStr}" data-hf-media-start-basis="global" data-duration="${durStr}" data-track-index="${finalZ}" style="z-index: ${layer.zIndex}; mix-blend-mode: ${layerBlend}; ${layerFilterCss} --base-opacity: ${layerBaseOpacity}; opacity: var(--base-opacity); ${animCss} ${layer.styleCss || ''}" autoplay muted${layerLoopAttr} playsinline></video>`
+    : `<div id="${elId}" class="image-layer clip ${depthClass}"${layerAttrs} data-start="${startStr}" data-duration="${durStr}" data-track-index="${finalZ}" style="z-index: ${layer.zIndex}; background-image: url('../${layer.path}'); mix-blend-mode: ${layerBlend}; ${layerFilterCss} ${layer.transformOrigin ? `transform-origin: ${layer.transformOrigin}; ` : ''}--base-opacity: ${layerBaseOpacity}; opacity: var(--base-opacity); ${animCss} ${layer.styleCss || ''}"></div>`;
+
+  if (accentShakeClass || shakeClass) {
+    return `\n<div id="wrap-${elId}" class="anim-wrapper ${accentShakeClass || ''}">\n<div class="anim-wrapper ${shakeClass || ''}" style="position:absolute; inset:0;">\n    ${mediaHtml}\n</div></div>`;
+  }
+  return `\n${mediaHtml}`;
 }
 
 // Генерация HTML для визуальных эффектов (VFX, Глитчи, Атмосфера)

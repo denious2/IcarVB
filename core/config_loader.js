@@ -137,8 +137,17 @@ export function loadConfigs(rootDir) {
     const POOL_MAP_KEYS = [
         'layerDepth', 'layerBlend', 'layerFilter', 'layerMotion',
         'layerMotionSeconds', 'layerMotionCycle', 'layerOpacity',
-        'layerLoop', 'layerTransformOrigin', 'layerStyle'
+        'layerLoop', 'layerPersistent', 'layerTransformOrigin', 'layerStyle'
     ];
+    const normalizePersistentMap = (val) => {
+        if (!val) return {};
+        if (Array.isArray(val)) {
+            const out = {};
+            for (const item of val) if (item) out[String(item)] = true;
+            return out;
+        }
+        return typeof val === 'object' ? val : {};
+    };
     if (director.assetPools) {
         const rawPools = director.assetPools;
         const resolved = {};
@@ -156,7 +165,9 @@ export function loadConfigs(rootDir) {
             delete merged.extends;
             for (const key of POOL_MAP_KEYS) {
                 if (base?.[key] || own?.[key]) {
-                    const map = { ...(base?.[key] || {}), ...(own?.[key] || {}) };
+                    const baseObj = key === 'layerPersistent' ? normalizePersistentMap(base?.[key]) : (base?.[key] || {});
+                    const ownObj = key === 'layerPersistent' ? normalizePersistentMap(own?.[key]) : (own?.[key] || {});
+                    const map = { ...baseObj, ...ownObj };
                     for (const [k, v] of Object.entries(map)) {
                         if (v === null) delete map[k];
                     }
