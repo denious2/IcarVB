@@ -12,6 +12,7 @@ import { loadConfigs, createLogger, dataPath } from '../config_loader.js';
 import { compileSubtitlesStyles } from './subtitles_compiler.js';
 import { expandOverlayNodes } from './overlay_reactors.js';
 import { resolveSignalsRegistry, LEGACY_DEFAULT_CSS_VARS } from './signals_registry.js';
+import { compileCameraRigCss, getCameraRigExpressionText } from './camera_rig.js';
 import { isTestMode } from '../utils/render_resolution.js';
 
 const rootDir = process.cwd();
@@ -113,29 +114,36 @@ try {
     });
     css += `\n`;
 
-    // Определяем, какие сигналы реально используются в активных узлах реакторов.
+    // Определяем, какие сигналы реально используются в активных узлах реакторов и в риге 2.5D-камеры.
     // Выключенные в `director.signals` каналы не загружаются и дают явное предупреждение, если на них есть ссылка.
     const usedSignals = new Set();
     const sigTokenRegex = new RegExp(`--(${Object.keys(signalsRegistry).map(n => n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|')})(?![a-zA-Z0-9_-])`, 'g');
+    const collectSignalsFromExpr = (expr, ownerLabel) => {
+        let m;
+        sigTokenRegex.lastIndex = 0;
+        while ((m = sigTokenRegex.exec(expr)) !== null) {
+            const sigName = m[1];
+            const sig = signalsRegistry[sigName];
+            if (!sig) continue;
+            if (sig.enabled === false) {
+                log(`⚠️ Сигнал ${sig.cssVar} выключен в signals.${sig.name}, но используется в ${ownerLabel} (значение будет 0).`);
+                continue;
+            }
+            usedSignals.add(sig.cssVar);
+        }
+    };
     if (director.audioReactors && director.audioReactors.enabled && director.audioReactors.nodes) {
         for (const node of director.audioReactors.nodes) {
             if (node.enabled === false) continue;
             const expr = node.formulaParts
                 ? node.formulaParts.map(p => p.code || '').join(' ')
                 : String(node.formula || '');
-            let m;
-            sigTokenRegex.lastIndex = 0;
-            while ((m = sigTokenRegex.exec(expr)) !== null) {
-                const sigName = m[1];
-                const sig = signalsRegistry[sigName];
-                if (!sig) continue;
-                if (sig.enabled === false) {
-                    log(`⚠️ Сигнал ${sig.cssVar} выключен в signals.${sig.name}, но используется в узле «${node.name || node.target}» (значение будет 0).`);
-                    continue;
-                }
-                usedSignals.add(sig.cssVar);
-            }
+            collectSignalsFromExpr(expr, `узле «${node.name || node.target}»`);
         }
+    }
+    const camRigExpr = getCameraRigExpressionText(director);
+    if (camRigExpr) {
+        collectSignalsFromExpr(camRigExpr, 'cameraRig');
     }
 
     // Загружаем/генерируем только включённые сигналы, которые реально нужны в этой сборке
@@ -235,6 +243,10 @@ try {
     css += `}\n\n`;
     log(`📉 Огибающие реакторов: ${emittedKeyframes} ключевых кадров из ${totalFrames} (шаг ${sampleStep}, каналы: ${activeSignalEntries.map(e => e[0]).join(', ') || 'нет'})`);
     css += `:root { animation: global-audio-reactors ${duration}s linear forwards; }\n\n`;
+
+    // 1б. Единый виртуальный риг 2.5D-камеры (ставится ДО ручных узлов audioReactors,
+    // чтобы при желании точечные реакторы могли переопределить свойства конкретного слоя).
+    css += compileCameraRigCss(director, log);
 
     // 2. Генерация правил из director-config.json (Ноды + Огибающие + Гейты)
     if (director.audioReactors && director.audioReactors.enabled && director.audioReactors.nodes) {

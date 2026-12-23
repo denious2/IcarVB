@@ -137,7 +137,8 @@ export function loadConfigs(rootDir) {
     const POOL_MAP_KEYS = [
         'layerDepth', 'layerBlend', 'layerFilter', 'layerMotion',
         'layerMotionSeconds', 'layerMotionCycle', 'layerOpacity',
-        'layerLoop', 'layerPersistent', 'layerTransformOrigin', 'layerStyle'
+        'layerLoop', 'layerPersistent', 'layerTransformOrigin',
+        'layerCamFactor', 'layerStyle'
     ];
     const normalizePersistentMap = (val) => {
         if (!val) return {};

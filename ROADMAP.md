@@ -35,6 +35,7 @@
 | T4 | сигнал `--accent` + процедурные волны `--sine-slow` / `--sine-med` | **готово**, проверено сборкой и полным рендером на `Robo-130` | v2.11 |
 | T0 / Ш10.5 | открытый реестр `director.signals` + разделение с модулями `beatsConfig` / `accents` | **готово**, честный `enabled: false`, кастомные сигналы, обратная совместимость | v2.12 |
 | T3 | реальные переходы на стыках (`crossfade`, `wipe`, `blur`, `blend`, `zoom_fade`) + атмосфера (`fadeIn`/`fadeOut`/`loopCrossfade`) | **готово**, проверено попиксельно на полной матрице (`img`/`video`/`prlx`/прозрачные PNG/`layerPersistent` + атмосферный `loopCrossfade` и вход/выход в любой секции) | v2.15 |
+| T5 | единый виртуальный риг 2.5D-камеры (`director.cameraRig` + `subtitlesConfig.camDepth`) | **готово**, проверено попиксельно в HyperFrames (расхождение 3 глубин + субтитров `camDepth: 1.5`, 0 чёрных краёв, 0 конфликтов с `transform`) | v2.16 |
 | Ш10.4 | правила работы со сборкой перенести в `AGENTS.md` | не начато | — |
 
 ## Модель в одном абзаце
@@ -98,7 +99,7 @@
 | T2 | **Движок AE-типографики (`subs.js` + `library-config.json`)** | 3D-перспектива плоскостей (`perspective`/`rotateX/Y`/`skew`), текст по контурам/кривым (SVG `<textPath>`), градиентные заливки с анимированным бликом (`background-clip: text`), маски появления (`clip-path: inset`, шторка, 3D-разворот букв, эхо-шлейфы, глитч-срезы) | запланировано |
 | T3 | **Реальные мягкие переходы на стыках (`crossfade`, `wipe`, `blur`, `blend`, `zoom_fade`) + атмосфера (`loopCrossfade`)** | полная матрица `narrative` (`img`/`video`/`prlx`/прозрачные PNG/`layerPersistent`) + `atmosphere` (`fadeIn`/`fadeOut`/`transitionIn`/`transitionOut` в любую секунду клипа + встроенный `loopCrossfade` без `make-loop`) | **готово (v2.15)** |
 | T4 | **Сигнал `--accent` + генераторы волн (`--sine-slow`, `--sine-med`) в `reactors.js`** | реакторы и оверлеи видят `data/accents.json` на равных с `--beat` (с авто-гейтами и `accents.decay`), плюс детерминированные синусоиды (`sineSlowPeriod`/`sineMedPeriod`) без конфликта с `@keyframes` | **готово (v2.11)** |
-| T5 | **Единый виртуальный риг 2.5D-камеры** | `--cam-x`, `--cam-y`, `--cam-zoom`, `--cam-rot` с множителем глубины от `data-depth` для параллакс-слоёв и субтитров | запланировано |
+| T5 | **Единый виртуальный риг 2.5D-камеры (`director.cameraRig`)** | `--cam-x`, `--cam-y`, `--cam-zoom`, `--cam-rot` + 3 пресета (`handheld`, `bass_depth`, `cinematic_drift`), авто-множитель глубины от `n`, ручная группировка `layerCamFactor`, `overscan`, и псевдо-объём субтитров (`subtitlesConfig.camDepth`) без конфликта с `transform` | **готово (v2.16)** |
 | T6 | **Встроенный пост-пас оптического Glow / Halation (FFmpeg в `core/run.js`)** | честный пороговый `bloom` + тёплый `halation` только по ярким бликам (чего не умеет CSS в Chromium) за ~15 с поверх готового MP4 | запланировано |
 
 ## Как применяются объекты

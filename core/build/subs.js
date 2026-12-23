@@ -136,6 +136,13 @@ try {
         const sectionOverride = overrides[currentSection?.type];
         const styleName = sectionOverride?.style || defaultStyle;
 
+        const rawCamDepth = sectionOverride?.camDepth !== undefined
+            ? sectionOverride.camDepth
+            : subsConfig.camDepth;
+        const camDepth = rawCamDepth !== undefined && rawCamDepth !== null && Number.isFinite(Number(rawCamDepth))
+            ? Number(rawCamDepth)
+            : null;
+
         return {
             styleName,
             styleClass: `sub-style-${styleName}`,
@@ -145,7 +152,8 @@ try {
             animOut: sectionOverride?.animation?.exit || subsConfig.defaultAnimOut || "none",
             motion: sectionOverride?.animation?.motion || subsConfig.defaultMotion || "micro_jitter",
             durIn: sectionOverride?.animation?.durationIn || subsConfig.defaultDurIn || 0.2,
-            durOut: sectionOverride?.animation?.durationOut || subsConfig.defaultDurOut || 0.4
+            durOut: sectionOverride?.animation?.durationOut || subsConfig.defaultDurOut || 0.4,
+            camDepth
         };
     }
 
@@ -403,8 +411,12 @@ try {
         // в единицах vw, поэтому сам масштабируется от ширины документа.
         const textStyleAttr = counterStyle ? ` style="${counterStyle}"` : "";
 
+        const useSubCam = director.cameraRig?.enabled === true && styleData.camDepth !== null;
+        const subCamClass = useSubCam ? ' cam-layer cam-no-overscan' : '';
+        const subCamStyle = useSubCam ? ` style="--cam-factor: ${styleData.camDepth};"` : '';
+
         subsHTML += `
-<div id="${subId}" class="clip subtitle-wrapper" data-start="${renderStart.toFixed(3)}" data-duration="${duration.toFixed(3)}" data-track-index="6">
+<div id="${subId}" class="clip subtitle-wrapper${subCamClass}"${subCamStyle} data-start="${renderStart.toFixed(3)}" data-duration="${duration.toFixed(3)}" data-track-index="6">
     <div class="subtitle-animator" style="animation: ${animationString};">
         ${plateOpen}<span class="subtitle-text-inline ${styleData.styleClass}"${textStyleAttr}>${processedHtmlText}</span>${plateClose}
     </div>

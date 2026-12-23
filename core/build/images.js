@@ -171,7 +171,7 @@ const log = createLogger(rootDir);
         for (const clip of narrativeTimeline) {
             const absStart = clip.start;
             const absEnd = clip.start + clip.duration;
-            const stack = buildLayersStack(clip.fileObj, clip.path, narrativePools[clip.poolName], clip.isVideo, rootDir, stackExcludedPaths, director.layers || {});
+            const stack = buildLayersStack(clip.fileObj, clip.path, narrativePools[clip.poolName], clip.isVideo, rootDir, stackExcludedPaths, director.layers || {}, director);
             const frontPaths = new Set((stack.front || []).map((f) => f.path));
 
             let hasPersistentBg = false;
@@ -192,6 +192,7 @@ const log = createLogger(rootDir);
                         l.styleCss || '',
                         l.filter || '',
                         l.transformOrigin || '',
+                        l.camFactor !== null && l.camFactor !== undefined ? l.camFactor : '',
                         clip.shakeClass || '',
                         clip.accentShakeClass || ''
                     ].join('|');

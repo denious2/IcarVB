@@ -8,6 +8,7 @@
 import fs from "fs";
 import path from "path";
 import { buildCombinedTransitionKeyframe } from "./transitions.js";
+import { resolveCameraRig, computeLayerCamFactor } from "../../build/camera_rig.js";
 
 const VIDEO_EXTENSIONS = [".mp4", ".webm", ".mov", ".m4v"];
 
@@ -29,10 +30,12 @@ function dataAttributes({ zone, clipId, sectionId, depth, pool } = {}) {
 // Сборка слоев параллакса (-N .. hero .. +N) для сюжетных сцен.
 // Версия 4.5.0: работают видео-базы, пресет префикса (layerPresetBase), ручная глубина (layerDepth)
 // и per-layer blend (layerBlend) — нужен, когда у видео потеряна альфа и чёрный фон надо «съесть» screen'ом.
-export function buildLayersStack(fileObj, file, activePool, isVideo, rootDir, excludedPaths = [], layerRegistry = {}) {
+export function buildLayersStack(fileObj, file, activePool, isVideo, rootDir, excludedPaths = [], layerRegistry = {}, director = null) {
   const layersToRender = [];
   const frontLayers = [];
   let currentZIndex = 1;
+  const camRig = resolveCameraRig(director || {});
+  const camFactorMap = activePool?.layerCamFactor || null;
 
   // Слои, которые обязаны лежать ВЫШЕ субтитров (камень, титр, рамка), поднимаются
   // отдельным хостом #host-visuals-front. Отбор по глубине: n <= frontDepthFrom.
@@ -194,7 +197,7 @@ export function buildLayersStack(fileObj, file, activePool, isVideo, rootDir, ex
       // а не за придуманную роль слоя.
       const depthClass = `layer-depth-${n < 0 ? `n${Math.abs(n)}` : `p${n}`}`;
 
-      const entry = { id: `b${n}`, path: relPath, n, depthClass, blend: blendFor(relPath), filter: filterFor(relPath), motion: motionFor(relPath), motionCycle: motionCycleFor(relPath), motionSeconds: motionSecondsFor(relPath), opacity: opacityFor(relPath), loop: loopFor(relPath), persistent: persistentFor(relPath), transformOrigin: originFor(relPath), styleCss: styleFor(relPath) };
+      const entry = { id: `b${n}`, path: relPath, n, depthClass, blend: blendFor(relPath), filter: filterFor(relPath), motion: motionFor(relPath), motionCycle: motionCycleFor(relPath), motionSeconds: motionSecondsFor(relPath), opacity: opacityFor(relPath), loop: loopFor(relPath), persistent: persistentFor(relPath), transformOrigin: originFor(relPath), styleCss: styleFor(relPath), camFactor: computeLayerCamFactor({ fileName: f, n, poolCamFactorMap: camFactorMap, rig: camRig }) };
       if (isFrontDepth(n)) frontLayers.push(entry);
       else if (n > 0) bgLayers.push(entry);
       else fgLayers.push(entry);
@@ -218,11 +221,12 @@ export function buildLayersStack(fileObj, file, activePool, isVideo, rootDir, ex
       transformOrigin: layer.transformOrigin,
       styleCss: layer.styleCss,
       depthClass: layer.depthClass,
+      camFactor: layer.camFactor,
     }),
   );
 
   currentZIndex += 10;
-  layersToRender.push({ id: "fg", path: file, zIndex: currentZIndex++, depthClass: "layer-depth-p0", blend: blendFor(file), filter: filterFor(file), motion: motionFor(file), motionCycle: motionCycleFor(file), motionSeconds: motionSecondsFor(file), opacity: opacityFor(file), loop: loopFor(file), persistent: false, transformOrigin: originFor(file), styleCss: styleFor(file) });
+  layersToRender.push({ id: "fg", path: file, zIndex: currentZIndex++, depthClass: "layer-depth-p0", blend: blendFor(file), filter: filterFor(file), motion: motionFor(file), motionCycle: motionCycleFor(file), motionSeconds: motionSecondsFor(file), opacity: opacityFor(file), loop: loopFor(file), persistent: false, transformOrigin: originFor(file), styleCss: styleFor(file), camFactor: computeLayerCamFactor({ fileName: path.basename(file), n: 0, poolCamFactorMap: camFactorMap, rig: camRig }) });
 
   currentZIndex += 10;
   fgLayers.sort((a, b) => b.n - a.n);
@@ -242,6 +246,7 @@ export function buildLayersStack(fileObj, file, activePool, isVideo, rootDir, ex
       transformOrigin: layer.transformOrigin,
       styleCss: layer.styleCss,
       depthClass: layer.depthClass,
+      camFactor: layer.camFactor,
     }),
   );
 
@@ -420,11 +425,13 @@ export function generateGroupHTML(params) {
 
     const layerBaseOpacity = layer.opacity !== null && layer.opacity !== undefined ? layer.opacity : clip.opacity;
     const layerLoopAttr = layer.loop ? " loop" : "";
+    const camClass = (layer.camFactor !== null && layer.camFactor !== undefined) ? " cam-layer" : "";
+    const camFactorCss = (layer.camFactor !== null && layer.camFactor !== undefined) ? `--cam-factor: ${layer.camFactor}; ` : "";
 
     if (isVideoPath(layer.path)) {
-      groupHTML += `    <video id="vid-${clip.id}-${layer.id}" src="../${layer.path}" class="video-layer clip ${depthClass}"${layerAttrs} data-start="${startStr}" data-hf-media-start-basis="global" data-duration="${durStr}" data-track-index="${finalZ}" style="z-index: ${effectiveLayerZ}; mix-blend-mode: ${layerBlend}; ${layerFilterCss} --base-opacity: ${layerBaseOpacity}; ${opacityCss} ${animCss} ${layer.styleCss || ""}" autoplay muted${layerLoopAttr} playsinline></video>\n`;
+      groupHTML += `    <video id="vid-${clip.id}-${layer.id}" src="../${layer.path}" class="video-layer clip ${depthClass}${camClass}"${layerAttrs} data-start="${startStr}" data-hf-media-start-basis="global" data-duration="${durStr}" data-track-index="${finalZ}" style="z-index: ${effectiveLayerZ}; mix-blend-mode: ${layerBlend}; ${layerFilterCss} ${camFactorCss}--base-opacity: ${layerBaseOpacity}; ${opacityCss} ${animCss} ${layer.styleCss || ""}" autoplay muted${layerLoopAttr} playsinline></video>\n`;
     } else {
-      groupHTML += `    <div id="img-${clip.id}-${layer.id}" class="image-layer clip ${depthClass}"${layerAttrs} data-start="${startStr}" data-duration="${durStr}" data-track-index="${finalZ}" style="z-index: ${effectiveLayerZ}; background-image: url('../${layer.path}'); mix-blend-mode: ${layerBlend}; ${layerFilterCss} ${layer.transformOrigin ? `transform-origin: ${layer.transformOrigin}; ` : ""}--base-opacity: ${layerBaseOpacity}; ${opacityCss} ${animCss} ${layer.styleCss || ""}"></div>\n`;
+      groupHTML += `    <div id="img-${clip.id}-${layer.id}" class="image-layer clip ${depthClass}${camClass}"${layerAttrs} data-start="${startStr}" data-duration="${durStr}" data-track-index="${finalZ}" style="z-index: ${effectiveLayerZ}; background-image: url('../${layer.path}'); mix-blend-mode: ${layerBlend}; ${layerFilterCss} ${camFactorCss}${layer.transformOrigin ? `transform-origin: ${layer.transformOrigin}; ` : ""}--base-opacity: ${layerBaseOpacity}; ${opacityCss} ${animCss} ${layer.styleCss || ""}"></div>\n`;
     }
   });
 
@@ -489,9 +496,11 @@ export function generatePersistentParallaxHTML(seg) {
   });
 
   const elId = `prlx-persist-${index}-${layer.id}`;
+  const camClass = (layer.camFactor !== null && layer.camFactor !== undefined) ? ' cam-layer' : '';
+  const camFactorCss = (layer.camFactor !== null && layer.camFactor !== undefined) ? `--cam-factor: ${layer.camFactor}; ` : '';
   const mediaHtml = isVideoPath(layer.path)
-    ? `<video id="${elId}" src="../${layer.path}" class="video-layer clip ${depthClass}"${layerAttrs} data-start="${startStr}" data-hf-media-start-basis="global" data-duration="${durStr}" data-track-index="${finalZ}" style="z-index: ${layer.zIndex}; mix-blend-mode: ${layerBlend}; ${layerFilterCss} --base-opacity: ${layerBaseOpacity}; opacity: var(--base-opacity); ${animCss} ${layer.styleCss || ''}" autoplay muted${layerLoopAttr} playsinline></video>`
-    : `<div id="${elId}" class="image-layer clip ${depthClass}"${layerAttrs} data-start="${startStr}" data-duration="${durStr}" data-track-index="${finalZ}" style="z-index: ${layer.zIndex}; background-image: url('../${layer.path}'); mix-blend-mode: ${layerBlend}; ${layerFilterCss} ${layer.transformOrigin ? `transform-origin: ${layer.transformOrigin}; ` : ''}--base-opacity: ${layerBaseOpacity}; opacity: var(--base-opacity); ${animCss} ${layer.styleCss || ''}"></div>`;
+    ? `<video id="${elId}" src="../${layer.path}" class="video-layer clip ${depthClass}${camClass}"${layerAttrs} data-start="${startStr}" data-hf-media-start-basis="global" data-duration="${durStr}" data-track-index="${finalZ}" style="z-index: ${layer.zIndex}; mix-blend-mode: ${layerBlend}; ${layerFilterCss} ${camFactorCss}--base-opacity: ${layerBaseOpacity}; opacity: var(--base-opacity); ${animCss} ${layer.styleCss || ''}" autoplay muted${layerLoopAttr} playsinline></video>`
+    : `<div id="${elId}" class="image-layer clip ${depthClass}${camClass}"${layerAttrs} data-start="${startStr}" data-duration="${durStr}" data-track-index="${finalZ}" style="z-index: ${layer.zIndex}; background-image: url('../${layer.path}'); mix-blend-mode: ${layerBlend}; ${layerFilterCss} ${camFactorCss}${layer.transformOrigin ? `transform-origin: ${layer.transformOrigin}; ` : ''}--base-opacity: ${layerBaseOpacity}; opacity: var(--base-opacity); ${animCss} ${layer.styleCss || ''}"></div>`;
 
   if (accentShakeClass || shakeClass) {
     return `\n<div id="wrap-${elId}" class="anim-wrapper ${accentShakeClass || ''}">\n<div class="anim-wrapper ${shakeClass || ''}" style="position:absolute; inset:0;">\n    ${mediaHtml}\n</div></div>`;
