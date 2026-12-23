@@ -40,7 +40,12 @@ fg +2000, mul +3000, screen +4000).
 - **Субтитры:** `#host-subs`, `.subtitle-text-inline`, `.word`, `.char`.
 - **Крючки без вложенности (у каждого визуального слоя):** `data-zone` (`scene` / `parallax` / `vfx` / `front` / `overlay`), `data-clip` (база клипа, напр. `bar-31`), `data-section` (тип секции, напр. `drop`), `data-depth` (глубина из имени файла, `-2` у камня), `data-pool` (имя пула).
   Примеры: `[data-clip="bar-31"] { filter: saturate(.9); }` — весь клип; `[data-section="drop"] .layer-atmosphere { opacity: .8; }` — атмосфера в секции; `.layer-depth-n2` — все камни.
-- **Сигналы (CSS-переменные):** `var(--beat)`, `var(--bass)`, `var(--melody)`, `var(--drums)`, `var(--vocal)` (от `0` до `1`), а также `var(--gate, 0)` / `var(--gate-0, 0)` (только в узлах с `activeFrom` и `activeDuration`).
+- **Сигналы (CSS-переменные):**
+  - **Стемы (`0…1`):** `var(--bass)`, `var(--melody)`, `var(--drums)`, `var(--vocal)`.
+  - **События с импульсом и спадом (`0…1`):** `var(--beat)` (из `data/beats.json`, спад `beatsConfig.decay`, по умолч. `0.82`) и `var(--accent)` (из `data/accents.json`, спад `accents.decay`, по умолч. `0.85`).
+  - **Встроенные генераторы волн (`0…1`, детерминированные):** `var(--sine-slow)` (период `audioReactors.sineSlowPeriod`, по умолч. `12 с`) и `var(--sine-med)` (период `audioReactors.sineMedPeriod`, по умолч. `4 с`). Для колебания `-1…+1` используй `calc((var(--sine-slow) - 0.5) * 2)`.
+  - **Тайм-гейты:** `var(--gate, 0)` / `var(--gate-0, 0)` (в узлах с `activeFrom` и `activeDuration`; для всех сигналов выше гейт подставляется автоматически).
+  - Неиспользуемые сигналы (`--accent`, `--sine-*` и др.) не попадают в `@keyframes` и не раздувают `reactors.css`. Все 8 имён также доступны в `overlays.*.source` (`"accent"`, `"sine-slow"`, `"sine-med"` и т.д.).
 
 ---
 
@@ -70,11 +75,13 @@ fg +2000, mul +3000, screen +4000).
 
 ---
 
-## 3. Аудио-стемы (`beatsConfig`, `bass`, `melody`, `drums`, `vocal`)
+## 3. Аудио-сигналы (`beatsConfig`, `accents`, `bass`, `melody`, `drums`, `vocal`) и генераторы
 Параметр `decay` задаёт скорость спада импульса:
-- `beatsConfig` (`decay: 0.15`, `dynamics: "sharp"`, `intensity: 0.01`) — резкий удар под бочку; низкий `intensity` гасит встроенную заливку `#host-beats`, оставляя чистый сигнал `--beat`.
+- `beatsConfig` (`decay: 0.15`, `dynamics: "sharp"`, `intensity: 0.01`) — регулярная ритмическая сетка BPM (`--beat`); низкий `intensity` гасит встроенную заливку `#host-beats`, оставляя чистый сигнал.
+- `accents` (`sourceFile: "accents.json"`, `decay: 0.85`) — редкие пиковые транзиенты/дропы трека (`--accent`); сигнал работает в `audioReactors` и оверлеях **даже при `accents.enabled: false`** (отдельный модуль `accents.js` нужен только для жёстких трясок `shakes` и видео-глитчей `videoGlitches`).
 - `vocal` (`decay: 0.2`) — быстрый отклик на интонации.
 - `bass`, `melody`, `drums` (`decay: 0.4`) — плавный инерционный хвост.
+- `audioReactors.sineSlowPeriod` (`12`) / `sineMedPeriod` (`4`) — периоды встроенных синусоид `--sine-slow` и `--sine-med` (плавное качание/дыхание независимо от звука и без конфликта с `@keyframes`).
 
 ---
 

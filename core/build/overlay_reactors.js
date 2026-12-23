@@ -10,13 +10,16 @@
  * Иначе проверка видела бы только ручные узлы и пропускала автоматические.
  */
 
-/** Имя сигнала → CSS-переменная. Источники — стемы: bass, melody, vocal, beat, drums. */
+/** Имя сигнала → CSS-переменная. Источники: стемы, события (beat, accent) и генераторы волн. */
 export const SIGNAL_VARS = {
     bass: '--bass',
     melody: '--melody',
     vocal: '--vocal',
     beat: '--beat',
-    drums: '--drums'
+    drums: '--drums',
+    accent: '--accent',
+    'sine-slow': '--sine-slow',
+    'sine-med': '--sine-med'
 };
 
 /**
