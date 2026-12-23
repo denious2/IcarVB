@@ -13,6 +13,7 @@ import { createLogger, loadConfigs, loadBeats, loadSubtitlesStarts } from '../co
 import { scanPools } from '../utils/images/media_scanner.js';
 import { resolveTimeline } from '../utils/timeline_resolver.js';
 import { buildLayersStack, generateGroupHTML, generatePersistentParallaxHTML, saveComposition } from '../utils/images/html_generator.js';
+import { applyClipTransitions, adjustTransitionForTestCut } from '../utils/images/transitions.js';
 import { makeRecord, writeLayerMapPart } from './layer_map.js';
 import { getRenderResolution, isTestMode } from '../utils/render_resolution.js';
 
@@ -151,7 +152,8 @@ const log = createLogger(rootDir);
                 motion: motion || 'none',
                 motionCycle: motionCycle || 0,
                 origin: transformOrigin || '',
-                animIn: animIn || '',
+                animIn: animIn || clip.transitionInMeta?.type || '',
+                transitionDuration: clip.transitionInMeta?.duration || 0,
                 className: className || '',
                 sectionId: clip.sectionId || sectionIdAt(clip.start),
                 pool: clip.poolName,
@@ -222,6 +224,19 @@ const log = createLogger(rootDir);
             preparedClips.push({ clip, stack, absStart, absEnd, frontPaths });
         }
 
+        // Реальные переходы на стыках (T3: crossfade / wipe / blur / blend / zoom_fade).
+        // Расширяют окна перекрытия A и B строго от точки стыка T ДО сдвига testMode.
+        const transitionsApplied = applyClipTransitions(preparedClips, {
+            narrativePools,
+            structureSorted,
+            totalDuration: config.project.totalDuration,
+            log
+        });
+        if (transitionsApplied > 0) {
+            log(`🔀 Реальных переходов на стыках применено: ${transitionsApplied}`);
+        }
+        const transitionKeyframes = [];
+
         // Рендерим сквозные параллакс-слои (с учётом тестового окна)
         let persistRendered = 0;
         persistentSegments.forEach((seg, idx) => {
@@ -272,10 +287,14 @@ const log = createLogger(rootDir);
             // clip.start после сдвига становится относительным, и sectionIdAt
             // давал бы не ту часть песни (окно 25–31 целиком попадало в intro).
             if (isTest) {
+                const clipAbsStart = clip.start;
                 const clipAbsEnd = clip.start + clip.duration;
-                if (clipAbsEnd <= testStart || clip.start >= testStart + totalDuration) continue;
-                clip.start = Math.max(0, clip.start - testStart);
+                if (clipAbsEnd <= testStart || clipAbsStart >= testStart + totalDuration) continue;
+                clip.start = Math.max(0, clipAbsStart - testStart);
                 clip.duration = Math.min(totalDuration, clipAbsEnd - testStart) - clip.start;
+                if (clipAbsStart < testStart) {
+                    adjustTransitionForTestCut(clip, testStart - clipAbsStart);
+                }
             }
             clip.sectionId = sectionIdAt(absStartOfClip);
             
@@ -292,11 +311,12 @@ const log = createLogger(rootDir);
             // Якорь для реакторов (layer-depth-*) движок выводит из глубины слоя в имени файла.
             // Секция нужна и записям карты, и атрибутам разметки (data-section).
             // Уже посчитана по абсолютному старту выше (clip.sectionId).
+            const clipZBoost = Number(clip.zBoost) || 0;
             for (const l of stack.layers) {
                 if (frontPaths.has(l.path)) continue;
                 // Движение слоя: сначала своё (по имени файла), иначе общее движение клипа.
                 // В отчёт должно попадать именно то, что реально поедет в кадре.
-                recordLayer(clip, l.path, 'images', l.zIndex, l.blend, l.motion || clip.motion, l.motionCycle, l.transformOrigin, '', '');
+                recordLayer(clip, l.path, 'images', l.zIndex + clipZBoost, l.blend, l.motion || clip.motion, l.motionCycle, l.transformOrigin, '', '');
             }
             for (const f of (stack.front || [])) {
                 recordLayer(clip, f.path, 'front', f.z, f.blend, 'none', 0, '',
@@ -311,7 +331,8 @@ const log = createLogger(rootDir);
                 layersToRender: stack.layers, 
                 OVERLAP,
                 svgFilter: poolSvgFilter,
-                totalDuration
+                totalDuration,
+                extraKeyframes: transitionKeyframes
             });
 
             // ТЕСТ: строка с именем кадра и его таймером. Кадры не пересекаются,
@@ -375,8 +396,11 @@ const log = createLogger(rootDir);
 
         writeLayerMapPart(compDirPath, 'scene', layerRecords, log);
 
-        // 6. Финальное сохранение
-        saveComposition(path.join(rootDir, 'compositions'), styleBlock, imagesHTML, 'images_scene', renderRes, totalDuration, config, svgFiltersHTML);
+        // 6. Финальное сохранение (подмешиваем сгенерированные @keyframes переходов tr_in_*)
+        const finalStyleBlock = transitionKeyframes.length > 0
+            ? styleBlock.replace('</style>', `\n                ${transitionKeyframes.join('\n                ')}\n            </style>`)
+            : styleBlock;
+        saveComposition(path.join(rootDir, 'compositions'), finalStyleBlock, imagesHTML, 'images_scene', renderRes, totalDuration, config, svgFiltersHTML);
 
         // Чанк для единого визуального хоста (см. flat_host.js): CSS + разметка + SVG.
         // Лежит в compositions/_chunks — это транспорт между пасами, а не композиция.
@@ -384,7 +408,7 @@ const log = createLogger(rootDir);
         if (!fs.existsSync(chunksDir)) fs.mkdirSync(chunksDir, { recursive: true });
         fs.writeFileSync(
             path.join(chunksDir, '_chunk_images.json'),
-            JSON.stringify({ css: styleBlock, body: imagesHTML, svg: svgFiltersHTML || '' }),
+            JSON.stringify({ css: finalStyleBlock, body: imagesHTML, svg: svgFiltersHTML || '' }),
             'utf8'
         );
         log(`✅ УСПЕХ! Нарратив собран (Semantic Roles). Клипов: ${narrativeTimeline.length}`);

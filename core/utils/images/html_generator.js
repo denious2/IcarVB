@@ -7,6 +7,7 @@
 
 import fs from "fs";
 import path from "path";
+import { buildTransitionKeyframe } from "./transitions.js";
 
 const VIDEO_EXTENSIONS = [".mp4", ".webm", ".mov", ".m4v"];
 
@@ -270,12 +271,18 @@ export function buildLayersStack(fileObj, file, activePool, isVideo, rootDir, ex
 export function generateGroupHTML(params) {
   const { clip, layersToRender, OVERLAP, svgFilter, totalDuration } = params;
 
+  // Если на стыке задан реальный переход (T3: crossfade / wipe / blur / blend / zoom_fade),
+  // перекрытие окон уже точно рассчитано в applyClipTransitions() по формулам transitions.md,
+  // а анимация входа навешивается прямо на .clip-слои (работает в любую секунду клипа).
+  const hasRealTransition = Boolean(clip.transitionInMeta);
+
   // Появление включаем, когда задано animIn (кроме hard_cut/none).
   // Уход (animOut) работает и сам по себе: кадр может войти жёстко, а уйти плавно —
   // иначе на стыке появляется тёмное пятно от лишнего входа.
   const hasFadeIn =
+    !hasRealTransition &&
     Boolean(clip.animIn) && clip.animIn !== "hard_cut" && clip.animIn !== "none";
-  const hasFadeOut = Boolean(clip.animOut);
+  const hasFadeOut = !hasRealTransition && Boolean(clip.animOut);
   const requiresFade = hasFadeIn || hasFadeOut;
   // Длительность наложения: своя у кадра (overlap в directorOverrides), иначе общая.
   // Так crossfade можно сделать длиннее стандартных 0.25 с — например 0.8 с.
@@ -284,13 +291,19 @@ export function generateGroupHTML(params) {
     ? Math.max(0, Math.min(requestedOverlap, clip.start || 0))
     : 0;
 
-  let renderStart = clip.isFirst
+  let renderStart = (clip.isFirst || hasRealTransition)
     ? clip.start
     : Math.max(0, clip.start - actualOverlap);
-  let renderDur = clip.isFirst ? clip.duration : clip.duration + actualOverlap;
+  let renderDur = (clip.isFirst || hasRealTransition) ? clip.duration : clip.duration + actualOverlap;
 
   const durStr = renderDur.toFixed(3);
   const startStr = renderStart.toFixed(3);
+
+  const transitionKf = hasRealTransition ? buildTransitionKeyframe(clip, renderDur) : null;
+  if (transitionKf && Array.isArray(params.extraKeyframes)) {
+    params.extraKeyframes.push(transitionKf.css);
+  }
+  const zBoost = Number(clip.zBoost) || 0;
 
   const activeSvgFilter = svgFilter || clip.svgFilter || "";
   // Инлайн-анимация перебивает правило класса. Если у кадра есть акцентная тряска,
@@ -356,7 +369,10 @@ export function generateGroupHTML(params) {
     }
 
     let opacityCss = `opacity: var(--base-opacity);`;
-    if (requiresFade && (clip.animIn || clip.animOut)) {
+    if (transitionKf) {
+      animParts.push(`${transitionKf.name} ${durStr}s linear forwards`);
+      if (transitionKf.initialStyle) opacityCss = transitionKf.initialStyle;
+    } else if (requiresFade && (clip.animIn || clip.animOut)) {
       if (clip.animIn)
         animParts.push(`${clip.animIn} ${durStr}s linear forwards`);
       if (clip.animOut)
@@ -367,8 +383,9 @@ export function generateGroupHTML(params) {
     }
 
     const animCss = animParts.length ? `animation: ${animParts.join(", ")};` : "";
+    const effectiveLayerZ = layer.zIndex + zBoost;
     const zIndexBase = clip.z * 1000;
-    const finalZ = zIndexBase + layer.zIndex;
+    const finalZ = zIndexBase + effectiveLayerZ;
     const layerBlend = layer.blend || clip.blend;
     // !important обязателен: анимации появления (soft_fade и др.) сами задают filter
     // (blur), а CSS-анимация перебивает инлайновый стиль — без !important ключ затирается.
@@ -390,9 +407,9 @@ export function generateGroupHTML(params) {
     const layerLoopAttr = layer.loop ? " loop" : "";
 
     if (isVideoPath(layer.path)) {
-      groupHTML += `    <video id="vid-${clip.id}-${layer.id}" src="../${layer.path}" class="video-layer clip ${depthClass}"${layerAttrs} data-start="${startStr}" data-hf-media-start-basis="global" data-duration="${durStr}" data-track-index="${finalZ}" style="z-index: ${layer.zIndex}; mix-blend-mode: ${layerBlend}; ${layerFilterCss} --base-opacity: ${layerBaseOpacity}; ${opacityCss} ${animCss} ${layer.styleCss || ""}" autoplay muted${layerLoopAttr} playsinline></video>\n`;
+      groupHTML += `    <video id="vid-${clip.id}-${layer.id}" src="../${layer.path}" class="video-layer clip ${depthClass}"${layerAttrs} data-start="${startStr}" data-hf-media-start-basis="global" data-duration="${durStr}" data-track-index="${finalZ}" style="z-index: ${effectiveLayerZ}; mix-blend-mode: ${layerBlend}; ${layerFilterCss} --base-opacity: ${layerBaseOpacity}; ${opacityCss} ${animCss} ${layer.styleCss || ""}" autoplay muted${layerLoopAttr} playsinline></video>\n`;
     } else {
-      groupHTML += `    <div id="img-${clip.id}-${layer.id}" class="image-layer clip ${depthClass}"${layerAttrs} data-start="${startStr}" data-duration="${durStr}" data-track-index="${finalZ}" style="z-index: ${layer.zIndex}; background-image: url('../${layer.path}'); mix-blend-mode: ${layerBlend}; ${layerFilterCss} ${layer.transformOrigin ? `transform-origin: ${layer.transformOrigin}; ` : ""}--base-opacity: ${layerBaseOpacity}; ${opacityCss} ${animCss} ${layer.styleCss || ""}"></div>\n`;
+      groupHTML += `    <div id="img-${clip.id}-${layer.id}" class="image-layer clip ${depthClass}"${layerAttrs} data-start="${startStr}" data-duration="${durStr}" data-track-index="${finalZ}" style="z-index: ${effectiveLayerZ}; background-image: url('../${layer.path}'); mix-blend-mode: ${layerBlend}; ${layerFilterCss} ${layer.transformOrigin ? `transform-origin: ${layer.transformOrigin}; ` : ""}--base-opacity: ${layerBaseOpacity}; ${opacityCss} ${animCss} ${layer.styleCss || ""}"></div>\n`;
     }
   });
 

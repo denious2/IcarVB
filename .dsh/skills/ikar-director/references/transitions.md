@@ -66,10 +66,27 @@
 4. **Кривые комплементарны.** `opA + opB = 1` во всём окне. Сумма 0.9 даст просадку, 1.1 — пересвет.
 5. **Бленд-переход не запирать в обёртку.** Входящий кадр со `screen` должен видеть то, что под ним.
 
-## 5. Статус реализации
+## 5. Статус реализации (v2.13)
 
-- Вспышка на стыке — **реализована** (`flashOutOn` + `flash_cuts.json` + `overlays.blackFlash`).
-- Кроссфейд, бленд-переход и наплыв сверху — **модель принята, код не написан**. Если нужен такой переход: сначала реализация по формулам выше (в `pass_narrative` + рендерер), потом объявление в конфиге. Не решай это правкой таймкодов вручную.
+- **Вспышка на стыке (`cutTransition`):** реализована (`cutOn` + `cut_points.json` + `overlays.cutTransition`, включая `leadIn`/`leadOut`).
+- **Реальные переходы на стыках (`core/utils/images/transitions.js`):** **реализованы и проверены попиксельно в Chromium/HyperFrames (`v2.13`)**:
+  - `crossfade` (алиас `dissolve`) — наплыв входящего кадра B (`opacity: 0 → 1`) строго поверх непрозрачного кадра A; математически даёт ровно `50% A + 50% B` на середине стыка **без просадки яркости**.
+  - `wipe` — шторка по `clip-path`: `direction: "left" | "right" | "up" | "down" | "circle"`.
+  - `blur` (алиас `blur_fade`) — киношный расфокус-наплыв (`opacity: 0 → 1` + `filter: blur(blurPx → 0)`, по умолч. `blurPx: 18`).
+  - `blend` — оптическое смешение входящего кадра с уходящим (`blendMode: "screen" | "overlay" | "difference" | "lighten" | "hard-light"`) без изолирующей обёртки, с автоматическим возвратом в `normal` по завершении стыка.
+  - `zoom_fade` — плавный зум-наплыв (`scaleFrom → 1` через отдельное CSS-свойство `scale` без конфликта с `transform` движений).
+
+### Где объявлять реальный переход в `director-config.json` (приоритет сверху вниз)
+1. **На конкретном кадре (`directorOverrides.files["файл"]`):** `transitionIn` или `transitionOut`:
+   ```json
+   "bar-31.mp4": {
+     "transitionOut": { "type": "crossfade", "duration": 0.8, "aShare": 0.5, "easing": "ease-in-out" }
+   }
+   ```
+2. **На границе секции (`songStructure[i]`):** `"transitionIn": { "type": "wipe", "direction": "left", "duration": 0.6 }` — сработает ровно на первом кадре новой секции.
+3. **На весь пул (`assetPools.<pool>`):** `"transitionOut": { "type": "crossfade", "duration": 0.5 }` или `"transitionIn"`.
+
+Все окна перекрытия (`A + D·aShare`, `B − D·(1 − aShare)`) считаются автоматически от точки стыка `T` с проверкой реальной длины видеофайлов (`realDuration - 0.05`), корректной обработкой `testMode` (`snap`) и защитой `z-index` входящего кадра.
 
 ## 6. Как это работает сейчас: `cutTransition`
 

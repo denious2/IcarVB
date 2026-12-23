@@ -37,6 +37,7 @@ export function makeRecord({
     origin = '',
     animIn = '',
     animOut = '',
+    transitionDuration = 0,
     className = '',
     sectionId = '',
     pool = '',
@@ -58,6 +59,7 @@ export function makeRecord({
         origin,
         animIn,
         animOut,
+        ...(transitionDuration > 0 ? { transitionDuration: Number(transitionDuration.toFixed ? transitionDuration.toFixed(3) : transitionDuration) } : {}),
         class: className,
         sectionId,
         pool

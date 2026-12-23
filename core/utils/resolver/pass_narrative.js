@@ -245,6 +245,9 @@ export function buildNarrativePass(ctx) {
                 animOut: mediaOverride.animOut || mediaOverride.exit || activeNarPool.animOut || activeNarPool.defaultExit || null,
                 // Длительность наложения с предыдущим кадром (crossfade), если задана.
                 overlap: Number(mediaOverride.overlap) > 0 ? Number(mediaOverride.overlap) : null,
+                // Унифицированные переходы на стыках (transitions.md / T3): на клипе или внутри media.
+                transitionIn: fileOverride?.transitionIn || mediaOverride.transitionIn || null,
+                transitionOut: fileOverride?.transitionOut || mediaOverride.transitionOut || null,
                 // Классы реакций: кадр получает их, если эффект не запрещён в fxExclude.
                 shakeClass: (fxExclude[baseFileName] || []).includes('shake') ? '' : 'fx-shake',
                 accentShakeClass: (fxExclude[baseFileName] || []).includes('accentShake') ? '' : 'fx-accent-shake',

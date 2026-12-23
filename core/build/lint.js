@@ -136,9 +136,13 @@ export function lintLayerMap({ records, library = {}, totalDuration = 0, log = c
         // сравнивать их порядок с визуальным документом нельзя.
         if (r.zone === 'index') continue;
         if ((r.depth || 0) > 0) continue;
-        const sameHostLower = sceneBases.some(b =>
-            b.zone === r.zone && b.z > r.z && overlaps(b, r)
-        );
+        const sameHostLower = sceneBases.some(b => {
+            if (b.zone !== r.zone || b.z <= r.z || !overlaps(b, r)) return false;
+            // Штатное перекрытие в окне реального перехода (crossfade/wipe/blur/blend) — не баг
+            const ov = Math.min(b.window.end, r.window.end) - Math.max(b.window.start, r.window.start);
+            if (Number(b.transitionDuration) > 0 && ov <= Number(b.transitionDuration) + 0.06) return false;
+            return true;
+        });
         if (sameHostLower) {
             add(SEVERITY_ERROR, r.id, `закрыт непрозрачным кадром в том же хосте (z ${r.z} < z кадра)`);
             continue;
