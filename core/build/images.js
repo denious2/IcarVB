@@ -174,9 +174,11 @@ const log = createLogger(rootDir);
             const stack = buildLayersStack(clip.fileObj, clip.path, narrativePools[clip.poolName], clip.isVideo, rootDir, stackExcludedPaths, director.layers || {});
             const frontPaths = new Set((stack.front || []).map((f) => f.path));
 
+            let hasPersistentBg = false;
             const regularLayers = [];
             for (const l of stack.layers) {
                 if (l.persistent && l.id !== 'fg' && !frontPaths.has(l.path)) {
+                    hasPersistentBg = true;
                     collapsedPersistCount++;
                     const sig = [
                         path.basename(l.path).toLowerCase(),
@@ -221,12 +223,14 @@ const log = createLogger(rootDir);
             }
 
             stack.layers = regularLayers;
-            preparedClips.push({ clip, stack, absStart, absEnd, frontPaths });
+            preparedClips.push({ clip, stack, absStart, absEnd, frontPaths, hasPersistentBg });
         }
 
         // Реальные переходы на стыках (T3: crossfade / wipe / blur / blend / zoom_fade).
-        // Расширяют окна перекрытия A и B строго от точки стыка T ДО сдвига testMode.
+        // Расширяют окна перекрытия A и B строго от точки стыка T ДО сдвига testMode
+        // и синхронизируют границы `persistentSegments`, если сквозной слой заканчивается на стыке.
         const transitionsApplied = applyClipTransitions(preparedClips, {
+            persistentSegments,
             narrativePools,
             structureSorted,
             totalDuration: config.project.totalDuration,
@@ -292,8 +296,10 @@ const log = createLogger(rootDir);
                 if (clipAbsEnd <= testStart || clipAbsStart >= testStart + totalDuration) continue;
                 clip.start = Math.max(0, clipAbsStart - testStart);
                 clip.duration = Math.min(totalDuration, clipAbsEnd - testStart) - clip.start;
-                if (clipAbsStart < testStart) {
-                    adjustTransitionForTestCut(clip, testStart - clipAbsStart);
+                const cutFront = Math.max(0, testStart - clipAbsStart);
+                const cutBack = Math.max(0, clipAbsEnd - (testStart + totalDuration));
+                if (cutFront > 0 || cutBack > 0) {
+                    adjustTransitionForTestCut(clip, cutFront, cutBack);
                 }
             }
             clip.sectionId = sectionIdAt(absStartOfClip);

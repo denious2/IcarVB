@@ -1,15 +1,21 @@
 /**
  * Файл: core/utils/images/transitions.js
- * Версия: 1.0.0 (T3: Унифицированные переходы на стыках кадров)
- * Описание: Расчёт окон перекрытия и генерация точных CSS @keyframes для реальных переходов
- * между сюжетными кадрами строго по принятой модели (`transitions.md`):
- *   - crossfade / dissolve — мягкий наплыв B поверх непрозрачного A (без просадки яркости!)
- *   - wipe                 — шторка по clip-path (left / right / up / down / circle)
+ * Версия: 2.0.0 (T3 Full Matrix: img/video/prlx/transparent-PNG/layerPersistent)
+ * Описание: Унифицированный расчёт перекрытий и генерация точных CSS @keyframes для реальных переходов
+ * между любыми комбинациями сюжетных кадров:
+ *   - img2img, video2video, img2video, video2img
+ *   - prlx-img2prlx-img, prlx-video2prlx-video, prlx-img2prlx-video, prlx-video2prlx-img
+ *   - prlx-img/video ↔ img/video
+ *   - прозрачные PNG/WebM (автоматический или явный dual-выход `fadeOutA` для A без резкого щелчка)
+ *
+ * Типы переходов:
+ *   - crossfade / dissolve — мягкий наплыв B поверх A (0% просадки яркости для непрозрачных;
+ *                            симметричный dual fade A→0 / B→1 для прозрачных PNG/WebM)
+ *   - wipe                 — шторка по clip-path (left / right / up / down / circle;
+ *                            для прозрачных A — встречная стирающая шторка A)
  *   - blur / blur_fade     — киношный расфокус-наплыв (blur + opacity)
  *   - blend                — оптическое смешение (screen / overlay / difference / lighten / hard-light)
  *   - zoom_fade            — зум-наплыв (отдельное свойство scale + opacity, без конфликта с transform)
- *
- * Все таймкоды считаются строго от времени стыка T (никаких ручных чисел в конфиге).
  */
 
 const VALID_TYPES = new Set([
@@ -44,11 +50,18 @@ export function normalizeTransition(raw) {
     const aShare = Number.isFinite(rawShare) ? Math.max(0, Math.min(1, rawShare)) : DEFAULT_A_SHARE;
     const easing = typeof obj.easing === 'string' && obj.easing.trim() ? obj.easing.trim() : DEFAULT_EASING;
 
+    // fadeOutA: true → уходящий кадр A тоже плавно исчезает в окне стыка (обязательно для прозрачных PNG/WebM).
+    // undefined → автодетект (включается, если A/B прозрачные поверх общего фона или webm с альфой).
+    const fadeOutA = obj.fadeOutA === true || obj.mode === 'dual' || obj.mode === 'alpha'
+        ? true
+        : (obj.fadeOutA === false || obj.mode === 'opaque' ? false : null);
+
     return {
         type,
         duration,
         aShare,
         easing,
+        fadeOutA,
         direction: String(obj.direction || 'left').toLowerCase(),
         blurPx: Number(obj.blurPx) > 0 ? Number(obj.blurPx) : 18,
         blendMode: String(obj.blendMode || obj.blend || 'screen').toLowerCase(),
@@ -94,14 +107,41 @@ function videoMaxDuration(clip) {
 }
 
 /**
- * Применяет переходы ко всем смежным парам (A, B) в preparedClips (ДО обрезки testMode).
- * Расширяет окна перекрытия по формулам transitions.md §2:
- *   A: [startA, T + D * aShare]
- *   B: [T - D * (1 - aShare), endB]
- * Проверяет реальную длину видеофайлов (не допускает заморозки последнего кадра)
- * и гарантирует, что входящий кадр B лежит строго выше уходящего кадра A.
+ * Проверяет, может ли кадр иметь прозрачный фон (и значит НЕ закрывать полностью кадр под ним).
+ * Если у кадра есть свой локальный фоновый слой параллакса (b1, b2…), вся сцена целиком
+ * непрозрачна — даже если верхний герой в ней `.webm`/`.png` с альфой!
+ * Прозрачным считается кадр без локального фона, если:
+ *   - у пула явно указано `hasAlpha: true` / `transparent: true`;
+ *   - базовый файл — `.webm` (видео с альфа-каналом);
+ *   - кадр живёт поверх сквозного `layerPersistent` фона (`hasPersistentBg`).
  */
-export function applyClipTransitions(preparedClips, { narrativePools = {}, structureSorted = [], totalDuration = 0, log = () => {} } = {}) {
+function mayBeTransparent(entry, pool = {}) {
+    if (pool.hasAlpha === true || pool.transparent === true) return true;
+    const localLayers = (entry?.stack?.layers || []).filter(l => !entry?.frontPaths?.has(l.path));
+    const hasLocalBg = localLayers.some(l => {
+        if (l.id === 'fg') return false;
+        const n = parseInt(String(l.id || '').replace('b', ''), 10);
+        return Number.isFinite(n) && n > 0;
+    });
+    if (hasLocalBg) return false;
+    const basePath = String(entry?.clip?.path || '').toLowerCase();
+    if (basePath.endsWith('.webm')) return true;
+    if (entry?.hasPersistentBg) return true;
+    return false;
+}
+
+/**
+ * Применяет переходы ко всем смежным парам (A, B) в preparedClips (ДО обрезки testMode).
+ * Также синхронизирует границы `persistentSegments`, если сквозной параллакс-слой заканчивается
+ * или начинается ровно на стыке T с переходом.
+ */
+export function applyClipTransitions(preparedClips, {
+    persistentSegments = [],
+    narrativePools = {},
+    structureSorted = [],
+    totalDuration = 0,
+    log = () => {}
+} = {}) {
     if (!Array.isArray(preparedClips) || preparedClips.length < 2) return 0;
 
     let applied = 0;
@@ -163,6 +203,9 @@ export function applyClipTransitions(preparedClips, { narrativePools = {}, struc
             log(`ℹ️ Переход ${tr.type} на стыке ${T.toFixed(2)}s сжат с ${tr.duration.toFixed(2)}s до ${actualD.toFixed(2)}s (ограничение длины кадра/видео).`);
         }
 
+        const prevEndA = entryA.absEnd;
+        const prevStartB = entryB.absStart;
+
         // Расширяем абсолютные окна A и B
         entryA.absEnd = Number((entryA.absEnd + tailA).toFixed(3));
         clipA.duration = Number((entryA.absEnd - entryA.absStart).toFixed(3));
@@ -171,17 +214,43 @@ export function applyClipTransitions(preparedClips, { narrativePools = {}, struc
         clipB.start = entryB.absStart;
         clipB.duration = Number((entryB.absEnd - entryB.absStart).toFixed(3));
 
-        // Гарантируем, что входящий кадр B лежит строго выше уходящего кадра A в окне перекрытия
+        // Синхронизируем сквозные `layerPersistent`-слои, которые заканчивались на стыке T
+        // (например, prlx с layerPersistent переходит в обычное видео B — фон A должен дожить до конца стыка!)
+        for (const seg of persistentSegments) {
+            if (Math.abs(seg.absEnd - prevEndA) <= 0.08 && tailA > 0) {
+                seg.absEnd = Number(Math.max(seg.absEnd, entryA.absEnd).toFixed(3));
+            }
+            if (Math.abs(seg.absStart - prevStartB) <= 0.08 && leadB > 0) {
+                seg.absStart = Number(Math.min(seg.absStart, entryB.absStart).toFixed(3));
+            }
+        }
+
         const localLayersA = (entryA.stack?.layers || []).filter(l => !entryA.frontPaths?.has(l.path));
         const localLayersB = (entryB.stack?.layers || []).filter(l => !entryB.frontPaths?.has(l.path));
-        const maxZA = localLayersA.reduce((m, l) => Math.max(m, (l.zIndex || 0) + (clipA.zBoost || 0)), 0);
+
+        // Многослойная локальная параллакс-сцена (без сквозных persistent-слоёв между слоями):
+        // анимируем единой группой (#wrap-B), чтобы слои B не просвечивали друг сквозь друга!
+        const isGroupB = localLayersB.length > 1 && !entryB.hasPersistentBg;
+        const isGroupA = localLayersA.length > 1 && !entryA.hasPersistentBg;
+
+        // Нужен ли плавный выход кадра A (dual alpha fade / встречная шторка)?
+        // Включается, когда ВХОДЯЩИЙ кадр B прозрачный (не закроет A под собой!)
+        // или когда режиссёр явно указал `fadeOutA: true`.
+        // Если B полностью непрозрачный, A обязан остаться opacity:1 до конца стыка (0% просадки яркости).
+        const needFadeOutA = tr.fadeOutA !== null
+            ? tr.fadeOutA
+            : mayBeTransparent(entryB, poolB);
+
+        // Гарантируем, что входящий кадр B лежит строго выше уходящего кадра A в окне перекрытия
+        // (учитываем как локальный maxLocalZA, так и groupZ у A). При равном z-index элемент B
+        // идёт позже A в DOM, поэтому браузер гарантированно рисует B поверх A — и z не растёт на длинных клипах!
+        const maxLocalZA = localLayersA.reduce((m, l) => Math.max(m, (l.zIndex || 0) + (clipA.zBoost || 0)), 0);
+        const effectiveMaxZA = Math.max(maxLocalZA, Number(clipA.groupZ) || 0);
         const minZB = localLayersB.reduce((m, l) => Math.min(m, l.zIndex || 0), Infinity);
-        if (Number.isFinite(minZB) && maxZA > 0 && minZB < maxZA) {
-            // Если локальный z у B ниже локального z у A — поднимаем B строго выше A (в рамках полосы images 1000..1999)
-            clipB.zBoost = Math.min(800, maxZA - minZB + 1);
-        } else if ((clipA.zBoost || 0) > 0 && Number.isFinite(minZB) && minZB <= maxZA) {
-            // Если у A был поднят zBoost с предыдущего стыка, B нужно оказаться не ниже A (DOM-порядок положит B сверху)
-            clipB.zBoost = Math.min(800, maxZA - minZB);
+        if (isGroupB) {
+            clipB.groupZ = Math.min(900, Math.max(effectiveMaxZA, 20));
+        } else if (Number.isFinite(minZB) && effectiveMaxZA > 0 && minZB < effectiveMaxZA) {
+            clipB.zBoost = Math.min(800, effectiveMaxZA - minZB);
         }
 
         clipB.transitionInMeta = {
@@ -190,40 +259,148 @@ export function applyClipTransitions(preparedClips, { narrativePools = {}, struc
             cutAt: Number(T.toFixed(3)),
             leadB: Number(leadB.toFixed(3)),
             tailA: Number(tailA.toFixed(3)),
-            progressOffset: 0
+            progressOffset: 0,
+            useGroupWrapper: isGroupB
         };
         clipA.transitionOutMeta = {
-            type: tr.type,
+            ...tr,
             duration: actualD,
             cutAt: Number(T.toFixed(3)),
-            tailA: Number(tailA.toFixed(3))
+            tailA: Number(tailA.toFixed(3)),
+            fadeOutA: needFadeOutA,
+            useGroupWrapper: isGroupA
         };
 
         applied++;
-        log(`🔀 Переход [${tr.type}] на стыке ${T.toFixed(2)}s (${actualD.toFixed(2)}s: A +${tailA.toFixed(2)}s, B −${leadB.toFixed(2)}s)`);
+        const modeTag = needFadeOutA ? ', dual-alpha' : '';
+        const grpTag = isGroupB ? ', group-prlx' : '';
+        log(`🔀 Переход [${tr.type}${modeTag}${grpTag}] на стыке ${T.toFixed(2)}s (${actualD.toFixed(2)}s: A +${tailA.toFixed(2)}s, B −${leadB.toFixed(2)}s)`);
     }
 
     return applied;
 }
 
 /**
- * Корректирует метаданные перехода кадра B при обрезке начала кадра в testMode.
- * Вызывается после сдвига clip.start / clip.duration к testStart.
+ * Корректирует метаданные перехода кадра B (вход) и кадра A (выход) при обрезке в testMode.
  */
-export function adjustTransitionForTestCut(clip, cutFrontSec) {
-    const tr = clip?.transitionInMeta;
-    if (!tr || cutFrontSec <= 0) return;
-    if (cutFrontSec >= tr.duration - 0.005) {
-        clip.transitionInMeta = null;
-        return;
+export function adjustTransitionForTestCut(clip, cutFrontSec, cutBackSec = 0) {
+    const trIn = clip?.transitionInMeta;
+    if (trIn && cutFrontSec > 0) {
+        if (cutFrontSec >= trIn.duration - 0.005) {
+            clip.transitionInMeta = null;
+        } else {
+            const origD = trIn.duration;
+            const prevOffset = trIn.progressOffset || 0;
+            const remaining = origD - cutFrontSec;
+            clip.transitionInMeta = {
+                ...trIn,
+                duration: Number(remaining.toFixed(3)),
+                progressOffset: Math.min(0.99, prevOffset + (1 - prevOffset) * (cutFrontSec / origD))
+            };
+        }
     }
-    const origD = tr.duration;
-    const prevOffset = tr.progressOffset || 0;
-    const remaining = origD - cutFrontSec;
-    clip.transitionInMeta = {
-        ...tr,
-        duration: Number(remaining.toFixed(3)),
-        progressOffset: Math.min(0.99, prevOffset + (1 - prevOffset) * (cutFrontSec / origD))
+
+    const trOut = clip?.transitionOutMeta;
+    if (trOut && trOut.fadeOutA && cutBackSec > 0) {
+        if (cutBackSec >= trOut.duration - 0.005) {
+            clip.transitionOutMeta = { ...trOut, fadeOutA: false };
+        } else {
+            const origD = trOut.duration;
+            clip.transitionOutMeta = {
+                ...trOut,
+                duration: Number((origD - cutBackSec).toFixed(3)),
+                endProgress: Math.max(0.01, 1 - cutBackSec / origD)
+            };
+        }
+    }
+}
+
+/**
+ * Строит ЕДИНЫЙ комбинированный CSS @keyframes (`tr_clip_<id>`), объединяющий вход B (`transitionInMeta`)
+ * и выход A (`transitionOutMeta.fadeOutA`) на одном элементе.
+ *
+ * КРИТИЧНО: две отдельные параллельные анимации `tr_in` и `tr_out`, меняющие одно и то же CSS-свойство
+ * (`opacity` / `clip-path`), перебивают друг друга по правилам CSS Animations (последняя побеждает).
+ * Склейка в один @keyframes гарантирует точный вход [0%..pIn%], удержание [pIn%..pOut%] и выход [pOut%..100%].
+ */
+export function buildCombinedTransitionKeyframe(clip, renderDur) {
+    const trIn = clip?.transitionInMeta || null;
+    const trOut = clip?.transitionOutMeta?.fadeOutA ? clip.transitionOutMeta : null;
+    if (!trIn && !trOut) return null;
+    if (!renderDur || renderDur <= 0.01) return null;
+
+    if (trIn && !trOut) return buildTransitionKeyframe(clip, renderDur);
+    if (!trIn && trOut) return buildTransitionOutKeyframe(clip, renderDur);
+
+    const safeId = String(clip.id || 'clip').replace(/[^a-zA-Z0-9_-]/g, '_');
+    const name = `tr_clip_${safeId}`;
+    const useGroupWrapper = Boolean(trIn.useGroupWrapper || trOut.useGroupWrapper);
+    const targetOp = useGroupWrapper ? '1' : 'var(--base-opacity, 1)';
+
+    const pIn = Math.min(49.5, Math.max(0.1, (trIn.duration / renderDur) * 100));
+    const pOut = Math.max(pIn + 0.1, Math.min(99.9, ((renderDur - trOut.duration) / renderDur) * 100));
+    const t0 = Math.max(0, Math.min(0.99, trIn.progressOffset || 0));
+    const endP = trOut.endProgress !== undefined ? trOut.endProgress : 1;
+
+    const easeIn = trIn.easing && trIn.easing !== 'linear' ? ` animation-timing-function: ${trIn.easing};` : '';
+    const easeOut = trOut.easing && trOut.easing !== 'linear' ? ` animation-timing-function: ${trOut.easing};` : '';
+
+    // Начальные и установившиеся свойства входа
+    let startProps = '';
+    let midProps = '';
+    let initialStyle = '';
+    const startOp = t0 > 0 ? `calc(${targetOp} * ${t0.toFixed(3)})` : '0';
+
+    if (trIn.type === 'wipe') {
+        const pct = (100 * (1 - t0)).toFixed(2);
+        let sc = `inset(0 ${pct}% 0 0)`;
+        let ec = 'inset(0 0% 0 0)';
+        if (trIn.direction === 'right') { sc = `inset(0 0 0 ${pct}%)`; ec = 'inset(0 0 0 0%)'; }
+        else if (trIn.direction === 'up') { sc = `inset(${pct}% 0 0 0)`; ec = 'inset(0% 0 0 0)'; }
+        else if (trIn.direction === 'down') { sc = `inset(0 0 ${pct}% 0)`; ec = 'inset(0 0 0% 0)'; }
+        else if (trIn.direction === 'circle') { sc = `circle(${(100 * t0).toFixed(2)}% at 50% 50%)`; ec = 'circle(100% at 50% 50%)'; }
+        startProps = `clip-path: ${sc}; opacity: ${targetOp};`;
+        midProps = `clip-path: ${ec}; opacity: ${targetOp};`;
+        initialStyle = `clip-path: ${sc};`;
+    } else if (trIn.type === 'blur') {
+        startProps = `opacity: ${startOp}; filter: blur(${lerp(trIn.blurPx, 0, t0).toFixed(2)}px);`;
+        midProps = `opacity: ${targetOp}; filter: blur(0px);`;
+        initialStyle = `opacity: ${startOp};`;
+    } else if (trIn.type === 'zoom_fade') {
+        startProps = `opacity: ${startOp}; scale: ${lerp(trIn.scaleFrom, 1, t0).toFixed(4)};`;
+        midProps = `opacity: ${targetOp}; scale: 1;`;
+        initialStyle = `opacity: ${startOp};`;
+    } else {
+        startProps = `opacity: ${startOp};`;
+        midProps = `opacity: ${targetOp};`;
+        initialStyle = `opacity: ${startOp};`;
+    }
+
+    // Конечные свойства выхода
+    let endProps = '';
+    if (trOut.type === 'wipe' && trOut.direction !== 'circle') {
+        const endPct = (100 * endP).toFixed(2);
+        let ec = `inset(0 0 0 ${endPct}%)`;
+        if (trOut.direction === 'right') ec = `inset(0 ${endPct}% 0 0)`;
+        else if (trOut.direction === 'up') ec = `inset(0 0 ${endPct}% 0)`;
+        else if (trOut.direction === 'down') ec = `inset(${endPct}% 0 0 0)`;
+        endProps = `clip-path: ${ec}; opacity: ${targetOp};`;
+    } else {
+        const endOp = endP < 1 ? `calc(${targetOp} * ${(1 - endP).toFixed(3)})` : '0';
+        endProps = `opacity: ${endOp};`;
+    }
+
+    const keyframesBody =
+        `0% { ${startProps}${easeIn} } ` +
+        `${pIn.toFixed(3)}% { ${midProps} } ` +
+        `${pOut.toFixed(3)}% { ${midProps}${easeOut} } ` +
+        `100% { ${endProps} }`;
+
+    return {
+        name,
+        css: `@keyframes ${name} { ${keyframesBody} }`,
+        initialStyle,
+        useGroupWrapper
     };
 }
 
@@ -232,8 +409,7 @@ function lerp(a, b, t) {
 }
 
 /**
- * Генерирует CSS @keyframes для перехода входящего кадра B на его фактической длительности renderDur.
- * Возвращает { name, css, initialStyle } или null.
+ * Генерирует CSS @keyframes для ВХОДА кадра B (`tr_in_*`) на его длительности renderDur.
  */
 export function buildTransitionKeyframe(clip, renderDur) {
     const tr = clip?.transitionInMeta;
@@ -247,17 +423,19 @@ export function buildTransitionKeyframe(clip, renderDur) {
     const timingCss = tr.easing && tr.easing !== 'linear'
         ? ` animation-timing-function: ${tr.easing};`
         : '';
+    // Для групповой обёртки базовая прозрачность всегда 1 (локальная прозрачность слоёв внутри неё)
+    const targetOp = tr.useGroupWrapper ? '1' : 'var(--base-opacity, 1)';
 
     let keyframesBody = '';
     let initialStyle = '';
 
     switch (tr.type) {
         case 'crossfade': {
-            const startOp = t0 > 0 ? `calc(var(--base-opacity, 1) * ${t0.toFixed(3)})` : '0';
+            const startOp = t0 > 0 ? `calc(${targetOp} * ${t0.toFixed(3)})` : '0';
             keyframesBody =
                 `0% { opacity: ${startOp};${timingCss} } ` +
-                `${pEndStr}% { opacity: var(--base-opacity, 1); } ` +
-                `100% { opacity: var(--base-opacity, 1); }`;
+                `${pEndStr}% { opacity: ${targetOp}; } ` +
+                `100% { opacity: ${targetOp}; }`;
             initialStyle = `opacity: ${startOp};`;
             break;
         }
@@ -287,34 +465,34 @@ export function buildTransitionKeyframe(clip, renderDur) {
             break;
         }
         case 'blur': {
-            const startOp = t0 > 0 ? `calc(var(--base-opacity, 1) * ${t0.toFixed(3)})` : '0';
+            const startOp = t0 > 0 ? `calc(${targetOp} * ${t0.toFixed(3)})` : '0';
             const startBlur = lerp(tr.blurPx, 0, t0).toFixed(2);
             keyframesBody =
                 `0% { opacity: ${startOp}; filter: blur(${startBlur}px);${timingCss} } ` +
-                `${pEndStr}% { opacity: var(--base-opacity, 1); filter: blur(0px); } ` +
-                `100% { opacity: var(--base-opacity, 1); filter: blur(0px); }`;
+                `${pEndStr}% { opacity: ${targetOp}; filter: blur(0px); } ` +
+                `100% { opacity: ${targetOp}; filter: blur(0px); }`;
             initialStyle = `opacity: ${startOp};`;
             break;
         }
         case 'blend': {
-            const startOp = t0 > 0 ? `calc(var(--base-opacity, 1) * ${t0.toFixed(3)})` : '0';
+            const startOp = t0 > 0 ? `calc(${targetOp} * ${t0.toFixed(3)})` : '0';
             const pHold = Math.max(0.05, pEnd - 0.01).toFixed(3);
-            const finalBlend = clip.blend || 'normal';
+            const finalBlend = tr.useGroupWrapper ? 'normal' : (clip.blend || 'normal');
             keyframesBody =
                 `0% { opacity: ${startOp}; mix-blend-mode: ${tr.blendMode};${timingCss} } ` +
-                `${pHold}% { opacity: var(--base-opacity, 1); mix-blend-mode: ${tr.blendMode}; } ` +
-                `${pEndStr}% { opacity: var(--base-opacity, 1); mix-blend-mode: ${finalBlend}; } ` +
-                `100% { opacity: var(--base-opacity, 1); mix-blend-mode: ${finalBlend}; }`;
+                `${pHold}% { opacity: ${targetOp}; mix-blend-mode: ${tr.blendMode}; } ` +
+                `${pEndStr}% { opacity: ${targetOp}; mix-blend-mode: ${finalBlend}; } ` +
+                `100% { opacity: ${targetOp}; mix-blend-mode: ${finalBlend}; }`;
             initialStyle = `opacity: ${startOp};`;
             break;
         }
         case 'zoom_fade': {
-            const startOp = t0 > 0 ? `calc(var(--base-opacity, 1) * ${t0.toFixed(3)})` : '0';
+            const startOp = t0 > 0 ? `calc(${targetOp} * ${t0.toFixed(3)})` : '0';
             const startScale = lerp(tr.scaleFrom, 1, t0).toFixed(4);
             keyframesBody =
                 `0% { opacity: ${startOp}; scale: ${startScale};${timingCss} } ` +
-                `${pEndStr}% { opacity: var(--base-opacity, 1); scale: 1; } ` +
-                `100% { opacity: var(--base-opacity, 1); scale: 1; }`;
+                `${pEndStr}% { opacity: ${targetOp}; scale: 1; } ` +
+                `100% { opacity: ${targetOp}; scale: 1; }`;
             initialStyle = `opacity: ${startOp};`;
             break;
         }
@@ -325,6 +503,62 @@ export function buildTransitionKeyframe(clip, renderDur) {
     return {
         name,
         css: `@keyframes ${name} { ${keyframesBody} }`,
-        initialStyle
+        initialStyle,
+        useGroupWrapper: Boolean(tr.useGroupWrapper)
+    };
+}
+
+/**
+ * Генерирует CSS @keyframes для плавного ВЫХОДА уходящего кадра A (`tr_out_*`),
+ * когда входящий кадр B (или сам A) имеет альфа-канал (прозрачный PNG/WebM).
+ * Устраняет резкое «исчезновение щелчком» старого прозрачного объекта в конце стыка.
+ */
+export function buildTransitionOutKeyframe(clip, renderDur) {
+    const tr = clip?.transitionOutMeta;
+    if (!tr || !tr.fadeOutA || !renderDur || renderDur <= 0.01) return null;
+
+    const safeId = String(clip.id || 'clip').replace(/[^a-zA-Z0-9_-]/g, '_');
+    const name = `tr_out_${safeId}`;
+    const pStart = Math.max(0.1, Math.min(99.9, ((renderDur - tr.duration) / renderDur) * 100));
+    const pStartStr = pStart.toFixed(3);
+    const endP = tr.endProgress !== undefined ? tr.endProgress : 1;
+    const timingCss = tr.easing && tr.easing !== 'linear'
+        ? ` animation-timing-function: ${tr.easing};`
+        : '';
+    const baseOp = tr.useGroupWrapper ? '1' : 'var(--base-opacity, 1)';
+
+    let keyframesBody = '';
+
+    if (tr.type === 'wipe' && tr.direction !== 'circle') {
+        // Встречная шторка: стирает A ровно по той же линии, по которой открывается B!
+        const endPct = (100 * endP).toFixed(2);
+        let startClip = 'inset(0 0 0 0%)';
+        let endClip = `inset(0 0 0 ${endPct}%)`;
+        if (tr.direction === 'right') {
+            startClip = 'inset(0 0% 0 0)';
+            endClip = `inset(0 ${endPct}% 0 0)`;
+        } else if (tr.direction === 'up') {
+            startClip = 'inset(0 0 0% 0)';
+            endClip = `inset(0 0 ${endPct}% 0)`;
+        } else if (tr.direction === 'down') {
+            startClip = 'inset(0% 0 0 0)';
+            endClip = `inset(${endPct}% 0 0 0)`;
+        }
+        keyframesBody =
+            `0% { clip-path: ${startClip}; } ` +
+            `${pStartStr}% { clip-path: ${startClip};${timingCss} } ` +
+            `100% { clip-path: ${endClip}; }`;
+    } else {
+        const endOp = endP < 1 ? `calc(${baseOp} * ${(1 - endP).toFixed(3)})` : '0';
+        keyframesBody =
+            `0% { opacity: ${baseOp}; } ` +
+            `${pStartStr}% { opacity: ${baseOp};${timingCss} } ` +
+            `100% { opacity: ${endOp}; }`;
+    }
+
+    return {
+        name,
+        css: `@keyframes ${name} { ${keyframesBody} }`,
+        useGroupWrapper: Boolean(tr.useGroupWrapper)
     };
 }

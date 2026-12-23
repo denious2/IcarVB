@@ -66,15 +66,18 @@
 4. **Кривые комплементарны.** `opA + opB = 1` во всём окне. Сумма 0.9 даст просадку, 1.1 — пересвет.
 5. **Бленд-переход не запирать в обёртку.** Входящий кадр со `screen` должен видеть то, что под ним.
 
-## 5. Статус реализации (v2.13)
+## 5. Статус реализации (v2.14)
 
 - **Вспышка на стыке (`cutTransition`):** реализована (`cutOn` + `cut_points.json` + `overlays.cutTransition`, включая `leadIn`/`leadOut`).
-- **Реальные переходы на стыках (`core/utils/images/transitions.js`):** **реализованы и проверены попиксельно в Chromium/HyperFrames (`v2.13`)**:
+- **Реальные переходы на стыках (`core/utils/images/transitions.js`):** **реализованы и проверены попиксельно в Chromium/HyperFrames (`v2.14`) на всей матрице склеек** (`img↔img`, `video↔video`, `img↔video`, `prlx-img↔prlx-img`, `prlx-video↔prlx-video`, `prlx↔img/video`, прозрачные PNG/WebM поверх `layerPersistent`):
   - `crossfade` (алиас `dissolve`) — наплыв входящего кадра B (`opacity: 0 → 1`) строго поверх непрозрачного кадра A; математически даёт ровно `50% A + 50% B` на середине стыка **без просадки яркости**.
-  - `wipe` — шторка по `clip-path`: `direction: "left" | "right" | "up" | "down" | "circle"`.
+  - `wipe` — шторка по `clip-path`: `direction: "left" | "right" | "up" | "down" | "circle"` (для прозрачных кадров A получает встречную стирающую шторку).
   - `blur` (алиас `blur_fade`) — киношный расфокус-наплыв (`opacity: 0 → 1` + `filter: blur(blurPx → 0)`, по умолч. `blurPx: 18`).
   - `blend` — оптическое смешение входящего кадра с уходящим (`blendMode: "screen" | "overlay" | "difference" | "lighten" | "hard-light"`) без изолирующей обёртки, с автоматическим возвратом в `normal` по завершении стыка.
   - `zoom_fade` — плавный зум-наплыв (`scaleFrom → 1` через отдельное CSS-свойство `scale` без конфликта с `transform` движений).
+  - **Многослойный параллакс (`group-prlx`):** локальная многослойная сцена (`prlx-img` / `prlx-video`) автоматически оборачивается в единый timed-контейнер `#tr-group-<id>` — слои B не просвечивают друг сквозь друга во время наплыва, а `masterAccentShake` остаётся на внешнем `#wrap-`.
+  - **Прозрачные PNG / WebM (`dual-alpha` / `fadeOutA`):** если входящий кадр B прозрачный (`.webm` без локального фона `b1`, спрайт поверх `layerPersistent`, либо явно `fadeOutA: true` / `hasAlpha: true` на пуле), уходящий A получает плавный выход (или встречную шторку `wipe`), склеенный с его входом в один `@keyframes tr_clip_*` — никакого резкого исчезновения старого объекта щелчком и никакой просадки общего фона.
+  - **Синхронизация `layerPersistent`:** сквозные фоновые слои, заканчивающиеся или начинающиеся на стыке `T`, автоматически продлеваются/сдвигаются на окно перехода.
 
 ### Где объявлять реальный переход в `director-config.json` (приоритет сверху вниз)
 1. **На конкретном кадре (`directorOverrides.files["файл"]`):** `transitionIn` или `transitionOut`:
@@ -83,10 +86,11 @@
      "transitionOut": { "type": "crossfade", "duration": 0.8, "aShare": 0.5, "easing": "ease-in-out" }
    }
    ```
+   Опционально для прозрачных PNG без `layerPersistent`: `"fadeOutA": true` (или `"hasAlpha": true` на пуле).
 2. **На границе секции (`songStructure[i]`):** `"transitionIn": { "type": "wipe", "direction": "left", "duration": 0.6 }` — сработает ровно на первом кадре новой секции.
 3. **На весь пул (`assetPools.<pool>`):** `"transitionOut": { "type": "crossfade", "duration": 0.5 }` или `"transitionIn"`.
 
-Все окна перекрытия (`A + D·aShare`, `B − D·(1 − aShare)`) считаются автоматически от точки стыка `T` с проверкой реальной длины видеофайлов (`realDuration - 0.05`), корректной обработкой `testMode` (`snap`) и защитой `z-index` входящего кадра.
+Все окна перекрытия (`A + D·aShare`, `B − D·(1 − aShare)`) считаются автоматически от точки стыка `T` с проверкой реальной длины видеофайлов (`realDuration - 0.05`), корректной обработкой `testMode` (`snap`) и защитой `z-index` без роста `z` на длинных клипах.
 
 ## 6. Как это работает сейчас: `cutTransition`
 

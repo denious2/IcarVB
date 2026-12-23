@@ -7,7 +7,7 @@
 
 import fs from "fs";
 import path from "path";
-import { buildTransitionKeyframe } from "./transitions.js";
+import { buildCombinedTransitionKeyframe } from "./transitions.js";
 
 const VIDEO_EXTENSIONS = [".mp4", ".webm", ".mov", ".m4v"];
 
@@ -299,11 +299,14 @@ export function generateGroupHTML(params) {
   const durStr = renderDur.toFixed(3);
   const startStr = renderStart.toFixed(3);
 
-  const transitionKf = hasRealTransition ? buildTransitionKeyframe(clip, renderDur) : null;
+  // Единый комбинированный @keyframes (вход + опциональный dual-alpha выход) исключает
+  // конфликт двух параллельных анимаций одного CSS-свойства (opacity / clip-path).
+  const transitionKf = buildCombinedTransitionKeyframe(clip, renderDur);
   if (transitionKf && Array.isArray(params.extraKeyframes)) {
     params.extraKeyframes.push(transitionKf.css);
   }
   const zBoost = Number(clip.zBoost) || 0;
+  const useGroupWrapper = Boolean(transitionKf?.useGroupWrapper);
 
   const activeSvgFilter = svgFilter || clip.svgFilter || "";
   // Инлайн-анимация перебивает правило класса. Если у кадра есть акцентная тряска,
@@ -319,10 +322,22 @@ export function generateGroupHTML(params) {
   const filterCss = activeSvgFilter ? `filter: url(#${activeSvgFilter});` : "";
   const wrapperStyle = `${fadeCss} ${filterCss}`.trim();
 
+  // Для многослойного параллакс-перехода (useGroupWrapper) создаём выделенный внутренний
+  // timed-контейнер #tr-group-<id> с class="clip" и data-start/data-duration:
+  // 1) вся параллакс-сцена целиком наплывает как единая плотная группа (слои не просвечивают друг сквозь друга);
+  // 2) глобальная анимация masterAccentShake остаётся на внешнем #wrap- и не сдвигается по data-start!
+  const groupZCss = (useGroupWrapper && Number(clip.groupZ) > 0) ? `z-index: ${clip.groupZ};` : "";
+  const groupInitCss = (useGroupWrapper && transitionKf?.initialStyle) ? transitionKf.initialStyle : "";
+  const groupAnimCss = useGroupWrapper ? `animation: ${transitionKf.name} ${durStr}s linear forwards;` : "";
+  const groupOpen = useGroupWrapper
+    ? `<div id="tr-group-${clip.id}" class="anim-wrapper clip" data-start="${startStr}" data-duration="${durStr}" style="position:absolute; inset:0; ${groupZCss} ${groupInitCss} ${groupAnimCss}">\n`
+    : "";
+  const groupClose = useGroupWrapper ? `</div>` : "";
+
   // Две тряски не могут жить на одном элементе: обе управляют transform.
   // Поэтому внешняя обёртка держит акцентную тряску (анимация), вложенная — барабанную
   // (реактор ставит transform). Так они не перебивают друг друга.
-  let groupHTML = `\n<div id="wrap-${clip.id}" class="anim-wrapper ${clip.accentShakeClass || ''}" style="${wrapperStyle}">\n<div class="anim-wrapper ${clip.shakeClass || ''}" style="position:absolute; inset:0;">\n`;
+  let groupHTML = `\n<div id="wrap-${clip.id}" class="anim-wrapper ${clip.accentShakeClass || ''}" style="${wrapperStyle}">\n<div class="anim-wrapper ${clip.shakeClass || ''}" style="position:absolute; inset:0;">\n${groupOpen}`;
 
   layersToRender.forEach((layer) => {
     let depthClass = "layer-hero";
@@ -369,10 +384,10 @@ export function generateGroupHTML(params) {
     }
 
     let opacityCss = `opacity: var(--base-opacity);`;
-    if (transitionKf) {
+    if (transitionKf && !useGroupWrapper) {
       animParts.push(`${transitionKf.name} ${durStr}s linear forwards`);
       if (transitionKf.initialStyle) opacityCss = transitionKf.initialStyle;
-    } else if (requiresFade && (clip.animIn || clip.animOut)) {
+    } else if (!transitionKf && requiresFade && (clip.animIn || clip.animOut)) {
       if (clip.animIn)
         animParts.push(`${clip.animIn} ${durStr}s linear forwards`);
       if (clip.animOut)
@@ -413,7 +428,7 @@ export function generateGroupHTML(params) {
     }
   });
 
-  groupHTML += `</div></div>`;
+  groupHTML += `${groupClose}</div></div>`;
   return groupHTML;
 }
 
