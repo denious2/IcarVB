@@ -179,3 +179,12 @@
 - `projects/Robo-130/VERSION.txt`
 - `projects/Robo-130/configs/director-config.json`
 
+## v1.9_robo-130-stars-drift-left — 2026-12-23 11:44
+
+**Что сделано:**
+- инвертировано направление дрейфа звёзд (0->-1080px, влево в противоход облакам со старта) со стыковкой на 96с
+
+Файлов изменено: 2
+- `configs/library-config.json`
+- `projects/Robo-130/VERSION.txt`
+
