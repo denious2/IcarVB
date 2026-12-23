@@ -215,15 +215,15 @@
         "transition": "transform 0.1s ease-out"
       },
       {
-        "name": "Землетрясение — земля, кипящая тень, робот и радио (синхронно)",
-        "description": "Ближний холм (b1), кипящая тень (b91), робот (.layer-hero) и радиостанция (b-1) делят один scale(1.03) и синхронный толчок землетрясения на главных пиках ударных и баса.",
+        "name": "Землетрясение и дыхание — земля, кипящая тень, робот и радио (синхронно)",
+        "description": "Ближний холм (b1), кипящая тень (b91), робот (.layer-hero) и радиостанция (b-1): живое дыхание от звука с первых секунд (bass + drums + beat) + синхронные толчки землетрясения на пиках.",
         "target": "[data-depth=\"1\"], [data-depth=\"91\"], .layer-hero, [data-depth=\"-1\"]",
         "cssProperty": "transform",
         "formulaParts": [
-          { "code": "scale(1.03) ", "note": "Общий масштаб 1.03 — обувь, тень, земля и провода состыкованы 1-в-1" },
-          { "code": "translate(calc(max(0, var(--drums) - 0.72) * -22px + max(0, var(--bass) - 0.45) * 16px), calc(max(0, var(--drums) - 0.72) * 14px))", "note": "Единый толчок землетрясения на главных пиках" }
+          { "code": "scale(calc(1.03 + var(--bass) * 0.028 + var(--drums) * 0.018 + var(--beat) * 0.012)) ", "note": "Общий масштаб 1.03 + ощутимое дыхание с самого начала трека" },
+          { "code": "translate(calc(max(0, var(--drums) - 0.68) * -22px + max(0, var(--bass) - 0.35) * 14px), calc(var(--drums) * 4px + max(0, var(--drums) - 0.68) * 14px))", "note": "Мягкая просадка на груве + толчки землетрясения на пиках" }
         ],
-        "transition": "transform 0.04s linear"
+        "transition": "transform 0.05s ease-out"
       },
       {
         "name": "Герой: тонкий динамический RGB-сдвиг (без свечения)",
@@ -281,11 +281,12 @@
         "transition": "filter 0.08s ease-out"
       },
       {
-        "name": "Звёзды группа C (Асинхронный пульс + Бас)",
-        "description": "Третья треть звёзд (robo-prlx-b7-stars3.png, data-depth=7): собственный CSS-ритм stars_twinkle_c + вспышки от баса и бита.",
+        "name": "Звёзды группа C (Асинхронное мерцание от Баса + Бита)",
+        "description": "Третья треть звёзд (robo-prlx-b7-stars3.png, data-depth=7): асинхронное мерцание прозрачности и вспышки от баса и бита поверх общего медленного дрейфа звёзд.",
         "target": "[data-depth=\"7\"]",
         "cssProperty": "filter",
         "formulaParts": [
+          { "code": "opacity(calc(0.22 + var(--bass) * 0.58 + var(--beat) * 0.42)) ", "note": "Асинхронное мерцание группы C" },
           { "code": "brightness(calc(0.85 + var(--bass) * 2.8 + var(--beat) * 1.5)) ", "note": "Яркое искрение группы C" },
           { "code": "contrast(1.35)", "note": "Чёткость искр" }
         ],
@@ -393,9 +394,9 @@
       },
       "layerMotion": {
         "robo-prlx-b4-11.png": "none",
-        "robo-prlx-b3-11.png": "none",
-        "robo-prlx-b6-stars2.png": "none",
-        "robo-prlx-b7-stars3.png": "stars_twinkle_c",
+        "robo-prlx-b3-11.png": "stars_slow_drift",
+        "robo-prlx-b6-stars2.png": "stars_slow_drift",
+        "robo-prlx-b7-stars3.png": "stars_slow_drift",
         "robo-prlx-b2-11.png": "clouds_drift_x",
         "robo-prlx-b82-11.png": "none",
         "robo-prlx-b1-11.png": "none",
@@ -405,12 +406,10 @@
         "robo-prlx-b-1-11.png": "none"
       },
       "layerMotionCycle": {
-        "robo-prlx-b2-11.png": 36,
-        "robo-prlx-b7-stars3.png": 1.7
+        "robo-prlx-b2-11.png": 36
       },
       "layerStyle": {
-        "robo-prlx-b2-11.png": "animation-timing-function: ease-in-out;",
-        "robo-prlx-b7-stars3.png": "animation-timing-function: ease-in-out;"
+        "robo-prlx-b2-11.png": "animation-timing-function: ease-in-out;"
       },
       "motion": ["none"],
       "defaultAppearance": "hard_cut"
@@ -448,7 +447,6 @@
         "robo-prlx-b82-11.png": "hills_micro_jitter"
       },
       "layerMotionCycle": {
-        "robo-prlx-b7-stars3.png": null,
         "robo-prlx-b82-11.png": 0.25
       },
       "layerStyle": {

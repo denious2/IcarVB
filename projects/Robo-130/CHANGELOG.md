@@ -146,3 +146,14 @@
 - `projects/Robo-130/VERSION.txt`
 - `projects/Robo-130/configs/director-config.json`
 
+## v1.6_robo-130-stars-drift-hill-breath — 2026-12-23 01:50
+
+**Что сделано:**
+- медленный дрейф звёзд вбок с уменьшением масштаба (stars_slow_drift) и бесшовной стыковкой в 96с
+- живое дыхание холма+тени+робота+радио от звука с первых секунд трека
+
+Файлов изменено: 3
+- `configs/library-config.json`
+- `projects/Robo-130/VERSION.txt`
+- `projects/Robo-130/configs/director-config.json`
+
