@@ -3,6 +3,7 @@ import path from 'path';
 import { getVideoDurationInSeconds } from 'get-video-duration';
 import ffprobe from 'ffprobe-static';
 import { createLogger, loadConfigs, dataPath } from '../config_loader.js';
+import { resolveSignalSourceFile } from './signals_registry.js';
 import { makeRecord, writeLayerMapPart } from './layer_map.js';
 import { layerZ } from './layer_z.js';
 import { getRenderResolution, isTestMode } from '../utils/render_resolution.js';
@@ -32,9 +33,10 @@ const log = createLogger(rootDir);
         let accentsData = [];
 
         // «События» — это либо акценты, либо биты: оба файла содержат список моментов.
-        // Раньше акцентная тряска умела работать только с accents.json — теперь
-        // источник задаётся полем shakes.eventsFile, поэтому её можно навесить и на биты.
-        const eventsFile = (accentsCfg.shakes && accentsCfg.shakes.eventsFile) || 'accents.json';
+        // Приоритет: локальный shakes.eventsFile → signals.accent.sourceFile → accents.sourceFile → accents.json.
+        const eventsFile = (accentsCfg.shakes && accentsCfg.shakes.eventsFile)
+            || accentsCfg.sourceFile
+            || resolveSignalSourceFile(director, 'accent');
         const sourceFile = dataPath(rootDir, eventsFile);
         if (fs.existsSync(sourceFile)) {
             const parsed = JSON.parse(fs.readFileSync(sourceFile, 'utf8'));

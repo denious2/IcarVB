@@ -40,12 +40,13 @@ fg +2000, mul +3000, screen +4000).
 - **Субтитры:** `#host-subs`, `.subtitle-text-inline`, `.word`, `.char`.
 - **Крючки без вложенности (у каждого визуального слоя):** `data-zone` (`scene` / `parallax` / `vfx` / `front` / `overlay`), `data-clip` (база клипа, напр. `bar-31`), `data-section` (тип секции, напр. `drop`), `data-depth` (глубина из имени файла, `-2` у камня), `data-pool` (имя пула).
   Примеры: `[data-clip="bar-31"] { filter: saturate(.9); }` — весь клип; `[data-section="drop"] .layer-atmosphere { opacity: .8; }` — атмосфера в секции; `.layer-depth-n2` — все камни.
-- **Сигналы (CSS-переменные):**
+- **Сигналы (открытый реестр `director.signals`):**
   - **Стемы (`0…1`):** `var(--bass)`, `var(--melody)`, `var(--drums)`, `var(--vocal)`.
-  - **События с импульсом и спадом (`0…1`):** `var(--beat)` (из `data/beats.json`, спад `beatsConfig.decay`, по умолч. `0.82`) и `var(--accent)` (из `data/accents.json`, спад `accents.decay`, по умолч. `0.85`).
-  - **Встроенные генераторы волн (`0…1`, детерминированные):** `var(--sine-slow)` (период `audioReactors.sineSlowPeriod`, по умолч. `12 с`) и `var(--sine-med)` (период `audioReactors.sineMedPeriod`, по умолч. `4 с`). Для колебания `-1…+1` используй `calc((var(--sine-slow) - 0.5) * 2)`.
-  - **Тайм-гейты:** `var(--gate, 0)` / `var(--gate-0, 0)` (в узлах с `activeFrom` и `activeDuration`; для всех сигналов выше гейт подставляется автоматически).
-  - Неиспользуемые сигналы (`--accent`, `--sine-*` и др.) не попадают в `@keyframes` и не раздувают `reactors.css`. Все 8 имён также доступны в `overlays.*.source` (`"accent"`, `"sine-slow"`, `"sine-med"` и т.д.).
+  - **События с импульсом и спадом (`0…1`):** `var(--beat)` (`signals.beat`: `beats.json`, `decay: 0.82`) и `var(--accent)` (`signals.accent`: `accents.json`, `decay: 0.85`).
+  - **Встроенные генераторы волн (`0…1`, детерминированные):** `var(--sine-slow)` (`period: 12 с`) и `var(--sine-med)` (`period: 4 с`). Для колебания `-1…+1` используй `calc((var(--sine-slow) - 0.5) * 2)`.
+  - **Пользовательские сигналы:** любой новый ключ в `director.signals` (например, `"guitar": { "enabled": true, "sourceFile": "guitar.json", "decay": 0.85 }` или `"breath": { "enabled": true, "type": "sine", "period": 16 }`) сразу доступен как `var(--guitar)` / `var(--breath)` и в `overlays.*.source`.
+  - **Честный `enabled: false`:** если в `signals.<имя>` стоит `enabled: false`, сигнал **не загружается** (остаётся `0`), а ссылка на него из узла или оверлея выводит предупреждение `⚠️`. При этом `beatsConfig.enabled: false` и `accents.enabled: false` отключают **только** вспышки/тряски/глитчи и не затрагивают `signals.beat` / `signals.accent`.
+  - **Тайм-гейты:** `var(--gate, 0)` / `var(--gate-0, 0)` (в узлах с `activeFrom` и `activeDuration`; для всех сигналов из реестра гейт подставляется автоматически). Неиспользуемые каналы не попадают в `@keyframes`.
 
 ---
 
@@ -75,13 +76,24 @@ fg +2000, mul +3000, screen +4000).
 
 ---
 
-## 3. Аудио-сигналы (`beatsConfig`, `accents`, `bass`, `melody`, `drums`, `vocal`) и генераторы
-Параметр `decay` задаёт скорость спада импульса:
-- `beatsConfig` (`decay: 0.15`, `dynamics: "sharp"`, `intensity: 0.01`) — регулярная ритмическая сетка BPM (`--beat`); низкий `intensity` гасит встроенную заливку `#host-beats`, оставляя чистый сигнал.
-- `accents` (`sourceFile: "accents.json"`, `decay: 0.85`) — редкие пиковые транзиенты/дропы трека (`--accent`); сигнал работает в `audioReactors` и оверлеях **даже при `accents.enabled: false`** (отдельный модуль `accents.js` нужен только для жёстких трясок `shakes` и видео-глитчей `videoGlitches`).
-- `vocal` (`decay: 0.2`) — быстрый отклик на интонации.
-- `bass`, `melody`, `drums` (`decay: 0.4`) — плавный инерционный хвост.
-- `audioReactors.sineSlowPeriod` (`12`) / `sineMedPeriod` (`4`) — периоды встроенных синусоид `--sine-slow` и `--sine-med` (плавное качание/дыхание независимо от звука и без конфликта с `@keyframes`).
+## 3. Реестр сигналов (`director.signals`) и разделение с модулями эффектов
+Источники сигналов настраиваются централизованно в секции `signals` файла `director-config.json` (старые конфиги без секции `signals` продолжают работать через фолбэк):
+```json
+"signals": {
+  "bass":      { "enabled": true,  "sourceFile": "bass.json",    "decay": 0.32 },
+  "drums":     { "enabled": true,  "sourceFile": "drums.json",   "decay": 0.18 },
+  "melody":    { "enabled": true,  "sourceFile": "melody.json",  "decay": 0.35 },
+  "vocal":     { "enabled": false, "sourceFile": "vocal.json",   "decay": 0.20 },
+  "beat":      { "enabled": true,  "sourceFile": "beats.json",   "decay": 0.15 },
+  "accent":    { "enabled": false, "sourceFile": "accents.json", "decay": 0.85 },
+  "sine-slow": { "enabled": false, "type": "sine", "period": 12 },
+  "sine-med":  { "enabled": false, "type": "sine", "period": 4 }
+}
+```
+- `signals.<имя>.enabled: false` — жёстко отключает сигнал (`0` в CSS + предупреждение, если узел на него ссылается).
+- `beatsConfig.enabled` — управляет **только** встроенными вспышками `beats.js`.
+- `accents.enabled` — управляет **только** встроенной тряской `shakes` и видео-глитчами `videoGlitches` (`accents.js`).
+- Поддерживаются произвольные пользовательские каналы (`type: "envelope" | "events" | "sine"`, `sourceFile`, `decay`, `period`, `phase`).
 
 ---
 

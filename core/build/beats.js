@@ -1,6 +1,7 @@
 import fs from 'fs';
 import path from 'path';
 import { createLogger, loadConfigs, loadBeats } from '../config_loader.js';
+import { resolveSignalSourceFile } from './signals_registry.js';
 import { makeRecord, writeLayerMapPart } from './layer_map.js';
 import { layerZ } from './layer_z.js';
 import { getRenderResolution, isTestMode } from '../utils/render_resolution.js';
@@ -34,8 +35,9 @@ try {
         process.exit(0);
     }
 
-    // Загружаем биты через утилиту
-    let beats = loadBeats(rootDir, log);
+    // Загружаем биты через утилиту (приоритет: локальный beatsConfig.sourceFile → signals.beat.sourceFile → beats.json)
+    const beatsFile = flashConfig.sourceFile || resolveSignalSourceFile(director, 'beat');
+    let beats = loadBeats(rootDir, log, beatsFile);
 
     const baseBeats = beats.filter(time => isTest ? (time >= testStart && time <= testEnd) : (time <= totalDuration));
     

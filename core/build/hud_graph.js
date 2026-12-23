@@ -9,6 +9,7 @@
 
 import fs from 'fs';
 import { dataPath } from '../config_loader.js';
+import { resolveSignalSourceFile } from './signals_registry.js';
 
 const DEFAULT_COLORS = {
     bass: '#e9bc5b',
@@ -20,13 +21,10 @@ const DEFAULT_COLORS = {
 };
 
 /**
- * Разрешает имя файла источника по director-config.json (без хардкода).
+ * Разрешает имя файла источника по единому реестру сигналов (director.signals + legacy-фолбэк).
  */
 function resolveSourceFile(name, director) {
-    if (name === 'beats') return director?.beatsConfig?.sourceFile || 'beats.json';
-    if (name === 'accents') return director?.accents?.sourceFile || 'accents.json';
-    if (director?.[name]?.sourceFile) return director[name].sourceFile;
-    return `${name}.json`;
+    return resolveSignalSourceFile(director, name);
 }
 
 /**

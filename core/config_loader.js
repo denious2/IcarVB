@@ -193,18 +193,19 @@ export function loadConfigs(rootDir) {
     };
 }
 
-export function loadBeats(rootDir, log) {
+export function loadBeats(rootDir, log, sourceFile = 'beats.json') {
     let beats = [];
     try {
         // Новое место — data/ клипа; старое (корень) читаем как запасное.
-        const candidates = [path.join(rootDir, 'data', 'beats.json'), path.join(rootDir, 'beats.json')];
+        const fileName = sourceFile || 'beats.json';
+        const candidates = [path.join(rootDir, 'data', fileName), path.join(rootDir, fileName)];
         const beatsPath = candidates.find(p => fs.existsSync(p));
         if (beatsPath) {
             const beatsData = JSON.parse(fs.readFileSync(beatsPath, 'utf8'));
             beats = beatsData.beats || beatsData || [];
             log(`🎵 УСПЕХ: Загружено битов - ${beats.length} (${path.relative(rootDir, beatsPath)})`);
         } else {
-            log(`ℹ️ beats.json не найден (искал: data/beats.json и beats.json). Модуль пропущен.`);
+            log(`ℹ️ ${fileName} не найден (искал: data/${fileName} и ${fileName}). Модуль пропущен.`);
         }
     } catch (e) {
         log(`⚠️ Ошибка чтения битов: ${e.message}`);

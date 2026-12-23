@@ -1,16 +1,17 @@
 /**
  * Файл: core/build/reactors.js
- * Версия: 4.8.0 (Accents Signal + Procedural Sine Generators)
- * Описание: Полный компилятор аудио-реактивности (bass, melody, vocal, beat, drums, accent),
- * процедурных волн (sine-slow, sine-med) и стабильных тайм-гейтов в compositions/reactors.css.
- * Все сигналы и гейты компилируются в единый таймлайн :root (global-audio-reactors) с жесткой фиксацией фронтов вкл/выкл.
+ * Версия: 5.0.0 (Open Signals Registry: director.signals decoupled from effect modules)
+ * Описание: Полный компилятор аудио-реактивности, процедурных волн и стабильных тайм-гейтов
+ * в compositions/reactors.css. Источники сигналов читаются из открытого реестра `director.signals`
+ * (с обратной совместимостью для старых конфигов без секции `signals`).
  */
 
 import fs from 'fs';
 import path from 'path';
 import { loadConfigs, createLogger, dataPath } from '../config_loader.js';
 import { compileSubtitlesStyles } from './subtitles_compiler.js';
-import { expandOverlayNodes, SIGNAL_VARS } from './overlay_reactors.js';
+import { expandOverlayNodes } from './overlay_reactors.js';
+import { resolveSignalsRegistry, LEGACY_DEFAULT_CSS_VARS } from './signals_registry.js';
 import { isTestMode } from '../utils/render_resolution.js';
 
 const rootDir = process.cwd();
@@ -45,47 +46,10 @@ try {
         catch (e) { return null; }
     }
 
-    // Определяем источники из режиссерского конфига
-    const beatSrc = director.beatsConfig?.sourceFile || 'beats.json';
-    const accentSrc = director.accents?.sourceFile || director.accents?.shakes?.eventsFile || 'accents.json';
-    const bassSrc = director.bass?.sourceFile || 'bass.json';
-    const melodySrc = director.melody?.sourceFile || 'melody.json';
-    const vocalSrc = director.vocal?.sourceFile || 'vocal.json';
-    const drumsSrc = director.drums?.sourceFile || 'drums.json';
-
-    const beatsData = loadSignal(dataPath(rootDir, beatSrc), 'beats');
-    const accentsData = loadSignal(dataPath(rootDir, accentSrc), 'accents');
-    const bassData = loadSignal(dataPath(rootDir, bassSrc), 'bass');
-    const melodyData = loadSignal(dataPath(rootDir, melodySrc), 'melody');
-    const vocalData = loadSignal(dataPath(rootDir, vocalSrc), 'vocal');
-    const drumsData = loadSignal(dataPath(rootDir, drumsSrc), 'drums');
-
-    // Читаем ЗАТУХАНИЕ (Decay) из режиссерского конфига
-    const beatDecay = director.beatsConfig?.decay !== undefined ? director.beatsConfig.decay : 0.82;
-    const accentDecay = director.accents?.decay !== undefined ? director.accents.decay : 0.85;
-    const bassDecay = director.bass?.decay !== undefined ? director.bass.decay : 0.90;
-    const melodyDecay = director.melody?.decay !== undefined ? director.melody.decay : 0.90;
-    const vocalDecay = director.vocal?.decay !== undefined ? director.vocal.decay : 0.90;
-    const drumsDecay = director.drums?.decay !== undefined ? director.drums.decay : 0.90;
-
-    // Периоды встроенных процедурных волн (в секундах, полностью детерминированы от времени клипа)
-    const sineSlowPeriod = Number(director.audioReactors?.sineSlowPeriod) > 0
-        ? Number(director.audioReactors.sineSlowPeriod)
-        : 12;
-    const sineMedPeriod = Number(director.audioReactors?.sineMedPeriod) > 0
-        ? Number(director.audioReactors.sineMedPeriod)
-        : 4;
-
-    const frames = {
-        bass: new Array(totalFrames).fill(0),
-        melody: new Array(totalFrames).fill(0),
-        vocal: new Array(totalFrames).fill(0),
-        beat: new Array(totalFrames).fill(0),
-        drums: new Array(totalFrames).fill(0),
-        accent: new Array(totalFrames).fill(0),
-        'sine-slow': new Array(totalFrames).fill(0),
-        'sine-med': new Array(totalFrames).fill(0)
-    };
+    // Открытый реестр сигналов (разделён с модулями эффектов beatsConfig / accents)
+    const signalsRegistry = resolveSignalsRegistry(director);
+    const signalEntriesList = Object.values(signalsRegistry);
+    const allCssSignals = signalEntriesList.map(s => s.cssVar);
 
     const fillFrames = (data, targetArray, decayFactor, isEventList = false) => {
         if (!data || !data.length) return;
@@ -107,21 +71,13 @@ try {
         }
     };
 
-    const fillSineWave = (targetArray, periodSec) => {
+    const fillSineWave = (targetArray, periodSec, phaseSec = 0) => {
         const twoPiOverP = (2 * Math.PI) / periodSec;
         for (let i = 0; i < totalFrames; i++) {
-            const t = (frameOffset + i) / FPS;
+            const t = (frameOffset + i) / FPS + phaseSec;
             targetArray[i] = 0.5 + 0.5 * Math.sin(twoPiOverP * t);
         }
     };
-
-    // Применяем Data-Driven затухание для всех каналов
-    if (bassData) { fillFrames(bassData, frames.bass, bassDecay); log(`🔊 Сигнал подключен: [audio.bass] (Decay: ${bassDecay})`); }
-    if (melodyData) { fillFrames(melodyData, frames.melody, melodyDecay); log(`🎹 Сигнал подключен: [audio.melody] (Decay: ${melodyDecay})`); }
-    if (vocalData) { fillFrames(vocalData, frames.vocal, vocalDecay); log(`🎤 Сигнал подключен: [audio.vocal] (Decay: ${vocalDecay})`); }
-    if (beatsData) { fillFrames(beatsData, frames.beat, beatDecay, true); log(`🥁 Сигнал подключен: [audio.beat] (Decay: ${beatDecay})`); }
-    if (drumsData) { fillFrames(drumsData, frames.drums, drumsDecay); log(`🥁 Сигнал подключен: [audio.drums] (Decay: ${drumsDecay})`); }
-    if (accentsData) { fillFrames(accentsData, frames.accent, accentDecay, true); log(`⚡ Сигнал подключен: [audio.accent] (${accentsData.length} событий, Decay: ${accentDecay})`); }
 
     // Оверлеи объявляют свою реакцию сами: источник сигнала, сила, затухание.
     // Общий модуль — чтобы те же узлы видела и проверка целей в index.js.
@@ -147,8 +103,7 @@ try {
         });
     }
 
-    // 1. Генерация глобального CSS @keyframes для аудио-сигналов и тайм-гейтов
-    const allCssSignals = Object.values(SIGNAL_VARS);
+    // 1. Генерация глобального CSS @keyframes для аудио-сигналов, генераторов и тайм-гейтов
     let css = `/* === ДИНАМИЧЕСКИЕ СИГНАЛЫ (AUDIO ENVELOPES, GENERATORS & TIME GATES) === */\n`;
     for (const cssVar of allCssSignals) {
         css += `@property ${cssVar} { syntax: '<number>'; inherits: true; initial-value: 0; }\n`;
@@ -159,27 +114,58 @@ try {
     css += `\n`;
 
     // Определяем, какие сигналы реально используются в активных узлах реакторов.
-    // Неиспользуемые каналы (включая --accent и процедурные волны) не раздувают @keyframes в reactors.css.
+    // Выключенные в `director.signals` каналы не загружаются и дают явное предупреждение, если на них есть ссылка.
     const usedSignals = new Set();
+    const sigTokenRegex = new RegExp(`--(${Object.keys(signalsRegistry).map(n => n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|')})(?![a-zA-Z0-9_-])`, 'g');
     if (director.audioReactors && director.audioReactors.enabled && director.audioReactors.nodes) {
         for (const node of director.audioReactors.nodes) {
             if (node.enabled === false) continue;
             const expr = node.formulaParts
                 ? node.formulaParts.map(p => p.code || '').join(' ')
                 : String(node.formula || '');
-            for (const sig of allCssSignals) {
-                if (expr.includes(sig)) usedSignals.add(sig);
+            let m;
+            sigTokenRegex.lastIndex = 0;
+            while ((m = sigTokenRegex.exec(expr)) !== null) {
+                const sigName = m[1];
+                const sig = signalsRegistry[sigName];
+                if (!sig) continue;
+                if (sig.enabled === false) {
+                    log(`⚠️ Сигнал ${sig.cssVar} выключен в signals.${sig.name}, но используется в узле «${node.name || node.target}» (значение будет 0).`);
+                    continue;
+                }
+                usedSignals.add(sig.cssVar);
             }
         }
     }
 
-    if (usedSignals.has('--sine-slow')) {
-        fillSineWave(frames['sine-slow'], sineSlowPeriod);
-        log(`🌊 Генератор подключен: [gen.sine-slow] (период: ${sineSlowPeriod}s)`);
-    }
-    if (usedSignals.has('--sine-med')) {
-        fillSineWave(frames['sine-med'], sineMedPeriod);
-        log(`🌊 Генератор подключен: [gen.sine-med] (период: ${sineMedPeriod}s)`);
+    // Загружаем/генерируем только включённые сигналы, которые реально нужны в этой сборке
+    const activeSignalEntries = [];
+    const shouldEmit = (sig) => {
+        if (sig.enabled === false) return false;
+        return usedSignals.size > 0
+            ? usedSignals.has(sig.cssVar)
+            : LEGACY_DEFAULT_CSS_VARS.has(sig.cssVar);
+    };
+
+    for (const sig of signalEntriesList) {
+        if (!shouldEmit(sig)) continue;
+        const arr = new Array(totalFrames).fill(0);
+        if (sig.type === 'sine') {
+            fillSineWave(arr, sig.period, sig.phase || 0);
+            log(`🌊 Генератор подключен: [gen.${sig.name}] (период: ${sig.period}s)`);
+            activeSignalEntries.push([sig.cssVar, arr, 'point']);
+        } else {
+            const rawData = loadSignal(dataPath(rootDir, sig.sourceFile), sig.defaultKey || sig.name);
+            if (rawData) {
+                const isEv = sig.type === 'events';
+                fillFrames(rawData, arr, sig.decay, isEv);
+                const extra = isEv ? `${rawData.length} событий, ` : '';
+                log(`📡 Сигнал подключен: [signals.${sig.name}] (${sig.sourceFile}, ${extra}Decay: ${sig.decay})`);
+            } else {
+                log(`⚠️ Сигнал [signals.${sig.name}]: файл данных не найден (${sig.sourceFile}) — останется 0.`);
+            }
+            activeSignalEntries.push([sig.cssVar, arr, sig.mode || 'peak']);
+        }
     }
 
     // Ограничение плотности ключевых кадров аудио-огибающих:
@@ -201,20 +187,6 @@ try {
         const cur = gateVal(g, idx);
         return cur !== gateVal(g, idx - 1) || cur !== gateVal(g, idx + 1);
     };
-
-    const allSignalEntries = [
-        ['--bass', frames.bass, 'peak'],
-        ['--melody', frames.melody, 'peak'],
-        ['--vocal', frames.vocal, 'peak'],
-        ['--beat', frames.beat, 'peak'],
-        ['--drums', frames.drums, 'peak'],
-        ['--accent', frames.accent, 'peak'],
-        ['--sine-slow', frames['sine-slow'], 'point'],
-        ['--sine-med', frames['sine-med'], 'point']
-    ];
-    const LEGACY_DEFAULT_SIGNALS = new Set(['--bass', '--melody', '--vocal', '--beat', '--drums']);
-    const activeSignalEntries = allSignalEntries
-        .filter(([cssVar]) => (usedSignals.size > 0 ? usedSignals.has(cssVar) : LEGACY_DEFAULT_SIGNALS.has(cssVar)));
 
     // Значение сигнала в опорной точке сетки: для импульсов/стемов берём пик в центрированном окне вокруг idx,
     // чтобы короткие удары (--beat, --accent, бас) не терялись; для гладких волн (--sine-*) берём точное значение в точке.
@@ -291,7 +263,7 @@ try {
             // Если у узла заданы activeFrom/activeDuration, но в формуле не написан var(--gate),
             // автоматически ограничиваем аудио-сигналы этим гейтом — иначе узел молча «протекает»
             // на весь клип вопреки конфигу.
-            const signalVarRegex = new RegExp(`var\\(--(${Object.keys(SIGNAL_VARS).join('|')})\\b([^)]*)\\)`, 'g');
+            const signalVarRegex = new RegExp(`var\\(--(${Object.keys(signalsRegistry).map(n => n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|')})(?![a-zA-Z0-9_-])([^)]*)\\)`, 'g');
             if (node.activeFrom !== undefined && node.activeDuration !== undefined && node.__gateIndex !== undefined) {
                 const gateRef = `var(--gate-${node.__gateIndex}, 0)`;
                 if (gateRegex.test(finalFormula)) {

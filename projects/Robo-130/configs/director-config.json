@@ -151,10 +151,18 @@
       "outro_burnout": {}
     }
   },
+  "signals": {
+    "bass":      { "enabled": true,  "sourceFile": "bass.json",    "decay": 0.32 },
+    "melody":    { "enabled": true,  "sourceFile": "melody.json",  "decay": 0.35 },
+    "vocal":     { "enabled": false, "sourceFile": "vocal.json",   "decay": 0.20 },
+    "drums":     { "enabled": true,  "sourceFile": "drums.json",   "decay": 0.18 },
+    "beat":      { "enabled": true,  "sourceFile": "beats.json",   "decay": 0.15 },
+    "accent":    { "enabled": false, "sourceFile": "accents.json", "decay": 0.85 },
+    "sine-slow": { "enabled": false, "type": "sine", "period": 12 },
+    "sine-med":  { "enabled": false, "type": "sine", "period": 4 }
+  },
   "beatsConfig": {
     "enabled": false,
-    "sourceFile": "beats.json",
-    "decay": 0.15,
     "multiplier": 0.3,
     "type": "solid",
     "dynamics": "soft",
@@ -163,13 +171,8 @@
     "duration": 0.08,
     "blendMode": "screen"
   },
-  "bass": { "enabled": true, "sourceFile": "bass.json", "decay": 0.32 },
-  "melody": { "enabled": true, "sourceFile": "melody.json", "decay": 0.35 },
-  "vocal": { "enabled": false, "sourceFile": "vocal.json", "decay": 0.2 },
-  "drums": { "enabled": true, "sourceFile": "drums.json", "decay": 0.18 },
   "accents": {
     "enabled": false,
-    "sourceFile": "accents.json",
     "shakes": { "enabled": false, "duration": 0.2, "pool": ["capcut_shake_v1"] },
     "videoGlitches": { "enabled": false }
   },

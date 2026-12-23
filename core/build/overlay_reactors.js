@@ -10,17 +10,12 @@
  * Иначе проверка видела бы только ручные узлы и пропускала автоматические.
  */
 
-/** Имя сигнала → CSS-переменная. Источники: стемы, события (beat, accent) и генераторы волн. */
-export const SIGNAL_VARS = {
-    bass: '--bass',
-    melody: '--melody',
-    vocal: '--vocal',
-    beat: '--beat',
-    drums: '--drums',
-    accent: '--accent',
-    'sine-slow': '--sine-slow',
-    'sine-med': '--sine-med'
-};
+import { resolveSignalsRegistry, DEFAULT_SIGNALS } from './signals_registry.js';
+
+/** Базовый словарь стандартных сигналов (для обратной совместимости импортов). */
+export const SIGNAL_VARS = Object.fromEntries(
+    Object.keys(DEFAULT_SIGNALS).map(name => [name, `--${name}`])
+);
 
 /**
  * Добавляет в director.audioReactors.nodes узлы, объявленные самими оверлеями.
@@ -32,22 +27,29 @@ export function expandOverlayNodes(director, log = () => {}) {
     director.audioReactors = director.audioReactors || {};
     director.audioReactors.nodes = director.audioReactors.nodes || [];
 
+    const signalsRegistry = resolveSignalsRegistry(director);
+
     let added = 0;
     for (const [key, ov] of Object.entries(director.overlays)) {
         if (!ov || typeof ov !== 'object' || !ov.target || !ov.source) continue;
         if (ov.enabled === false) continue;
 
         const keyName = String(ov.source).trim();
-        // В настройке объекта пишется ИМЯ сигнала (beat, drums…), без CSS-префикса.
+        // В настройке объекта пишется ИМЯ сигнала (beat, drums, accent…), без CSS-префикса.
         if (keyName.startsWith('--')) {
             log(`⚠️ Оверлей «${key}»: source "${keyName}" написан как CSS-переменная — нужно имя сигнала. Префикс убран.`);
         }
         const signalName = keyName.replace(/^--/, '');
-        const cssVar = SIGNAL_VARS[signalName];
-        if (!cssVar) {
-            log(`⚠️ Оверлей «${key}»: неизвестный источник ${ov.source}. Доступны: ${Object.keys(SIGNAL_VARS).join(', ')}`);
+        const sig = signalsRegistry[signalName];
+        if (!sig) {
+            log(`⚠️ Оверлей «${key}»: неизвестный источник ${ov.source}. Доступны: ${Object.keys(signalsRegistry).join(', ')}`);
             continue;
         }
+        if (sig.enabled === false) {
+            log(`⚠️ Оверлей «${key}»: сигнал "${signalName}" выключен в signals.${signalName} — авто-реакция пропущена.`);
+            continue;
+        }
+        const cssVar = sig.cssVar;
 
         const strength = Number(ov.strength ?? 0.2);
         const decay = Number(ov.decay ?? 0.2);
