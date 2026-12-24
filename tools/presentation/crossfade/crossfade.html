@@ -1,295 +1,685 @@
 <!DOCTYPE html>
-<html lang="ru">
+<html lang="ru" data-theme="dark">
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Симулятор переходов — Icar. Video builder</title>
+<title>ICAR // TRANSITION_SIM v1.0</title>
 <style>
-  * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
-  body {
-    margin: 0; padding: 20px; background: #111318; color: #e8eaed;
-    display: flex; justify-content: center;
+  /* === ФИРМЕННАЯ ПАЛИТРА NEWSPRINT / ICAR STUDIO (DARK & LIGHT) === */
+  :root,
+  [data-theme="dark"] {
+    --font: 'JetBrains Mono', 'Fira Code', 'Consolas', monospace;
+    --bg: #050505;
+    --panel: #0c0c0c;
+    --panel-elev: #121212;
+    --surface: #050505;
+    --border: #242424;
+    --border-bright: #525252;
+    --text: #f0f0f0;
+    --muted: #7a7a7a;
+    --accent: #ffffff;
+    --accent-contrast: #050505;
+    --accent-hover: #cccccc;
+    --grid-dot: #1a1a1a;
+    --hud-bg: rgba(5, 5, 5, 0.92);
+    --canvas-shadow: rgba(0, 0, 0, 0.9);
+    --checker-a: #181818;
+    --checker-b: #242424;
+    --code-text: #a3a3a3;
+    --badge-bg: #1c1c1c;
+    --status-ok: #a3e635;
+    --status-err: #f87171;
   }
-  .app { width: 100%; max-width: 860px; display: flex; flex-direction: column; gap: 14px; }
 
-  .stage-wrap {
-    display: flex; justify-content: center; align-items: center;
-    background: #0a0c10; border-radius: 12px; padding: 8px;
-    border: 1px solid #242834;
+  [data-theme="light"] {
+    --bg: #f0ede6;
+    --panel: #faf8f4;
+    --panel-elev: #f3f0e9;
+    --surface: #ebe7de;
+    --border: #d5d0c5;
+    --border-bright: #8c877c;
+    --text: #161616;
+    --muted: #66625a;
+    --accent: #161616;
+    --accent-contrast: #faf8f4;
+    --accent-hover: #383838;
+    --grid-dot: #d0cabd;
+    --hud-bg: rgba(250, 248, 244, 0.94);
+    --canvas-shadow: rgba(20, 20, 20, 0.18);
+    --checker-a: #e2dfd7;
+    --checker-b: #f5f3ee;
+    --code-text: #3a3731;
+    --badge-bg: #e6e2d8;
+    --status-ok: #2e7d32;
+    --status-err: #c62828;
   }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font);
+    font-size: 12px;
+    height: 100vh;
+    display: grid;
+    grid-template-rows: 44px 1fr;
+    overflow: hidden;
+    user-select: none;
+  }
+
+  header {
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 16px;
+    background: var(--panel);
+    gap: 12px;
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    letter-spacing: 0.12em;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+
+  .brand::before {
+    content: "";
+    width: 8px;
+    height: 8px;
+    background: var(--accent);
+    display: inline-block;
+  }
+
+  .header-controls {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+
+  .status-bar {
+    color: var(--muted);
+    font-size: 11px;
+    display: flex;
+    gap: 16px;
+    letter-spacing: 0.06em;
+  }
+
+  main {
+    display: grid;
+    grid-template-columns: 1fr 390px;
+    height: calc(100vh - 44px);
+  }
+
+  @media (max-width: 920px) {
+    body { height: auto; overflow: auto; }
+    main { grid-template-columns: 1fr; height: auto; }
+    .viewport { min-height: 55vh; }
+    aside { border-left: none; border-top: 1px solid var(--border); }
+  }
+
+  /* === VIEWPORT НА ТОЧЕЧНОЙ ТЕХНИЧЕСКОЙ СЕТКЕ === */
+  .viewport {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    background: radial-gradient(var(--grid-dot) 1px, transparent 1px);
+    background-size: 20px 20px;
+    overflow: hidden;
+    padding: 24px 24px 104px 24px;
+    gap: 14px;
+  }
+
   .stage {
-    position: relative; width: 100%; max-height: 60vh; aspect-ratio: 16 / 9;
-    background: #000; border-radius: 8px; overflow: hidden;
-    border: 1px solid #2b2f3a;
-  }
-  .stage.checker {
+    position: relative;
+    width: 100%;
+    max-width: 960px;
+    max-height: calc(100vh - 178px);
+    aspect-ratio: 16 / 9;
+    border: 1px solid var(--border-bright);
+    box-shadow: 0 0 40px var(--canvas-shadow);
+    overflow: hidden;
     background-image:
-      linear-gradient(45deg, #1d2230 25%, transparent 25%),
-      linear-gradient(-45deg, #1d2230 25%, transparent 25%),
-      linear-gradient(45deg, transparent 75%, #1d2230 75%),
-      linear-gradient(-45deg, transparent 75%, #1d2230 75%);
-    background-size: 24px 24px;
-    background-position: 0 0, 0 12px, 12px -12px, -12px 0;
-    background-color: #121620;
+      linear-gradient(45deg, var(--checker-a) 25%, transparent 25%),
+      linear-gradient(-45deg, var(--checker-a) 25%, transparent 25%),
+      linear-gradient(45deg, transparent 75%, var(--checker-a) 75%),
+      linear-gradient(-45deg, transparent 75%, var(--checker-a) 75%);
+    background-size: 16px 16px;
+    background-position: 0 0, 0 8px, 8px -8px, -8px 0;
+    background-color: var(--checker-b);
   }
+
   .layer {
-    position: absolute; inset: 0; width: 100%; height: 100%;
-    object-fit: cover; display: block;
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
   }
   #layerBg { z-index: 0; display: none; }
   #layerAImg, #layerAVid { z-index: 1; will-change: opacity, clip-path; }
   #layerBImg, #layerBVid { z-index: 2; will-change: opacity, clip-path, filter, scale; }
   #cutOverlay {
-    position: absolute; inset: 0; z-index: 5; pointer-events: none;
-    opacity: 0; display: none;
+    position: absolute;
+    inset: 0;
+    z-index: 5;
+    pointer-events: none;
+    opacity: 0;
+    display: none;
   }
 
-  .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-  .panel {
-    background: #161922; border: 1px solid #262a35; border-radius: 10px;
-    padding: 10px 12px; display: flex; flex-wrap: wrap; gap: 12px; align-items: center;
+  /* Нижний HUD-док во вьюпорте: управление проигрыванием + шкала aShare */
+  .viewport-dock {
+    position: absolute;
+    left: 16px;
+    right: 16px;
+    bottom: 14px;
+    background: var(--hud-bg);
+    border: 1px solid var(--border);
+    padding: 8px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
   }
-  button, select, label.upload-btn {
-    background: #1d212b; color: #e8eaed; border: 1px solid #323846;
-    padding: 7px 12px; border-radius: 8px; cursor: pointer; font-size: 13px;
-  }
-  button:hover, select:hover, label.upload-btn:hover { background: #272c3a; }
-  button.active { background: #3b82f6; border-color: #3b82f6; color: #fff; }
-  input[type="file"] { display: none; }
-  input[type="range"] { flex: 1; min-width: 110px; accent-color: #3b82f6; }
-  .field { display: flex; align-items: center; gap: 6px; font-size: 13px; color: #cbd5e1; }
-  .field input[type="range"] { width: 92px; flex: 0 0 auto; min-width: 0; }
-  .field .val { min-width: 40px; font-variant-numeric: tabular-nums; color: #93c5fd; font-size: 12px; }
-  .chk { display: flex; align-items: center; gap: 6px; font-size: 13px; cursor: pointer; user-select: none; }
-  .chk input { accent-color: #3b82f6; width: 15px; height: 15px; }
-  .hint { font-size: 12px; color: #8b95a7; }
 
-  /* Схема таймлайна aShare вокруг стыка T */
-  .timeline-box {
-    background: #0d1016; border: 1px solid #242834; border-radius: 8px;
-    padding: 8px 12px; display: flex; flex-direction: column; gap: 6px;
+  .transport-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
   }
+
+  .transport-row button {
+    min-width: 84px;
+  }
+
+  .pct-readout {
+    min-width: 44px;
+    text-align: right;
+    font-size: 11px;
+    font-variant-numeric: tabular-nums;
+    color: var(--text);
+    letter-spacing: 0.06em;
+  }
+
   .tl-track {
-    position: relative; height: 34px; background: #141822; border-radius: 6px; overflow: hidden;
+    position: relative;
+    height: 22px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    overflow: hidden;
   }
   .tl-bar-a {
-    position: absolute; top: 4px; height: 11px; left: 0;
-    background: #6366f1; border-radius: 3px; opacity: 0.9;
+    position: absolute;
+    top: 2px;
+    height: 7px;
+    left: 0;
+    background: var(--muted);
   }
   .tl-bar-b {
-    position: absolute; bottom: 4px; height: 11px; right: 0;
-    background: #f59e0b; border-radius: 3px; opacity: 0.9;
+    position: absolute;
+    bottom: 2px;
+    height: 7px;
+    right: 0;
+    background: var(--accent);
   }
   .tl-cut {
-    position: absolute; top: 0; bottom: 0; left: 50%; width: 2px;
-    background: #ef4444; z-index: 3;
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 50%;
+    width: 1px;
+    background: var(--status-err);
+    z-index: 3;
   }
   .tl-playhead {
-    position: absolute; top: 0; bottom: 0; width: 2px;
-    background: #38bdf8; z-index: 4;
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 2px;
+    background: var(--status-ok);
+    z-index: 4;
   }
   .tl-labels {
-    display: flex; justify-content: space-between; font-size: 11px; color: #94a3b8;
-    font-family: ui-monospace, SFMono-Regular, monospace;
+    display: flex;
+    justify-content: space-between;
+    font-size: 9px;
+    color: var(--muted);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
   }
 
-  .code-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-  @media (max-width: 720px) { .code-grid { grid-template-columns: 1fr; } }
-  .code-card {
-    background: #0b0d11; border: 1px solid #262a35; border-radius: 8px;
-    display: flex; flex-direction: column; overflow: hidden;
+  /* === БОКОВАЯ ПАНЕЛЬ (390px, КАК В NEWSPRINT STUDIO) === */
+  aside {
+    border-left: 1px solid var(--border);
+    background: var(--panel);
+    display: flex;
+    flex-direction: column;
+    overflow-y: auto;
   }
-  .code-head {
-    display: flex; justify-content: space-between; align-items: center;
-    padding: 6px 10px; background: #131720; border-bottom: 1px solid #222633;
-    font-size: 12px; color: #94a3b8;
+
+  aside::-webkit-scrollbar { width: 6px; }
+  aside::-webkit-scrollbar-track { background: var(--bg); }
+  aside::-webkit-scrollbar-thumb { background: var(--border-bright); }
+
+  .section {
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--border);
   }
-  .code-head button { padding: 4px 10px; font-size: 12px; }
-  .css-box {
-    padding: 10px 12px; font-family: ui-monospace, SFMono-Regular, monospace;
-    font-size: 12px; line-height: 1.45; white-space: pre-wrap; color: #a5d6ff; margin: 0;
+
+  .section-title {
+    font-size: 10px;
+    color: var(--muted);
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    margin-bottom: 10px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
   }
-  #jsonOut { color: #86efac; }
+
+  .section-action {
+    cursor: pointer;
+    color: var(--text);
+    font-weight: 700;
+  }
+  .section-action:hover { text-decoration: underline; }
+
+  .btn-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+
+  .btn-row + .btn-row { margin-top: 6px; }
+
+  .type-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 5px;
+  }
+
+  .type-grid button {
+    padding: 7px 4px;
+    font-size: 9px;
+    letter-spacing: 0.05em;
+  }
+
+  button, .file-btn, select {
+    background: transparent;
+    color: var(--text);
+    border: 1px solid var(--border-bright);
+    padding: 7px 8px;
+    font-family: var(--font);
+    font-size: 10px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    transition: all 0.12s;
+    cursor: pointer;
+    text-align: center;
+  }
+
+  select {
+    width: 100%;
+    text-align: left;
+    text-transform: none;
+    background: var(--surface);
+  }
+
+  select option {
+    background: var(--panel);
+    color: var(--text);
+  }
+
+  button:hover, .file-btn:hover {
+    background: var(--accent);
+    color: var(--accent-contrast);
+    border-color: var(--accent);
+  }
+
+  button.active {
+    background: var(--accent);
+    color: var(--accent-contrast);
+    border-color: var(--accent);
+    font-weight: 700;
+  }
+
+  button.primary {
+    background: var(--accent);
+    color: var(--accent-contrast);
+    border-color: var(--accent);
+    font-weight: 700;
+    font-size: 10px;
+    padding: 8px;
+    width: 100%;
+  }
+
+  button.primary:hover {
+    background: var(--accent-hover);
+    border-color: var(--accent-hover);
+  }
+
+  button.small-btn {
+    padding: 4px 8px;
+    font-size: 9px;
+  }
+
+  input[type="file"] { display: none; }
+
+  /* Карточка параметров */
+  .param-card {
+    border: 1px solid var(--border);
+    background: var(--panel-elev);
+    padding: 10px;
+  }
+
+  .control { margin-bottom: 10px; }
+  .control:last-child { margin-bottom: 0; }
+
+  .control-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 5px;
+    font-size: 10px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+
+  .control-val {
+    color: var(--muted);
+    font-variant-numeric: tabular-nums;
+  }
+
+  input[type="range"] {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 100%;
+    height: 2px;
+    background: var(--border-bright);
+    outline: none;
+  }
+
+  input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 9px;
+    height: 13px;
+    background: var(--accent);
+    cursor: pointer;
+    border: none;
+  }
+
+  input[type="range"]::-moz-range-thumb {
+    width: 9px;
+    height: 13px;
+    background: var(--accent);
+    cursor: pointer;
+    border: none;
+    border-radius: 0;
+  }
+
+  .toggle-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 10px;
+    color: var(--text);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    cursor: pointer;
+    padding-top: 2px;
+  }
+
+  .toggle-row input[type="checkbox"] {
+    accent-color: var(--accent);
+    cursor: pointer;
+    width: 13px;
+    height: 13px;
+  }
+
+  /* Блок экспорта JSON / CSS (как 06 // SYNC COMMAND в Newsprint) */
+  .cmd-tabs {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+    margin-bottom: 8px;
+  }
+
+  .code-box {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    padding: 9px 10px;
+    font-size: 10px;
+    color: var(--code-text);
+    white-space: pre-wrap;
+    word-break: break-word;
+    max-height: 165px;
+    overflow-y: auto;
+    margin-bottom: 8px;
+    user-select: text;
+    line-height: 1.5;
+  }
+
+  .status-ok { color: var(--status-ok); }
 </style>
 </head>
 <body>
-<div class="app">
-  <!-- Загрузка фото или видео -->
-  <div class="row">
-    <label class="upload-btn">
-      📁 Кадр A (фото / видео)
-      <input type="file" id="fileA" accept="image/*,video/*" />
-    </label>
-    <label class="upload-btn">
-      📁 Кадр B (фото / видео)
-      <input type="file" id="fileB" accept="image/*,video/*" />
-    </label>
-    <label class="upload-btn" id="bgUploadLabel" title="Необязательный общий фон под прозрачными PNG/WebM">
-      🌌 Общий фон (для PNG/WebM)
-      <input type="file" id="fileBg" accept="image/*" />
-    </label>
-    <button id="demoAlphaBtn" title="Загрузить два прозрачных объекта поверх звёздного неба">✨ Демо прозрачных PNG</button>
-    <span class="hint" id="aspectLabel">16:9</span>
-  </div>
-
-  <!-- Окно превью -->
-  <div class="stage-wrap">
-    <div class="stage" id="stage">
-      <img id="layerBg" class="layer" alt="Общий фон" />
-      <img id="layerAImg" class="layer" alt="Сцена A" />
-      <video id="layerAVid" class="layer" autoplay muted loop playsinline style="display:none;"></video>
-      <img id="layerBImg" class="layer" alt="Сцена B" />
-      <video id="layerBVid" class="layer" autoplay muted loop playsinline style="display:none;"></video>
-      <div id="cutOverlay"></div>
-    </div>
-  </div>
-
-  <!-- Выбор типа перехода -->
-  <div class="row" id="typeButtons">
-    <button data-type="crossfade" class="active">crossfade</button>
-    <button data-type="wipe">wipe</button>
-    <button data-type="blur">blur</button>
-    <button data-type="blend">blend</button>
-    <button data-type="zoom_fade">zoom_fade</button>
-    <button data-type="cutTransition">cutTransition (вспышка)</button>
-  </div>
-
-  <!-- Параметры движка -->
-  <div class="panel" id="paramsPanel">
-    <div class="field" id="fDuration">
-      <span>duration:</span>
-      <input type="range" id="durationInput" min="0.2" max="2.5" step="0.1" value="0.8" />
-      <span class="val" id="durationVal">0.8s</span>
-    </div>
-
-    <div class="field" id="fEasing">
-      <span>easing:</span>
-      <select id="easingSelect">
-        <option value="linear">linear</option>
-        <option value="ease-in">ease-in</option>
-        <option value="ease-out">ease-out</option>
-        <option value="ease-in-out" selected>ease-in-out</option>
-      </select>
-    </div>
-
-    <div class="field" id="fAShare" title="Доля окна перехода, которую забирает уходящий кадр A после стыка T">
-      <span>aShare:</span>
-      <input type="range" id="aShareInput" min="0" max="1" step="0.1" value="0.5" />
-      <span class="val" id="aShareVal">0.5</span>
-    </div>
-
-    <label class="chk" id="fFadeOutA" title="Включает плавный уход кадра A (обязательно для прозрачных PNG / WebM поверх общего фона)">
-      <input type="checkbox" id="fadeOutAChk" />
-      <span>fadeOutA (dual-alpha)</span>
-    </label>
-
-    <!-- Специфичные настройки -->
-    <select id="wipeDir" style="display:none;">
-      <option value="left">direction: left (от левого края)</option>
-      <option value="right">direction: right (от правого края)</option>
-      <option value="up">direction: up (снизу вверх)</option>
-      <option value="down">direction: down (сверху вниз)</option>
-      <option value="circle">direction: circle (из центра)</option>
-    </select>
-
-    <div class="field" id="fBlurPx" style="display:none;">
-      <span>blurPx:</span>
-      <input type="range" id="blurPxInput" min="4" max="40" step="2" value="18" />
-      <span class="val" id="blurPxVal">18px</span>
-    </div>
-
-    <select id="blendMode" style="display:none;">
-      <option value="screen">blendMode: screen</option>
-      <option value="overlay">blendMode: overlay</option>
-      <option value="difference">blendMode: difference</option>
-      <option value="lighten">blendMode: lighten</option>
-      <option value="hard-light">blendMode: hard-light</option>
-    </select>
-
-    <div class="field" id="fScaleFrom" style="display:none;">
-      <span>scaleFrom:</span>
-      <input type="range" id="scaleFromInput" min="0.80" max="1.35" step="0.02" value="1.08" />
-      <span class="val" id="scaleFromVal">1.08</span>
-    </div>
-
-    <!-- Настройки cutTransition -->
-    <select id="cutStyleSelect" style="display:none;">
-      <option value="cut_white" selected>style: cut_white (100%)</option>
-      <option value="cut_black">style: cut_black (100%)</option>
-      <option value="cut_warm">style: cut_warm</option>
-      <option value="cut_orange">style: cut_orange</option>
-      <option value="cut_beige">style: cut_beige</option>
-      <option value="cut_yellow">style: cut_yellow</option>
-      <option value="cut_red">style: cut_red</option>
-      <option value="cut_cyan_soft">style: cut_cyan_soft</option>
-      <option value="cut_cyan_robo">style: cut_cyan_robo</option>
-    </select>
-
-    <select id="cutAnimSelect" style="display:none;">
-      <option value="cut_fade" selected>anim: cut_fade (мягко)</option>
-      <option value="cut_fade_sharp">anim: cut_fade_sharp (резко)</option>
-      <option value="cut_cooldown_tail">anim: cut_cooldown_tail (остывание)</option>
-    </select>
-
-    <div class="field" id="fCutOpacity" style="display:none;" title="Пиковая сила вспышки (передаётся в --cut-max)">
-      <span>opacity:</span>
-      <input type="range" id="cutOpacityInput" min="0.1" max="1" step="0.05" value="1" />
-      <span class="val" id="cutOpacityVal">1.00</span>
-    </div>
-
-    <div class="field" id="fLeadIn" style="display:none;">
-      <span>leadIn:</span>
-      <input type="range" id="leadInInput" min="0.1" max="1.5" step="0.05" value="0.35" />
-      <span class="val" id="leadInVal">0.35s</span>
-    </div>
-    <div class="field" id="fLeadOut" style="display:none;">
-      <span>leadOut:</span>
-      <input type="range" id="leadOutInput" min="0.1" max="2.0" step="0.05" value="1.00" />
-      <span class="val" id="leadOutVal">1.00s</span>
-    </div>
-  </div>
-
-  <!-- Ползунок и Play (пинг-понг) -->
-  <div class="row">
-    <button id="playBtn">▶ Play</button>
-    <input type="range" id="progress" min="0" max="1" step="0.002" value="0.5" />
-    <span id="pctLabel" style="min-width: 48px; text-align: right; font-variant-numeric: tabular-nums;">50%</span>
-  </div>
-
-  <!-- Наглядная схема стыка T и aShare -->
-  <div class="timeline-box">
-    <div class="tl-track">
-      <div class="tl-bar-a" id="tlBarA"></div>
-      <div class="tl-bar-b" id="tlBarB"></div>
-      <div class="tl-cut" title="Точка музыкального стыка T"></div>
-      <div class="tl-playhead" id="tlPlayhead"></div>
-    </div>
-    <div class="tl-labels">
-      <span id="tlLeft">A (уходящий)</span>
-      <span id="tlMid" style="color:#fca5a5;">Стык T</span>
-      <span id="tlRight">B (входящий)</span>
-    </div>
-  </div>
-
-  <!-- Живой JSON для director-config.json + CSS -->
-  <div class="code-grid">
-    <div class="code-card">
-      <div class="code-head">
-        <span>director-config.json</span>
-        <button id="copyJsonBtn">📋 Копировать JSON</button>
+  <header>
+    <div class="brand">ICAR // TRANSITION_SIM v1.0</div>
+    <div class="header-controls">
+      <div class="status-bar">
+        <span id="aspectLabel">960×540 // 16:9</span>
+        <span id="modeStatus">MODE: CROSSFADE</span>
       </div>
-      <pre class="css-box" id="jsonOut"></pre>
+      <button id="themeToggleBtn" class="small-btn" title="Переключить тему (Dark / Light)">THEME: DARK</button>
     </div>
-    <div class="code-card">
-      <div class="code-head">
-        <span>Применяемый CSS в кадре</span>
+  </header>
+
+  <main>
+    <!-- ЛЕВАЯ ЧАСТЬ: ВЬЮПОРТ + ТРАНСПОРТ + ШКАЛА T/aShare -->
+    <div class="viewport">
+      <div class="stage" id="stage">
+        <img id="layerBg" class="layer" alt="Общий фон" />
+        <img id="layerAImg" class="layer" alt="Сцена A" />
+        <video id="layerAVid" class="layer" autoplay muted loop playsinline style="display:none;"></video>
+        <img id="layerBImg" class="layer" alt="Сцена B" />
+        <video id="layerBVid" class="layer" autoplay muted loop playsinline style="display:none;"></video>
+        <div id="cutOverlay"></div>
       </div>
-      <pre class="css-box" id="cssOut"></pre>
+
+      <div class="viewport-dock">
+        <div class="transport-row">
+          <button id="playBtn">▶ PLAY</button>
+          <input type="range" id="progress" min="0" max="1" step="0.002" value="0.5" />
+          <span class="pct-readout" id="pctLabel">50%</span>
+        </div>
+        <div class="tl-track">
+          <div class="tl-bar-a" id="tlBarA"></div>
+          <div class="tl-bar-b" id="tlBarB"></div>
+          <div class="tl-cut" title="Точка музыкального стыка T"></div>
+          <div class="tl-playhead" id="tlPlayhead"></div>
+        </div>
+        <div class="tl-labels">
+          <span id="tlLeft">A: T +0.40S</span>
+          <span id="tlMid">CUT T // ASHARE 0.5</span>
+          <span id="tlRight">B: T −0.40S</span>
+        </div>
+      </div>
     </div>
-  </div>
-</div>
+
+    <!-- ПРАВАЯ ЧАСТЬ: ИНСТРУМЕНТАЛЬНАЯ ПАНЕЛЬ -->
+    <aside>
+      <!-- 01 // INPUTS -->
+      <div class="section">
+        <div class="section-title">
+          <span>01 // INPUTS</span>
+          <span id="resetDemoBtn" class="section-action">[DEMO: DEFAULT]</span>
+        </div>
+        <div class="btn-row">
+          <label class="file-btn">
+            FRAME A (IMG/VID)
+            <input type="file" id="fileA" accept="image/*,video/*" />
+          </label>
+          <label class="file-btn">
+            FRAME B (IMG/VID)
+            <input type="file" id="fileB" accept="image/*,video/*" />
+          </label>
+        </div>
+        <div class="btn-row">
+          <label class="file-btn" title="Общий фон под прозрачными PNG/WebM">
+            + BACKDROP BG
+            <input type="file" id="fileBg" accept="image/*" />
+          </label>
+          <button id="demoAlphaBtn" title="Загрузить 2 прозрачных PNG поверх звёздного неба">DEMO: ALPHA PNG</button>
+        </div>
+      </div>
+
+      <!-- 02 // TRANSITION TYPE -->
+      <div class="section">
+        <div class="section-title"><span>02 // TRANSITION TYPE</span></div>
+        <div class="type-grid" id="typeButtons">
+          <button data-type="crossfade" class="active">CROSSFADE</button>
+          <button data-type="wipe">WIPE</button>
+          <button data-type="blur">BLUR</button>
+          <button data-type="blend">BLEND</button>
+          <button data-type="zoom_fade">ZOOM_FADE</button>
+          <button data-type="cutTransition">CUT_FLASH</button>
+        </div>
+      </div>
+
+      <!-- 03 // PARAMETERS -->
+      <div class="section">
+        <div class="section-title"><span>03 // PARAMETERS</span></div>
+        <div class="param-card">
+          <div class="control" id="fDuration">
+            <div class="control-header"><span>DURATION</span><span class="control-val" id="durationVal">0.80s</span></div>
+            <input type="range" id="durationInput" min="0.2" max="2.5" step="0.1" value="0.8" />
+          </div>
+
+          <div class="control" id="fEasing">
+            <div class="control-header"><span>EASING</span></div>
+            <select id="easingSelect">
+              <option value="linear">linear</option>
+              <option value="ease-in">ease-in</option>
+              <option value="ease-out">ease-out</option>
+              <option value="ease-in-out" selected>ease-in-out</option>
+            </select>
+          </div>
+
+          <div class="control" id="fAShare" title="Доля окна перехода, которую забирает уходящий кадр A после стыка T">
+            <div class="control-header"><span>ASHARE (A / B SPLIT)</span><span class="control-val" id="aShareVal">0.5</span></div>
+            <input type="range" id="aShareInput" min="0" max="1" step="0.1" value="0.5" />
+          </div>
+
+          <!-- Специфичные поля типов -->
+          <div class="control" id="fWipeDir" style="display:none;">
+            <div class="control-header"><span>DIRECTION</span></div>
+            <select id="wipeDir">
+              <option value="left">left (от левого края)</option>
+              <option value="right">right (от правого края)</option>
+              <option value="up">up (снизу вверх)</option>
+              <option value="down">down (сверху вниз)</option>
+              <option value="circle">circle (из центра)</option>
+            </select>
+          </div>
+
+          <div class="control" id="fBlurPx" style="display:none;">
+            <div class="control-header"><span>BLUR_PX</span><span class="control-val" id="blurPxVal">18px</span></div>
+            <input type="range" id="blurPxInput" min="4" max="40" step="2" value="18" />
+          </div>
+
+          <div class="control" id="fBlendMode" style="display:none;">
+            <div class="control-header"><span>BLEND_MODE</span></div>
+            <select id="blendMode">
+              <option value="screen">screen</option>
+              <option value="overlay">overlay</option>
+              <option value="difference">difference</option>
+              <option value="lighten">lighten</option>
+              <option value="hard-light">hard-light</option>
+            </select>
+          </div>
+
+          <div class="control" id="fScaleFrom" style="display:none;">
+            <div class="control-header"><span>SCALE_FROM</span><span class="control-val" id="scaleFromVal">1.08</span></div>
+            <input type="range" id="scaleFromInput" min="0.80" max="1.35" step="0.02" value="1.08" />
+          </div>
+
+          <div class="control" id="fFadeOutA">
+            <label class="toggle-row" title="Включает плавный уход кадра A (обязательно для прозрачных PNG / WebM поверх общего фона)">
+              <input type="checkbox" id="fadeOutAChk" />
+              <span>FADEOUT_A (DUAL-ALPHA PNG/WEBM)</span>
+            </label>
+          </div>
+
+          <!-- Параметры cutTransition -->
+          <div class="control" id="fCutStyle" style="display:none;">
+            <div class="control-header"><span>PRESET STYLE</span></div>
+            <select id="cutStyleSelect">
+              <option value="cut_white" selected>cut_white (100%)</option>
+              <option value="cut_black">cut_black (100%)</option>
+              <option value="cut_warm">cut_warm</option>
+              <option value="cut_orange">cut_orange</option>
+              <option value="cut_beige">cut_beige</option>
+              <option value="cut_yellow">cut_yellow</option>
+              <option value="cut_red">cut_red</option>
+              <option value="cut_cyan_soft">cut_cyan_soft</option>
+              <option value="cut_cyan_robo">cut_cyan_robo</option>
+            </select>
+          </div>
+
+          <div class="control" id="fCutAnim" style="display:none;">
+            <div class="control-header"><span>ANIMATION CURVE</span></div>
+            <select id="cutAnimSelect">
+              <option value="cut_fade" selected>cut_fade (мягко)</option>
+              <option value="cut_fade_sharp">cut_fade_sharp (резко)</option>
+              <option value="cut_cooldown_tail">cut_cooldown_tail (остывание)</option>
+            </select>
+          </div>
+
+          <div class="control" id="fCutOpacity" style="display:none;">
+            <div class="control-header"><span>OPACITY (--CUT-MAX)</span><span class="control-val" id="cutOpacityVal">1.00</span></div>
+            <input type="range" id="cutOpacityInput" min="0.1" max="1" step="0.05" value="1" />
+          </div>
+
+          <div class="control" id="fLeadIn" style="display:none;">
+            <div class="control-header"><span>LEAD_IN (BEFORE T)</span><span class="control-val" id="leadInVal">0.35s</span></div>
+            <input type="range" id="leadInInput" min="0.1" max="1.5" step="0.05" value="0.35" />
+          </div>
+
+          <div class="control" id="fLeadOut" style="display:none;">
+            <div class="control-header"><span>LEAD_OUT (AFTER T)</span><span class="control-val" id="leadOutVal">1.00s</span></div>
+            <input type="range" id="leadOutInput" min="0.1" max="2.0" step="0.05" value="1.00" />
+          </div>
+        </div>
+      </div>
+
+      <!-- 04 // CONFIG JSON & LIVE CSS -->
+      <div class="section">
+        <div class="section-title">
+          <span>04 // CONFIG EXPORT</span>
+          <span id="copyStatus" class="status-ok"></span>
+        </div>
+        <div class="cmd-tabs">
+          <button id="tabJsonBtn" class="active">DIRECTOR JSON</button>
+          <button id="tabCssBtn">LIVE CSS</button>
+        </div>
+        <pre class="code-box" id="codeOut"></pre>
+        <button id="copyCodeBtn" class="primary">COPY JSON</button>
+      </div>
+    </aside>
+  </main>
 
 <script>
+  const htmlEl = document.documentElement;
+  const themeToggleBtn = document.getElementById('themeToggleBtn');
   const stage = document.getElementById('stage');
   const layerBg = document.getElementById('layerBg');
   const layerAImg = document.getElementById('layerAImg');
@@ -298,13 +688,16 @@
   const layerBVid = document.getElementById('layerBVid');
   const cutOverlay = document.getElementById('cutOverlay');
   const aspectLabel = document.getElementById('aspectLabel');
+  const modeStatus = document.getElementById('modeStatus');
 
   const progressInput = document.getElementById('progress');
   const pctLabel = document.getElementById('pctLabel');
   const playBtn = document.getElementById('playBtn');
-  const cssOut = document.getElementById('cssOut');
-  const jsonOut = document.getElementById('jsonOut');
-  const copyJsonBtn = document.getElementById('copyJsonBtn');
+  const codeOut = document.getElementById('codeOut');
+  const copyCodeBtn = document.getElementById('copyCodeBtn');
+  const copyStatus = document.getElementById('copyStatus');
+  const tabJsonBtn = document.getElementById('tabJsonBtn');
+  const tabCssBtn = document.getElementById('tabCssBtn');
 
   const durationInput = document.getElementById('durationInput');
   const durationVal = document.getElementById('durationVal');
@@ -334,7 +727,22 @@
   const tlMid = document.getElementById('tlMid');
   const tlRight = document.getElementById('tlRight');
 
-  // Точные пресеты из configs/library-config.json
+  // Переключение темы Dark / Light (как в Newsprint Studio)
+  function applyTheme(theme) {
+    const t = theme === 'light' ? 'light' : 'dark';
+    htmlEl.setAttribute('data-theme', t);
+    themeToggleBtn.textContent = `THEME: ${t.toUpperCase()}`;
+    try { localStorage.setItem('icar_sim_theme', t); } catch {}
+  }
+  try {
+    const saved = localStorage.getItem('icar_sim_theme');
+    if (saved) applyTheme(saved);
+  } catch {}
+  themeToggleBtn.addEventListener('click', () => {
+    applyTheme(htmlEl.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
+  });
+
+  // Точные пресеты и кривые из configs/library-config.json
   const CUT_STYLES = {
     cut_white:     { background: '#ffffff', mixBlendMode: 'screen' },
     cut_black:     { background: '#000000', mixBlendMode: 'normal' },
@@ -347,7 +755,6 @@
     cut_cyan_robo: { background: 'radial-gradient(ellipse 56% 46% at 56% 58%, rgba(155, 244, 255, 0.56) 0%, rgba(95, 226, 252, 0.42) 34%, rgba(35, 185, 240, 0.18) 64%, rgba(0, 130, 200, 0) 94%)', mixBlendMode: 'screen' }
   };
 
-  // Точные кривые из library-config.json
   const CUT_CURVES = {
     cut_fade:          [[0, 0], [0.45, 1], [0.55, 1], [1, 0]],
     cut_fade_sharp:    [[0, 0], [0.06, 1], [0.88, 1], [1, 0]],
@@ -365,7 +772,6 @@
     return pts[pts.length - 1][1];
   }
 
-  // Точные CSS easing-кривые
   function cubicBezier(p1x, p1y, p2x, p2y) {
     return (t) => {
       if (t <= 0) return 0;
@@ -403,6 +809,7 @@
     cutOpacity: 1.0,
     leadIn: 0.35,
     leadOut: 1.00,
+    codeTab: 'json',
     isVideoA: false,
     isVideoB: false,
     playing: false,
@@ -416,20 +823,18 @@
   function updateStageAspect(w, h) {
     if (!w || !h) return;
     stage.style.aspectRatio = `${w} / ${h}`;
-    const ratio = w / h;
-    if (ratio < 0.9) {
+    if (w / h < 0.9) {
       stage.style.width = 'auto';
-      stage.style.height = '60vh';
+      stage.style.height = 'calc(100vh - 178px)';
     } else {
       stage.style.width = '100%';
       stage.style.height = 'auto';
     }
     const gcd = (a, b) => (b ? gcd(b, a % b) : a);
     const g = gcd(Math.round(w), Math.round(h));
-    aspectLabel.textContent = `${w}×${h} (${Math.round(w / g)}:${Math.round(h / g)})`;
+    aspectLabel.textContent = `${w}×${h} // ${Math.round(w / g)}:${Math.round(h / g)}`;
   }
 
-  // Генерация стартовых демо-сцен
   function makeDefaultScene(kind) {
     const c = document.createElement('canvas');
     c.width = 960; c.height = 540;
@@ -469,21 +874,31 @@
     } else if (kind === 'SPRITE_A') {
       ctx.clearRect(0, 0, 960, 540);
       ctx.fillStyle = '#f97316';
-      ctx.beginPath(); ctx.roundRect(170, 120, 260, 300, 28); ctx.fill();
-      ctx.fillStyle = '#fff'; ctx.font = 'bold 42px system-ui'; ctx.textAlign = 'center';
-      ctx.fillText('PNG A', 300, 285);
+      ctx.fillRect(170, 120, 260, 300);
+      ctx.fillStyle = '#050505'; ctx.font = 'bold 36px monospace'; ctx.textAlign = 'center';
+      ctx.fillText('PNG_A', 300, 282);
     } else if (kind === 'SPRITE_B') {
       ctx.clearRect(0, 0, 960, 540);
       ctx.fillStyle = '#22d3ee';
       ctx.beginPath(); ctx.arc(640, 270, 145, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = '#0f172a'; ctx.font = 'bold 42px system-ui'; ctx.textAlign = 'center';
-      ctx.fillText('PNG B', 640, 285);
+      ctx.fillStyle = '#050505'; ctx.font = 'bold 36px monospace'; ctx.textAlign = 'center';
+      ctx.fillText('PNG_B', 640, 282);
     }
     return c.toDataURL('image/png');
   }
 
-  layerAImg.src = makeDefaultScene('A');
-  layerBImg.src = makeDefaultScene('B');
+  function loadDefaultDemo() {
+    state.isVideoA = false; state.isVideoB = false;
+    layerAVid.style.display = 'none'; layerBVid.style.display = 'none';
+    layerAImg.style.display = 'block'; layerBImg.style.display = 'block';
+    layerBg.style.display = 'none';
+    layerAImg.src = makeDefaultScene('A');
+    layerBImg.src = makeDefaultScene('B');
+    state.fadeOutA = false;
+    fadeOutAChk.checked = false;
+    updateStageAspect(960, 540);
+    render();
+  }
 
   function loadMediaIntoSlot(slot, file) {
     if (!file) return;
@@ -524,9 +939,8 @@
     if (!f) return;
     layerBg.src = URL.createObjectURL(f);
     layerBg.style.display = 'block';
-    stage.classList.remove('checker');
   });
-
+  document.getElementById('resetDemoBtn').addEventListener('click', loadDefaultDemo);
   document.getElementById('demoAlphaBtn').addEventListener('click', () => {
     state.isVideoA = false; state.isVideoB = false;
     layerAVid.style.display = 'none'; layerBVid.style.display = 'none';
@@ -543,21 +957,23 @@
 
   function updateControlsVisibility() {
     const isCut = state.type === 'cutTransition';
-    document.getElementById('fDuration').style.display = isCut ? 'none' : 'flex';
-    document.getElementById('fEasing').style.display = isCut ? 'none' : 'flex';
-    document.getElementById('fAShare').style.display = isCut ? 'none' : 'flex';
-    document.getElementById('fFadeOutA').style.display = isCut ? 'none' : 'flex';
+    document.getElementById('fDuration').style.display = isCut ? 'none' : 'block';
+    document.getElementById('fEasing').style.display = isCut ? 'none' : 'block';
+    document.getElementById('fAShare').style.display = isCut ? 'none' : 'block';
+    document.getElementById('fFadeOutA').style.display = isCut ? 'none' : 'block';
 
-    wipeDirSelect.style.display = state.type === 'wipe' ? 'inline-block' : 'none';
-    document.getElementById('fBlurPx').style.display = state.type === 'blur' ? 'flex' : 'none';
-    blendModeSelect.style.display = state.type === 'blend' ? 'inline-block' : 'none';
-    document.getElementById('fScaleFrom').style.display = state.type === 'zoom_fade' ? 'flex' : 'none';
+    document.getElementById('fWipeDir').style.display = state.type === 'wipe' ? 'block' : 'none';
+    document.getElementById('fBlurPx').style.display = state.type === 'blur' ? 'block' : 'none';
+    document.getElementById('fBlendMode').style.display = state.type === 'blend' ? 'block' : 'none';
+    document.getElementById('fScaleFrom').style.display = state.type === 'zoom_fade' ? 'block' : 'none';
 
-    cutStyleSelect.style.display = isCut ? 'inline-block' : 'none';
-    cutAnimSelect.style.display = isCut ? 'inline-block' : 'none';
-    document.getElementById('fCutOpacity').style.display = isCut ? 'flex' : 'none';
-    document.getElementById('fLeadIn').style.display = isCut ? 'flex' : 'none';
-    document.getElementById('fLeadOut').style.display = isCut ? 'flex' : 'none';
+    document.getElementById('fCutStyle').style.display = isCut ? 'block' : 'none';
+    document.getElementById('fCutAnim').style.display = isCut ? 'block' : 'none';
+    document.getElementById('fCutOpacity').style.display = isCut ? 'block' : 'none';
+    document.getElementById('fLeadIn').style.display = isCut ? 'block' : 'none';
+    document.getElementById('fLeadOut').style.display = isCut ? 'block' : 'none';
+
+    modeStatus.textContent = `MODE: ${state.type.toUpperCase()}`;
   }
 
   function updateTimelineDiagram() {
@@ -567,27 +983,26 @@
       const cutFrac = state.leadIn / Math.max(0.01, total);
       tlBarA.style.width = '50%';
       tlBarB.style.width = '50%';
-      const windowSpanPct = 50; // окно вспышки по центру
-      const startPct = 50 - cutFrac * windowSpanPct;
-      tlPlayhead.style.left = `${(startPct + t * windowSpanPct).toFixed(2)}%`;
-      tlLeft.textContent = `Вспышка до стыка: −${state.leadIn.toFixed(2)}s`;
-      tlMid.textContent = `Стык T (жёсткая склейка под вспышкой)`;
-      tlRight.textContent = `Остывание после: +${state.leadOut.toFixed(2)}s`;
+      const spanPct = 50;
+      const startPct = 50 - cutFrac * spanPct;
+      tlPlayhead.style.left = `${(startPct + t * spanPct).toFixed(2)}%`;
+      tlLeft.textContent = `LEAD_IN: −${state.leadIn.toFixed(2)}S`;
+      tlMid.textContent = `CUT T // HARD SWITCH UNDER FLASH`;
+      tlRight.textContent = `LEAD_OUT: +${state.leadOut.toFixed(2)}S`;
       return;
     }
 
     const tailA = state.duration * state.aShare;
     const leadB = state.duration * (1 - state.aShare);
-    // Отображаем стык T ровно на 50%, а окно перехода D = 40% ширины шкалы
     const dWidth = 40;
     const tailPct = dWidth * state.aShare;
     const leadPct = dWidth * (1 - state.aShare);
     tlBarA.style.width = `${(50 + tailPct).toFixed(2)}%`;
     tlBarB.style.width = `${(50 + leadPct).toFixed(2)}%`;
     tlPlayhead.style.left = `${(50 - leadPct + t * dWidth).toFixed(2)}%`;
-    tlLeft.textContent = `A: до T +${tailA.toFixed(2)}s`;
-    tlMid.textContent = `Стык T (aShare=${state.aShare.toFixed(1)})`;
-    tlRight.textContent = `B: от T −${leadB.toFixed(2)}s`;
+    tlLeft.textContent = `A: T +${tailA.toFixed(2)}S`;
+    tlMid.textContent = `CUT T // ASHARE ${state.aShare.toFixed(1)}`;
+    tlRight.textContent = `B: T −${leadB.toFixed(2)}S`;
   }
 
   function buildConfigJson() {
@@ -616,7 +1031,9 @@
     return JSON.stringify({ transitionOut: obj }, null, 2);
   }
 
-  // Расчёт и применение стилей перехода (1-в-1 с core/utils/images/transitions.js)
+  let lastCssText = '';
+  let lastJsonText = '';
+
   function render() {
     const rawT = state.progress;
     const t = state.type === 'cutTransition' ? rawT : (EASINGS[state.easing] || EASINGS.linear)(rawT);
@@ -625,9 +1042,7 @@
 
     const elA = getLayerA();
     const elB = getLayerB();
-    stage.classList.toggle('checker', state.fadeOutA && layerBg.style.display === 'none');
 
-    // Сброс стилей обоих слоёв
     for (const el of [layerAImg, layerAVid, layerBImg, layerBVid]) {
       el.style.opacity = '1';
       el.style.clipPath = 'none';
@@ -656,29 +1071,28 @@
       cutOverlay.style.opacity = ovOp.toFixed(3);
 
       cssLines.push(
-        `/* Оверлей поверх стыка (z: 10170) */`,
-        `кадр: ${showB ? 'B (после T)' : 'A (до T)'}`,
+        `/* OVERLAY OVER CUT (z-index: 10170) */`,
+        `active-frame: ${showB ? 'B (after T)' : 'A (before T)'};`,
         `--cut-max: ${state.cutOpacity.toFixed(2)};`,
         `opacity: ${ovOp.toFixed(2)};`,
         `mix-blend-mode: ${preset.mixBlendMode};`,
-        `window: ${(total).toFixed(2)}s (−${state.leadIn.toFixed(2)}s / +${state.leadOut.toFixed(2)}s)`
+        `window: ${total.toFixed(2)}s (-${state.leadIn.toFixed(2)}s / +${state.leadOut.toFixed(2)}s);`
       );
     } else {
       const dual = state.fadeOutA;
       cssLines.push(dual
-        ? `/* dual-alpha: A гаснет синхронно с входом B */`
-        : `/* opaque: A всегда opacity: 1 (0% просадки яркости) */`
+        ? `/* DUAL-ALPHA: A fades out synchronously with B */`
+        : `/* OPAQUE: A stays opacity: 1 (0% brightness dip) */`
       );
 
       if (state.type === 'crossfade') {
         elB.style.opacity = t.toFixed(3);
         if (dual) elA.style.opacity = (1 - t).toFixed(3);
-        cssLines.push(`B: opacity: ${t.toFixed(2)};`);
-        if (dual) cssLines.push(`A: opacity: ${(1 - t).toFixed(2)};`);
+        cssLines.push(`B { opacity: ${t.toFixed(2)}; }`);
+        if (dual) cssLines.push(`A { opacity: ${(1 - t).toFixed(2)}; }`);
       } else if (state.type === 'wipe') {
         const rem = ((1 - t) * 100).toFixed(1);
         const gone = (t * 100).toFixed(1);
-        // Строго по core/utils/images/transitions.js!
         const mapB = {
           left:   `inset(0 ${rem}% 0 0)`,
           right:  `inset(0 0 0 ${rem}%)`,
@@ -693,14 +1107,14 @@
           down:   `inset(${gone}% 0 0 0)`
         };
         elB.style.clipPath = mapB[state.wipeDir];
-        cssLines.push(`B: clip-path: ${mapB[state.wipeDir]};`);
+        cssLines.push(`B { clip-path: ${mapB[state.wipeDir]}; }`);
         if (dual) {
           if (state.wipeDir === 'circle') {
             elA.style.opacity = (1 - t).toFixed(3);
-            cssLines.push(`A: opacity: ${(1 - t).toFixed(2)};`);
+            cssLines.push(`A { opacity: ${(1 - t).toFixed(2)}; }`);
           } else {
             elA.style.clipPath = mapA[state.wipeDir];
-            cssLines.push(`A: clip-path: ${mapA[state.wipeDir]};`);
+            cssLines.push(`A { clip-path: ${mapA[state.wipeDir]}; }`);
           }
         }
       } else if (state.type === 'blur') {
@@ -708,31 +1122,53 @@
         elB.style.opacity = t.toFixed(3);
         elB.style.filter = `blur(${blurPx}px)`;
         if (dual) elA.style.opacity = (1 - t).toFixed(3);
-        cssLines.push(`B: opacity: ${t.toFixed(2)}; filter: blur(${blurPx}px);`);
-        if (dual) cssLines.push(`A: opacity: ${(1 - t).toFixed(2)};`);
+        cssLines.push(`B { opacity: ${t.toFixed(2)}; filter: blur(${blurPx}px); }`);
+        if (dual) cssLines.push(`A { opacity: ${(1 - t).toFixed(2)}; }`);
       } else if (state.type === 'blend') {
         const mode = rawT < 0.999 ? state.blendMode : 'normal';
         elB.style.opacity = t.toFixed(3);
         elB.style.mixBlendMode = mode;
         if (dual) elA.style.opacity = (1 - t).toFixed(3);
-        cssLines.push(`B: opacity: ${t.toFixed(2)}; mix-blend-mode: ${mode};`);
-        if (dual) cssLines.push(`A: opacity: ${(1 - t).toFixed(2)};`);
+        cssLines.push(`B { opacity: ${t.toFixed(2)}; mix-blend-mode: ${mode}; }`);
+        if (dual) cssLines.push(`A { opacity: ${(1 - t).toFixed(2)}; }`);
       } else if (state.type === 'zoom_fade') {
         const sc = (state.scaleFrom + (1 - state.scaleFrom) * t).toFixed(3);
         elB.style.opacity = t.toFixed(3);
         elB.style.scale = sc;
         if (dual) elA.style.opacity = (1 - t).toFixed(3);
-        cssLines.push(`B: opacity: ${t.toFixed(2)}; scale: ${sc};`);
-        if (dual) cssLines.push(`A: opacity: ${(1 - t).toFixed(2)};`);
+        cssLines.push(`B { opacity: ${t.toFixed(2)}; scale: ${sc}; }`);
+        if (dual) cssLines.push(`A { opacity: ${(1 - t).toFixed(2)}; }`);
       }
     }
 
-    cssOut.textContent = cssLines.join('\n');
-    jsonOut.textContent = buildConfigJson();
+    lastCssText = cssLines.join('\n');
+    lastJsonText = buildConfigJson();
+    codeOut.textContent = state.codeTab === 'json' ? lastJsonText : lastCssText;
     updateTimelineDiagram();
   }
 
-  // Обработчики UI
+  // Переключение вкладок JSON / CSS
+  function setCodeTab(tab) {
+    state.codeTab = tab;
+    tabJsonBtn.classList.toggle('active', tab === 'json');
+    tabCssBtn.classList.toggle('active', tab === 'css');
+    copyCodeBtn.textContent = tab === 'json' ? 'COPY JSON' : 'COPY CSS';
+    codeOut.textContent = tab === 'json' ? lastJsonText : lastCssText;
+  }
+  tabJsonBtn.addEventListener('click', () => setCodeTab('json'));
+  tabCssBtn.addEventListener('click', () => setCodeTab('css'));
+
+  copyCodeBtn.addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText(codeOut.textContent);
+      copyStatus.textContent = 'COPIED';
+      setTimeout(() => { copyStatus.textContent = ''; }, 1300);
+    } catch {
+      copyStatus.textContent = 'SELECT TEXT';
+    }
+  });
+
+  // События контролов
   document.querySelectorAll('#typeButtons button').forEach(btn => {
     btn.addEventListener('click', () => {
       document.querySelectorAll('#typeButtons button').forEach(b => b.classList.remove('active'));
@@ -743,7 +1179,7 @@
     });
   });
 
-  durationInput.addEventListener('input', (e) => { state.duration = parseFloat(e.target.value); durationVal.textContent = `${state.duration.toFixed(1)}s`; render(); });
+  durationInput.addEventListener('input', (e) => { state.duration = parseFloat(e.target.value); durationVal.textContent = `${state.duration.toFixed(2)}s`; render(); });
   easingSelect.addEventListener('change', (e) => { state.easing = e.target.value; render(); });
   aShareInput.addEventListener('input', (e) => { state.aShare = parseFloat(e.target.value); aShareVal.textContent = state.aShare.toFixed(1); render(); });
   fadeOutAChk.addEventListener('change', (e) => { state.fadeOutA = e.target.checked; render(); });
@@ -757,16 +1193,6 @@
   leadInInput.addEventListener('input', (e) => { state.leadIn = parseFloat(e.target.value); leadInVal.textContent = `${state.leadIn.toFixed(2)}s`; render(); });
   leadOutInput.addEventListener('input', (e) => { state.leadOut = parseFloat(e.target.value); leadOutVal.textContent = `${state.leadOut.toFixed(2)}s`; render(); });
 
-  copyJsonBtn.addEventListener('click', async () => {
-    try {
-      await navigator.clipboard.writeText(jsonOut.textContent);
-      copyJsonBtn.textContent = '✓ Скопировано';
-      setTimeout(() => { copyJsonBtn.textContent = '📋 Копировать JSON'; }, 1400);
-    } catch {
-      copyJsonBtn.textContent = 'Выделите вручную';
-    }
-  });
-
   progressInput.addEventListener('input', (e) => {
     state.progress = parseFloat(e.target.value);
     holdUntil = 0;
@@ -775,7 +1201,7 @@
     render();
   });
 
-  // Пинг-понг по реальному времени (в секундах duration / leadIn+leadOut)
+  // Пинг-понг по реальному времени
   let rafId = null;
   let lastTs = 0;
   let holdUntil = 0;
@@ -808,9 +1234,10 @@
     rafId = requestAnimationFrame(tick);
   }
 
-  playBtn.addEventListener('click', () => {
+  function togglePlay() {
     state.playing = !state.playing;
-    playBtn.textContent = state.playing ? '⏸ Pause' : '▶ Play';
+    playBtn.textContent = state.playing ? '❚❚ PAUSE' : '▶ PLAY';
+    playBtn.classList.toggle('active', state.playing);
     if (state.playing) {
       lastTs = 0;
       holdUntil = 0;
@@ -820,8 +1247,16 @@
     } else {
       cancelAnimationFrame(rafId);
     }
+  }
+  playBtn.addEventListener('click', togglePlay);
+  window.addEventListener('keydown', (e) => {
+    if (e.code === 'Space' && !['INPUT', 'SELECT', 'TEXTAREA'].includes(document.activeElement?.tagName)) {
+      e.preventDefault();
+      togglePlay();
+    }
   });
 
+  loadDefaultDemo();
   updateControlsVisibility();
   render();
 </script>
