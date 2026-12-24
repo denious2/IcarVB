@@ -1,0 +1,2178 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="dark">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>ICAR Tools // CAMERA_RIG_25D v1.0</title>
+<style>
+  /* === ФИРМЕННАЯ ПАЛИТРА NEWSPRINT / ICAR STUDIO (DARK & LIGHT) === */
+  :root,
+  [data-theme="dark"] {
+    --font: 'JetBrains Mono', 'Fira Code', 'Consolas', monospace;
+    --bg: #050505;
+    --panel: #0c0c0c;
+    --panel-elev: #121212;
+    --surface: #050505;
+    --border: #242424;
+    --border-bright: #525252;
+    --text: #f0f0f0;
+    --muted: #7a7a7a;
+    --accent: #ffffff;
+    --accent-contrast: #050505;
+    --accent-hover: #cccccc;
+    --grid-dot: #1a1a1a;
+    --hud-bg: rgba(5, 5, 5, 0.94);
+    --canvas-shadow: rgba(0, 0, 0, 0.9);
+    --checker-a: #141414;
+    --checker-b: #1e1e1e;
+    --code-text: #a3a3a3;
+    --badge-bg: #1c1c1c;
+    --status-ok: #a3e635;
+    --status-warn: #facc15;
+    --status-err: #f87171;
+    --cyan: #38bdf8;
+  }
+
+  [data-theme="light"] {
+    --bg: #f0ede6;
+    --panel: #faf8f4;
+    --panel-elev: #f3f0e9;
+    --surface: #ebe7de;
+    --border: #d5d0c5;
+    --border-bright: #8c877c;
+    --text: #161616;
+    --muted: #66625a;
+    --accent: #161616;
+    --accent-contrast: #faf8f4;
+    --accent-hover: #383838;
+    --grid-dot: #d0cabd;
+    --hud-bg: rgba(250, 248, 244, 0.95);
+    --canvas-shadow: rgba(20, 20, 20, 0.18);
+    --checker-a: #e2dfd7;
+    --checker-b: #f5f3ee;
+    --code-text: #3a3731;
+    --badge-bg: #e6e2d8;
+    --status-ok: #2e7d32;
+    --status-warn: #b45309;
+    --status-err: #c62828;
+    --cyan: #0284c7;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font);
+    font-size: 12px;
+    height: 100vh;
+    display: grid;
+    grid-template-rows: 44px 1fr;
+    overflow: hidden;
+    user-select: none;
+  }
+
+  header {
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 16px;
+    background: var(--panel);
+    gap: 12px;
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    letter-spacing: 0.12em;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+
+  .brand::before {
+    content: "";
+    width: 8px;
+    height: 8px;
+    background: var(--accent);
+    display: inline-block;
+  }
+
+  .header-controls {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+
+  .status-bar {
+    color: var(--muted);
+    font-size: 11px;
+    display: flex;
+    gap: 16px;
+    letter-spacing: 0.06em;
+  }
+
+  .status-pill {
+    font-weight: 700;
+  }
+  .status-pill.ok { color: var(--status-ok); }
+  .status-pill.err { color: var(--status-err); }
+
+  main {
+    display: grid;
+    grid-template-columns: 1fr 390px;
+    height: calc(100vh - 44px);
+  }
+
+  @media (max-width: 960px) {
+    body { height: auto; overflow: auto; }
+    main { grid-template-columns: 1fr; height: auto; }
+    .viewport { min-height: 62vh; }
+    aside { border-left: none; border-top: 1px solid var(--border); }
+  }
+
+  /* === VIEWPORT НА ТОЧЕЧНОЙ ТЕХНИЧЕСКОЙ СЕТКЕ === */
+  .viewport {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    background: radial-gradient(var(--grid-dot) 1px, transparent 1px);
+    background-size: 20px 20px;
+    overflow: hidden;
+    padding: 20px 24px 168px 24px;
+  }
+
+  .stage-shell {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 100%;
+    transition: transform 0.2s ease;
+  }
+
+  .stage-shell.xray {
+    transform: scale(0.76);
+  }
+
+  /* Сцена: точная реализация CSS-математики core/build/camera_rig.js */
+  .stage {
+    position: relative;
+    width: 100%;
+    max-width: 920px;
+    max-height: calc(100vh - 252px);
+    aspect-ratio: 16 / 9;
+    border: 1px solid var(--border-bright);
+    box-shadow: 0 0 40px var(--canvas-shadow);
+    overflow: hidden;
+    background: #020305;
+    --cam-overscan: 1.08;
+    --cam-x: 0px;
+    --cam-y: 0px;
+    --cam-zoom: 0;
+    --cam-rot: 0deg;
+    --dolly-bias: 0;
+  }
+
+  .stage.ratio-9-16 {
+    aspect-ratio: 9 / 16;
+    width: auto;
+    height: 100%;
+    max-height: calc(100vh - 252px);
+  }
+
+  .stage.ratio-1-1 {
+    aspect-ratio: 1 / 1;
+    width: auto;
+    height: 100%;
+    max-height: calc(100vh - 252px);
+  }
+
+  .stage-shell.xray .stage {
+    overflow: visible;
+    box-shadow: none;
+    border: 2px dashed var(--status-warn);
+  }
+
+  .stage-shell.clip-alert .stage {
+    border-color: var(--status-err);
+    box-shadow: 0 0 0 2px var(--status-err), 0 0 36px rgba(248, 113, 113, 0.35);
+  }
+
+  .stage-bg-checker {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    background-image:
+      linear-gradient(45deg, var(--checker-a) 25%, transparent 25%),
+      linear-gradient(-45deg, var(--checker-a) 25%, transparent 25%),
+      linear-gradient(45deg, transparent 75%, var(--checker-a) 75%),
+      linear-gradient(-45deg, transparent 75%, var(--checker-a) 75%);
+    background-size: 16px 16px;
+    background-position: 0 0, 0 8px, 8px -8px, -8px 0;
+    background-color: var(--checker-b);
+  }
+
+  /* Рамка реального кадра поверх всех слоёв в X-RAY режиме */
+  .xray-frame {
+    position: absolute;
+    inset: 0;
+    z-index: 90;
+    pointer-events: none;
+    border: 2px dashed var(--status-warn);
+    display: none;
+  }
+  .stage-shell.xray .xray-frame { display: block; }
+  .xray-tag {
+    position: absolute;
+    top: -22px;
+    left: 0;
+    background: var(--status-warn);
+    color: #050505;
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    padding: 2px 6px;
+    text-transform: uppercase;
+  }
+
+  /* Бейдж предупреждения при утечке краёв */
+  .clip-badge {
+    position: absolute;
+    top: 10px;
+    left: 10px;
+    z-index: 95;
+    background: rgba(198, 40, 40, 0.92);
+    color: #ffffff;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    padding: 4px 8px;
+    text-transform: uppercase;
+    display: none;
+    pointer-events: none;
+  }
+  .stage-shell.clip-alert .clip-badge { display: block; }
+
+  /* Индикатор активного Mouse Look */
+  .mouse-hint {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    z-index: 95;
+    background: var(--hud-bg);
+    border: 1px solid var(--border-bright);
+    color: var(--text);
+    font-size: 9px;
+    letter-spacing: 0.08em;
+    padding: 4px 7px;
+    text-transform: uppercase;
+    pointer-events: none;
+    display: none;
+  }
+  .stage.mouse-active { cursor: crosshair; }
+  .stage.mouse-active .mouse-hint { display: block; }
+
+  /* === 2.5D CAMERA LAYER (идентично core/build/camera_rig.js) === */
+  .cam-layer {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    will-change: translate, scale, rotate;
+    transform-origin: center center;
+    translate: calc(var(--cam-x, 0px) * var(--cam-factor, 1))
+               calc(var(--cam-y, 0px) * var(--cam-factor, 1));
+    scale: calc(
+      1
+      + (var(--cam-overscan, 1) - 1) * var(--cam-factor, 1)
+      + var(--cam-zoom, 0) * var(--cam-factor, 1)
+      + var(--dolly-bias, 0) * (1 - var(--cam-factor, 1))
+    );
+    rotate: calc(var(--cam-rot, 0deg) * var(--cam-factor, 1));
+    pointer-events: none;
+  }
+
+  .stage-shell.xray .cam-layer {
+    outline: 1px solid rgba(56, 189, 248, 0.45);
+  }
+
+  .cam-layer.hidden { display: none; }
+
+  .cam-layer > img,
+  .cam-layer > video {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  /* 2.5D СУБТИТРЫ (.cam-no-overscan) */
+  .cam-layer.cam-no-overscan {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0 8%;
+    scale: calc(1 + var(--cam-zoom, 0) * var(--cam-factor, 1));
+  }
+  .cam-layer.cam-no-overscan.hidden { display: none; }
+
+  .subtitle-text {
+    font-family: 'Segoe UI', 'Arial Black', Impact, sans-serif;
+    font-weight: 900;
+    font-size: clamp(22px, 4.4vw, 56px);
+    line-height: 1.04;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    text-align: center;
+    color: rgba(255, 255, 255, 0.94);
+    text-shadow: 0 6px 28px rgba(0, 0, 0, 0.65), 0 0 24px rgba(56, 189, 248, 0.35);
+    transform: translateY(-8%);
+    word-break: break-word;
+  }
+
+  /* === НИЖНИЙ HUD-ДОК: ТРАНСПОРТ + СХЕМА Z-ПЛОСКОСТЕЙ === */
+  .viewport-dock {
+    position: absolute;
+    left: 16px;
+    right: 16px;
+    bottom: 12px;
+    background: var(--hud-bg);
+    border: 1px solid var(--border);
+    padding: 8px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .transport-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .transport-left {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+
+  .live-telemetry {
+    display: flex;
+    gap: 12px;
+    font-size: 10px;
+    font-variant-numeric: tabular-nums;
+    color: var(--muted);
+    letter-spacing: 0.06em;
+  }
+  .live-telemetry strong {
+    color: var(--text);
+    font-weight: 700;
+  }
+
+  .z-diagram-wrap {
+    border: 1px solid var(--border);
+    background: var(--surface);
+    height: 82px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  #zDiagram {
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+
+  /* === БОКОВАЯ ПАНЕЛЬ (390px, КАК В NEWSPRINT STUDIO) === */
+  aside {
+    border-left: 1px solid var(--border);
+    background: var(--panel);
+    display: flex;
+    flex-direction: column;
+    overflow-y: auto;
+  }
+
+  aside::-webkit-scrollbar { width: 6px; }
+  aside::-webkit-scrollbar-track { background: var(--bg); }
+  aside::-webkit-scrollbar-thumb { background: var(--border-bright); }
+
+  .section {
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .section-title {
+    font-size: 10px;
+    color: var(--muted);
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    margin-bottom: 10px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .section-action {
+    cursor: pointer;
+    color: var(--text);
+    font-weight: 700;
+  }
+  .section-action:hover { text-decoration: underline; }
+
+  .btn-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+  }
+  .btn-row.cols-3 { grid-template-columns: repeat(3, 1fr); }
+  .btn-row.cols-4 { grid-template-columns: repeat(4, 1fr); }
+  .btn-row + .btn-row { margin-top: 6px; }
+
+  .type-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 5px;
+  }
+  .type-grid button {
+    padding: 7px 4px;
+    font-size: 9px;
+    letter-spacing: 0.05em;
+  }
+
+  button, .file-btn, select, input[type="text"] {
+    background: transparent;
+    color: var(--text);
+    border: 1px solid var(--border-bright);
+    padding: 6px 8px;
+    font-family: var(--font);
+    font-size: 10px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    transition: all 0.12s;
+    cursor: pointer;
+    text-align: center;
+  }
+
+  input[type="text"] {
+    width: 100%;
+    text-align: left;
+    text-transform: none;
+    background: var(--surface);
+    cursor: text;
+    letter-spacing: 0.03em;
+  }
+
+  select {
+    width: 100%;
+    text-align: left;
+    text-transform: none;
+    background: var(--surface);
+  }
+
+  select option {
+    background: var(--panel);
+    color: var(--text);
+  }
+
+  button:hover, .file-btn:hover {
+    background: var(--accent);
+    color: var(--accent-contrast);
+    border-color: var(--accent);
+  }
+
+  button.active {
+    background: var(--accent);
+    color: var(--accent-contrast);
+    border-color: var(--accent);
+    font-weight: 700;
+  }
+
+  button.primary {
+    background: var(--accent);
+    color: var(--accent-contrast);
+    border-color: var(--accent);
+    font-weight: 700;
+    font-size: 10px;
+    padding: 8px;
+    width: 100%;
+  }
+  button.primary:hover {
+    background: var(--accent-hover);
+    border-color: var(--accent-hover);
+  }
+
+  button.small-btn {
+    padding: 4px 8px;
+    font-size: 9px;
+  }
+
+  button.warn-btn {
+    border-color: var(--status-err);
+    color: var(--status-err);
+  }
+  button.warn-btn:hover {
+    background: var(--status-err);
+    color: #050505;
+  }
+
+  input[type="file"] { display: none; }
+
+  .param-card {
+    border: 1px solid var(--border);
+    background: var(--panel-elev);
+    padding: 10px;
+  }
+
+  .control { margin-bottom: 10px; }
+  .control:last-child { margin-bottom: 0; }
+
+  .control-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 5px;
+    font-size: 10px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+
+  .control-val {
+    color: var(--muted);
+    font-variant-numeric: tabular-nums;
+  }
+
+  input[type="range"] {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 100%;
+    height: 2px;
+    background: var(--border-bright);
+    outline: none;
+  }
+
+  input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 9px;
+    height: 13px;
+    background: var(--accent);
+    cursor: pointer;
+    border: none;
+  }
+
+  input[type="range"]::-moz-range-thumb {
+    width: 9px;
+    height: 13px;
+    background: var(--accent);
+    cursor: pointer;
+    border: none;
+    border-radius: 0;
+  }
+
+  .toggle-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 10px;
+    color: var(--text);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    cursor: pointer;
+  }
+
+  .toggle-row input[type="checkbox"] {
+    accent-color: var(--accent);
+    cursor: pointer;
+    width: 13px;
+    height: 13px;
+  }
+
+  /* Таблица слоёв параллакса */
+  .layers-list {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    margin-top: 8px;
+  }
+
+  .layer-row {
+    border: 1px solid var(--border);
+    background: var(--panel-elev);
+    padding: 6px 8px;
+    display: grid;
+    grid-template-columns: 16px 76px 1fr 48px 34px;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .layer-tag {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    white-space: nowrap;
+  }
+  .layer-sub {
+    display: block;
+    font-size: 8px;
+    color: var(--muted);
+    font-weight: 400;
+  }
+
+  .layer-factor-val {
+    font-size: 10px;
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+    color: var(--text);
+  }
+  .layer-factor-val.manual {
+    color: var(--cyan);
+    font-weight: 700;
+  }
+
+  .layer-up-btn {
+    padding: 3px 4px;
+    font-size: 9px;
+    border-color: var(--border);
+  }
+
+  .hint-line {
+    font-size: 9px;
+    color: var(--muted);
+    line-height: 1.45;
+    margin-top: 7px;
+  }
+
+  .cmd-tabs {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+    margin-bottom: 8px;
+  }
+
+  .code-box {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    padding: 9px 10px;
+    font-size: 10px;
+    color: var(--code-text);
+    white-space: pre-wrap;
+    word-break: break-word;
+    max-height: 190px;
+    overflow-y: auto;
+    margin-bottom: 8px;
+    user-select: text;
+    line-height: 1.5;
+  }
+
+  .status-ok { color: var(--status-ok); }
+</style>
+</head>
+<body>
+  <header>
+    <div class="brand">ICAR // CAMERA_RIG_25D v1.0</div>
+    <div class="header-controls">
+      <div class="status-bar">
+        <span id="aspectLabel">1920×1080 // 16:9</span>
+        <span id="presetStatus">PRESET: HANDHELD</span>
+        <span id="guardStatus" class="status-pill ok">OVERSCAN: SAFE</span>
+      </div>
+      <button id="themeToggleBtn" class="small-btn" title="Переключить тему (Dark / Light)">THEME: DARK</button>
+    </div>
+  </header>
+
+  <main>
+    <!-- ЛЕВАЯ ЧАСТЬ: 2.5D ВЬЮПОРТ + ТРАНСПОРТ + Z-СХЕМА -->
+    <div class="viewport">
+      <div class="stage-shell" id="stageShell">
+        <div class="stage" id="stage">
+          <div class="stage-bg-checker"></div>
+
+          <!-- 5 слоёв параллакса + 2.5D субтитр -->
+          <div class="cam-layer" id="dom_b3" style="z-index: 10;">
+            <img id="img_b3" alt="Far Sky (b3)" />
+            <video id="vid_b3" autoplay muted loop playsinline style="display:none;"></video>
+          </div>
+
+          <div class="cam-layer" id="dom_b2" style="z-index: 20;">
+            <img id="img_b2" alt="Mid Horizon (b2)" />
+            <video id="vid_b2" autoplay muted loop playsinline style="display:none;"></video>
+          </div>
+
+          <div class="cam-layer" id="dom_b1" style="z-index: 30;">
+            <img id="img_b1" alt="Ground / Hill (b1)" />
+            <video id="vid_b1" autoplay muted loop playsinline style="display:none;"></video>
+          </div>
+
+          <div class="cam-layer" id="dom_hero" style="z-index: 40;">
+            <img id="img_hero" alt="Hero (n=0)" />
+            <video id="vid_hero" autoplay muted loop playsinline style="display:none;"></video>
+          </div>
+
+          <div class="cam-layer" id="dom_fg" style="z-index: 50;">
+            <img id="img_fg" alt="Foreground (b-1)" />
+            <video id="vid_fg" autoplay muted loop playsinline style="display:none;"></video>
+          </div>
+
+          <div class="cam-layer cam-no-overscan" id="dom_sub" style="z-index: 35;">
+            <div class="subtitle-text" id="subtitleText">SIGNAL BEYOND<br>THE HORIZON</div>
+          </div>
+
+          <div class="xray-frame">
+            <span class="xray-tag">FRAME CROP // X-RAY OVERSCAN</span>
+          </div>
+          <div class="clip-badge" id="clipBadge">⚠ EDGE CLIP! INCREASE OVERSCAN</div>
+          <div class="mouse-hint">MOUSE LOOK ACTIVE // MOVE CURSOR OVER FRAME</div>
+        </div>
+      </div>
+
+      <!-- НИЖНИЙ HUD: ТРАНСПОРТ И СХЕМА Z-ПЛОСКОСТЕЙ -->
+      <div class="viewport-dock">
+        <div class="transport-row">
+          <div class="transport-left">
+            <button id="playBtn" class="active" title="Пробел — старт/пауза">❚❚ PAUSE</button>
+            <button id="mouseLookBtn" title="Клавиша M — управлять камерой движением мыши">MOUSE: OFF</button>
+            <button id="xrayBtn" title="Клавиша X — показать запас Overscan за рамкой кадра">X-RAY: OFF</button>
+            <button id="bassHitBtn" title="Клавиша B — дать ручной удар баса/акцента">⚡ BASS HIT</button>
+          </div>
+          <div class="live-telemetry">
+            <span>X: <strong id="telX">+0.0px</strong></span>
+            <span>Y: <strong id="telY">+0.0px</strong></span>
+            <span>ZOOM: <strong id="telZoom">+0.000</strong></span>
+            <span>ROT: <strong id="telRot">+0.00°</strong></span>
+          </div>
+        </div>
+
+        <div class="z-diagram-wrap">
+          <canvas id="zDiagram"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <!-- ПРАВАЯ ЧАСТЬ: ПАНЕЛЬ НАСТРОЕК -->
+    <aside>
+      <!-- 01 // SCENE & LAYERS -->
+      <div class="section">
+        <div class="section-title">
+          <span>01 // SCENE &amp; LAYERS</span>
+          <span id="resetDemoBtn" class="section-action">[DEMO RESET]</span>
+        </div>
+
+        <div class="btn-row cols-3">
+          <button data-ratio="16:9" class="ratio-btn active">16:9</button>
+          <button data-ratio="9:16" class="ratio-btn">9:16</button>
+          <button data-ratio="1:1" class="ratio-btn">1:1</button>
+        </div>
+
+        <div class="btn-row" style="margin-top:6px;">
+          <label class="file-btn" title="Выберите сразу несколько файлов с именами b3, b2, b1, b-1, hero">
+            + LOAD PACK (MULTI)
+            <input type="file" id="packUpload" accept="image/*,video/*" multiple />
+          </label>
+          <button id="lockHeroGroundBtn" title="Привязать b1 (землю) к фактору Hero (1.0), чтобы тень не съезжала">LOCK HERO+GROUND</button>
+        </div>
+
+        <div class="layers-list" id="layersList"></div>
+        <div class="hint-line">
+          Клик по слою <strong>[UP]</strong> загружает свой PNG/JPG/WebM/MP4. Синий фактор = ручной <code>layerFactor</code> (двойной клик по ползунку — сброс в <code>AUTO</code>).
+        </div>
+      </div>
+
+      <!-- 02 // CAMERA PRESET -->
+      <div class="section">
+        <div class="section-title">
+          <span>02 // CAMERA PRESET</span>
+          <span id="autoFactorReset" class="section-action">[ALL AUTO]</span>
+        </div>
+        <div class="type-grid" id="presetButtons">
+          <button data-preset="handheld" class="active">HANDHELD</button>
+          <button data-preset="bass_depth">BASS_DEPTH</button>
+          <button data-preset="cinematic_drift">CINEMATIC</button>
+          <button data-preset="dolly_zoom">DOLLY_ZOOM</button>
+          <button data-preset="manual">MANUAL</button>
+          <button id="centerCamBtn" title="Обнулить оси камеры">CENTER</button>
+        </div>
+
+        <div class="param-card" style="margin-top:8px;" id="motionDriveCard">
+          <div class="control">
+            <div class="control-header">
+              <span>AMPLITUDE / INTENSITY</span>
+              <span class="control-val" id="intensityVal">1.00×</span>
+            </div>
+            <input type="range" id="intensityInput" min="0.2" max="2.5" step="0.05" value="1" />
+          </div>
+          <div class="control">
+            <div class="control-header">
+              <span>TEMPO (BPM / SPEED)</span>
+              <span class="control-val" id="bpmVal">120 BPM</span>
+            </div>
+            <input type="range" id="bpmInput" min="60" max="180" step="2" value="120" />
+          </div>
+        </div>
+      </div>
+
+      <!-- 03 // CAMERA AXES & OVERSCAN -->
+      <div class="section">
+        <div class="section-title">
+          <span>03 // AXES &amp; OVERSCAN</span>
+          <span id="autoOverscanBtn" class="section-action">[AUTO-SAFE]</span>
+        </div>
+        <div class="param-card">
+          <div class="control">
+            <div class="control-header">
+              <span>OVERSCAN (EDGE RESERVE)</span>
+              <span class="control-val" id="overscanVal">1.08 · MIN 1.04</span>
+            </div>
+            <input type="range" id="overscanInput" min="1.00" max="1.30" step="0.01" value="1.08" />
+          </div>
+
+          <div class="control">
+            <div class="control-header">
+              <span>OFFSET X (--cam-x)</span>
+              <span class="control-val" id="manualXVal">0 px</span>
+            </div>
+            <input type="range" id="manualXInput" min="-140" max="140" step="1" value="0" />
+          </div>
+
+          <div class="control">
+            <div class="control-header">
+              <span>OFFSET Y (--cam-y)</span>
+              <span class="control-val" id="manualYVal">0 px</span>
+            </div>
+            <input type="range" id="manualYInput" min="-90" max="90" step="1" value="0" />
+          </div>
+
+          <div class="control">
+            <div class="control-header">
+              <span>ZOOM (--cam-zoom)</span>
+              <span class="control-val" id="manualZoomVal">0.000</span>
+            </div>
+            <input type="range" id="manualZoomInput" min="-0.12" max="0.24" step="0.005" value="0" />
+          </div>
+
+          <div class="control">
+            <div class="control-header">
+              <span>ROLL (--cam-rot)</span>
+              <span class="control-val" id="manualRotVal">0.0°</span>
+            </div>
+            <input type="range" id="manualRotInput" min="-4" max="4" step="0.1" value="0" />
+          </div>
+        </div>
+      </div>
+
+      <!-- 04 // OPTICAL DEPTH CURVE -->
+      <div class="section">
+        <div class="section-title">
+          <span>04 // DEPTH CURVE (depthScale)</span>
+          <span id="resetDepthBtn" class="section-action">[DEFAULTS]</span>
+        </div>
+        <div class="param-card">
+          <div class="control">
+            <div class="control-header">
+              <span>HERO (n = 0)</span>
+              <span class="control-val" id="dsHeroVal">1.00</span>
+            </div>
+            <input type="range" id="dsHeroInput" min="0.5" max="1.5" step="0.05" value="1.00" />
+          </div>
+          <div class="control">
+            <div class="control-header">
+              <span>FG STEP (n &lt; 0)</span>
+              <span class="control-val" id="dsFgVal">0.35</span>
+            </div>
+            <input type="range" id="dsFgInput" min="0" max="0.8" step="0.05" value="0.35" />
+          </div>
+          <div class="control">
+            <div class="control-header">
+              <span>BG FALLOFF (n &gt; 0)</span>
+              <span class="control-val" id="dsBgVal">0.45</span>
+            </div>
+            <input type="range" id="dsBgInput" min="0.1" max="1.2" step="0.05" value="0.45" />
+          </div>
+          <div class="control">
+            <div class="control-header">
+              <span>MIN BG FLOOR</span>
+              <span class="control-val" id="dsMinBgVal">0.15</span>
+            </div>
+            <input type="range" id="dsMinBgInput" min="0" max="0.5" step="0.05" value="0.15" />
+          </div>
+        </div>
+      </div>
+
+      <!-- 05 // 2.5D SUBTITLE -->
+      <div class="section">
+        <div class="section-title">
+          <span>05 // 2.5D SUBTITLE</span>
+          <label class="toggle-row" style="font-size:9px;">
+            <input type="checkbox" id="subEnabledChk" checked />
+            SHOW
+          </label>
+        </div>
+        <div class="param-card">
+          <div class="control">
+            <div class="control-header"><span>TEXT</span></div>
+            <input type="text" id="subTextInput" value="SIGNAL BEYOND THE HORIZON" />
+          </div>
+          <div class="control">
+            <div class="control-header">
+              <span>Z-PLACEMENT (DEPTH LAYER)</span>
+            </div>
+            <select id="subZSelect">
+              <option value="60">IN FRONT (OVER ALL · Z=60)</option>
+              <option value="45">BEHIND FG (BETWEEN HERO &amp; FG · Z=45)</option>
+              <option value="35" selected>BEHIND HERO (CINEMATIC · Z=35)</option>
+              <option value="15">DEEP SKY (BEHIND MOUNTAINS · Z=15)</option>
+            </select>
+          </div>
+          <div class="control">
+            <div class="control-header">
+              <span>SUBTITLE camDepth</span>
+              <span class="control-val" id="subDepthVal">0.82</span>
+            </div>
+            <input type="range" id="subDepthInput" min="0.1" max="2.0" step="0.02" value="0.82" />
+          </div>
+        </div>
+      </div>
+
+      <!-- 06 // EXPORT -->
+      <div class="section">
+        <div class="section-title">
+          <span>06 // EXPORT CONFIG</span>
+          <span id="copyStatus" class="status-ok"></span>
+        </div>
+        <div class="cmd-tabs">
+          <button id="tabJsonBtn" class="active">ICAR JSON</button>
+          <button id="tabCssBtn">CSS</button>
+        </div>
+        <div class="code-box" id="codeOut"></div>
+        <button class="primary" id="copyCodeBtn">COPY TO CLIPBOARD</button>
+      </div>
+    </aside>
+  </main>
+
+<script>
+(() => {
+  // === 1. ТЕМА DARK / LIGHT (общая с crossfade.html) ===
+  const htmlEl = document.documentElement;
+  const themeToggleBtn = document.getElementById('themeToggleBtn');
+  function applyTheme(t) {
+    const theme = t === 'light' ? 'light' : 'dark';
+    htmlEl.setAttribute('data-theme', theme);
+    themeToggleBtn.textContent = `THEME: ${theme.toUpperCase()}`;
+    try { localStorage.setItem('icar_sim_theme', theme); } catch {}
+  }
+  try {
+    const saved = localStorage.getItem('icar_sim_theme');
+    if (saved) applyTheme(saved);
+  } catch {}
+  themeToggleBtn.addEventListener('click', () => {
+    applyTheme(htmlEl.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
+  });
+
+  // === 2. КОНСТАНТЫ ПРЕСЕТОВ (1-в-1 из core/build/camera_rig.js) ===
+  const ENGINE_PRESETS = {
+    handheld: {
+      overscan: 1.08,
+      motion: {
+        x: 'calc((var(--sine-slow) - 0.5) * 38px + (var(--sine-med) - 0.5) * 10px)',
+        y: 'calc((var(--sine-med) - 0.5) * 18px)',
+        zoom: 'calc(var(--bass) * 0.025)',
+        rot: 'calc((var(--sine-slow) - 0.5) * 0.7deg)'
+      }
+    },
+    bass_depth: {
+      overscan: 1.06,
+      motion: {
+        x: 'calc((var(--sine-slow) - 0.5) * 20px)',
+        y: 'calc(var(--bass) * -12px)',
+        zoom: 'calc(var(--bass) * 0.065 + var(--accent) * 0.035)',
+        rot: 'calc((var(--sine-slow) - 0.5) * 0.5deg + var(--bass) * 0.4deg)'
+      }
+    },
+    cinematic_drift: {
+      overscan: 1.10,
+      motion: {
+        x: 'calc((var(--sine-slow) - 0.5) * 56px)',
+        y: 'calc((var(--sine-slow) - 0.5) * -16px)',
+        zoom: 'calc(var(--sine-slow) * 0.045)',
+        rot: 'calc((var(--sine-slow) - 0.5) * 0.9deg)'
+      }
+    }
+  };
+
+  // Описание слоёв (порядок отрисовки в UI: от переднего плана к дальнему)
+  const LAYERS = [
+    { id: 'fg',   file: 'prlx-b-1.png', label: 'FG (b-1)',    sub: 'n = -1 · Передний', n: -1, z: 50, opaqueBg: false, visible: true, manualFactor: null, customUrl: null, isVideo: false },
+    { id: 'hero', file: 'hero.png',     label: 'HERO',        sub: 'n = 0 · Фокус',     n: 0,  z: 40, opaqueBg: false, visible: true, manualFactor: null, customUrl: null, isVideo: false },
+    { id: 'b1',   file: 'prlx-b1.png',  label: 'GROUND (b1)', sub: 'n = 1 · Холм/Тень', n: 1,  z: 30, opaqueBg: true,  visible: true, manualFactor: null, customUrl: null, isVideo: false },
+    { id: 'b2',   file: 'prlx-b2.png',  label: 'CITY (b2)',   sub: 'n = 2 · Горы',      n: 2,  z: 20, opaqueBg: false, visible: true, manualFactor: null, customUrl: null, isVideo: false },
+    { id: 'b3',   file: 'prlx-b3.png',  label: 'SKY (b3)',    sub: 'n = 3 · Небо',      n: 3,  z: 10, opaqueBg: true,  visible: true, manualFactor: null, customUrl: null, isVideo: false }
+  ];
+
+  // === 3. СОСТОЯНИЕ ПРИЛОЖЕНИЯ ===
+  const state = {
+    ratio: '16:9',
+    refW: 1920,
+    refH: 1080,
+    preset: 'handheld',
+    playing: true,
+    mouseLook: false,
+    xray: false,
+    intensity: 1.0,
+    bpm: 120,
+    overscan: 1.08,
+    manualX: 0,
+    manualY: 0,
+    manualZoom: 0,
+    manualRot: 0,
+    depthScale: { hero: 1.0, fgStep: 0.35, bgFalloff: 0.45, minBg: 0.15 },
+    sub: { enabled: true, text: 'SIGNAL BEYOND THE HORIZON', z: 35, camDepth: 0.82 },
+    exportTab: 'json',
+    // Текущие вычисленные значения кадра
+    cam: { x: 0, y: 0, zoom: 0, rot: 0, dollyBias: 0 },
+    mouseTarget: { x: 0, y: 0 },
+    mouseSmooth: { x: 0, y: 0 },
+    bassPulse: 0,
+    accentPulse: 0,
+    minSafeOverscan: 1.04,
+    clipping: false,
+    time: 0
+  };
+
+  // === 4. DOM ССЫЛКИ ===
+  const stageShell = document.getElementById('stageShell');
+  const stage = document.getElementById('stage');
+  const aspectLabel = document.getElementById('aspectLabel');
+  const presetStatus = document.getElementById('presetStatus');
+  const guardStatus = document.getElementById('guardStatus');
+  const clipBadge = document.getElementById('clipBadge');
+  const playBtn = document.getElementById('playBtn');
+  const mouseLookBtn = document.getElementById('mouseLookBtn');
+  const xrayBtn = document.getElementById('xrayBtn');
+  const bassHitBtn = document.getElementById('bassHitBtn');
+  const telX = document.getElementById('telX');
+  const telY = document.getElementById('telY');
+  const telZoom = document.getElementById('telZoom');
+  const telRot = document.getElementById('telRot');
+  const zDiagram = document.getElementById('zDiagram');
+  const zCtx = zDiagram.getContext('2d');
+
+  const layersList = document.getElementById('layersList');
+  const lockHeroGroundBtn = document.getElementById('lockHeroGroundBtn');
+  const intensityInput = document.getElementById('intensityInput');
+  const intensityVal = document.getElementById('intensityVal');
+  const bpmInput = document.getElementById('bpmInput');
+  const bpmVal = document.getElementById('bpmVal');
+  const overscanInput = document.getElementById('overscanInput');
+  const overscanVal = document.getElementById('overscanVal');
+  const manualXInput = document.getElementById('manualXInput');
+  const manualXVal = document.getElementById('manualXVal');
+  const manualYInput = document.getElementById('manualYInput');
+  const manualYVal = document.getElementById('manualYVal');
+  const manualZoomInput = document.getElementById('manualZoomInput');
+  const manualZoomVal = document.getElementById('manualZoomVal');
+  const manualRotInput = document.getElementById('manualRotInput');
+  const manualRotVal = document.getElementById('manualRotVal');
+
+  const dsHeroInput = document.getElementById('dsHeroInput');
+  const dsHeroVal = document.getElementById('dsHeroVal');
+  const dsFgInput = document.getElementById('dsFgInput');
+  const dsFgVal = document.getElementById('dsFgVal');
+  const dsBgInput = document.getElementById('dsBgInput');
+  const dsBgVal = document.getElementById('dsBgVal');
+  const dsMinBgInput = document.getElementById('dsMinBgInput');
+  const dsMinBgVal = document.getElementById('dsMinBgVal');
+
+  const domSub = document.getElementById('dom_sub');
+  const subtitleTextEl = document.getElementById('subtitleText');
+  const subEnabledChk = document.getElementById('subEnabledChk');
+  const subTextInput = document.getElementById('subTextInput');
+  const subZSelect = document.getElementById('subZSelect');
+  const subDepthInput = document.getElementById('subDepthInput');
+  const subDepthVal = document.getElementById('subDepthVal');
+
+  const codeOut = document.getElementById('codeOut');
+  const copyCodeBtn = document.getElementById('copyCodeBtn');
+  const copyStatus = document.getElementById('copyStatus');
+  const tabJsonBtn = document.getElementById('tabJsonBtn');
+  const tabCssBtn = document.getElementById('tabCssBtn');
+
+  // === 5. ОПТИЧЕСКАЯ ФОРМУЛА ДВИЖКА (core/build/camera_rig.js) ===
+  function computeAutoFactor(n) {
+    const ds = state.depthScale;
+    if (n === 0) return Number(ds.hero.toFixed(3));
+    if (n < 0) return Number((ds.hero + Math.min(Math.abs(n), 3) * ds.fgStep).toFixed(3));
+    return Number(Math.max(ds.minBg, ds.hero / (1 + n * ds.bgFalloff)).toFixed(3));
+  }
+
+  function getLayerFactor(layer) {
+    return layer.manualFactor !== null ? layer.manualFactor : computeAutoFactor(layer.n);
+  }
+
+  // === 6. ГЕНЕРАЦИЯ ВСТРОЕННОЙ 5-СЛОЙНОЙ ДЕМО-СЦЕНЫ (CYBER NIGHT) ===
+  function makeCanvas(w, h) {
+    const c = document.createElement('canvas');
+    c.width = w;
+    c.height = h;
+    return [c, c.getContext('2d')];
+  }
+
+  function seededRandom(seed) {
+    let s = seed % 2147483647;
+    if (s <= 0) s += 2147483646;
+    return () => { s = (s * 16807) % 2147483647; return (s - 1) / 2147483646; };
+  }
+
+  function generateDemoLayers() {
+    const w = state.ratio === '9:16' ? 720 : (state.ratio === '1:1' ? 900 : 1280);
+    const h = state.ratio === '9:16' ? 1280 : (state.ratio === '1:1' ? 900 : 720);
+    const rnd = seededRandom(13025);
+
+    // --- b3: ДАЛЬНЕЕ ЗВЁЗДНОЕ НЕБО + ЛУНА + ТУМАННОСТЬ ---
+    const [c3, g3] = makeCanvas(w, h);
+    const skyGrad = g3.createLinearGradient(0, 0, 0, h);
+    skyGrad.addColorStop(0, '#040611');
+    skyGrad.addColorStop(0.52, '#0c1630');
+    skyGrad.addColorStop(0.78, '#173252');
+    skyGrad.addColorStop(1, '#0c1c2c');
+    g3.fillStyle = skyGrad;
+    g3.fillRect(0, 0, w, h);
+
+    // Туманность
+    const neb = g3.createRadialGradient(w * 0.28, h * 0.28, 10, w * 0.28, h * 0.28, w * 0.45);
+    neb.addColorStop(0, 'rgba(56, 189, 248, 0.24)');
+    neb.addColorStop(0.5, 'rgba(99, 102, 241, 0.10)');
+    neb.addColorStop(1, 'rgba(0, 0, 0, 0)');
+    g3.fillStyle = neb;
+    g3.fillRect(0, 0, w, h);
+
+    // Луна / планета
+    const moonX = w * 0.72, moonY = h * 0.26, moonR = Math.min(w, h) * 0.11;
+    const moonGlow = g3.createRadialGradient(moonX, moonY, moonR * 0.4, moonX, moonY, moonR * 3.1);
+    moonGlow.addColorStop(0, 'rgba(186, 230, 253, 0.55)');
+    moonGlow.addColorStop(0.38, 'rgba(56, 189, 248, 0.18)');
+    moonGlow.addColorStop(1, 'rgba(0, 0, 0, 0)');
+    g3.fillStyle = moonGlow;
+    g3.beginPath(); g3.arc(moonX, moonY, moonR * 3.1, 0, Math.PI * 2); g3.fill();
+
+    const moonBody = g3.createLinearGradient(moonX - moonR, moonY - moonR, moonX + moonR, moonY + moonR);
+    moonBody.addColorStop(0, '#f0f9ff');
+    moonBody.addColorStop(0.65, '#bae6fd');
+    moonBody.addColorStop(1, '#38bdf8');
+    g3.fillStyle = moonBody;
+    g3.beginPath(); g3.arc(moonX, moonY, moonR, 0, Math.PI * 2); g3.fill();
+
+    // Звёзды
+    for (let i = 0; i < 240; i++) {
+      const sx = rnd() * w;
+      const sy = rnd() * h * 0.76;
+      const sr = rnd() < 0.12 ? 2.1 : (rnd() * 1.2 + 0.4);
+      const sa = 0.35 + rnd() * 0.65;
+      g3.fillStyle = `rgba(224, 242, 254, ${sa.toFixed(2)})`;
+      g3.beginPath(); g3.arc(sx, sy, sr, 0, Math.PI * 2); g3.fill();
+    }
+
+    // --- b2: ДАЛЬНИЕ ГОРЫ + ГОРОД НА ГОРИЗОНТЕ (прозрачный PNG) ---
+    const [c2, g2] = makeCanvas(w, h);
+    const horizonY = h * 0.66;
+    // Дальний хребет
+    g2.fillStyle = '#0c1829';
+    g2.beginPath();
+    g2.moveTo(0, h);
+    g2.lineTo(0, horizonY - h * 0.03);
+    const peaks = [
+      [0.08, 0.10], [0.18, 0.04], [0.29, 0.14], [0.41, 0.05],
+      [0.54, 0.11], [0.66, 0.03], [0.79, 0.13], [0.91, 0.06], [1.0, 0.09]
+    ];
+    peaks.forEach(([px, ph]) => g2.lineTo(w * px, horizonY - h * ph));
+    g2.lineTo(w, h);
+    g2.closePath();
+    g2.fill();
+
+    // Силуэты небоскрёбов и тёплые огни города
+    const cityBase = horizonY + h * 0.02;
+    g2.fillStyle = '#09111e';
+    for (let i = 0; i < 26; i++) {
+      const bx = (w * 0.04) + i * (w * 0.036);
+      const bw = w * (0.018 + rnd() * 0.018);
+      const bh = h * (0.04 + rnd() * 0.11);
+      g2.fillRect(bx, cityBase - bh, bw, bh + h * 0.25);
+
+      // Светящиеся окна
+      const rows = Math.floor(bh / 10);
+      for (let r = 1; r < rows; r++) {
+        if (rnd() > 0.45) {
+          g2.fillStyle = rnd() > 0.35 ? 'rgba(251, 191, 36, 0.72)' : 'rgba(56, 189, 248, 0.78)';
+          g2.fillRect(bx + 3, cityBase - bh + r * 9, Math.max(3, bw - 6), 2.5);
+        }
+      }
+      g2.fillStyle = '#09111e';
+    }
+
+    // Дымка горизонта
+    const mist = g2.createLinearGradient(0, horizonY - h * 0.04, 0, horizonY + h * 0.12);
+    mist.addColorStop(0, 'rgba(56, 189, 248, 0)');
+    mist.addColorStop(0.5, 'rgba(56, 189, 248, 0.18)');
+    mist.addColorStop(1, 'rgba(9, 17, 30, 0.4)');
+    g2.fillStyle = mist;
+    g2.fillRect(0, horizonY - h * 0.04, w, h * 0.16);
+
+    // --- b1: БЛИЖНИЙ ХОЛМ + АНТЕННА + ТЕНЬ ПОД ГЕРОЕМ ---
+    const [c1, g1] = makeCanvas(w, h);
+    const hillTopY = h * 0.76;
+    const hillGrad = g1.createLinearGradient(0, hillTopY - h * 0.05, 0, h);
+    hillGrad.addColorStop(0, '#162436');
+    hillGrad.addColorStop(0.18, '#0c131d');
+    hillGrad.addColorStop(1, '#04060a');
+    g1.fillStyle = hillGrad;
+    g1.beginPath();
+    g1.moveTo(-w * 0.1, h + 10);
+    g1.lineTo(-w * 0.1, hillTopY + h * 0.04);
+    g1.quadraticCurveTo(w * 0.28, hillTopY - h * 0.05, w * 0.56, hillTopY + h * 0.01);
+    g1.quadraticCurveTo(w * 0.82, hillTopY + h * 0.06, w * 1.1, hillTopY - h * 0.01);
+    g1.lineTo(w * 1.1, h + 10);
+    g1.closePath();
+    g1.fill();
+
+    // Холодный контровой свет по гребню холма
+    g1.strokeStyle = 'rgba(125, 211, 252, 0.55)';
+    g1.lineWidth = 2.5;
+    g1.beginPath();
+    g1.moveTo(-w * 0.05, hillTopY + h * 0.035);
+    g1.quadraticCurveTo(w * 0.28, hillTopY - h * 0.05, w * 0.56, hillTopY + h * 0.01);
+    g1.quadraticCurveTo(w * 0.82, hillTopY + h * 0.06, w * 1.05, hillTopY - h * 0.005);
+    g1.stroke();
+
+    // Ретранслятор слева на холме
+    const antX = w * 0.24, antY = hillTopY - h * 0.012;
+    g1.strokeStyle = '#1e293b';
+    g1.lineWidth = 3;
+    g1.beginPath();
+    g1.moveTo(antX - 10, antY + 12); g1.lineTo(antX, antY - h * 0.13); g1.lineTo(antX + 10, antY + 12);
+    g1.stroke();
+    const antGlow = g1.createRadialGradient(antX, antY - h * 0.13, 1, antX, antY - h * 0.13, 22);
+    antGlow.addColorStop(0, 'rgba(56, 189, 248, 0.95)');
+    antGlow.addColorStop(1, 'rgba(56, 189, 248, 0)');
+    g1.fillStyle = antGlow;
+    g1.beginPath(); g1.arc(antX, antY - h * 0.13, 22, 0, Math.PI * 2); g1.fill();
+
+    // Чёткое пятно тени под ногами героя (для проверки LOCK HERO+GROUND!)
+    const heroX = w * 0.54, heroFootY = hillTopY + h * 0.025;
+    const shGrad = g1.createRadialGradient(heroX, heroFootY, 4, heroX, heroFootY, w * 0.085);
+    shGrad.addColorStop(0, 'rgba(0, 0, 0, 0.95)');
+    shGrad.addColorStop(0.55, 'rgba(2, 6, 12, 0.72)');
+    shGrad.addColorStop(1, 'rgba(0, 0, 0, 0)');
+    g1.fillStyle = shGrad;
+    g1.save();
+    g1.translate(heroX, heroFootY);
+    g1.scale(1, 0.3);
+    g1.beginPath(); g1.arc(0, 0, w * 0.085, 0, Math.PI * 2); g1.fill();
+    g1.restore();
+
+    // --- hero: ГЕРОЙ / РОБОТ-НАБЛЮДАТЕЛЬ (n = 0) ---
+    const [ch, gh] = makeCanvas(w, h);
+    const scaleH = Math.min(w, h) / 720;
+    gh.save();
+    gh.translate(heroX, heroFootY);
+    gh.scale(scaleH, scaleH);
+
+    // Ноги
+    gh.fillStyle = '#0f172a';
+    gh.strokeStyle = 'rgba(125, 211, 252, 0.45)';
+    gh.lineWidth = 2;
+    const roundRect = (ctx, x, y, rw, rh, r) => {
+      ctx.beginPath();
+      ctx.roundRect(x, y, rw, rh, r);
+      ctx.fill();
+      ctx.stroke();
+    };
+    roundRect(gh, -30, -110, 22, 110, 6);
+    roundRect(gh, 8, -110, 22, 110, 6);
+
+    // Торс + плащ/броня
+    gh.fillStyle = '#111b2e';
+    gh.beginPath();
+    gh.moveTo(-46, -210);
+    gh.lineTo(46, -210);
+    gh.lineTo(54, -104);
+    gh.lineTo(-54, -104);
+    gh.closePath();
+    gh.fill();
+    gh.stroke();
+
+    // Руки
+    roundRect(gh, -68, -204, 20, 96, 8);
+    roundRect(gh, 48, -204, 20, 96, 8);
+
+    // Плечевой контурный свет
+    gh.strokeStyle = 'rgba(186, 230, 253, 0.85)';
+    gh.lineWidth = 3;
+    gh.beginPath();
+    gh.moveTo(-46, -210); gh.lineTo(46, -210);
+    gh.stroke();
+
+    // Голова / шлем
+    gh.fillStyle = '#0e1726';
+    gh.strokeStyle = 'rgba(125, 211, 252, 0.7)';
+    gh.lineWidth = 2;
+    roundRect(gh, -34, -278, 68, 62, 14);
+
+    // Антенна шлема
+    gh.beginPath();
+    gh.moveTo(24, -278); gh.lineTo(30, -314);
+    gh.stroke();
+    gh.fillStyle = '#38bdf8';
+    gh.beginPath(); gh.arc(30, -316, 4.5, 0, Math.PI * 2); gh.fill();
+
+    // Светящийся визор
+    const visorGlow = gh.createRadialGradient(0, -248, 2, 0, -248, 46);
+    visorGlow.addColorStop(0, 'rgba(56, 189, 248, 0.85)');
+    visorGlow.addColorStop(0.5, 'rgba(56, 189, 248, 0.25)');
+    visorGlow.addColorStop(1, 'rgba(56, 189, 248, 0)');
+    gh.fillStyle = visorGlow;
+    gh.beginPath(); gh.arc(0, -248, 46, 0, Math.PI * 2); gh.fill();
+
+    gh.fillStyle = '#e0f2fe';
+    gh.beginPath(); gh.roundRect(-22, -255, 44, 14, 5); gh.fill();
+
+    // Грудной индикатор
+    gh.fillStyle = '#38bdf8';
+    gh.beginPath(); gh.roundRect(-14, -182, 28, 8, 3); gh.fill();
+    gh.restore();
+
+    // --- fg (b-1): ПЕРЕДНИЙ ПЛАН (РАМКИ / ВЕТКИ / ОПОРЫ ПО КРАЯМ) ---
+    const [cf, gf] = makeCanvas(w, h);
+    gf.filter = 'blur(2.5px)';
+    gf.fillStyle = '#030508';
+
+    // Левая балка / опора
+    gf.beginPath();
+    gf.moveTo(-20, h + 20);
+    gf.lineTo(-20, h * 0.14);
+    gf.lineTo(w * 0.085, h * 0.20);
+    gf.lineTo(w * 0.055, h + 20);
+    gf.closePath();
+    gf.fill();
+
+    // Поперечная ферма сверху-слева
+    gf.fillRect(-10, h * 0.22, w * 0.16, h * 0.025);
+
+    // Правые травинки / силуэт куста внизу справа
+    gf.beginPath();
+    gf.moveTo(w + 20, h + 20);
+    gf.lineTo(w + 20, h * 0.56);
+    gf.quadraticCurveTo(w * 0.90, h * 0.66, w * 0.82, h * 0.86);
+    gf.lineTo(w * 0.74, h + 20);
+    gf.closePath();
+    gf.fill();
+
+    // Плавающие пылинки ближнего плана (боке)
+    gf.filter = 'blur(1.5px)';
+    for (let i = 0; i < 16; i++) {
+      const px = rnd() * w;
+      const py = rnd() * h;
+      const pr = 2.5 + rnd() * 5.5;
+      gf.fillStyle = `rgba(186, 230, 253, ${(0.08 + rnd() * 0.18).toFixed(2)})`;
+      gf.beginPath(); gf.arc(px, py, pr, 0, Math.PI * 2); gf.fill();
+    }
+
+    const demoData = {
+      b3: c3.toDataURL('image/png'),
+      b2: c2.toDataURL('image/png'),
+      b1: c1.toDataURL('image/png'),
+      hero: ch.toDataURL('image/png'),
+      fg: cf.toDataURL('image/png')
+    };
+
+    LAYERS.forEach(layer => {
+      if (!layer.customUrl) {
+        const img = document.getElementById(`img_${layer.id}`);
+        const vid = document.getElementById(`vid_${layer.id}`);
+        vid.style.display = 'none';
+        img.style.display = 'block';
+        img.src = demoData[layer.id];
+      }
+    });
+  }
+
+  // === 7. РЕНДЕР СПИСКА СЛОЁВ В САЙДБАРЕ ===
+  function renderLayersUI() {
+    layersList.innerHTML = '';
+    LAYERS.forEach(layer => {
+      const f = getLayerFactor(layer);
+      const row = document.createElement('div');
+      row.className = 'layer-row';
+      row.innerHTML = `
+        <input type="checkbox" ${layer.visible ? 'checked' : ''} title="Показать/скрыть слой" />
+        <div class="layer-tag">${layer.label}<span class="layer-sub">${layer.sub}</span></div>
+        <input type="range" min="0" max="2.2" step="0.02" value="${f.toFixed(2)}" title="Двойной клик — сброс в AUTO" />
+        <span class="layer-factor-val ${layer.manualFactor !== null ? 'manual' : ''}">×${f.toFixed(2)}</span>
+        <label class="file-btn layer-up-btn" title="Загрузить свой файл на слой ${layer.label}">
+          UP
+          <input type="file" accept="image/*,video/*" />
+        </label>
+      `;
+      const chk = row.querySelector('input[type="checkbox"]');
+      const slider = row.querySelector('input[type="range"]');
+      const valSpan = row.querySelector('.layer-factor-val');
+      const fileInput = row.querySelector('input[type="file"]');
+
+      chk.addEventListener('change', () => {
+        layer.visible = chk.checked;
+        document.getElementById(`dom_${layer.id}`).classList.toggle('hidden', !layer.visible);
+        updateExport();
+      });
+
+      slider.addEventListener('input', () => {
+        layer.manualFactor = parseFloat(slider.value);
+        valSpan.textContent = `×${layer.manualFactor.toFixed(2)}`;
+        valSpan.classList.add('manual');
+        updateLockButtonState();
+        applyFactorsToDom();
+        updateExport();
+      });
+
+      slider.addEventListener('dblclick', () => {
+        layer.manualFactor = null;
+        const autoF = getLayerFactor(layer);
+        slider.value = autoF.toFixed(2);
+        valSpan.textContent = `×${autoF.toFixed(2)}`;
+        valSpan.classList.remove('manual');
+        updateLockButtonState();
+        applyFactorsToDom();
+        updateExport();
+      });
+
+      fileInput.addEventListener('change', (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        loadUserFileToLayer(layer, file);
+      });
+
+      layersList.appendChild(row);
+    });
+  }
+
+  function loadUserFileToLayer(layer, file) {
+    if (layer.customUrl) URL.revokeObjectURL(layer.customUrl);
+    const url = URL.createObjectURL(file);
+    layer.customUrl = url;
+    layer.file = file.name;
+    layer.isVideo = file.type.startsWith('video/');
+
+    const img = document.getElementById(`img_${layer.id}`);
+    const vid = document.getElementById(`vid_${layer.id}`);
+    if (layer.isVideo) {
+      img.style.display = 'none';
+      vid.style.display = 'block';
+      vid.src = url;
+      vid.play().catch(() => {});
+      vid.onloadedmetadata = () => autoAdjustAspect(vid.videoWidth, vid.videoHeight);
+    } else {
+      vid.style.display = 'none';
+      vid.pause();
+      img.style.display = 'block';
+      img.src = url;
+      img.onload = () => autoAdjustAspect(img.naturalWidth, img.naturalHeight);
+    }
+    updateExport();
+  }
+
+  function autoAdjustAspect(w, h) {
+    if (!w || !h) return;
+    const r = w / h;
+    if (r < 0.8) setRatio('9:16', false);
+    else if (r > 1.25) setRatio('16:9', false);
+    else setRatio('1:1', false);
+  }
+
+  function applyFactorsToDom() {
+    LAYERS.forEach(layer => {
+      const el = document.getElementById(`dom_${layer.id}`);
+      el.style.setProperty('--cam-factor', getLayerFactor(layer));
+      el.classList.toggle('hidden', !layer.visible);
+    });
+    domSub.style.setProperty('--cam-factor', state.sub.camDepth);
+    domSub.style.zIndex = String(state.sub.z);
+    domSub.classList.toggle('hidden', !state.sub.enabled);
+  }
+
+  function updateLockButtonState() {
+    const hero = LAYERS.find(l => l.id === 'hero');
+    const b1 = LAYERS.find(l => l.id === 'b1');
+    const locked = Math.abs(getLayerFactor(hero) - getLayerFactor(b1)) < 0.005;
+    lockHeroGroundBtn.classList.toggle('active', locked);
+  }
+
+  // === 8. ПРОВЕРКА OVERSCAN (EDGE GUARD) ===
+  function computeRequiredOverscan(x, y, zoom, rotDeg) {
+    let maxReqOverscan = 1.0;
+    const refW = state.refW;
+    const refH = state.refH;
+    const aspect = refW / refH;
+
+    // Проверяем фоновые/полнокадровые слои (b3, b2, b1) и hero, если видны
+    const checkLayers = LAYERS.filter(l => l.visible && (l.opaqueBg || l.id === 'b3'));
+    if (!checkLayers.length) return 1.0;
+
+    checkLayers.forEach(layer => {
+      const f = getLayerFactor(layer);
+      if (f <= 0.001) return;
+      const dx = Math.abs(x * f);
+      const dy = Math.abs(y * f);
+      const theta = Math.abs(rotDeg * f) * Math.PI / 180;
+      const cosT = Math.cos(theta);
+      const sinT = Math.sin(theta);
+
+      const needW = (cosT + (1 / aspect) * sinT) + (2 * dx) / refW;
+      const needH = (cosT + aspect * sinT) + (2 * dy) / refH;
+      const needScale = Math.max(needW, needH);
+
+      // Учитываем zoom и dollyBias, которые могут уменьшать scale
+      const dollyShift = state.cam.dollyBias * (1 - f);
+      const effectiveZoom = zoom * f + dollyShift;
+      // Нужно: 1 + (overscan - 1)*f + effectiveZoom >= needScale
+      const reqOv = 1 + (needScale - 1 - effectiveZoom) / f;
+      if (reqOv > maxReqOverscan) maxReqOverscan = reqOv;
+    });
+
+    return Math.max(1.0, Math.ceil(maxReqOverscan * 100) / 100);
+  }
+
+  // === 9. СХЕМА Z-ПЛОСКОСТЕЙ (ВИД СБОКУ, REALTIME CANVAS) ===
+  function drawZDiagram() {
+    const dpr = window.devicePixelRatio || 1;
+    const rect = zDiagram.getBoundingClientRect();
+    if (!rect.width || !rect.height) return;
+    if (zDiagram.width !== Math.round(rect.width * dpr) || zDiagram.height !== Math.round(rect.height * dpr)) {
+      zDiagram.width = Math.round(rect.width * dpr);
+      zDiagram.height = Math.round(rect.height * dpr);
+    }
+    const ctx = zCtx;
+    const w = rect.width;
+    const h = rect.height;
+    ctx.save();
+    ctx.scale(dpr, dpr);
+    ctx.clearRect(0, 0, w, h);
+
+    const cs = getComputedStyle(document.documentElement);
+    const cBorder = cs.getPropertyValue('--border-bright').trim() || '#525252';
+    const cMuted = cs.getPropertyValue('--muted').trim() || '#7a7a7a';
+    const cText = cs.getPropertyValue('--text').trim() || '#f0f0f0';
+    const cCyan = cs.getPropertyValue('--cyan').trim() || '#38bdf8';
+    const cOk = cs.getPropertyValue('--status-ok').trim() || '#a3e635';
+    const cErr = cs.getPropertyValue('--status-err').trim() || '#f87171';
+
+    // Камера слева
+    const camX = 30;
+    const camY = h * 0.50;
+
+    // Лучи FOV от камеры вправо
+    ctx.strokeStyle = cBorder;
+    ctx.globalAlpha = 0.32;
+    ctx.setLineDash([4, 4]);
+    ctx.beginPath();
+    ctx.moveTo(camX + 12, camY);
+    ctx.lineTo(w - 18, 8);
+    ctx.moveTo(camX + 12, camY);
+    ctx.lineTo(w - 18, h - 8);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.globalAlpha = 1;
+
+    // Оптическая ось
+    ctx.strokeStyle = cBorder;
+    ctx.globalAlpha = 0.45;
+    ctx.beginPath();
+    ctx.moveTo(camX + 12, camY);
+    ctx.lineTo(w - 18, camY);
+    ctx.stroke();
+    ctx.globalAlpha = 1;
+
+    // Иконка камеры (с поворотом и сдвигом)
+    ctx.save();
+    ctx.translate(camX, camY + Math.max(-10, Math.min(10, state.cam.y * 0.12)));
+    ctx.rotate((state.cam.rot * Math.PI) / 180 * 3);
+    ctx.fillStyle = cText;
+    ctx.fillRect(-14, -8, 18, 16);
+    ctx.beginPath();
+    ctx.moveTo(4, -5); ctx.lineTo(13, -10); ctx.lineTo(13, 10); ctx.lineTo(4, 5);
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+
+    ctx.fillStyle = cMuted;
+    ctx.font = '700 8px JetBrains Mono, Consolas, monospace';
+    ctx.textAlign = 'center';
+    ctx.fillText('CAM', camX, h - 6);
+
+    // Располагаем слои по оси Z слева направо (ближе к камере -> дальше)
+    const zSlots = [
+      { id: 'fg',   name: 'b-1',  xFrac: 0.22, f: getLayerFactor(LAYERS[0]), vis: LAYERS[0].visible, accent: false },
+      { id: 'hero', name: 'HERO', xFrac: 0.42, f: getLayerFactor(LAYERS[1]), vis: LAYERS[1].visible, accent: true },
+      { id: 'b1',   name: 'b1',   xFrac: 0.58, f: getLayerFactor(LAYERS[2]), vis: LAYERS[2].visible, accent: false },
+      { id: 'b2',   name: 'b2',   xFrac: 0.74, f: getLayerFactor(LAYERS[3]), vis: LAYERS[3].visible, accent: false },
+      { id: 'b3',   name: 'b3',   xFrac: 0.90, f: getLayerFactor(LAYERS[4]), vis: LAYERS[4].visible, accent: false }
+    ];
+
+    // Позиция субтитра между слоями
+    const subXMap = { 60: 0.14, 45: 0.32, 35: 0.50, 15: 0.82 };
+    if (state.sub.enabled) {
+      zSlots.push({
+        id: 'sub',
+        name: 'SUB',
+        xFrac: subXMap[state.sub.z] ?? 0.50,
+        f: state.sub.camDepth,
+        vis: true,
+        isSub: true
+      });
+    }
+
+    zSlots.forEach(slot => {
+      const px = 48 + (w - 64) * slot.xFrac;
+      // Живой сдвиг плоскости, наглядно показывающий скорость параллакса
+      const shiftY = Math.max(-14, Math.min(14, (state.cam.x * 0.14 + state.cam.y * 0.14) * slot.f));
+      const barH = 38;
+      const topY = camY - barH / 2 + shiftY * 0.55;
+
+      ctx.globalAlpha = slot.vis ? 1 : 0.22;
+      ctx.strokeStyle = slot.isSub ? cCyan : (slot.accent ? cOk : cText);
+      ctx.lineWidth = slot.accent || slot.isSub ? 2.5 : 1.5;
+
+      if (slot.isSub) ctx.setLineDash([3, 2]);
+      ctx.beginPath();
+      ctx.moveTo(px, topY);
+      ctx.lineTo(px, topY + barH);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // Точка на оси
+      ctx.fillStyle = slot.isSub ? cCyan : (slot.accent ? cOk : (state.clipping && slot.id === 'b3' ? cErr : cText));
+      ctx.beginPath();
+      ctx.arc(px, camY + shiftY * 0.55, 2.8, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Подпись сверху и коэффициент снизу
+      ctx.fillStyle = slot.isSub ? cCyan : (slot.accent ? cOk : cText);
+      ctx.font = '700 9px JetBrains Mono, Consolas, monospace';
+      ctx.textAlign = 'center';
+      ctx.fillText(slot.name, px, 12);
+
+      ctx.fillStyle = cMuted;
+      ctx.font = '400 8px JetBrains Mono, Consolas, monospace';
+      ctx.fillText(`×${slot.f.toFixed(2)}`, px, h - 5);
+      ctx.globalAlpha = 1;
+    });
+
+    ctx.restore();
+  }
+
+  // === 10. ЭКСПОРТ ICAR JSON И CSS ===
+  function updateExport() {
+    const manualLayerFactors = {};
+    LAYERS.forEach(l => {
+      if (l.manualFactor !== null) manualLayerFactors[l.file] = Number(l.manualFactor.toFixed(2));
+    });
+
+    const isDefaultDepth =
+      Math.abs(state.depthScale.hero - 1.0) < 0.001 &&
+      Math.abs(state.depthScale.fgStep - 0.35) < 0.001 &&
+      Math.abs(state.depthScale.bgFalloff - 0.45) < 0.001 &&
+      Math.abs(state.depthScale.minBg - 0.15) < 0.001;
+
+    if (state.exportTab === 'json') {
+      const rigObj = { enabled: true };
+      if (ENGINE_PRESETS[state.preset]) {
+        rigObj.preset = state.preset;
+      }
+      rigObj.overscan = Number(state.overscan.toFixed(2));
+
+      if (!ENGINE_PRESETS[state.preset] || state.manualX || state.manualY || state.manualZoom || state.manualRot) {
+        const base = ENGINE_PRESETS[state.preset]?.motion;
+        if (state.preset === 'manual') {
+          rigObj.motion = {
+            x: `${state.manualX}px`,
+            y: `${state.manualY}px`,
+            zoom: `${Number(state.manualZoom.toFixed(3))}`,
+            rot: `${Number(state.manualRot.toFixed(2))}deg`
+          };
+        } else if (state.preset === 'dolly_zoom') {
+          rigObj.motion = {
+            x: 'calc((var(--sine-slow) - 0.5) * 18px)',
+            y: '0px',
+            zoom: `calc(var(--sine-slow) * ${(0.12 * state.intensity).toFixed(3)})`,
+            rot: '0deg'
+          };
+        } else if (base) {
+          rigObj.motion = { ...base };
+        }
+      }
+
+      if (!isDefaultDepth) {
+        rigObj.depthScale = {
+          hero: Number(state.depthScale.hero.toFixed(2)),
+          fgStep: Number(state.depthScale.fgStep.toFixed(2)),
+          bgFalloff: Number(state.depthScale.bgFalloff.toFixed(2)),
+          minBg: Number(state.depthScale.minBg.toFixed(2))
+        };
+      }
+
+      if (Object.keys(manualLayerFactors).length > 0) {
+        rigObj.layerFactor = manualLayerFactors;
+      }
+
+      const out = { cameraRig: rigObj };
+      if (state.sub.enabled) {
+        out.subtitlesConfig = { camDepth: Number(state.sub.camDepth.toFixed(2)) };
+      }
+      codeOut.textContent = JSON.stringify(out, null, 2);
+    } else {
+      const presetExpr = ENGINE_PRESETS[state.preset]?.motion || {
+        x: `${state.cam.x.toFixed(1)}px`,
+        y: `${state.cam.y.toFixed(1)}px`,
+        zoom: `${state.cam.zoom.toFixed(3)}`,
+        rot: `${state.cam.rot.toFixed(2)}deg`
+      };
+      const factorsList = LAYERS.map(l => `/* ${l.file} (n=${l.n}) -> --cam-factor: ${getLayerFactor(l).toFixed(2)}; */`).join('\n');
+      codeOut.textContent =
+`:root {
+  --cam-overscan: ${state.overscan.toFixed(2)};
+  --cam-x: ${presetExpr.x};
+  --cam-y: ${presetExpr.y};
+  --cam-zoom: ${presetExpr.zoom};
+  --cam-rot: ${presetExpr.rot};
+}
+
+.cam-layer {
+  translate: calc(var(--cam-x) * var(--cam-factor, 1)) calc(var(--cam-y) * var(--cam-factor, 1));
+  scale: calc(1 + (var(--cam-overscan) - 1) * var(--cam-factor, 1) + var(--cam-zoom) * var(--cam-factor, 1));
+  rotate: calc(var(--cam-rot) * var(--cam-factor, 1));
+}
+
+.cam-layer.cam-no-overscan {
+  scale: calc(1 + var(--cam-zoom) * var(--cam-factor, 1));
+}
+
+${factorsList}
+/* subtitle -> --cam-factor: ${state.sub.camDepth.toFixed(2)}; z-index: ${state.sub.z}; */`;
+    }
+  }
+
+  // === 11. ГЛАВНЫЙ ЦИКЛ АНИМАЦИИ ===
+  let lastTs = 0;
+  let beatAcc = 0;
+  let beatIndex = 0;
+
+  function tick(ts) {
+    if (!lastTs) lastTs = ts;
+    const dt = Math.min(0.05, (ts - lastTs) / 1000);
+    lastTs = ts;
+
+    if (state.playing) {
+      state.time += dt;
+      // Имитация бита / баса по BPM
+      const beatPeriod = 60 / state.bpm;
+      beatAcc += dt;
+      if (beatAcc >= beatPeriod) {
+        beatAcc -= beatPeriod;
+        beatIndex = (beatIndex + 1) % 4;
+        state.bassPulse = 1.0;
+        if (beatIndex === 0) state.accentPulse = 1.0;
+      }
+    }
+
+    // Плавный спад импульсов (decay ~ 0.86)
+    state.bassPulse *= Math.pow(0.05, dt);
+    state.accentPulse *= Math.pow(0.09, dt);
+
+    // Плавное сглаживание Mouse Look
+    state.mouseSmooth.x += (state.mouseTarget.x - state.mouseSmooth.x) * Math.min(1, dt * 10);
+    state.mouseSmooth.y += (state.mouseTarget.y - state.mouseSmooth.y) * Math.min(1, dt * 10);
+
+    // Вычисляем синусоидальные сигналы (0..1) как в Icar signals_registry.js
+    const speedScale = state.bpm / 120;
+    const sineSlow = 0.5 + 0.5 * Math.sin(state.time * 0.78 * speedScale);
+    const sineMed = 0.5 + 0.5 * Math.sin(state.time * 2.15 * speedScale + 0.7);
+    const bass = state.bassPulse;
+    const accent = state.accentPulse;
+    const k = state.intensity;
+
+    let x = state.manualX;
+    let y = state.manualY;
+    let zoom = state.manualZoom;
+    let rot = state.manualRot;
+    let dollyBias = 0;
+
+    if (state.preset === 'handheld') {
+      x += ((sineSlow - 0.5) * 38 + (sineMed - 0.5) * 10) * k;
+      y += ((sineMed - 0.5) * 18) * k;
+      zoom += (bass * 0.025) * k;
+      rot += ((sineSlow - 0.5) * 0.7) * k;
+    } else if (state.preset === 'bass_depth') {
+      x += ((sineSlow - 0.5) * 20) * k;
+      y += (bass * -12) * k;
+      zoom += (bass * 0.065 + accent * 0.035) * k;
+      rot += ((sineSlow - 0.5) * 0.5 + bass * 0.4) * k;
+    } else if (state.preset === 'cinematic_drift') {
+      x += ((sineSlow - 0.5) * 56) * k;
+      y += ((sineSlow - 0.5) * -16) * k;
+      zoom += (sineSlow * 0.045) * k;
+      rot += ((sineSlow - 0.5) * 0.9) * k;
+    } else if (state.preset === 'dolly_zoom') {
+      // Эффект Вертиго: герой остаётся стабильным, а задний план и передний расходятся в масштабе
+      const wave = Math.sin(state.time * 1.15 * speedScale);
+      x += (wave * 18) * k;
+      zoom += (wave * 0.055) * k;
+      dollyBias = -wave * 0.22 * k;
+    }
+
+    if (state.mouseLook) {
+      x += state.mouseSmooth.x * 95 * k;
+      y += state.mouseSmooth.y * 55 * k;
+      rot += state.mouseSmooth.x * 1.6 * k;
+    }
+
+    state.cam = { x, y, zoom, rot, dollyBias };
+
+    // Перевод эталонных пикселей (1920 / 1080) в реальные пиксели вьюпорта
+    const stageW = stage.clientWidth || 800;
+    const vpScale = stageW / state.refW;
+
+    stage.style.setProperty('--cam-overscan', state.overscan.toFixed(3));
+    stage.style.setProperty('--cam-x', `${(x * vpScale).toFixed(2)}px`);
+    stage.style.setProperty('--cam-y', `${(y * vpScale).toFixed(2)}px`);
+    stage.style.setProperty('--cam-zoom', zoom.toFixed(4));
+    stage.style.setProperty('--cam-rot', `${rot.toFixed(3)}deg`);
+    stage.style.setProperty('--dolly-bias', dollyBias.toFixed(4));
+
+    // Проверка безопасности краёв
+    const minReq = computeRequiredOverscan(x, y, zoom, rot);
+    state.minSafeOverscan = minReq;
+    state.clipping = state.overscan + 0.001 < minReq;
+
+    stageShell.classList.toggle('clip-alert', state.clipping);
+    guardStatus.textContent = state.clipping ? `OVERSCAN: CLIP (MIN ${minReq.toFixed(2)})` : 'OVERSCAN: SAFE';
+    guardStatus.className = `status-pill ${state.clipping ? 'err' : 'ok'}`;
+    clipBadge.textContent = `⚠ EDGE CLIP! NEED OVERSCAN ≥ ${minReq.toFixed(2)}`;
+    overscanVal.textContent = `${state.overscan.toFixed(2)} · MIN ${minReq.toFixed(2)}`;
+
+    // Телеметрия
+    telX.textContent = `${x >= 0 ? '+' : ''}${x.toFixed(1)}px`;
+    telY.textContent = `${y >= 0 ? '+' : ''}${y.toFixed(1)}px`;
+    telZoom.textContent = `${zoom >= 0 ? '+' : ''}${zoom.toFixed(3)}`;
+    telRot.textContent = `${rot >= 0 ? '+' : ''}${rot.toFixed(2)}°`;
+
+    drawZDiagram();
+    requestAnimationFrame(tick);
+  }
+
+  // === 12. ОБРАБОТЧИКИ УПРАВЛЕНИЯ ===
+  function setRatio(ratio, regenerateDemo = true) {
+    state.ratio = ratio;
+    stage.classList.remove('ratio-9-16', 'ratio-1-1');
+    if (ratio === '9:16') {
+      stage.classList.add('ratio-9-16');
+      state.refW = 1080; state.refH = 1920;
+    } else if (ratio === '1:1') {
+      stage.classList.add('ratio-1-1');
+      state.refW = 1080; state.refH = 1080;
+    } else {
+      state.refW = 1920; state.refH = 1080;
+    }
+    aspectLabel.textContent = `${state.refW}×${state.refH} // ${ratio}`;
+    document.querySelectorAll('.ratio-btn').forEach(btn => {
+      btn.classList.toggle('active', btn.dataset.ratio === ratio);
+    });
+    if (regenerateDemo) generateDemoLayers();
+  }
+
+  document.querySelectorAll('.ratio-btn').forEach(btn => {
+    btn.addEventListener('click', () => setRatio(btn.dataset.ratio, true));
+  });
+
+  // Мульти-загрузка пакета слоёв с авто-распознаванием имён
+  document.getElementById('packUpload').addEventListener('change', (e) => {
+    const files = Array.from(e.target.files || []);
+    if (!files.length) return;
+    files.forEach(file => {
+      const lower = file.name.toLowerCase();
+      let target = null;
+      if (/b-1|fg|front/.test(lower)) target = LAYERS.find(l => l.id === 'fg');
+      else if (/b3|b4|sky|stars/.test(lower)) target = LAYERS.find(l => l.id === 'b3');
+      else if (/b2|mid|city|mount|cloud/.test(lower)) target = LAYERS.find(l => l.id === 'b2');
+      else if (/b1|ground|hill|floor/.test(lower)) target = LAYERS.find(l => l.id === 'b1');
+      else if (/hero|char|robo|main/.test(lower)) target = LAYERS.find(l => l.id === 'hero');
+      if (target) loadUserFileToLayer(target, file);
+    });
+    e.target.value = '';
+  });
+
+  // Сброс в демо-сцену
+  document.getElementById('resetDemoBtn').addEventListener('click', () => {
+    LAYERS.forEach(l => {
+      if (l.customUrl) { URL.revokeObjectURL(l.customUrl); l.customUrl = null; }
+      l.isVideo = false;
+      l.visible = true;
+      l.manualFactor = null;
+    });
+    generateDemoLayers();
+    renderLayersUI();
+    applyFactorsToDom();
+    updateLockButtonState();
+    updateExport();
+  });
+
+  // Кейс из Robo-130: привязать землю b1 к фактору героя (1.0)
+  lockHeroGroundBtn.addEventListener('click', () => {
+    const hero = LAYERS.find(l => l.id === 'hero');
+    const b1 = LAYERS.find(l => l.id === 'b1');
+    const isLocked = Math.abs(getLayerFactor(hero) - getLayerFactor(b1)) < 0.005;
+    b1.manualFactor = isLocked ? null : getLayerFactor(hero);
+    renderLayersUI();
+    applyFactorsToDom();
+    updateLockButtonState();
+    updateExport();
+  });
+
+  document.getElementById('autoFactorReset').addEventListener('click', () => {
+    LAYERS.forEach(l => { l.manualFactor = null; });
+    renderLayersUI();
+    applyFactorsToDom();
+    updateLockButtonState();
+    updateExport();
+  });
+
+  // Пресеты камеры
+  document.querySelectorAll('#presetButtons button[data-preset]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const p = btn.dataset.preset;
+      state.preset = p;
+      document.querySelectorAll('#presetButtons button[data-preset]').forEach(b => b.classList.toggle('active', b === btn));
+      presetStatus.textContent = `PRESET: ${p.toUpperCase()}`;
+
+      if (ENGINE_PRESETS[p]) {
+        state.overscan = ENGINE_PRESETS[p].overscan;
+        overscanInput.value = state.overscan.toFixed(2);
+      } else if (p === 'dolly_zoom') {
+        state.overscan = 1.16;
+        overscanInput.value = '1.16';
+      }
+      if (p === 'manual') {
+        // В ручном режиме сразу даём небольшое смещение, если всё в нуле, чтобы видно было отклик
+        if (!state.manualX && !state.manualY && !state.manualZoom && !state.manualRot) {
+          state.manualX = 36; manualXInput.value = 36; manualXVal.textContent = '36 px';
+        }
+      }
+      updateExport();
+    });
+  });
+
+  document.getElementById('centerCamBtn').addEventListener('click', () => {
+    state.manualX = 0; manualXInput.value = 0; manualXVal.textContent = '0 px';
+    state.manualY = 0; manualYInput.value = 0; manualYVal.textContent = '0 px';
+    state.manualZoom = 0; manualZoomInput.value = 0; manualZoomVal.textContent = '0.000';
+    state.manualRot = 0; manualRotInput.value = 0; manualRotVal.textContent = '0.0°';
+    state.mouseTarget = { x: 0, y: 0 };
+    updateExport();
+  });
+
+  // Ползунки
+  intensityInput.addEventListener('input', () => {
+    state.intensity = parseFloat(intensityInput.value);
+    intensityVal.textContent = `${state.intensity.toFixed(2)}×`;
+    updateExport();
+  });
+  bpmInput.addEventListener('input', () => {
+    state.bpm = parseInt(bpmInput.value, 10);
+    bpmVal.textContent = `${state.bpm} BPM`;
+  });
+  overscanInput.addEventListener('input', () => {
+    state.overscan = parseFloat(overscanInput.value);
+    updateExport();
+  });
+  document.getElementById('autoOverscanBtn').addEventListener('click', () => {
+    const safe = Math.min(1.30, Math.max(1.02, Number((state.minSafeOverscan + 0.02).toFixed(2))));
+    state.overscan = safe;
+    overscanInput.value = safe.toFixed(2);
+    updateExport();
+  });
+
+  manualXInput.addEventListener('input', () => {
+    state.manualX = parseFloat(manualXInput.value);
+    manualXVal.textContent = `${state.manualX} px`;
+    updateExport();
+  });
+  manualYInput.addEventListener('input', () => {
+    state.manualY = parseFloat(manualYInput.value);
+    manualYVal.textContent = `${state.manualY} px`;
+    updateExport();
+  });
+  manualZoomInput.addEventListener('input', () => {
+    state.manualZoom = parseFloat(manualZoomInput.value);
+    manualZoomVal.textContent = state.manualZoom.toFixed(3);
+    updateExport();
+  });
+  manualRotInput.addEventListener('input', () => {
+    state.manualRot = parseFloat(manualRotInput.value);
+    manualRotVal.textContent = `${state.manualRot.toFixed(1)}°`;
+    updateExport();
+  });
+
+  // Кривая глубины depthScale
+  function bindDepthSlider(input, valEl, key) {
+    input.addEventListener('input', () => {
+      state.depthScale[key] = parseFloat(input.value);
+      valEl.textContent = state.depthScale[key].toFixed(2);
+      renderLayersUI();
+      applyFactorsToDom();
+      updateLockButtonState();
+      updateExport();
+    });
+  }
+  bindDepthSlider(dsHeroInput, dsHeroVal, 'hero');
+  bindDepthSlider(dsFgInput, dsFgVal, 'fgStep');
+  bindDepthSlider(dsBgInput, dsBgVal, 'bgFalloff');
+  bindDepthSlider(dsMinBgInput, dsMinBgVal, 'minBg');
+
+  document.getElementById('resetDepthBtn').addEventListener('click', () => {
+    state.depthScale = { hero: 1.0, fgStep: 0.35, bgFalloff: 0.45, minBg: 0.15 };
+    dsHeroInput.value = '1.00'; dsHeroVal.textContent = '1.00';
+    dsFgInput.value = '0.35'; dsFgVal.textContent = '0.35';
+    dsBgInput.value = '0.45'; dsBgVal.textContent = '0.45';
+    dsMinBgInput.value = '0.15'; dsMinBgVal.textContent = '0.15';
+    renderLayersUI();
+    applyFactorsToDom();
+    updateLockButtonState();
+    updateExport();
+  });
+
+  // 2.5D Субтитры
+  subEnabledChk.addEventListener('change', () => {
+    state.sub.enabled = subEnabledChk.checked;
+    applyFactorsToDom();
+    updateExport();
+  });
+  subTextInput.addEventListener('input', () => {
+    state.sub.text = subTextInput.value;
+    subtitleTextEl.textContent = state.sub.text || ' ';
+  });
+  subZSelect.addEventListener('change', () => {
+    state.sub.z = parseInt(subZSelect.value, 10);
+    // Подсказываем естественный camDepth под выбранный Z-слой
+    const suggested = { 60: 1.45, 45: 1.15, 35: 0.82, 15: 0.48 }[state.sub.z] ?? 1.0;
+    state.sub.camDepth = suggested;
+    subDepthInput.value = suggested.toFixed(2);
+    subDepthVal.textContent = suggested.toFixed(2);
+    applyFactorsToDom();
+    updateExport();
+  });
+  subDepthInput.addEventListener('input', () => {
+    state.sub.camDepth = parseFloat(subDepthInput.value);
+    subDepthVal.textContent = state.sub.camDepth.toFixed(2);
+    applyFactorsToDom();
+    updateExport();
+  });
+
+  // Транспорт и интерактив вьюпорта
+  function togglePlay() {
+    state.playing = !state.playing;
+    playBtn.textContent = state.playing ? '❚❚ PAUSE' : '▶ PLAY';
+    playBtn.classList.toggle('active', state.playing);
+  }
+  function toggleMouseLook() {
+    state.mouseLook = !state.mouseLook;
+    mouseLookBtn.textContent = `MOUSE: ${state.mouseLook ? 'ON' : 'OFF'}`;
+    mouseLookBtn.classList.toggle('active', state.mouseLook);
+    stage.classList.toggle('mouse-active', state.mouseLook);
+    if (!state.mouseLook) state.mouseTarget = { x: 0, y: 0 };
+  }
+  function toggleXray() {
+    state.xray = !state.xray;
+    xrayBtn.textContent = `X-RAY: ${state.xray ? 'ON' : 'OFF'}`;
+    xrayBtn.classList.toggle('active', state.xray);
+    stageShell.classList.toggle('xray', state.xray);
+  }
+  function triggerBassHit() {
+    state.bassPulse = 1.0;
+    state.accentPulse = 1.0;
+    bassHitBtn.classList.add('active');
+    setTimeout(() => bassHitBtn.classList.remove('active'), 160);
+  }
+
+  playBtn.addEventListener('click', togglePlay);
+  mouseLookBtn.addEventListener('click', toggleMouseLook);
+  xrayBtn.addEventListener('click', toggleXray);
+  bassHitBtn.addEventListener('click', triggerBassHit);
+
+  // Вождение мышью по вьюпорту (3D гироскоп)
+  const viewportEl = document.querySelector('.viewport');
+  viewportEl.addEventListener('mousemove', (e) => {
+    if (!state.mouseLook) return;
+    const r = stage.getBoundingClientRect();
+    const nx = ((e.clientX - r.left) / r.width - 0.5) * 2;
+    const ny = ((e.clientY - r.top) / r.height - 0.5) * 2;
+    state.mouseTarget.x = Math.max(-1.2, Math.min(1.2, nx));
+    state.mouseTarget.y = Math.max(-1.2, Math.min(1.2, ny));
+  });
+  viewportEl.addEventListener('mouseleave', () => {
+    if (state.mouseLook) state.mouseTarget = { x: 0, y: 0 };
+  });
+
+  // Экспорт и копирование
+  tabJsonBtn.addEventListener('click', () => {
+    state.exportTab = 'json';
+    tabJsonBtn.classList.add('active');
+    tabCssBtn.classList.remove('active');
+    updateExport();
+  });
+  tabCssBtn.addEventListener('click', () => {
+    state.exportTab = 'css';
+    tabCssBtn.classList.add('active');
+    tabJsonBtn.classList.remove('active');
+    updateExport();
+  });
+  copyCodeBtn.addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText(codeOut.textContent);
+      copyStatus.textContent = 'COPIED ✓';
+    } catch {
+      const ta = document.createElement('textarea');
+      ta.value = codeOut.textContent;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      ta.remove();
+      copyStatus.textContent = 'COPIED ✓';
+    }
+    setTimeout(() => { copyStatus.textContent = ''; }, 1600);
+  });
+
+  // Горячие клавиши
+  window.addEventListener('keydown', (e) => {
+    if (['INPUT', 'SELECT', 'TEXTAREA'].includes(document.activeElement?.tagName)) return;
+    if (e.code === 'Space') { e.preventDefault(); togglePlay(); }
+    else if (e.code === 'KeyM') { e.preventDefault(); toggleMouseLook(); }
+    else if (e.code === 'KeyX') { e.preventDefault(); toggleXray(); }
+    else if (e.code === 'KeyB') { e.preventDefault(); triggerBassHit(); }
+  });
+
+  // === 13. ИНИЦИАЛИЗАЦИЯ ===
+  generateDemoLayers();
+  renderLayersUI();
+  applyFactorsToDom();
+  updateLockButtonState();
+  updateExport();
+  requestAnimationFrame(tick);
+})();
+</script>
+</body>
+</html>

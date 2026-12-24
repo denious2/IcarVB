@@ -14,6 +14,8 @@
 
 - [x] **`crossfade` (`TRANSITION_SIM`)** — симулятор переходов на стыках кадров (`crossfade`, `wipe`, `blur`, `blend`, `zoom_fade`, `cutTransition`, `fadeOutA` для прозрачных PNG/WebM, `aShare`, `easing`, загрузка фото/видео, авто-пропорции).  
   Файлы: [crossfade/crossfade.html](crossfade/crossfade.html) · [crossfade/README.md](crossfade/README.md)
+- [x] **`camera-rig` (`CAMERA_RIG_25D`)** — симулятор 2.5D-камеры, 5-слойного параллакса, `Overscan` (с `X-Ray` и детектором утечки краёв), Z-схемы плоскостей, титра за героем, `Mouse Look`, `LOCK HERO+GROUND` и экспорта в `director.cameraRig` / CSS.  
+  Файлы: [camera-rig/camera-rig.html](camera-rig/camera-rig.html) · [camera-rig/README.md](camera-rig/README.md)
 
 ---
 
@@ -37,7 +39,7 @@
   - ползунок сдвига кропа `16:9 → 9:16` (`--object-position` в процентах) с экспортом в `layerStyle` / CSS.
 - **Роль:** высокий органический спрос среди всех, кто монтирует вертикальные видео.
 
-### 3. [ ] `camera-rig` (`CAMERA_RIG_25D`) — Симулятор 2.5D-камеры, параллакса и `Overscan`
+### 3. [x] `camera-rig` (`CAMERA_RIG_25D`) — Симулятор 2.5D-камеры, параллакса и `Overscan` *(готово → [camera-rig/camera-rig.html](camera-rig/camera-rig.html))*
 - **Боль монтажёра:** как распределить слои по глубине, чтобы при движении камеры картинка ощущалась объёмной, герой не «сползал» с земли/тени, а по краям не вылезали чёрные полосы.
 - **Функционал:**
   - 3–4 слоя (фон, середина, герой, передний план + **слой титра на своей глубине**);

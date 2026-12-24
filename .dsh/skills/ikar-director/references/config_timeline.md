@@ -34,7 +34,7 @@
 
 ## `assetPools`
 4 класса (`class`) и их обязательные правила:
-1. `narrative` (`layerIndex: 11..15`) — сюжет. `opacity: 1.0`, `motion` — массив строк.
+1. `narrative` (`layerIndex: 11..15` / `20`) — сюжет. `opacity: 1.0`, `motion` — массив строк. Опция `"continuous": true` позволяет проигрывать один длинный видеоклип непрерывно поверх всех смежных секций `songStructure` (без сброса в `0:00` на границах секций; в `testMode` автоматически проставляется `data-media-start`).
 2. `atmosphere` (`bg1: 2`, `bg2: 3`, `Sheer-veil: 25`) — `persistent: true`, `loop: true`. Порог `layerIndex = 20` делит слои на задний (`<20`) и передний (`>=20`) план.
 3. `accent` — декор; отключается через `"enabled": false`.
 4. `transition` (`Leafs-splash: 30`) — `persistent: false`, `loop: false`, `motion: ["none"]`, а `animIn` и `animOut` строго `"fade_in_base"` (обеспечивает корректное скрытие до старта и исчезновение после конца в HyperFrames).

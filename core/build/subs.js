@@ -143,6 +143,16 @@ try {
             ? Number(rawCamDepth)
             : null;
 
+        const baseWh = (subsConfig.wordHighlight && typeof subsConfig.wordHighlight === 'object')
+            ? subsConfig.wordHighlight
+            : null;
+        const secWh = (sectionOverride?.wordHighlight && typeof sectionOverride.wordHighlight === 'object')
+            ? sectionOverride.wordHighlight
+            : null;
+        const wordHighlight = (baseWh || secWh)
+            ? { ...(baseWh || {}), ...(secWh || {}) }
+            : null;
+
         return {
             styleName,
             styleClass: `sub-style-${styleName}`,
@@ -153,7 +163,8 @@ try {
             motion: sectionOverride?.animation?.motion || subsConfig.defaultMotion || "micro_jitter",
             durIn: sectionOverride?.animation?.durationIn || subsConfig.defaultDurIn || 0.2,
             durOut: sectionOverride?.animation?.durationOut || subsConfig.defaultDurOut || 0.4,
-            camDepth
+            camDepth,
+            wordHighlight
         };
     }
 
@@ -218,7 +229,9 @@ try {
         return out;
     }
 
-    function processTextForBass(rawText, clipIndex) {
+    const wordHighlightKeyframes = [];
+
+    function processTextForBass(rawText, clipIndex, { duration = 0, effDurIn = 0, effDurOut = 0, wordHighlight = null } = {}) {
         // Разбиваем текст на токены, сохраняя переносы строк как _BR_
         const normalizedText = rawText
             .replace(/<br\s*\/?>/gi, ' _BR_ ')
@@ -270,9 +283,32 @@ try {
             }
         }
 
-        // Собираем HTML, добавляя микро-хаос базовой линии (если включён) и неразрывные пробелы после предлогов (1–3 буквы)
+        // Собираем HTML, добавляя микро-хаос базовой линии (если включён), пословную подсветку
+        // (wordHighlight) и неразрывные пробелы после предлогов (1–3 буквы)
+        const whEnabled = wordHighlight?.enabled === true && duration > 0;
+        const wordSegments = whEnabled ? segments.filter(s => s.type !== 'br') : [];
+        let whWindows = null;
+        if (whEnabled && wordSegments.length > 0) {
+            const weights = wordSegments.map(seg => {
+                const len = cleanToken(seg.text).length;
+                return Math.max(2, len) + 1.4;
+            });
+            const totalW = weights.reduce((a, b) => a + b, 0) || 1;
+            const padStartPct = Math.min(10, (Math.min(effDurIn * 0.4, duration * 0.1) / duration) * 100);
+            const padEndPct = Math.min(10, (Math.min(effDurOut * 0.5, duration * 0.1) / duration) * 100);
+            const spanPct = Math.max(20, 100 - padStartPct - padEndPct);
+            let cursor = padStartPct;
+            whWindows = weights.map((w) => {
+                const segSpan = (w / totalW) * spanPct;
+                const win = { p0: cursor, p1: cursor + segSpan };
+                cursor += segSpan;
+                return win;
+            });
+        }
+
         let htmlOut = '';
         charCursor = 0;
+        let wordCursor = 0;
         for (let s = 0; s < segments.length; s++) {
             const seg = segments[s];
             const nextSeg = segments[s + 1];
@@ -294,22 +330,84 @@ try {
             }
 
             const innerText = kineticEnabled ? toChars(seg.text) : seg.text;
-            // Три слова помечены ударом. Качание текста вешают стили (chorus_drop и др.),
-            // а инлайн-animation перебивает правило класса — поэтому набор удар передаём
-            // массивом: split.js сам склеит его со своим качанием. Строку-набор заменять
-            // нельзя: потеряется основное движение стиля.
-            const accentStyle = seg.type === 'accent' && accentMotion && accentMotion !== 'none'
-                ? ` animation: ${accentMotion};`
-                : '';
+
+            // Пословная подсветка активного слова + лёгкий подскок при старте слова (activeJumpY)
+            const animPartsWord = [];
+            let whInitStyle = '';
+            if (whWindows && whWindows[wordCursor]) {
+                const win = whWindows[wordCursor];
+                const kfName = `sub_wh_${clipIndex}_${wordCursor}`;
+                const inactiveOp = Number.isFinite(Number(wordHighlight.inactiveOpacity)) ? Number(wordHighlight.inactiveOpacity) : 0.42;
+                const pastOp = Number.isFinite(Number(wordHighlight.pastOpacity)) ? Number(wordHighlight.pastOpacity) : 0.78;
+                const activeColor = wordHighlight.activeColor || '';
+                const activeGlow = wordHighlight.activeGlow || '';
+                const activeScale = Number.isFinite(Number(wordHighlight.activeScale)) ? Number(wordHighlight.activeScale) : 1.06;
+                const jumpRaw = wordHighlight.activeJumpY;
+                const jumpCss = (jumpRaw !== undefined && jumpRaw !== null && String(jumpRaw).trim() !== '' && String(jumpRaw).trim() !== '0')
+                    ? String(jumpRaw).trim()
+                    : '';
+                const colorDecl = activeColor ? ` color: ${activeColor};` : '';
+                const glowDecl = activeGlow ? ` text-shadow: ${activeGlow};` : '';
+
+                if (wordSegments.length === 1) {
+                    if (jumpCss) {
+                        const stops = [
+                            `0% { opacity: ${inactiveOp}; scale: 1; translate: 0 0; }`,
+                            `7% { opacity: 1;${colorDecl}${glowDecl} scale: ${activeScale}; translate: 0 ${jumpCss}; }`,
+                            `22% { opacity: 1;${colorDecl}${glowDecl} scale: ${activeScale}; translate: 0 0; }`,
+                            `100% { opacity: 1;${colorDecl}${glowDecl} scale: ${activeScale}; translate: 0 0; }`
+                        ];
+                        wordHighlightKeyframes.push(`@keyframes ${kfName} { ${stops.join(' ')} }`);
+                        whInitStyle = ` opacity: ${inactiveOp}; transform-origin: center 75%;`;
+                        animPartsWord.push(`${kfName} ${duration.toFixed(3)}s ease-out 1 forwards`);
+                    } else {
+                        whInitStyle = ` opacity: 1;${colorDecl}${glowDecl} scale: ${activeScale};`;
+                    }
+                } else {
+                    const p0 = Math.max(0, Math.min(97, win.p0));
+                    const p1 = Math.max(p0 + 2, Math.min(99.4, win.p1));
+                    const pPre = Math.max(0, p0 - 1.2);
+                    const pPost = Math.min(99.8, p1 + 2.0);
+                    const wordSpan = p1 - p0;
+                    const pPeak = Math.min(p1 - 0.5, p0 + Math.min(5.5, wordSpan * 0.32));
+                    const pSettle = Math.min(p1, pPeak + Math.min(6.0, wordSpan * 0.35));
+                    const stops = [];
+                    if (p0 > 0.5) {
+                        stops.push(`0% { opacity: ${inactiveOp}; scale: 1; translate: 0 0; }`);
+                        if (pPre > 0.2) stops.push(`${pPre.toFixed(2)}% { opacity: ${inactiveOp}; scale: 1; translate: 0 0; }`);
+                    }
+                    if (jumpCss) {
+                        stops.push(`${p0.toFixed(2)}% { opacity: 1;${colorDecl}${glowDecl} scale: ${activeScale}; translate: 0 0; }`);
+                        stops.push(`${pPeak.toFixed(2)}% { opacity: 1;${colorDecl}${glowDecl} scale: ${activeScale}; translate: 0 ${jumpCss}; }`);
+                        if (pSettle < p1 - 0.3) {
+                            stops.push(`${pSettle.toFixed(2)}% { opacity: 1;${colorDecl}${glowDecl} scale: ${activeScale}; translate: 0 0; }`);
+                        }
+                        stops.push(`${p1.toFixed(2)}% { opacity: 1;${colorDecl}${glowDecl} scale: ${activeScale}; translate: 0 0; }`);
+                    } else {
+                        stops.push(`${p0.toFixed(2)}% { opacity: 1;${colorDecl}${glowDecl} scale: ${activeScale}; }`);
+                        stops.push(`${p1.toFixed(2)}% { opacity: 1;${colorDecl}${glowDecl} scale: ${activeScale}; }`);
+                    }
+                    if (p1 < 99.0) {
+                        stops.push(`${pPost.toFixed(2)}% { opacity: ${pastOp}; scale: 1; translate: 0 0; }`);
+                        stops.push(`100% { opacity: ${pastOp}; scale: 1; translate: 0 0; }`);
+                    }
+                    wordHighlightKeyframes.push(`@keyframes ${kfName} { ${stops.join(' ')} }`);
+                    whInitStyle = ` opacity: ${p0 > 0.5 ? inactiveOp : 1}; transform-origin: center 75%;`;
+                    animPartsWord.push(`${kfName} ${duration.toFixed(3)}s linear 1 forwards`);
+                }
+            }
+            wordCursor++;
+
+            if (seg.type === 'accent' && accentMotion && accentMotion !== 'none') {
+                animPartsWord.push(accentMotion);
+            }
+            const combinedWordAnim = animPartsWord.length ? ` animation: ${animPartsWord.join(', ')};` : '';
 
             if (seg.type === 'accent') {
-                // Ударные слова могут иметь свой стиль: subtitlesConfig.accentStyle.
-                // Класс вешается на тот же span — так стиль применяется к слову целиком,
-                // а animation остаётся инлайновой и не конфликтует с классом.
                 const accentClass = subsConfig.accentStyle ? ` sub-style-${subsConfig.accentStyle}` : '';
-                htmlOut += `<span class="acc${accentClass}" style="display: inline-block;${chaosStyle}${accentStyle}">${innerText}</span>`;
+                htmlOut += `<span class="acc${accentClass}" style="display: inline-block;${chaosStyle}${whInitStyle}${combinedWordAnim}">${innerText}</span>`;
             } else {
-                htmlOut += `<span class="word" style="display: inline-block;${chaosStyle}">${innerText}</span>`;
+                htmlOut += `<span class="word" style="display: inline-block;${chaosStyle}${whInitStyle}${combinedWordAnim}">${innerText}</span>`;
             }
 
             if (nextSeg && nextSeg.type !== 'br') {
@@ -362,8 +460,6 @@ try {
         const renderEnd = isTest ? Math.min(totalDuration, absEnd - testStart) : absEnd;
         const duration = renderEnd - renderStart;
 
-        const processedHtmlText = processTextForBass(item.rawText, subIndex);
-
         const subId = `sub-clip-${subIndex}`;
         const styleData = getStyleDataForTime(absStart);
 
@@ -371,6 +467,13 @@ try {
         // чтобы строка успевала выйти на 100% читаемости, а не исчезала полупрозрачной.
         const effDurIn = Math.min(styleData.durIn, +(duration * 0.3).toFixed(3));
         const effDurOut = Math.min(styleData.durOut, +(duration * 0.3).toFixed(3));
+
+        const processedHtmlText = processTextForBass(item.rawText, subIndex, {
+            duration,
+            effDurIn,
+            effDurOut,
+            wordHighlight: styleData.wordHighlight
+        });
 
         // Сборка составной анимации (появление, базовое движение).
         // Движение "none" в список НЕ попадает: `animation: none 0.15s infinite`
@@ -469,6 +572,7 @@ try {
     ${charStyle ? `.char { ${charStyle} }` : ""}
 
     ${cssLibrary}
+    ${wordHighlightKeyframes.join('\n    ')}
 </style>
 </head>
 <body>

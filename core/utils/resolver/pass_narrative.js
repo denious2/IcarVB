@@ -34,8 +34,10 @@ export function buildNarrativePass(ctx) {
         let currentBlock = structure[0];
         let currentBlockEnd = totalDuration;
 
+        let currentBlockIdx = 0;
         for (let i = 0; i < structure.length; i++) {
             if (absStart + EPSILON >= structure[i].time) {
+                currentBlockIdx = i;
                 currentBlock = structure[i];
                 currentBlockEnd = (i < structure.length - 1) ? structure[i + 1].time : totalDuration;
             }
@@ -74,6 +76,18 @@ export function buildNarrativePass(ctx) {
             continue;
         }
 
+        // Режим continuous: единый длинный видеоклип идёт непрерывно поверх всех смежных секций,
+        // где разрешён этот пул (секции songStructure при этом продолжают управлять цветокором,
+        // субтитрами, оверлеями и HUD без сброса видео в 0:00 на стыках).
+        if (activeNarPool.continuous === true) {
+            for (let j = currentBlockIdx + 1; j < structure.length; j++) {
+                const nextRules = sectionRulesMap[structure[j].type] || {};
+                const nextAllowed = nextRules.allowedLayers || [];
+                if (nextRules.blackout || !nextAllowed.includes(activePoolZ)) break;
+                currentBlockEnd = (j < structure.length - 1) ? structure[j + 1].time : totalDuration;
+            }
+        }
+
         const imageIndex = activeNarPool.currentIndex;
         const fileObj = activeNarPool.files[imageIndex % activeNarPool.files.length] || "";
         
@@ -109,21 +123,25 @@ export function buildNarrativePass(ctx) {
         });
         
         let slotDuration = safeLimits.MAX_IMG_DURATION;
-        try {
-            slotDuration = calculateMagnetDuration({
-                absStart, 
-                currentBlockEnd, 
-                MAX_IMG_DURATION: safeLimits.MAX_IMG_DURATION, 
-                MAX_VIDEO_DURATION: safeLimits.MAX_VIDEO_DURATION,
-                MIN_IMG_DURATION: safeLimits.MIN_IMG_DURATION, 
-                subtitleStarts: subtitleStarts || [], 
-                beats: beats || [], 
-                fileObj, 
-                fileOverride: { media: mediaOverride }
-            });
-        } catch (e) {
-            console.warn(`⚠️ Ошибка в магнитах для '${baseFileName}': ${e.message}. Используем дефолтную длительность.`);
-            slotDuration = safeLimits.MAX_IMG_DURATION;
+        if (activeNarPool.continuous === true) {
+            slotDuration = Math.max(0.1, currentBlockEnd - absStart);
+        } else {
+            try {
+                slotDuration = calculateMagnetDuration({
+                    absStart, 
+                    currentBlockEnd, 
+                    MAX_IMG_DURATION: safeLimits.MAX_IMG_DURATION, 
+                    MAX_VIDEO_DURATION: safeLimits.MAX_VIDEO_DURATION,
+                    MIN_IMG_DURATION: safeLimits.MIN_IMG_DURATION, 
+                    subtitleStarts: subtitleStarts || [], 
+                    beats: beats || [], 
+                    fileObj, 
+                    fileOverride: { media: mediaOverride }
+                });
+            } catch (e) {
+                console.warn(`⚠️ Ошибка в магнитах для '${baseFileName}': ${e.message}. Используем дефолтную длительность.`);
+                slotDuration = safeLimits.MAX_IMG_DURATION;
+            }
         }
 
         if (!slotDuration || isNaN(slotDuration) || slotDuration <= 0) {
@@ -145,7 +163,7 @@ export function buildNarrativePass(ctx) {
         let rem = currentBlockEnd - absStart;
         // Явный оверрайд длительности — решение режиссёра: ни заимствование времени
         // у предыдущего кадра, ни подрезка хвоста к нему не применяются.
-        const hasExplicitDuration = Number(mediaOverride?.duration) > 0;
+        const hasExplicitDuration = Number(mediaOverride?.duration) > 0 || activeNarPool.continuous === true;
 
         // Если остаток физически не делится на два кадра (файл короче остатка,
         // а огрызок меньше минимума) — время даёт предыдущий кадр, а не хвост.

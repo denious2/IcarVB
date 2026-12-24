@@ -429,7 +429,11 @@ export function generateGroupHTML(params) {
     const camFactorCss = (layer.camFactor !== null && layer.camFactor !== undefined) ? `--cam-factor: ${layer.camFactor}; ` : "";
 
     if (isVideoPath(layer.path)) {
-      groupHTML += `    <video id="vid-${clip.id}-${layer.id}" src="../${layer.path}" class="video-layer clip ${depthClass}${camClass}"${layerAttrs} data-start="${startStr}" data-hf-media-start-basis="global" data-duration="${durStr}" data-track-index="${finalZ}" style="z-index: ${effectiveLayerZ}; mix-blend-mode: ${layerBlend}; ${layerFilterCss} ${camFactorCss}--base-opacity: ${layerBaseOpacity}; ${opacityCss} ${animCss} ${layer.styleCss || ""}" autoplay muted${layerLoopAttr} playsinline></video>\n`;
+      const mediaOffsetSec = Number(clip.mediaStartOffsetSeconds) || 0;
+      const mediaPosAttr = mediaOffsetSec > 0
+        ? `data-media-start="${mediaOffsetSec.toFixed(3)}"`
+        : `data-hf-media-start-basis="global"`;
+      groupHTML += `    <video id="vid-${clip.id}-${layer.id}" src="../${layer.path}" class="video-layer clip ${depthClass}${camClass}"${layerAttrs} data-start="${startStr}" ${mediaPosAttr} data-duration="${durStr}" data-track-index="${finalZ}" style="z-index: ${effectiveLayerZ}; mix-blend-mode: ${layerBlend}; ${layerFilterCss} ${camFactorCss}--base-opacity: ${layerBaseOpacity}; ${opacityCss} ${animCss} ${layer.styleCss || ""}" autoplay muted${layerLoopAttr} playsinline></video>\n`;
     } else {
       groupHTML += `    <div id="img-${clip.id}-${layer.id}" class="image-layer clip ${depthClass}${camClass}"${layerAttrs} data-start="${startStr}" data-duration="${durStr}" data-track-index="${finalZ}" style="z-index: ${effectiveLayerZ}; background-image: url('../${layer.path}'); mix-blend-mode: ${layerBlend}; ${layerFilterCss} ${camFactorCss}${layer.transformOrigin ? `transform-origin: ${layer.transformOrigin}; ` : ""}--base-opacity: ${layerBaseOpacity}; ${opacityCss} ${animCss} ${layer.styleCss || ""}"></div>\n`;
     }

@@ -66,6 +66,7 @@ fg +2000, mul +3000, screen +4000).
 - `accentWords` + `accentMotion`: массив ключевых слов и CSS-анимация их подсветки (работает даже при `kinetic: false`).
 - `accentStyle`: ключ `textStyles` **только для ударных слов** из `accentWords`. Класс `sub-style-<ключ>` вешается на тот же `.acc`-span; анимация `accentMotion` остаётся инлайновой и не конфликтует с классом. Если поле не задано, ударные слова наследуют стиль строки.
 - `handDrawn`: `{ enabled, svgFilter, maxRotate, maxOffsetY }` — эффект рукописных чернил и живой разброс угла/высоты строк.
+- `wordHighlight`: `{ enabled, inactiveOpacity, pastOpacity, activeColor, activeGlow, activeScale }` — детерминированная пословная подсветка активного слова внутри короткой фразы (конечные `@keyframes sub_wh_*` без `animation-delay`, переопределяется по секциям в `overrideBySectionType[sec].wordHighlight`).
 - `overrideBySectionType`: объект вида `{ "2": { ... } }` для переопределения стиля текста в конкретной секции.
 
 **Воздействие на текст через `audioReactors`:**

@@ -43,8 +43,9 @@ export function buildFreeVfxPass(ctx) {
             continue;
         }
 
-        // Расчет абсолютного времени
-        const absStart = overlay.absStart !== undefined ? parseFloat(overlay.absStart) : 0;
+        // Расчет абсолютного времени (поддержка absStart и алиаса start)
+        const rawStart = overlay.absStart !== undefined ? overlay.absStart : overlay.start;
+        const absStart = rawStart !== undefined ? parseFloat(rawStart) : 0;
         if (absStart >= totalDuration) continue;
 
         const candidateFile = targetPool.files[targetPool.currentIndex % targetPool.files.length];
@@ -121,6 +122,11 @@ export function buildFreeVfxPass(ctx) {
                 duration: effectDur,
                 animIn: resolvedAnimIn,
                 animOut: resolvedAnimOut,
+                style: overlay.style !== undefined ? overlay.style : (targetPool.style || ''),
+                transitionIn: overlay.transitionIn || targetPool.transitionIn || null,
+                transitionOut: overlay.transitionOut || targetPool.transitionOut || null,
+                fadeIn: overlay.fadeIn !== undefined ? overlay.fadeIn : targetPool.fadeIn,
+                fadeOut: overlay.fadeOut !== undefined ? overlay.fadeOut : targetPool.fadeOut,
                 motion: overlay.motion || motionForFile(targetPool, safeVfxPath, "none"),
                 mediaStartOffsetRatio: null,
                 poolLoop: isLoop

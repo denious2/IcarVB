@@ -299,6 +299,9 @@ const log = createLogger(rootDir);
                 clip.duration = Math.min(totalDuration, clipAbsEnd - testStart) - clip.start;
                 const cutFront = Math.max(0, testStart - clipAbsStart);
                 const cutBack = Math.max(0, clipAbsEnd - (testStart + totalDuration));
+                if (cutFront > 0) {
+                    clip.mediaStartOffsetSeconds = (Number(clip.mediaStartOffsetSeconds) || 0) + cutFront;
+                }
                 if (cutFront > 0 || cutBack > 0) {
                     adjustTransitionForTestCut(clip, cutFront, cutBack);
                 }
