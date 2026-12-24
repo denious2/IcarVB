@@ -261,12 +261,14 @@ try {
         const styleCss = libStyles[styleKey] || libStyles.screen_flash_white || "background: #ffffff; mix-blend-mode: screen;";
         const anim = (isObj && cut.animation) || baseCfg.animation || "black_flash_cut";
         const z = isObj && cut.z !== undefined ? cut.z : (baseCfg.z ?? 10200);
+        const rawOpacity = (isObj && cut.opacity !== undefined) ? Number(cut.opacity) : Number(baseCfg.opacity);
+        const cutMaxCss = Number.isFinite(rawOpacity) ? `--cut-max: ${Math.max(0, Math.min(1, rawOpacity))}; ` : '';
         const start = Math.max(0, at - leadIn);
         if (isTest && (at < testStart || at > testEnd)) return '';
         // Окно элемента задаём напрямую, а анимацию запускаем без задержки:
         // отложенные анимации растеризатор не проигрывает, и переход не появлялся.
         const localStart = isTest ? start - testStart : start;
-        return `\n            <div id="${prefix}-${i}" class="fullscreen-overlay clip" style="z-index: ${z}; ${styleCss} animation: ${anim} ${dur}s linear forwards;" data-start="${localStart.toFixed(3)}" data-duration="${dur.toFixed(3)}"></div>`;
+        return `\n            <div id="${prefix}-${i}" class="fullscreen-overlay clip" style="z-index: ${z}; ${cutMaxCss}${styleCss} animation: ${anim} ${dur}s linear forwards;" data-start="${localStart.toFixed(3)}" data-duration="${dur.toFixed(3)}"></div>`;
     }).filter(Boolean).join('');
 
     if (cutTransitionCfgs) {
