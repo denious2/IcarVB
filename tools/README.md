@@ -17,7 +17,7 @@
 | `chroma_key.js` | вырезает хромакей в WebM с альфой (`--auto-color` пипетка углов, `--check-loop` проверка стыка, `--pingpong` бесшовный цикл) | `npm run chroma-key -- --project Robo-130 media/no-use/robo-31.mp4 --out media/scenes_anim_2/robo-31.webm --auto-color --check-loop --pingpong --similarity 0.16 --blend 0.03` |
 | `convert-media-to-jpg.js` | перегоняет PNG-кадры в JPEG (q90), оригиналы — в `media/_png_originals/` | `node tools/convert-media-to-jpg.js` |
 | `serve.js` | локальный сервер для превью (нужен для шрифтов по http) | `npm run tune` / `npm run tune -- 8080` |
-| `presentation/crossfade.html` | автономный браузерный симулятор переходов (`crossfade`/`wipe`/`blur`/`blend`/`zoom_fade`/`cutTransition` + экспорт JSON) | открыть в браузере (подробнее: [presentation/README.md](presentation/README.md)) |
+| `presentation/crossfade/crossfade.html` | автономный браузерный симулятор переходов (`crossfade`/`wipe`/`blur`/`blend`/`zoom_fade`/`cutTransition` + экспорт JSON) | открыть в браузере (каталог: [presentation/README.md](presentation/README.md)) |
 | `reencode-media.cmd` | перекодирует видео с частыми ключевыми кадрами (ускоряет рендер) | `npm run reencode` |
 | `pull-renders.cmd` | на ноутбуке: забирает новые рендеры из Drive через rclone и пишет лог | двойной клик или `pull-renders.cmd --auto` |
 | `check-rclone.cmd` | на ноутбуке: проверка rclone, конфига и доступа к папке | двойной клик, результат в `C:\rclone\check.log` |
