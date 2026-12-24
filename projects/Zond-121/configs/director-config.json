@@ -105,7 +105,12 @@
       "type": "chorus"
     },
     {
-      "time": 105,
+      "time": 102.5,
+      "name": "004b_Chorus1_Palliative",
+      "type": "chorus_climax"
+    },
+    {
+      "time": 105.2,
       "name": "005_PostChorus",
       "type": "groove"
     },
@@ -120,7 +125,12 @@
       "type": "chorus"
     },
     {
-      "time": 179.1,
+      "time": 177.2,
+      "name": "007b_Chorus2_Palliative",
+      "type": "chorus_climax"
+    },
+    {
+      "time": 179.9,
       "name": "008_Bridge_Quiet",
       "type": "bridge_quiet"
     },
@@ -190,6 +200,14 @@
       ],
       "blackout": false,
       "globalFilter": "none"
+    },
+    "chorus_climax": {
+      "allowedLayers": [
+        20,
+        67
+      ],
+      "blackout": false,
+      "globalFilter": "none"
     }
   },
   "overlays": {
@@ -248,7 +266,7 @@
           "opacity": 0.5
         },
         {
-          "at": 179.1,
+          "at": 179.9,
           "style": "cut_black",
           "animation": "cut_fade",
           "leadIn": 0.12,
@@ -293,11 +311,11 @@
     "wordHighlight": {
       "enabled": true,
       "inactiveOpacity": 0.42,
-      "pastOpacity": 0.8,
+      "pastOpacity": 0.78,
       "activeColor": "#ffffff",
-      "activeGlow": "0 4px 16px rgba(0, 0, 0, 0.96)",
-      "activeScale": 1.06,
-      "activeJumpY": "-0.22em"
+      "activeGlow": "0 0 12px rgba(255, 255, 255, 0.55), 0 4px 16px rgba(0, 0, 0, 0.96)",
+      "activeScale": 1.1,
+      "activeJumpY": "-0.26em"
     },
     "handDrawn": {
       "enabled": false,
@@ -319,26 +337,27 @@
         "wordHighlight": {
           "enabled": true,
           "inactiveOpacity": 0.42,
-          "pastOpacity": 0.8,
+          "pastOpacity": 0.78,
           "activeColor": "#ffffff",
-          "activeGlow": "0 4px 16px rgba(0, 0, 0, 0.96)",
-          "activeScale": 1.06,
-          "activeJumpY": "-0.22em"
+          "activeGlow": "0 0 12px rgba(255, 255, 255, 0.55), 0 4px 16px rgba(0, 0, 0, 0.96)",
+          "activeScale": 1.1,
+          "activeJumpY": "-0.26em"
         }
       },
       "chorus": {
         "style": "zond_chorus",
-        "animation": {
-          "motion": "plank_letter_jitter"
-        },
         "wordHighlight": {
           "enabled": true,
-          "inactiveOpacity": 0.45,
-          "pastOpacity": 0.85,
-          "activeColor": "#05070a",
-          "activeGlow": "0 0 10px rgba(255, 255, 255, 0.55), 0 4px 16px rgba(0, 0, 0, 0.85)",
-          "activeScale": 1.08,
-          "activeJumpY": "-0.26em"
+          "inactiveOpacity": 0.36,
+          "pastOpacity": 0.68,
+          "activeColor": "#040608",
+          "activeGlow": "0 0 8px rgba(0, 0, 0, 0.95), 0 2px 12px rgba(0, 0, 0, 0.98)",
+          "activeScale": 1.14,
+          "activeJumpY": "-0.32em"
+        },
+        "kinetic": true,
+        "animation": {
+          "motion": "stop_motion_jitter"
         }
       },
       "groove": {
@@ -361,14 +380,30 @@
         "wordHighlight": {
           "enabled": true,
           "inactiveOpacity": 0.42,
-          "pastOpacity": 0.82,
+          "pastOpacity": 0.78,
           "activeColor": "#ffffff",
-          "activeGlow": "0 4px 16px rgba(0, 0, 0, 0.96)",
-          "activeScale": 1.07,
-          "activeJumpY": "-0.22em"
+          "activeGlow": "0 0 12px rgba(255, 255, 255, 0.55), 0 4px 16px rgba(0, 0, 0, 0.96)",
+          "activeScale": 1.1,
+          "activeJumpY": "-0.26em"
+        }
+      },
+      "chorus_climax": {
+        "style": "zond_chorus",
+        "kinetic": true,
+        "animation": {
+          "clipAnim": "palliative_fly_through",
+          "entrance": "none",
+          "exit": "none",
+          "motion": "none"
+        },
+        "wordHighlight": {
+          "enabled": false
         }
       }
-    }
+    },
+    "charStyle": "display: inline-block; animation: chorus_char_jitter 0.10s linear var(--char-delay, 0s) infinite;",
+    "charDelayStep": 0.037,
+    "charDelayMod": 0.1
   },
   "signals": {
     "bass": {
@@ -404,12 +439,18 @@
     "sine-slow": {
       "enabled": true,
       "type": "sine",
-      "period": 7.5
+      "period": 2.8
     },
     "sine-med": {
       "enabled": true,
       "type": "sine",
-      "period": 3.75
+      "period": 1.4
+    },
+    "drums-flash": {
+      "enabled": true,
+      "type": "events",
+      "sourceFile": "drum_hits.json",
+      "decay": 0.9
     }
   },
   "cameraRig": {
@@ -471,11 +512,11 @@
               "y": 1
             },
             {
-              "x": 0.50447,
+              "x": 0.50592,
               "y": 1
             },
             {
-              "x": 0.50688,
+              "x": 0.50785,
               "y": 0
             },
             {
@@ -487,11 +528,11 @@
               "y": 1
             },
             {
-              "x": 0.86151,
+              "x": 0.86584,
               "y": 1
             },
             {
-              "x": 0.86392,
+              "x": 0.86777,
               "y": 0
             },
             {
@@ -530,7 +571,7 @@
               "y": 0
             },
             {
-              "x": 0.16310,
+              "x": 0.1631,
               "y": 0
             },
             {
@@ -657,14 +698,58 @@
         "cssProperty": "filter",
         "formulaParts": [
           {
-            "code": "contrast(calc(1.04 + var(--drums) * 0.12)) ",
-            "note": "Плотность теней на ударах ударных"
+            "code": "contrast(calc(1.04 + var(--drums) * 0.12 + var(--env) * 0.18)) ",
+            "note": "Плотность теней на ударных + усиление контраста под ПАЛЛИАТИВ"
           },
           {
-            "code": "brightness(calc(0.96 + var(--vocal) * 0.08))",
-            "note": "Лёгкое просветление кадра на пиках вокала"
+            "code": "brightness(calc(0.96 + var(--vocal) * 0.08 - var(--env) * (0.38 + max(0, var(--drums) - 0.45) * 0.36 + var(--beat) * 0.14)))",
+            "note": "Динамическое ~40–60% затемнение кадра, дрожащее в такт ударным и биту, во время ПАЛЛИАТИВ"
           }
-        ]
+        ],
+        "envelope": {
+          "points": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": 0.49291,
+              "y": 0
+            },
+            {
+              "x": 0.49436,
+              "y": 1
+            },
+            {
+              "x": 0.50544,
+              "y": 1
+            },
+            {
+              "x": 0.50736,
+              "y": 0
+            },
+            {
+              "x": 0.85284,
+              "y": 0
+            },
+            {
+              "x": 0.85428,
+              "y": 1
+            },
+            {
+              "x": 0.86536,
+              "y": 1
+            },
+            {
+              "x": 0.86729,
+              "y": 0
+            },
+            {
+              "x": 1,
+              "y": 0
+            }
+          ]
+        }
       },
       {
         "name": "Chorus_Drum_Vignette",
@@ -685,11 +770,11 @@
               "y": 1
             },
             {
-              "x": 0.50447,
+              "x": 0.50592,
               "y": 1
             },
             {
-              "x": 0.50688,
+              "x": 0.50785,
               "y": 0
             },
             {
@@ -701,11 +786,11 @@
               "y": 1
             },
             {
-              "x": 0.86151,
+              "x": 0.86584,
               "y": 1
             },
             {
-              "x": 0.86392,
+              "x": 0.86777,
               "y": 0
             },
             {
@@ -732,13 +817,25 @@
         ]
       },
       {
-        "name": "Chorus_Subs_Word_Gaps",
-        "target": ".sub-style-zond_chorus .word",
-        "cssProperty": "margin",
+        "name": "Verse_Subs_Drum_White_Flash",
+        "target": ".sub-style-zond_verse",
+        "cssProperty": "filter",
         "formulaParts": [
           {
-            "code": "0 0.24em",
-            "note": "Заметные пробелы между словами в припевах"
+            "code": "invert(calc(clamp(0, (var(--drums-flash) - 0.60) * 20, 1) * clamp(0, (var(--drums) - 0.52) * 8, 1))) ",
+            "note": "Белая вспышка субтитров куплета (чёрная заливка букв вспыхивает ярко-белым по живым пикам drum_hits.json)"
+          },
+          {
+            "code": "brightness(calc(1 + clamp(0, (var(--drums-flash) - 0.60) * 14, 1) * clamp(0, (var(--drums) - 0.52) * 8, 1) * 0.65)) ",
+            "note": "Яркий белый пик вспышки в куплетах"
+          },
+          {
+            "code": "drop-shadow(0 0 calc(clamp(0, (var(--drums-flash) - 0.60) * 16, 1) * clamp(0, (var(--drums) - 0.52) * 8, 1) * 20px) rgba(255, 255, 255, 0.98)) ",
+            "note": "Белое свечение контура на ударе барабана"
+          },
+          {
+            "code": "drop-shadow(0 0 calc(clamp(0, (var(--drums-flash) - 0.60) * 16, 1) * clamp(0, (var(--drums) - 0.52) * 8, 1) * 42px) rgba(255, 255, 255, 0.82))",
+            "note": "Внешний белый ореол вспышки в куплетах"
           }
         ]
       },
@@ -748,8 +845,8 @@
         "cssProperty": "transform",
         "formulaParts": [
           {
-            "code": "scale(calc(1 + max(0, var(--drums) - 0.73) * 0.55))",
-            "note": "Увеличение субтитров припева в моменты ударов барабанов"
+            "code": "scale(calc(1 + clamp(0, (var(--drums-flash) - 0.45) * 2.2, 1) * clamp(0, (var(--drums) - 0.56) * 8, 1) * 0.11))",
+            "note": "Упругое увеличение субтитров припева на ударах барабанов (+11%, держится ~0.28s)"
           }
         ]
       },
@@ -759,12 +856,24 @@
         "cssProperty": "filter",
         "formulaParts": [
           {
-            "code": "invert(calc(clamp(0, (var(--drums) - 0.76) * 16, 1))) ",
-            "note": "Резкая мгновенная инверсия субтитров припева в белый на ударах барабанов (без серой фазы)"
+            "code": "invert(calc(clamp(0, (var(--drums-flash) - 0.60) * 20, 1) * clamp(0, (var(--drums) - 0.56) * 8, 1))) ",
+            "note": "Сначала инвертируем чёрные буквы в ярко-белые (пик ~0.19s на каждый удар, чёткий контраст с чёрным)"
           },
           {
-            "code": "drop-shadow(0 0 calc(max(0, var(--drums) - 0.76) * 75px) rgba(255, 255, 255, 0.96))",
-            "note": "Белая вспышка-свечение текста в момент удара"
+            "code": "url(#chorus_noisy_halo) ",
+            "note": "Умеренная шумная дымка вокруг букв (после invert — никогда не чернеет!)"
+          },
+          {
+            "code": "brightness(calc(1 + clamp(0, (var(--drums-flash) - 0.60) * 14, 1) * clamp(0, (var(--drums) - 0.56) * 8, 1) * 0.85)) ",
+            "note": "Яркий белый пик вспышки"
+          },
+          {
+            "code": "drop-shadow(0 0 calc(clamp(0, (var(--drums-flash) - 0.60) * 16, 1) * clamp(0, (var(--drums) - 0.56) * 8, 1) * 26px) rgba(255, 255, 255, 1)) ",
+            "note": "Чистое яркое белое свечение вспышки"
+          },
+          {
+            "code": "drop-shadow(0 0 calc(clamp(0, (var(--drums-flash) - 0.60) * 16, 1) * clamp(0, (var(--drums) - 0.56) * 8, 1) * 55px) rgba(255, 255, 255, 0.92))",
+            "note": "Широкое внешнее белое сияние"
           }
         ]
       }

@@ -55,3 +55,20 @@
 - `projects/Zond-121/configs/director-config.json`
 - `projects/Zond-121/configs/media_manifest.json`
 
+## v1.4_zond-palliative-flythrough — 2026-12-24 22:45
+
+**Что сделано:**
+- тоньше шумная дымка
+- яркие белые вспышки субтитров в припевах и куплетах строго по живым пикам барабанов drum_hits.json
+- усилено пословное выделение
+- ускорено покачивание кадра в припевах 2.7x
+- вылет ПАЛЛИАТИВ 10x сквозь камеру и динамическое затемнение
+- фикс event-сигналов и envelope в testMode
+
+Файлов изменено: 5
+- `configs/library-config.json`
+- `core/build/reactors.js`
+- `core/build/subs.js`
+- `projects/Zond-121/VERSION.txt`
+- `projects/Zond-121/configs/director-config.json`
+

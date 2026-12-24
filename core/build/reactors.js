@@ -29,6 +29,7 @@ try {
     const testStart = isTest ? (config.testMode.start || 0) : 0;
     const duration = isTest ? config.testMode.duration : config.project.totalDuration;
     const totalFrames = Math.max(1, Math.ceil(duration * FPS));
+    const fullTotalFrames = Math.max(totalFrames, Math.ceil((config.project?.totalDuration || duration) * FPS));
     const frameOffset = Math.floor(testStart * FPS);
 
     function loadSignal(filename, defaultKey) {
@@ -55,7 +56,7 @@ try {
     const fillFrames = (data, targetArray, decayFactor, isEventList = false) => {
         if (!data || !data.length) return;
         const looksLikeTimestamps = isEventList
-            ? (typeof data[0] === 'number' && data.length < Math.max(20, totalFrames * 0.5))
+            ? (typeof data[0] === 'number' && data.length < Math.max(20, fullTotalFrames * 0.5))
             : (typeof data[0] === 'number' && data[data.length - 1] > 1.0);
         if (looksLikeTimestamps) {
             data.forEach(time => {
@@ -299,11 +300,39 @@ try {
                 finalFormula = finalFormula.replace(/--env/g, envVar); 
 
                 let envData = typeof node.envelope === 'string' ? library?.effectsPool?.envelopes?.[node.envelope] : node.envelope;
-                if (envData && envData.points) {
+                if (envData && envData.points && envData.points.length) {
                     const kfName = `env_anim_${envId}`;
+                    let points = envData.points;
+                    if (isTest && config.project?.totalDuration > 0) {
+                        const fullDur = config.project.totalDuration;
+                        const x0 = Math.max(0, Math.min(1, testStart / fullDur));
+                        const x1 = Math.max(x0, Math.min(1, (testStart + duration) / fullDur));
+                        const span = Math.max(1e-6, x1 - x0);
+                        const sorted = [...points].sort((a, b) => a.x - b.x);
+                        const evalAt = (x) => {
+                            if (x <= sorted[0].x) return sorted[0].y;
+                            if (x >= sorted[sorted.length - 1].x) return sorted[sorted.length - 1].y;
+                            for (let i = 0; i < sorted.length - 1; i++) {
+                                const a = sorted[i], b = sorted[i + 1];
+                                if (x >= a.x && x <= b.x) {
+                                    const t = b.x === a.x ? 0 : (x - a.x) / (b.x - a.x);
+                                    return a.y + (b.y - a.y) * t;
+                                }
+                            }
+                            return sorted[sorted.length - 1].y;
+                        };
+                        const sliced = [{ x: 0, y: Number(evalAt(x0).toFixed(4)) }];
+                        for (const pt of sorted) {
+                            if (pt.x > x0 && pt.x < x1) {
+                                sliced.push({ x: (pt.x - x0) / span, y: pt.y });
+                            }
+                        }
+                        sliced.push({ x: 1, y: Number(evalAt(x1).toFixed(4)) });
+                        points = sliced;
+                    }
                     css += `@property ${envVar} { syntax: '<number>'; inherits: true; initial-value: 1; }\n`;
                     css += `@keyframes ${kfName} {\n`;
-                    envData.points.forEach(pt => {
+                    points.forEach(pt => {
                         css += `  ${(pt.x * 100).toFixed(2)}% { ${envVar}: ${pt.y}; }\n`;
                     });
                     css += `}\n\n`;

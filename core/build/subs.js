@@ -153,6 +153,10 @@ try {
             ? { ...(baseWh || {}), ...(secWh || {}) }
             : null;
 
+        const sectionKinetic = sectionOverride?.kinetic !== undefined
+            ? sectionOverride.kinetic === true
+            : (subsConfig.kinetic === true);
+
         return {
             styleName,
             styleClass: `sub-style-${styleName}`,
@@ -161,10 +165,12 @@ try {
             animIn: sectionOverride?.animation?.entrance || subsConfig.defaultAnimIn || "fly_up_fade",
             animOut: sectionOverride?.animation?.exit || subsConfig.defaultAnimOut || "none",
             motion: sectionOverride?.animation?.motion || subsConfig.defaultMotion || "micro_jitter",
+            clipAnim: sectionOverride?.animation?.clipAnim || subsConfig.defaultClipAnim || "none",
             durIn: sectionOverride?.animation?.durationIn || subsConfig.defaultDurIn || 0.2,
             durOut: sectionOverride?.animation?.durationOut || subsConfig.defaultDurOut || 0.4,
             camDepth,
-            wordHighlight
+            wordHighlight,
+            kinetic: sectionKinetic
         };
     }
 
@@ -231,7 +237,7 @@ try {
 
     const wordHighlightKeyframes = [];
 
-    function processTextForBass(rawText, clipIndex, { duration = 0, effDurIn = 0, effDurOut = 0, wordHighlight = null } = {}) {
+    function processTextForBass(rawText, clipIndex, { duration = 0, effDurIn = 0, effDurOut = 0, wordHighlight = null, kinetic = kineticEnabled } = {}) {
         // Разбиваем текст на токены, сохраняя переносы строк как _BR_
         const normalizedText = rawText
             .replace(/<br\s*\/?>/gi, ' _BR_ ')
@@ -329,7 +335,7 @@ try {
                 chaosStyle = ` rotate: ${rot}deg; translate: 0 ${tyEm}em;`;
             }
 
-            const innerText = kineticEnabled ? toChars(seg.text) : seg.text;
+            const innerText = kinetic ? toChars(seg.text) : seg.text;
 
             // Пословная подсветка активного слова + лёгкий подскок при старте слова (activeJumpY)
             const animPartsWord = [];
@@ -472,20 +478,26 @@ try {
             duration,
             effDurIn,
             effDurOut,
-            wordHighlight: styleData.wordHighlight
+            wordHighlight: styleData.wordHighlight,
+            kinetic: styleData.kinetic
         });
 
         // Сборка составной анимации (появление, базовое движение).
         // Движение "none" в список НЕ попадает: `animation: none 0.15s infinite`
         // — невалидное значение, и тогда не проигрывает вся строка.
-        const animParts = [`${styleData.animIn} ${effDurIn}s linear forwards`];
+        const animParts = [];
+        if (styleData.clipAnim && styleData.clipAnim !== "none") {
+            animParts.push(`${styleData.clipAnim} ${duration.toFixed(3)}s linear 1 forwards`);
+        } else if (styleData.animIn && styleData.animIn !== "none") {
+            animParts.push(`${styleData.animIn} ${effDurIn}s linear forwards`);
+        }
         if (styleData.motion && styleData.motion !== "none") {
             animParts.push(`${styleData.motion} 0.15s infinite`);
         }
         let animationString = animParts.join(', ');
 
-        // Если задано исчезновение — добавляем его в конец с нужной задержкой
-        if (styleData.animOut && styleData.animOut !== "none") {
+        // Если задано исчезновение (и не задан сквозной clipAnim) — добавляем его в конец с нужной задержкой
+        if (!(styleData.clipAnim && styleData.clipAnim !== "none") && styleData.animOut && styleData.animOut !== "none") {
             const delayOut = Math.max(0, duration - effDurOut).toFixed(3);
             animationString += `, ${styleData.animOut} ${effDurOut}s linear ${delayOut}s forwards`;
         }
