@@ -28,3 +28,13 @@
 - `tools/presentation/camera-rig/README.md`
 - `tools/presentation/camera-rig/camera-rig.html`
 
+## v1.0_zond-chorus-drums-25fps_2 — 2026-12-24 20:52
+
+**Что сделано:**
+- в припевах добавлено дрожание кадра и тёмная виньетка от барабанов
+- субтитры припевов постоянно мелко дрожат и на ударах барабанов увеличиваются и вспыхивают белым
+- финальный рендер 25fps без HUD
+
+Файлов изменено: 1
+- `projects/Zond-121/configs/config.json`
+

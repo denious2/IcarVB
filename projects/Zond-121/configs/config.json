@@ -17,6 +17,9 @@
     "MAX_VIDEO_DURATION": 35,
     "MIN_IMG_DURATION": 2
   },
+  "render": {
+    "fps": 25
+  },
   "testMode": {
     "enabled": false,
     "start": 0,
