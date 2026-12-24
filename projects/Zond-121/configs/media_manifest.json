@@ -1,13 +1,13 @@
 {
   "_README": "Версия: 2.4.2. Глобальный манифест медиа-файлов проекта. Генерируется автоматически скриптом media_scanner.js. Содержит структуру пулов и умные режимы наложения SFX.",
-  "scannedAt": "2026-12-24T20:13:52.404Z",
+  "scannedAt": "2026-12-24T21:36:42.064Z",
   "audioTracks": [
     {
       "fileName": "BytesAndNotes-Паллиатив.mp3",
       "path": "media/BytesAndNotes-Паллиатив.mp3",
-      "sizeBytes": 6700085,
+      "sizeBytes": 6642407,
       "isMainCandidate": true,
-      "durationSeconds": 209.345
+      "durationSeconds": 207.543
     }
   ],
   "scenes": [
@@ -17,7 +17,7 @@
       "path": "media/scenes/ЗА-ПУСТЫРЁМ.mp4",
       "folder": "scenes",
       "layers": [],
-      "durationSeconds": 209.4
+      "durationSeconds": 207.68
     }
   ],
   "sfx": [

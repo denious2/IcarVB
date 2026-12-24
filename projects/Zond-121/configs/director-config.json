@@ -84,50 +84,110 @@
     }
   },
   "songStructure": [
-    { "time": 0.0,   "name": "001_Intro_Pulse",   "type": "intro" },
-    { "time": 15.0,  "name": "002_Intro_Riff",    "type": "riff" },
-    { "time": 45.0,  "name": "003_Verse_1",       "type": "verse" },
-    { "time": 75.0,  "name": "004_Chorus_1",      "type": "chorus" },
-    { "time": 105.0, "name": "005_PostChorus",    "type": "groove" },
-    { "time": 120.0, "name": "006_Verse_2",       "type": "verse" },
-    { "time": 149.2, "name": "007_Chorus_2",      "type": "chorus" },
-    { "time": 179.1, "name": "008_Bridge_Quiet",  "type": "bridge_quiet" },
-    { "time": 193.5, "name": "009_Outro_Climax",  "type": "outro" }
+    {
+      "time": 0,
+      "name": "001_Intro_Pulse",
+      "type": "intro"
+    },
+    {
+      "time": 15,
+      "name": "002_Intro_Riff",
+      "type": "riff"
+    },
+    {
+      "time": 45,
+      "name": "003_Verse_1",
+      "type": "verse"
+    },
+    {
+      "time": 75,
+      "name": "004_Chorus_1",
+      "type": "chorus"
+    },
+    {
+      "time": 105,
+      "name": "005_PostChorus",
+      "type": "groove"
+    },
+    {
+      "time": 120,
+      "name": "006_Verse_2",
+      "type": "verse"
+    },
+    {
+      "time": 149.2,
+      "name": "007_Chorus_2",
+      "type": "chorus"
+    },
+    {
+      "time": 179.1,
+      "name": "008_Bridge_Quiet",
+      "type": "bridge_quiet"
+    },
+    {
+      "time": 193.5,
+      "name": "009_Outro_Climax",
+      "type": "outro"
+    }
   ],
   "colorFilters": [],
   "sectionTypeRules": {
     "intro": {
-      "allowedLayers": [20, 55],
+      "allowedLayers": [
+        20,
+        55
+      ],
       "blackout": false,
       "globalFilter": "grade_cold"
     },
     "riff": {
-      "allowedLayers": [20, 67],
+      "allowedLayers": [
+        20,
+        67
+      ],
       "blackout": false,
       "globalFilter": "none"
     },
     "verse": {
-      "allowedLayers": [20, 55, 67],
+      "allowedLayers": [
+        20,
+        55,
+        67
+      ],
       "blackout": false,
       "globalFilter": "mood_cold_whisper"
     },
     "chorus": {
-      "allowedLayers": [20, 67],
+      "allowedLayers": [
+        20,
+        67
+      ],
       "blackout": false,
       "globalFilter": "none"
     },
     "groove": {
-      "allowedLayers": [20, 55, 67],
+      "allowedLayers": [
+        20,
+        55,
+        67
+      ],
       "blackout": false,
       "globalFilter": "grade_sepia"
     },
     "bridge_quiet": {
-      "allowedLayers": [20, 55],
+      "allowedLayers": [
+        20,
+        55
+      ],
       "blackout": false,
       "globalFilter": "grade_cold"
     },
     "outro": {
-      "allowedLayers": [20, 55, 67],
+      "allowedLayers": [
+        20,
+        55,
+        67
+      ],
       "blackout": false,
       "globalFilter": "none"
     }
@@ -163,10 +223,38 @@
         "enabled": false
       },
       "cuts": [
-        { "at": 15.0,  "style": "cut_white",     "animation": "cut_cooldown_tail", "leadIn": 0.08, "leadOut": 0.35, "opacity": 0.45 },
-        { "at": 75.0,  "style": "cut_cyan_soft", "animation": "cut_cooldown_tail", "leadIn": 0.08, "leadOut": 0.42, "opacity": 0.55 },
-        { "at": 153.0, "style": "cut_white",     "animation": "cut_cooldown_tail", "leadIn": 0.06, "leadOut": 0.38, "opacity": 0.50 },
-        { "at": 179.1, "style": "cut_black",     "animation": "cut_fade",          "leadIn": 0.12, "leadOut": 0.48, "opacity": 0.72 }
+        {
+          "at": 15,
+          "style": "cut_white",
+          "animation": "cut_cooldown_tail",
+          "leadIn": 0.08,
+          "leadOut": 0.35,
+          "opacity": 0.45
+        },
+        {
+          "at": 75,
+          "style": "cut_cyan_soft",
+          "animation": "cut_cooldown_tail",
+          "leadIn": 0.08,
+          "leadOut": 0.42,
+          "opacity": 0.55
+        },
+        {
+          "at": 153,
+          "style": "cut_white",
+          "animation": "cut_cooldown_tail",
+          "leadIn": 0.06,
+          "leadOut": 0.38,
+          "opacity": 0.5
+        },
+        {
+          "at": 179.1,
+          "style": "cut_black",
+          "animation": "cut_fade",
+          "leadIn": 0.12,
+          "leadOut": 0.48,
+          "opacity": 0.72
+        }
       ]
     },
     "shadowCrush": {
@@ -205,7 +293,7 @@
     "wordHighlight": {
       "enabled": true,
       "inactiveOpacity": 0.42,
-      "pastOpacity": 0.80,
+      "pastOpacity": 0.8,
       "activeColor": "#ffffff",
       "activeGlow": "0 4px 16px rgba(0, 0, 0, 0.96)",
       "activeScale": 1.06,
@@ -231,7 +319,7 @@
         "wordHighlight": {
           "enabled": true,
           "inactiveOpacity": 0.42,
-          "pastOpacity": 0.80,
+          "pastOpacity": 0.8,
           "activeColor": "#ffffff",
           "activeGlow": "0 4px 16px rgba(0, 0, 0, 0.96)",
           "activeScale": 1.06,
@@ -245,10 +333,10 @@
         },
         "wordHighlight": {
           "enabled": true,
-          "inactiveOpacity": 0.42,
-          "pastOpacity": 0.82,
+          "inactiveOpacity": 0.45,
+          "pastOpacity": 0.85,
           "activeColor": "#05070a",
-          "activeGlow": "0 0 12px rgba(255, 255, 255, 0.55), 0 5px 18px rgba(0, 0, 0, 0.88)",
+          "activeGlow": "0 0 10px rgba(255, 255, 255, 0.55), 0 4px 16px rgba(0, 0, 0, 0.85)",
           "activeScale": 1.08,
           "activeJumpY": "-0.26em"
         }
@@ -283,14 +371,46 @@
     }
   },
   "signals": {
-    "bass":      { "enabled": true,  "sourceFile": "bass.json",    "decay": 0.32 },
-    "melody":    { "enabled": true,  "sourceFile": "melody.json",  "decay": 0.35 },
-    "vocal":     { "enabled": true,  "sourceFile": "vocal.json",   "decay": 0.22 },
-    "drums":     { "enabled": true,  "sourceFile": "drums.json",   "decay": 0.20 },
-    "beat":      { "enabled": true,  "sourceFile": "beats.json",   "decay": 0.16 },
-    "accent":    { "enabled": true,  "sourceFile": "accents.json", "decay": 0.82 },
-    "sine-slow": { "enabled": false, "type": "sine", "period": 12 },
-    "sine-med":  { "enabled": false, "type": "sine", "period": 4 }
+    "bass": {
+      "enabled": true,
+      "sourceFile": "bass.json",
+      "decay": 0.32
+    },
+    "melody": {
+      "enabled": true,
+      "sourceFile": "melody.json",
+      "decay": 0.35
+    },
+    "vocal": {
+      "enabled": true,
+      "sourceFile": "vocal.json",
+      "decay": 0.22
+    },
+    "drums": {
+      "enabled": true,
+      "sourceFile": "drums.json",
+      "decay": 0.2
+    },
+    "beat": {
+      "enabled": true,
+      "sourceFile": "beats.json",
+      "decay": 0.16
+    },
+    "accent": {
+      "enabled": true,
+      "sourceFile": "accents.json",
+      "decay": 0.82
+    },
+    "sine-slow": {
+      "enabled": true,
+      "type": "sine",
+      "period": 7.5
+    },
+    "sine-med": {
+      "enabled": true,
+      "type": "sine",
+      "period": 3.75
+    }
   },
   "cameraRig": {
     "enabled": false,
@@ -333,59 +453,217 @@
     "enabled": true,
     "nodes": [
       {
-        "target": "#root",
+        "name": "Visuals_Pulse_And_Chorus_Camera",
+        "target": "#host-visuals",
         "cssProperty": "transform",
+        "envelope": {
+          "points": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": 0.35944,
+              "y": 0
+            },
+            {
+              "x": 0.36137,
+              "y": 1
+            },
+            {
+              "x": 0.50447,
+              "y": 1
+            },
+            {
+              "x": 0.50688,
+              "y": 0
+            },
+            {
+              "x": 0.71696,
+              "y": 0
+            },
+            {
+              "x": 0.71889,
+              "y": 1
+            },
+            {
+              "x": 0.86151,
+              "y": 1
+            },
+            {
+              "x": 0.86392,
+              "y": 0
+            },
+            {
+              "x": 1,
+              "y": 0
+            }
+          ]
+        },
         "formulaParts": [
-          { "code": "scale(calc(1.015 + var(--drums) * 0.018 + var(--accent) * 0.012)) ", "note": "Ударный микро-зум камеры от барабанов и акцентов (запас 1.5% от чёрных краёв)" },
-          { "code": "translateY(calc(var(--bass) * -5px))", "note": "Физическая просадка кадра от плотного баса" }
+          {
+            "code": "translateX(calc(var(--env) * sin(var(--drums) * 42) * max(0, var(--drums) - 0.58) * 24px)) ",
+            "note": "Энергичное дрожание изображения по X от барабанов в припевах (субтитры не затронуты)"
+          },
+          {
+            "code": "translateY(calc(var(--bass) * -5px + var(--env) * cos(var(--drums) * 37) * max(0, var(--drums) - 0.58) * 18px)) ",
+            "note": "Просадка от баса + дрожание изображения по Y в припевах"
+          },
+          {
+            "code": "rotate(calc(var(--env) * ((var(--sine-med) - 0.5) * 4.2deg + sin(var(--drums) * 29) * max(0, var(--drums) - 0.58) * 1.1deg))) ",
+            "note": "Плавное качевое покачивание изображения ±2.1deg + микро-крен в припевах"
+          },
+          {
+            "code": "scale(calc(1.015 + var(--drums) * 0.016 + var(--accent) * 0.010 + var(--env) * (0.085 + var(--sine-slow) * 0.095)))",
+            "note": "Базовый ударный пульс + приближение/удаление изображения 1.085..1.18 в припевах"
+          }
+        ]
+      },
+      {
+        "name": "Scene_Six_Punch_Zooms",
+        "target": ".video-layer",
+        "cssProperty": "scale",
+        "envelope": {
+          "points": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": 0.16310,
+              "y": 0
+            },
+            {
+              "x": 0.16348,
+              "y": 1
+            },
+            {
+              "x": 0.16387,
+              "y": 1
+            },
+            {
+              "x": 0.16546,
+              "y": 0
+            },
+            {
+              "x": 0.1896,
+              "y": 0
+            },
+            {
+              "x": 0.18998,
+              "y": 1
+            },
+            {
+              "x": 0.19037,
+              "y": 1
+            },
+            {
+              "x": 0.19196,
+              "y": 0
+            },
+            {
+              "x": 0.32331,
+              "y": 0
+            },
+            {
+              "x": 0.32369,
+              "y": 1
+            },
+            {
+              "x": 0.32408,
+              "y": 1
+            },
+            {
+              "x": 0.32596,
+              "y": 0
+            },
+            {
+              "x": 0.38932,
+              "y": 0
+            },
+            {
+              "x": 0.3897,
+              "y": 1
+            },
+            {
+              "x": 0.39009,
+              "y": 1
+            },
+            {
+              "x": 0.39187,
+              "y": 0
+            },
+            {
+              "x": 0.58133,
+              "y": 0
+            },
+            {
+              "x": 0.58171,
+              "y": 1
+            },
+            {
+              "x": 0.5821,
+              "y": 1
+            },
+            {
+              "x": 0.58359,
+              "y": 0
+            },
+            {
+              "x": 0.66324,
+              "y": 0
+            },
+            {
+              "x": 0.66362,
+              "y": 1
+            },
+            {
+              "x": 0.66401,
+              "y": 1
+            },
+            {
+              "x": 0.66598,
+              "y": 0
+            },
+            {
+              "x": 1,
+              "y": 0
+            }
+          ]
+        },
+        "formulaParts": [
+          {
+            "code": "calc(1 + var(--env) * 0.16)",
+            "note": "6 точных рывков-наездов камеры (+16%): 33.7s, 39.4s, 67.15s, 80.85s, 120.7s, 137.7s"
+          }
         ]
       },
       {
         "target": ".fx-shake",
         "cssProperty": "transform",
         "formulaParts": [
-          { "code": "translateX(calc((var(--drums) - 0.5) * 4px)) ", "note": "Лёгкое горизонтальное дрожание от бочки и рабочего" },
-          { "code": "rotate(calc((var(--drums) - 0.5) * 0.35deg))", "note": "Микро-крен камеры в такт ударным" }
+          {
+            "code": "translateX(calc((var(--drums) - 0.5) * 4px)) ",
+            "note": "Лёгкое горизонтальное дрожание от бочки и рабочего"
+          },
+          {
+            "code": "rotate(calc((var(--drums) - 0.5) * 0.35deg))",
+            "note": "Микро-крен камеры в такт ударным"
+          }
         ]
       },
       {
         "target": ".video-layer",
         "cssProperty": "filter",
         "formulaParts": [
-          { "code": "contrast(calc(1.04 + var(--drums) * 0.12)) ", "note": "Плотность теней на ударах ударных" },
-          { "code": "brightness(calc(0.96 + var(--vocal) * 0.08))", "note": "Лёгкое просветление кадра на пиках вокала" }
-        ]
-      },
-      {
-        "target": ".subtitle-text-inline",
-        "cssProperty": "letter-spacing",
-        "formulaParts": [
-          { "code": "calc(0.06em + var(--beat) * 0.025em)", "note": "Деликатное дыхание трекинга субтитров в такт биту" }
-        ]
-      },
-      {
-        "name": "Chorus_Camera_Drum_Jitter",
-        "target": "#universe",
-        "cssProperty": "transform",
-        "envelope": {
-          "points": [
-            { "x": 0.0,    "y": 0 },
-            { "x": 0.3565, "y": 0 },
-            { "x": 0.3585, "y": 1 },
-            { "x": 0.5005, "y": 1 },
-            { "x": 0.5025, "y": 0 },
-            { "x": 0.7110, "y": 0 },
-            { "x": 0.7130, "y": 1 },
-            { "x": 0.8545, "y": 1 },
-            { "x": 0.8565, "y": 0 },
-            { "x": 1.0,    "y": 0 }
-          ]
-        },
-        "formulaParts": [
-          { "code": "translateX(calc(var(--env) * sin(var(--drums) * 42) * max(0, var(--drums) - 0.58) * 26px)) ", "note": "Энергичное дрожание кадра по X от барабанов в припевах" },
-          { "code": "translateY(calc(var(--env) * cos(var(--drums) * 37) * max(0, var(--drums) - 0.58) * 20px)) ", "note": "Дрожание кадра по Y от барабанов в припевах" },
-          { "code": "rotate(calc(var(--env) * sin(var(--drums) * 29) * max(0, var(--drums) - 0.58) * 1.4deg)) ", "note": "Микро-крен кадра при дрожании в припевах" },
-          { "code": "scale(calc(1 + var(--env) * 0.025))", "note": "Запас масштаба +2.5% в припевах против чёрных краёв" }
+          {
+            "code": "contrast(calc(1.04 + var(--drums) * 0.12)) ",
+            "note": "Плотность теней на ударах ударных"
+          },
+          {
+            "code": "brightness(calc(0.96 + var(--vocal) * 0.08))",
+            "note": "Лёгкое просветление кадра на пиках вокала"
+          }
         ]
       },
       {
@@ -394,20 +672,74 @@
         "cssProperty": "opacity",
         "envelope": {
           "points": [
-            { "x": 0.0,    "y": 0 },
-            { "x": 0.3565, "y": 0 },
-            { "x": 0.3585, "y": 1 },
-            { "x": 0.5005, "y": 1 },
-            { "x": 0.5025, "y": 0 },
-            { "x": 0.7110, "y": 0 },
-            { "x": 0.7130, "y": 1 },
-            { "x": 0.8545, "y": 1 },
-            { "x": 0.8565, "y": 0 },
-            { "x": 1.0,    "y": 0 }
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": 0.35944,
+              "y": 0
+            },
+            {
+              "x": 0.36137,
+              "y": 1
+            },
+            {
+              "x": 0.50447,
+              "y": 1
+            },
+            {
+              "x": 0.50688,
+              "y": 0
+            },
+            {
+              "x": 0.71696,
+              "y": 0
+            },
+            {
+              "x": 0.71889,
+              "y": 1
+            },
+            {
+              "x": 0.86151,
+              "y": 1
+            },
+            {
+              "x": 0.86392,
+              "y": 0
+            },
+            {
+              "x": 1,
+              "y": 0
+            }
           ]
         },
         "formulaParts": [
-          { "code": "calc(var(--env) * clamp(0, 0.12 + max(0, var(--drums) - 0.56) * 2.35, 0.90))", "note": "Тёмная виньетка по краям от барабанов строго в припевах" }
+          {
+            "code": "calc(var(--env) * clamp(0, 0.12 + max(0, var(--drums) - 0.56) * 2.35, 0.90))",
+            "note": "Тёмная виньетка по краям от барабанов строго в припевах"
+          }
+        ]
+      },
+      {
+        "target": ".subtitle-text-inline",
+        "cssProperty": "letter-spacing",
+        "formulaParts": [
+          {
+            "code": "calc(0.05em + var(--beat) * 0.02em)",
+            "note": "Деликатное дыхание трекинга субтитров в такт биту"
+          }
+        ]
+      },
+      {
+        "name": "Chorus_Subs_Word_Gaps",
+        "target": ".sub-style-zond_chorus .word",
+        "cssProperty": "margin",
+        "formulaParts": [
+          {
+            "code": "0 0.24em",
+            "note": "Заметные пробелы между словами в припевах"
+          }
         ]
       },
       {
@@ -415,7 +747,10 @@
         "target": ".sub-style-zond_chorus",
         "cssProperty": "transform",
         "formulaParts": [
-          { "code": "scale(calc(1 + max(0, var(--drums) - 0.73) * 0.55))", "note": "Увеличение субтитров припева в моменты ударов барабанов" }
+          {
+            "code": "scale(calc(1 + max(0, var(--drums) - 0.73) * 0.55))",
+            "note": "Увеличение субтитров припева в моменты ударов барабанов"
+          }
         ]
       },
       {
@@ -423,8 +758,14 @@
         "target": ".sub-style-zond_chorus",
         "cssProperty": "filter",
         "formulaParts": [
-          { "code": "invert(calc(clamp(0, (var(--drums) - 0.73) * 6.5, 1))) ", "note": "Мгновенная инверсия чёрных субтитров припева в белый на ударах барабанов" },
-          { "code": "drop-shadow(0 0 calc(max(0, var(--drums) - 0.73) * 60px) rgba(255, 255, 255, 0.95))", "note": "Белая вспышка-свечение текста в момент удара" }
+          {
+            "code": "invert(calc(clamp(0, (var(--drums) - 0.76) * 16, 1))) ",
+            "note": "Резкая мгновенная инверсия субтитров припева в белый на ударах барабанов (без серой фазы)"
+          },
+          {
+            "code": "drop-shadow(0 0 calc(max(0, var(--drums) - 0.76) * 75px) rgba(255, 255, 255, 0.96))",
+            "note": "Белая вспышка-свечение текста в момент удара"
+          }
         ]
       }
     ]
@@ -438,7 +779,9 @@
       "blend": "normal",
       "baseOpacity": 1,
       "parallax": false,
-      "motion": ["none"],
+      "motion": [
+        "none"
+      ],
       "defaultAppearance": "hard_cut"
     },
     "fog_smoke": {
@@ -451,7 +794,9 @@
       "blend": "screen",
       "opacity": 0.36,
       "style": "filter: contrast(1.25) brightness(0.88);",
-      "motion": ["parallax_soft_1"]
+      "motion": [
+        "parallax_soft_1"
+      ]
     },
     "fractures_glitch": {
       "enabled": true,
@@ -463,7 +808,9 @@
       "blend": "screen",
       "opacity": 0.68,
       "style": "filter: contrast(1.45) brightness(1.12);",
-      "motion": ["none"]
+      "motion": [
+        "none"
+      ]
     }
   },
   "frontOverlays": [],
@@ -476,143 +823,245 @@
     "freeOverlays": [
       {
         "name": "fog_smoke",
-        "absStart": 2.0,
-        "duration": 10.0,
+        "absStart": 2,
+        "duration": 10,
         "opacity": 0.34,
         "loop": true,
-        "transitionIn":  { "type": "crossfade", "duration": 2.0 },
-        "transitionOut": { "type": "crossfade", "duration": 2.2 }
+        "transitionIn": {
+          "type": "crossfade",
+          "duration": 2
+        },
+        "transitionOut": {
+          "type": "crossfade",
+          "duration": 2.2
+        }
       },
       {
         "name": "fractures_glitch",
         "absStart": 14.2,
         "duration": 1.2,
         "opacity": 0.72,
-        "transitionIn":  { "type": "crossfade", "duration": 0.14 },
-        "transitionOut": { "type": "crossfade", "duration": 0.35 }
+        "transitionIn": {
+          "type": "crossfade",
+          "duration": 0.14
+        },
+        "transitionOut": {
+          "type": "crossfade",
+          "duration": 0.35
+        }
       },
       {
         "name": "fractures_glitch",
         "absStart": 21.8,
         "duration": 1.1,
         "opacity": 0.68,
-        "transitionIn":  { "type": "crossfade", "duration": 0.12 },
-        "transitionOut": { "type": "crossfade", "duration": 0.32 }
+        "transitionIn": {
+          "type": "crossfade",
+          "duration": 0.12
+        },
+        "transitionOut": {
+          "type": "crossfade",
+          "duration": 0.32
+        }
       },
       {
         "name": "fractures_glitch",
         "absStart": 44.8,
         "duration": 1.1,
         "opacity": 0.65,
-        "transitionIn":  { "type": "crossfade", "duration": 0.14 },
-        "transitionOut": { "type": "crossfade", "duration": 0.32 }
+        "transitionIn": {
+          "type": "crossfade",
+          "duration": 0.14
+        },
+        "transitionOut": {
+          "type": "crossfade",
+          "duration": 0.32
+        }
       },
       {
         "name": "fog_smoke",
-        "absStart": 49.0,
+        "absStart": 49,
         "duration": 7.2,
-        "opacity": 0.30,
+        "opacity": 0.3,
         "loop": true,
-        "transitionIn":  { "type": "crossfade", "duration": 1.8 },
-        "transitionOut": { "type": "crossfade", "duration": 1.8 }
+        "transitionIn": {
+          "type": "crossfade",
+          "duration": 1.8
+        },
+        "transitionOut": {
+          "type": "crossfade",
+          "duration": 1.8
+        }
       },
       {
         "name": "fractures_glitch",
         "absStart": 58.2,
         "duration": 1.3,
         "opacity": 0.72,
-        "transitionIn":  { "type": "crossfade", "duration": 0.14 },
-        "transitionOut": { "type": "crossfade", "duration": 0.35 }
+        "transitionIn": {
+          "type": "crossfade",
+          "duration": 0.14
+        },
+        "transitionOut": {
+          "type": "crossfade",
+          "duration": 0.35
+        }
       },
       {
         "name": "fractures_glitch",
-        "absStart": 69.0,
+        "absStart": 69,
         "duration": 1.3,
-        "opacity": 0.70,
-        "transitionIn":  { "type": "crossfade", "duration": 0.14 },
-        "transitionOut": { "type": "crossfade", "duration": 0.35 }
+        "opacity": 0.7,
+        "transitionIn": {
+          "type": "crossfade",
+          "duration": 0.14
+        },
+        "transitionOut": {
+          "type": "crossfade",
+          "duration": 0.35
+        }
       },
       {
         "name": "fractures_glitch",
         "absStart": 79.8,
         "duration": 1.3,
         "opacity": 0.78,
-        "transitionIn":  { "type": "crossfade", "duration": 0.12 },
-        "transitionOut": { "type": "crossfade", "duration": 0.36 }
+        "transitionIn": {
+          "type": "crossfade",
+          "duration": 0.12
+        },
+        "transitionOut": {
+          "type": "crossfade",
+          "duration": 0.36
+        }
       },
       {
         "name": "fractures_glitch",
         "absStart": 84.3,
         "duration": 1.3,
         "opacity": 0.76,
-        "transitionIn":  { "type": "crossfade", "duration": 0.12 },
-        "transitionOut": { "type": "crossfade", "duration": 0.36 }
+        "transitionIn": {
+          "type": "crossfade",
+          "duration": 0.12
+        },
+        "transitionOut": {
+          "type": "crossfade",
+          "duration": 0.36
+        }
       },
       {
         "name": "fractures_glitch",
         "absStart": 96.2,
         "duration": 1.2,
         "opacity": 0.72,
-        "transitionIn":  { "type": "crossfade", "duration": 0.14 },
-        "transitionOut": { "type": "crossfade", "duration": 0.34 }
+        "transitionIn": {
+          "type": "crossfade",
+          "duration": 0.14
+        },
+        "transitionOut": {
+          "type": "crossfade",
+          "duration": 0.34
+        }
       },
       {
         "name": "fractures_glitch",
         "absStart": 103.2,
         "duration": 1.2,
         "opacity": 0.74,
-        "transitionIn":  { "type": "crossfade", "duration": 0.14 },
-        "transitionOut": { "type": "crossfade", "duration": 0.34 }
+        "transitionIn": {
+          "type": "crossfade",
+          "duration": 0.14
+        },
+        "transitionOut": {
+          "type": "crossfade",
+          "duration": 0.34
+        }
       },
       {
         "name": "fog_smoke",
         "absStart": 106.5,
-        "duration": 11.0,
+        "duration": 11,
         "opacity": 0.38,
         "loop": true,
-        "transitionIn":  { "type": "crossfade", "duration": 2.0 },
-        "transitionOut": { "type": "crossfade", "duration": 2.2 }
+        "transitionIn": {
+          "type": "crossfade",
+          "duration": 2
+        },
+        "transitionOut": {
+          "type": "crossfade",
+          "duration": 2.2
+        }
       },
       {
         "name": "fractures_glitch",
         "absStart": 142.6,
         "duration": 1.4,
         "opacity": 0.72,
-        "transitionIn":  { "type": "crossfade", "duration": 0.14 },
-        "transitionOut": { "type": "crossfade", "duration": 0.36 }
+        "transitionIn": {
+          "type": "crossfade",
+          "duration": 0.14
+        },
+        "transitionOut": {
+          "type": "crossfade",
+          "duration": 0.36
+        }
       },
       {
         "name": "fractures_glitch",
-        "absStart": 150.0,
+        "absStart": 150,
         "duration": 1.1,
         "opacity": 0.74,
-        "transitionIn":  { "type": "crossfade", "duration": 0.12 },
-        "transitionOut": { "type": "crossfade", "duration": 0.32 }
+        "transitionIn": {
+          "type": "crossfade",
+          "duration": 0.12
+        },
+        "transitionOut": {
+          "type": "crossfade",
+          "duration": 0.32
+        }
       },
       {
         "name": "fractures_glitch",
-        "absStart": 158.0,
+        "absStart": 158,
         "duration": 1.5,
-        "opacity": 0.80,
-        "transitionIn":  { "type": "crossfade", "duration": 0.14 },
-        "transitionOut": { "type": "crossfade", "duration": 0.38 }
+        "opacity": 0.8,
+        "transitionIn": {
+          "type": "crossfade",
+          "duration": 0.14
+        },
+        "transitionOut": {
+          "type": "crossfade",
+          "duration": 0.38
+        }
       },
       {
         "name": "fog_smoke",
         "absStart": 180.5,
         "duration": 11.5,
-        "opacity": 0.40,
+        "opacity": 0.4,
         "loop": true,
-        "transitionIn":  { "type": "crossfade", "duration": 2.2 },
-        "transitionOut": { "type": "crossfade", "duration": 2.2 }
+        "transitionIn": {
+          "type": "crossfade",
+          "duration": 2.2
+        },
+        "transitionOut": {
+          "type": "crossfade",
+          "duration": 2.2
+        }
       },
       {
         "name": "fractures_glitch",
-        "absStart": 206.4,
-        "duration": 1.4,
+        "absStart": 206.1,
+        "duration": 0.95,
         "opacity": 0.78,
-        "transitionIn":  { "type": "crossfade", "duration": 0.15 },
-        "transitionOut": { "type": "crossfade", "duration": 0.40 }
+        "transitionIn": {
+          "type": "crossfade",
+          "duration": 0.15
+        },
+        "transitionOut": {
+          "type": "crossfade",
+          "duration": 0.3
+        }
       }
     ],
     "files": {}

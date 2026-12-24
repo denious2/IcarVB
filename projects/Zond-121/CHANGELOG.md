@@ -38,3 +38,20 @@
 Файлов изменено: 1
 - `projects/Zond-121/configs/config.json`
 
+## v1.1_zond-final-25fps — 2026-12-24 21:39
+
+**Что сделано:**
+- 6 точных рывков-наездов камеры (33.90, 39.40, 67.15, 80.85, 120.70, 137.70s)
+- припевное покачивание, зум и дрожание перенесены на #host-visuals (без субтитров)
+- шрифты Google Sans и Rubik Burned (без обводки, широкие пробелы)
+- резкий fade-out звука 207.08-207.50s и видео раньше 206.55-207.15s после 'ничего'
+- итоговый мастер 25fps
+
+Файлов изменено: 6
+- `.dsh/skills/ikar-director/references/dom_and_reactors.md`
+- `configs/library-config.json`
+- `projects/Zond-121/VERSION.txt`
+- `projects/Zond-121/configs/config.json`
+- `projects/Zond-121/configs/director-config.json`
+- `projects/Zond-121/configs/media_manifest.json`
+
