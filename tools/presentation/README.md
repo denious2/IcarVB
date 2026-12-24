@@ -5,3 +5,7 @@
 | Симулятор | Что показывает | Файлы |
 |---|---|---|
 | **Переходы на стыках (`crossfade`)** | `crossfade`, `wipe`, `blur`, `blend`, `zoom_fade`, `cutTransition`, режим прозрачных PNG/WebM (`fadeOutA`), схема `aShare` и экспорт JSON в `director-config.json` | [crossfade.html](crossfade/crossfade.html) · [README.md](crossfade/README.md) |
+
+---
+
+План и идеи следующих симуляторов линейки **ICAR Tools** (`BLEND_LAB`, `SAFE_ZONES`, `CAMERA_RIG_25D`, `RHYTHM_BPM`, `SHAKE_LAB`, `TYPE_KINETIC`, `CHROMA_INSPECTOR`): [IDEAS.md](IDEAS.md).
