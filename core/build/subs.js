@@ -348,6 +348,12 @@ try {
                 const activeColor = wordHighlight.activeColor || '';
                 const activeGlow = wordHighlight.activeGlow || '';
                 const activeScale = Number.isFinite(Number(wordHighlight.activeScale)) ? Number(wordHighlight.activeScale) : 1.06;
+                const marginRaw = wordHighlight.activeMarginX;
+                const marginCss = (marginRaw !== undefined && marginRaw !== null && String(marginRaw).trim() !== '' && String(marginRaw).trim() !== '0')
+                    ? String(marginRaw).trim()
+                    : '';
+                const marginActiveDecl = marginCss ? ` margin-inline: ${marginCss};` : '';
+                const marginResetDecl = marginCss ? ` margin-inline: 0;` : '';
                 const jumpRaw = wordHighlight.activeJumpY;
                 const jumpCss = (jumpRaw !== undefined && jumpRaw !== null && String(jumpRaw).trim() !== '' && String(jumpRaw).trim() !== '0')
                     ? String(jumpRaw).trim()
@@ -379,23 +385,23 @@ try {
                     const pSettle = Math.min(p1, pPeak + Math.min(6.0, wordSpan * 0.35));
                     const stops = [];
                     if (p0 > 0.5) {
-                        stops.push(`0% { opacity: ${inactiveOp}; scale: 1; translate: 0 0; }`);
-                        if (pPre > 0.2) stops.push(`${pPre.toFixed(2)}% { opacity: ${inactiveOp}; scale: 1; translate: 0 0; }`);
+                        stops.push(`0% { opacity: ${inactiveOp}; scale: 1; translate: 0 0;${marginResetDecl} }`);
+                        if (pPre > 0.2) stops.push(`${pPre.toFixed(2)}% { opacity: ${inactiveOp}; scale: 1; translate: 0 0;${marginResetDecl} }`);
                     }
                     if (jumpCss) {
-                        stops.push(`${p0.toFixed(2)}% { opacity: 1;${colorDecl}${glowDecl} scale: ${activeScale}; translate: 0 0; }`);
-                        stops.push(`${pPeak.toFixed(2)}% { opacity: 1;${colorDecl}${glowDecl} scale: ${activeScale}; translate: 0 ${jumpCss}; }`);
+                        stops.push(`${p0.toFixed(2)}% { opacity: 1;${colorDecl}${glowDecl} scale: ${activeScale}; translate: 0 0;${marginActiveDecl} }`);
+                        stops.push(`${pPeak.toFixed(2)}% { opacity: 1;${colorDecl}${glowDecl} scale: ${activeScale}; translate: 0 ${jumpCss};${marginActiveDecl} }`);
                         if (pSettle < p1 - 0.3) {
-                            stops.push(`${pSettle.toFixed(2)}% { opacity: 1;${colorDecl}${glowDecl} scale: ${activeScale}; translate: 0 0; }`);
+                            stops.push(`${pSettle.toFixed(2)}% { opacity: 1;${colorDecl}${glowDecl} scale: ${activeScale}; translate: 0 0;${marginActiveDecl} }`);
                         }
-                        stops.push(`${p1.toFixed(2)}% { opacity: 1;${colorDecl}${glowDecl} scale: ${activeScale}; translate: 0 0; }`);
+                        stops.push(`${p1.toFixed(2)}% { opacity: 1;${colorDecl}${glowDecl} scale: ${activeScale}; translate: 0 0;${marginActiveDecl} }`);
                     } else {
-                        stops.push(`${p0.toFixed(2)}% { opacity: 1;${colorDecl}${glowDecl} scale: ${activeScale}; }`);
-                        stops.push(`${p1.toFixed(2)}% { opacity: 1;${colorDecl}${glowDecl} scale: ${activeScale}; }`);
+                        stops.push(`${p0.toFixed(2)}% { opacity: 1;${colorDecl}${glowDecl} scale: ${activeScale};${marginActiveDecl} }`);
+                        stops.push(`${p1.toFixed(2)}% { opacity: 1;${colorDecl}${glowDecl} scale: ${activeScale};${marginActiveDecl} }`);
                     }
                     if (p1 < 99.0) {
-                        stops.push(`${pPost.toFixed(2)}% { opacity: ${pastOp}; scale: 1; translate: 0 0; }`);
-                        stops.push(`100% { opacity: ${pastOp}; scale: 1; translate: 0 0; }`);
+                        stops.push(`${pPost.toFixed(2)}% { opacity: ${pastOp}; scale: 1; translate: 0 0;${marginResetDecl} }`);
+                        stops.push(`100% { opacity: ${pastOp}; scale: 1; translate: 0 0;${marginResetDecl} }`);
                     }
                     wordHighlightKeyframes.push(`@keyframes ${kfName} { ${stops.join(' ')} }`);
                     whInitStyle = ` opacity: ${p0 > 0.5 ? inactiveOp : 1}; transform-origin: center 75%;`;
@@ -411,9 +417,9 @@ try {
 
             if (seg.type === 'accent') {
                 const accentClass = subsConfig.accentStyle ? ` sub-style-${subsConfig.accentStyle}` : '';
-                htmlOut += `<span class="acc${accentClass}" style="display: inline-block;${chaosStyle}${whInitStyle}${combinedWordAnim}">${innerText}</span>`;
+                htmlOut += `<span class="acc${accentClass}" style="display: inline-block; padding-inline: var(--word-pad, 0);${chaosStyle}${whInitStyle}${combinedWordAnim}">${innerText}</span>`;
             } else {
-                htmlOut += `<span class="word" style="display: inline-block;${chaosStyle}${whInitStyle}${combinedWordAnim}">${innerText}</span>`;
+                htmlOut += `<span class="word" style="display: inline-block; padding-inline: var(--word-pad, 0);${chaosStyle}${whInitStyle}${combinedWordAnim}">${innerText}</span>`;
             }
 
             if (nextSeg && nextSeg.type !== 'br') {
