@@ -1,0 +1,34 @@
+{
+  "project": {
+    "name": "Palliativ",
+    "resolution": {
+      "width": 1920,
+      "height": 1080
+    },
+    "fps": 25,
+    "totalDuration": 259,
+    "audioFile": "media/BytesAndNotes-Паллиатив.mp3"
+  },
+  "media": {
+    "subtitlesFile": "media/subtitles.srt"
+  },
+  "limits": {
+    "MAX_IMG_DURATION": 35,
+    "MAX_VIDEO_DURATION": 35,
+    "MIN_IMG_DURATION": 2
+  },
+  "render": {
+    "fps": 25
+  },
+  "testMode": {
+    "enabled": false,
+    "start": 0,
+    "duration": 15,
+    "fps": 15,
+    "hud": true
+  },
+  "debugMode": {
+    "enabled": false,
+    "logPasses": false
+  }
+}

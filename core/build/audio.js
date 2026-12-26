@@ -40,6 +40,16 @@ try {
     let dataIn = isTest ? testStart : 0;
     let audioSrc = audioFile;
 
+    // Авто-уборка устаревших временных аудио-нарезок _test_*.m4a, чтобы папка media/ не засорялась.
+    const mediaDirAbs = path.join(rootDir, 'media');
+    if (fs.existsSync(mediaDirAbs)) {
+        for (const entry of fs.readdirSync(mediaDirAbs)) {
+            if (/^_test_.*\.m4a$/i.test(entry)) {
+                try { fs.unlinkSync(path.join(mediaDirAbs, entry)); } catch (_) {}
+            }
+        }
+    }
+
     // В тестовом режиме режем звук физически: иначе в бандл уходит весь трек,
     // и "быстрый тест" всё равно качает 6+ МБ.
     if (isTest && audioFile) {
