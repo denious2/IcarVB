@@ -156,6 +156,64 @@ try {
             : LEGACY_DEFAULT_CSS_VARS.has(sig.cssVar);
     };
 
+    const extractPeaksFromEnvelope = (envArr, threshold, minGapSec = 0.25, leadSec = 0.02) => {
+        const peaks = [];
+        for (let i = 1; i < envArr.length - 1; i++) {
+            const v = Number(envArr[i]) || 0;
+            if (v >= threshold && v >= (Number(envArr[i - 1]) || 0) && v >= (Number(envArr[i + 1]) || 0)) {
+                const t = Math.max(0, i / FPS - leadSec);
+                if (!peaks.length || t - peaks[peaks.length - 1] >= minGapSec) {
+                    peaks.push(Number(t.toFixed(3)));
+                }
+            }
+        }
+        return peaks;
+    };
+
+    const buildSectionEnvelope = (sectionTypesRaw, songStructure, fullDur, rampSec = 0.35) => {
+        const wanted = new Set(
+            (Array.isArray(sectionTypesRaw) ? sectionTypesRaw : [sectionTypesRaw])
+                .map(s => String(s || '').trim())
+                .filter(Boolean)
+        );
+        if (!wanted.size || !Array.isArray(songStructure) || !songStructure.length || fullDur <= 0) return null;
+        const sorted = [...songStructure].sort((a, b) => Number(a.time) - Number(b.time));
+        const windows = [];
+        for (let i = 0; i < sorted.length; i++) {
+            const sec = sorted[i];
+            if (!wanted.has(String(sec.type || '').trim())) continue;
+            const s0 = Math.max(0, Number(sec.time) || 0);
+            const s1 = (i + 1 < sorted.length) ? Math.min(fullDur, Number(sorted[i + 1].time) || fullDur) : fullDur;
+            if (s1 <= s0) continue;
+            if (windows.length && Math.abs(windows[windows.length - 1][1] - s0) < 0.05) {
+                windows[windows.length - 1][1] = s1;
+            } else {
+                windows.push([s0, s1]);
+            }
+        }
+        if (!windows.length) return null;
+        const ramp = Math.max(0.02, Number.isFinite(Number(rampSec)) ? Number(rampSec) : 0.35);
+        const pts = [];
+        if (windows[0][0] > 0.01) pts.push({ t: 0, y: 0 });
+        for (const [w0, w1] of windows) {
+            const pre = Math.max(0, w0 - ramp);
+            if (w0 > 0.01) {
+                if (!pts.length || pre > pts[pts.length - 1].t + 1e-4) pts.push({ t: pre, y: 0 });
+                pts.push({ t: w0, y: 1 });
+            } else {
+                pts.push({ t: 0, y: 1 });
+            }
+            if (w1 < fullDur - 0.01) {
+                pts.push({ t: w1, y: 1 });
+                pts.push({ t: Math.min(fullDur, w1 + ramp), y: 0 });
+            } else {
+                pts.push({ t: fullDur, y: 1 });
+            }
+        }
+        if (pts[pts.length - 1].t < fullDur - 1e-4) pts.push({ t: fullDur, y: 0 });
+        return { points: pts };
+    };
+
     for (const sig of signalEntriesList) {
         if (!shouldEmit(sig)) continue;
         const arr = new Array(totalFrames).fill(0);
@@ -166,10 +224,18 @@ try {
         } else {
             const rawData = loadSignal(dataPath(rootDir, sig.sourceFile), sig.defaultKey || sig.name);
             if (rawData) {
-                const isEv = sig.type === 'events';
-                fillFrames(rawData, arr, sig.decay, isEv);
-                const extra = isEv ? `${rawData.length} событий, ` : '';
-                log(`📡 Сигнал подключен: [signals.${sig.name}] (${sig.sourceFile}, ${extra}Decay: ${sig.decay})`);
+                if (Number(sig.peakThreshold) > 0) {
+                    const minGap = Number(sig.minGap) > 0 ? Number(sig.minGap) : 0.25;
+                    const leadSec = Number.isFinite(Number(sig.leadSec)) ? Number(sig.leadSec) : 0.02;
+                    const peaks = extractPeaksFromEnvelope(rawData, Number(sig.peakThreshold), minGap, leadSec);
+                    fillFrames(peaks, arr, sig.decay, true);
+                    log(`📡 Сигнал подключен (живые пики): [signals.${sig.name}] (${sig.sourceFile}, ≥${sig.peakThreshold} → ${peaks.length} ударов, Decay: ${sig.decay})`);
+                } else {
+                    const isEv = sig.type === 'events';
+                    fillFrames(rawData, arr, sig.decay, isEv);
+                    const extra = isEv ? `${rawData.length} событий, ` : '';
+                    log(`📡 Сигнал подключен: [signals.${sig.name}] (${sig.sourceFile}, ${extra}Decay: ${sig.decay})`);
+                }
             } else {
                 log(`⚠️ Сигнал [signals.${sig.name}]: файл данных не найден (${sig.sourceFile}) — останется 0.`);
             }
@@ -293,18 +359,39 @@ try {
                 finalFormula = finalFormula.replace(gateRegex, `1`);
             }
 
-            // ОБРАБОТКА ОГИБАЮЩИХ (ENVELOPES)
-            if (node.envelope) {
+            // ОБРАБОТКА ОГИБАЮЩИХ (ENVELOPES) И АВТО-ГЕЙТА ПО СЕКЦИЯМ (sectionTypes)
+            const fullDur = Number(config.project?.totalDuration) || duration;
+            let rawEnvelope = node.envelope;
+            let isAutoSectionEnv = false;
+            if (!rawEnvelope && node.sectionTypes) {
+                rawEnvelope = buildSectionEnvelope(node.sectionTypes, director.songStructure, fullDur, node.sectionRamp);
+                isAutoSectionEnv = Boolean(rawEnvelope);
+            }
+            if (rawEnvelope) {
                 const envId = envCounter++;
-                const envVar = `--env_${envId}`; 
-                finalFormula = finalFormula.replace(/--env/g, envVar); 
+                const envVar = `--env_${envId}`;
+                const hasExplicitEnvRef = /--env\b/.test(finalFormula);
+                if (hasExplicitEnvRef) {
+                    finalFormula = finalFormula.replace(/--env\b/g, envVar);
+                } else if (isAutoSectionEnv) {
+                    signalVarRegex.lastIndex = 0;
+                    if (signalVarRegex.test(finalFormula)) {
+                        signalVarRegex.lastIndex = 0;
+                        finalFormula = finalFormula.replace(signalVarRegex, (match) => `calc(${match} * var(${envVar}, 0))`);
+                    }
+                }
 
-                let envData = typeof node.envelope === 'string' ? library?.effectsPool?.envelopes?.[node.envelope] : node.envelope;
+                let envData = typeof rawEnvelope === 'string' ? library?.effectsPool?.envelopes?.[rawEnvelope] : rawEnvelope;
                 if (envData && envData.points && envData.points.length) {
                     const kfName = `env_anim_${envId}`;
-                    let points = envData.points;
-                    if (isTest && config.project?.totalDuration > 0) {
-                        const fullDur = config.project.totalDuration;
+                    // Поддерживаем точки как в долях x (0..1), так и в секундах t
+                    let points = envData.points.map(pt => {
+                        const nx = (pt.t !== undefined && Number.isFinite(Number(pt.t)) && fullDur > 0)
+                            ? Math.max(0, Math.min(1, Number(pt.t) / fullDur))
+                            : Number(pt.x);
+                        return { x: nx, y: Number(pt.y) };
+                    });
+                    if (isTest && fullDur > 0) {
                         const x0 = Math.max(0, Math.min(1, testStart / fullDur));
                         const x1 = Math.max(x0, Math.min(1, (testStart + duration) / fullDur));
                         const span = Math.max(1e-6, x1 - x0);
@@ -337,6 +424,10 @@ try {
                     });
                     css += `}\n\n`;
                     compiledMap[node.target].animations.push(`${kfName} ${duration}s linear forwards`);
+                    if (isAutoSectionEnv) {
+                        const typesLabel = Array.isArray(node.sectionTypes) ? node.sectionTypes.join(',') : node.sectionTypes;
+                        log(`🎭 Секционный гейт ${envVar} собран для узла «${node.name || node.target}» (sectionTypes: [${typesLabel}])`);
+                    }
                 }
             }
 

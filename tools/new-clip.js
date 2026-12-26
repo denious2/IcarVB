@@ -54,6 +54,9 @@ function buildDefaultConfig(clipName) {
             MAX_VIDEO_DURATION: 10.0,
             MIN_IMG_DURATION: 2.0
         },
+        render: {
+            fps: 24
+        },
         testMode: {
             enabled: false,
             start: 0,

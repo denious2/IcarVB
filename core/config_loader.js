@@ -82,29 +82,40 @@ export function applyTestOverrides(config, env = process.env) {
     if (!hasStart && !hasDur && !hasFps && !hasHud) return config;
 
     const total = Number(config.project?.totalDuration) || 0;
-    const tm = { ...(config.testMode || {}), enabled: true };
+    const baseEnabled = config.testMode?.enabled === true || config.testMode?.enabled === 'true';
+    // Включаем testMode только при явном окне (--start / --duration) или если он уже включён в config.json.
+    // Флаги --no-hud / --hud / --fps на полном релизе НЕ должны молча переключать рендер в 15-секундный тест!
+    const enableTest = hasStart || hasDur || baseEnabled;
+    const tm = { ...(config.testMode || {}), enabled: enableTest };
 
-    if (hasStart) {
-        const s = Number(rawStart);
-        if (Number.isFinite(s) && s >= 0) tm.start = total > 0 ? Math.min(s, Math.max(0, total - 0.5)) : s;
-    } else if (!Number.isFinite(Number(tm.start))) {
-        tm.start = 0;
-    }
+    if (enableTest) {
+        if (hasStart) {
+            const s = Number(rawStart);
+            if (Number.isFinite(s) && s >= 0) tm.start = total > 0 ? Math.min(s, Math.max(0, total - 0.5)) : s;
+        } else if (!Number.isFinite(Number(tm.start))) {
+            tm.start = 0;
+        }
 
-    if (hasDur) {
-        const d = Number(rawDur);
-        if (Number.isFinite(d) && d > 0) tm.duration = d;
-    } else if (!Number.isFinite(Number(tm.duration)) || Number(tm.duration) <= 0) {
-        tm.duration = total > 0 ? Math.max(0.5, total - tm.start) : 10;
-    }
+        if (hasDur) {
+            const d = Number(rawDur);
+            if (Number.isFinite(d) && d > 0) tm.duration = d;
+        } else if (!Number.isFinite(Number(tm.duration)) || Number(tm.duration) <= 0) {
+            tm.duration = total > 0 ? Math.max(0.5, total - tm.start) : 10;
+        }
 
-    if (total > 0 && tm.start + tm.duration > total) {
-        tm.duration = Math.max(0.5, Number((total - tm.start).toFixed(3)));
-    }
+        if (total > 0 && tm.start + tm.duration > total) {
+            tm.duration = Math.max(0.5, Number((total - tm.start).toFixed(3)));
+        }
 
-    if (hasFps) {
+        if (hasFps) {
+            const f = Number(rawFps);
+            if (Number.isFinite(f) && f > 0) tm.fps = f;
+        }
+    } else if (hasFps) {
         const f = Number(rawFps);
-        if (Number.isFinite(f) && f > 0) tm.fps = f;
+        if (Number.isFinite(f) && f > 0) {
+            config.render = { ...(config.render || {}), fps: f };
+        }
     }
 
     if (hasHud) {

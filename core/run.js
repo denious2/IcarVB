@@ -192,7 +192,7 @@ const renderQuality = config.render?.quality;
 const testFpsRaw = Number(config.testMode?.fps);
 const renderFps = isTest && Number.isFinite(testFpsRaw) && testFpsRaw > 0
     ? testFpsRaw
-    : config.render?.fps;
+    : (config.render?.fps ?? config.project?.fps);
 
 // Модули сборки (выполняются строго по очереди).
 // images идёт ДО reactors: реакторы берут окна кадров из scene_windows.json,

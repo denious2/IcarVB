@@ -67,6 +67,9 @@ export function resolveSignalsRegistry(director = {}) {
             if (Number(userCfg.period) > 0) entry.period = Number(userCfg.period);
             if (Number.isFinite(Number(userCfg.phase))) entry.phase = Number(userCfg.phase);
             if (userCfg.mode === 'peak' || userCfg.mode === 'point') entry.mode = userCfg.mode;
+            if (Number(userCfg.peakThreshold) > 0) entry.peakThreshold = Number(userCfg.peakThreshold);
+            if (Number(userCfg.minGap) > 0) entry.minGap = Number(userCfg.minGap);
+            if (Number.isFinite(Number(userCfg.leadSec))) entry.leadSec = Number(userCfg.leadSec);
         } else if (!hasSignalsBlock) {
             // Обратная совместимость со старыми конфигами без секции `signals`
             if (name === 'beat') {
@@ -100,7 +103,8 @@ export function resolveSignalsRegistry(director = {}) {
             if (!/^[a-zA-Z0-9_-]+$/.test(rawName)) continue;
 
             const isSine = cfg.type === 'sine' || (Number(cfg.period) > 0 && !cfg.sourceFile);
-            const type = isSine ? 'sine' : (cfg.type === 'events' ? 'events' : 'envelope');
+            const hasPeakThreshold = Number(cfg.peakThreshold) > 0;
+            const type = isSine ? 'sine' : (cfg.type === 'events' || hasPeakThreshold ? 'events' : 'envelope');
             registry[rawName] = {
                 name: rawName,
                 cssVar: `--${rawName}`,
@@ -111,6 +115,9 @@ export function resolveSignalsRegistry(director = {}) {
                 defaultKey: cfg.defaultKey || rawName,
                 period: isSine ? (Number(cfg.period) > 0 ? Number(cfg.period) : 8) : undefined,
                 phase: Number.isFinite(Number(cfg.phase)) ? Number(cfg.phase) : 0,
+                peakThreshold: hasPeakThreshold ? Number(cfg.peakThreshold) : undefined,
+                minGap: Number(cfg.minGap) > 0 ? Number(cfg.minGap) : undefined,
+                leadSec: Number.isFinite(Number(cfg.leadSec)) ? Number(cfg.leadSec) : undefined,
                 mode: cfg.mode || (isSine ? 'point' : 'peak')
             };
         }
