@@ -8,6 +8,7 @@
 | `new-clip.js` | создаёт папку нового клипа: `configs/`, `media/`, `data/`, бриф, версию | `npm run new-clip -- My-Clip` |
 | `stems.js` | прогоняет анализаторы звука (биты, бас, мелодия, вокал, барабаны, акценты) | `npm run analyze -- --project SG-511` |
 | `stem_report.js` | печатает компактный отчёт по огибающим — чтобы расставлять части песни по данным | `npm run stems -- --project SG-511` |
+| `transcribe/` | точные пословные субтитры (`Demucs` + построчный Forced Alignment + условный RMS snap → `data/words.json` и `media/subtitles.srt`; см. [transcribe/README.md](transcribe/README.md)) | `npm run transcribe -- --project Zond-121 --anchors media/subtitles_draft.srt` |
 | `snap.js` | сборка и снимок кадров без полного рендера | `npm run snap -- --project SG-511 --build --at 2,8,90` |
 | `preview.js` | короткий видео-превью вокруг стыка (`[at - span/2 .. at + span/2]`, сохраняет отдельный MP4 с таймкодом) | `npm run preview -- --project Robo-130 --at 24 --span 4 --fps 15` |
 | `publish.js` | копирует готовый рендер в папку публикации (Drive/rclone); вызывается автоматически после рендера | `npm run publish -- --project SG-511` |

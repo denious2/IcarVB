@@ -237,7 +237,55 @@ try {
 
     const wordHighlightKeyframes = [];
 
-    function processTextForBass(rawText, clipIndex, { duration = 0, effDurIn = 0, effDurOut = 0, wordHighlight = null, kinetic = kineticEnabled } = {}) {
+    // Опциональные пословные миллисекунды из tools/transcribe (T7 -> data/words.json)
+    const useWordTimings = subsConfig.useWordTimings !== false;
+    const wordsFileRel = subsConfig.wordsFile || 'data/words.json';
+    const wordsFilePath = path.join(rootDir, wordsFileRel);
+    let wordTimingsSegments = [];
+    if (useWordTimings && fs.existsSync(wordsFilePath)) {
+        try {
+            const rawWords = JSON.parse(fs.readFileSync(wordsFilePath, 'utf8'));
+            wordTimingsSegments = Array.isArray(rawWords?.segments)
+                ? rawWords.segments
+                : (Array.isArray(rawWords) ? rawWords : []);
+            log(`🎯 Загружены пословные таймкоды: ${wordsFileRel} (${wordTimingsSegments.length} строк)`);
+        } catch (err) {
+            log(`⚠️ Не удалось прочитать ${wordsFileRel}: ${err.message} — использую расчёт по длине слов.`);
+        }
+    }
+
+    function findWordTimingsForLine(absStart, absEnd, rawText) {
+        if (!wordTimingsSegments.length) return null;
+        const lineTokens = rawText
+            .replace(/<br\s*\/?>/gi, ' ')
+            .replace(/&nbsp;/gi, ' ')
+            .trim()
+            .split(/\s+/)
+            .filter(Boolean);
+        if (!lineTokens.length) return null;
+        const cleanLine = lineTokens.map(cleanToken).join(' ');
+
+        let best = null;
+        let bestScore = Infinity;
+        for (const seg of wordTimingsSegments) {
+            if (!Array.isArray(seg.words) || seg.words.length !== lineTokens.length) continue;
+            const segStart = Number(seg.start);
+            const segEnd = Number(seg.end);
+            if (!Number.isFinite(segStart) || !Number.isFinite(segEnd)) continue;
+            if (segEnd < absStart - 0.8 || segStart > absEnd + 0.8) continue;
+
+            const segClean = seg.words.map(w => cleanToken(String(w.word || ''))).join(' ');
+            const dist = Math.abs(segStart - absStart) + Math.abs(segEnd - absEnd) * 0.25;
+            const score = segClean === cleanLine ? dist : dist + 10;
+            if (score < bestScore) {
+                bestScore = score;
+                best = seg.words;
+            }
+        }
+        return best;
+    }
+
+    function processTextForBass(rawText, clipIndex, { duration = 0, effDurIn = 0, effDurOut = 0, wordHighlight = null, kinetic = kineticEnabled, clipAbsStart = 0, matchedWords = null } = {}) {
         // Разбиваем текст на токены, сохраняя переносы строк как _BR_
         const normalizedText = rawText
             .replace(/<br\s*\/?>/gi, ' _BR_ ')
@@ -281,10 +329,10 @@ try {
 
             if (matchedLength > 0) {
                 const phraseText = rawTokens.slice(i, i + matchedLength).join(' ');
-                segments.push({ type: 'accent', text: phraseText });
+                segments.push({ type: 'accent', text: phraseText, tokenCount: matchedLength });
                 i += matchedLength;
             } else {
-                segments.push({ type: 'word', text: rawTokens[i] });
+                segments.push({ type: 'word', text: rawTokens[i], tokenCount: 1 });
                 i++;
             }
         }
@@ -295,21 +343,37 @@ try {
         const wordSegments = whEnabled ? segments.filter(s => s.type !== 'br') : [];
         let whWindows = null;
         if (whEnabled && wordSegments.length > 0) {
-            const weights = wordSegments.map(seg => {
-                const len = cleanToken(seg.text).length;
-                return Math.max(2, len) + 1.4;
-            });
-            const totalW = weights.reduce((a, b) => a + b, 0) || 1;
-            const padStartPct = Math.min(10, (Math.min(effDurIn * 0.4, duration * 0.1) / duration) * 100);
-            const padEndPct = Math.min(10, (Math.min(effDurOut * 0.5, duration * 0.1) / duration) * 100);
-            const spanPct = Math.max(20, 100 - padStartPct - padEndPct);
-            let cursor = padStartPct;
-            whWindows = weights.map((w) => {
-                const segSpan = (w / totalW) * spanPct;
-                const win = { p0: cursor, p1: cursor + segSpan };
-                cursor += segSpan;
-                return win;
-            });
+            const totalTokenCount = wordSegments.reduce((acc, s) => acc + (s.tokenCount || 1), 0);
+            if (Array.isArray(matchedWords) && matchedWords.length === totalTokenCount) {
+                let tokCursor = 0;
+                whWindows = wordSegments.map((seg) => {
+                    const count = seg.tokenCount || 1;
+                    const firstW = matchedWords[tokCursor];
+                    const lastW = matchedWords[tokCursor + count - 1];
+                    tokCursor += count;
+                    const wStart = Number(firstW?.start);
+                    const wEnd = Number(lastW?.end);
+                    const p0 = Math.max(0, Math.min(97, ((wStart - clipAbsStart) / duration) * 100));
+                    const p1 = Math.max(p0 + 1.5, Math.min(99.4, ((wEnd - clipAbsStart) / duration) * 100));
+                    return { p0, p1 };
+                });
+            } else {
+                const weights = wordSegments.map(seg => {
+                    const len = cleanToken(seg.text).length;
+                    return Math.max(2, len) + 1.4;
+                });
+                const totalW = weights.reduce((a, b) => a + b, 0) || 1;
+                const padStartPct = Math.min(10, (Math.min(effDurIn * 0.4, duration * 0.1) / duration) * 100);
+                const padEndPct = Math.min(10, (Math.min(effDurOut * 0.5, duration * 0.1) / duration) * 100);
+                const spanPct = Math.max(20, 100 - padStartPct - padEndPct);
+                let cursor = padStartPct;
+                whWindows = weights.map((w) => {
+                    const segSpan = (w / totalW) * spanPct;
+                    const win = { p0: cursor, p1: cursor + segSpan };
+                    cursor += segSpan;
+                    return win;
+                });
+            }
         }
 
         let htmlOut = '';
@@ -455,6 +519,7 @@ try {
     const clipEndLimit = Number(config.project?.totalDuration) || totalDuration;
 
     let subIndex = 0;
+    let exactWordMatchedCount = 0;
 
     parsedSubs.forEach((item, idx) => {
         const absStart = item.absStart;
@@ -471,6 +536,9 @@ try {
         const renderStart = isTest ? Math.max(0, absStart - testStart) : absStart;
         const renderEnd = isTest ? Math.min(totalDuration, absEnd - testStart) : absEnd;
         const duration = renderEnd - renderStart;
+        const clipAbsStart = isTest ? Math.max(absStart, testStart) : absStart;
+        const matchedWords = findWordTimingsForLine(absStart, item.absEnd, item.rawText);
+        if (matchedWords) exactWordMatchedCount++;
 
         const subId = `sub-clip-${subIndex}`;
         const styleData = getStyleDataForTime(absStart);
@@ -485,7 +553,9 @@ try {
             effDurIn,
             effDurOut,
             wordHighlight: styleData.wordHighlight,
-            kinetic: styleData.kinetic
+            kinetic: styleData.kinetic,
+            clipAbsStart,
+            matchedWords
         });
 
         // Сборка составной анимации (появление, базовое движение).
@@ -544,7 +614,11 @@ try {
 </div>`;
         subIndex++;
     });
-    log(`Обработано ${subIndex} титульных строк.`);
+    if (wordTimingsSegments.length > 0) {
+        log(`Обработано ${subIndex} титульных строк (точные пословные таймкоды: ${exactWordMatchedCount}/${subIndex}).`);
+    } else {
+        log(`Обработано ${subIndex} титульных строк.`);
+    }
 
     const html = `<!DOCTYPE html>
 <html>

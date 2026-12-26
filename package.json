@@ -23,6 +23,7 @@
     "scan-media": "node core/utils/media_scanner.js",
     "analyze": "node tools/stems.js",
     "stems": "node tools/stem_report.js",
+    "transcribe": "node tools/transcribe/index.js",
     "tune": "node tools/serve.js",
     "chroma-key": "node tools/chroma_key.js",
     "reencode": "tools\\reencode-media.cmd",
