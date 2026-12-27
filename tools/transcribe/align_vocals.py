@@ -29,6 +29,7 @@ import shutil
 import subprocess
 import sys
 import time
+import unicodedata
 from pathlib import Path
 
 
@@ -47,6 +48,12 @@ _RU_ROMAN = {
     "и": "i", "й": "y", "к": "k", "л": "l", "м": "m", "н": "n", "о": "o", "п": "p", "р": "r",
     "с": "s", "т": "t", "у": "u", "ф": "f", "х": "h", "ц": "ts", "ч": "ch", "ш": "sh", "щ": "shch",
     "ъ": "", "ы": "y", "ь": "", "э": "e", "ю": "yu", "я": "ya",
+    "є": "ye", "і": "i", "ї": "yi", "ґ": "g", "ў": "u",
+}
+
+_LATIN_EXTRA = {
+    "ß": "ss", "ä": "ae", "ö": "oe", "ü": "ue",
+    "æ": "ae", "œ": "oe", "ø": "o", "ł": "l", "đ": "d", "ð": "d", "þ": "th", "ı": "i",
 }
 
 
@@ -117,24 +124,38 @@ def tokenize_display_line(text: str) -> list[str]:
 
 def prepare_alignment_mapping(text: str, language: str):
     display_tokens = tokenize_display_line(text)
+    has_cyrillic = bool(re.search(r"[а-яА-ЯёЁ]", text))
+    use_ru_numbers = (language == "ru") or (language in ("auto", "", None) and has_cyrillic)
     align_words = []
     span_counts = []
     for tok in display_tokens:
-        expanded = expand_ru_number_token(tok) if language == "ru" else [tok]
-        cleaned = [re.sub(r"[^\wа-яА-ЯёЁ'-]", "", w) for w in expanded]
+        expanded = expand_ru_number_token(tok) if use_ru_numbers else [tok]
+        cleaned = [re.sub(r"[^\w'-]", "", w, flags=re.UNICODE) for w in expanded]
         cleaned = [w for w in cleaned if w] or [tok]
         align_words.extend(cleaned)
         span_counts.append(len(cleaned))
     return display_tokens, align_words, span_counts
 
 
-def romanize_word(word: str, valid_chars: set, language: str = "ru") -> str:
+def romanize_word(word: str, valid_chars: set, language: str = "auto") -> str:
+    """
+    Универсальная мультиязычная романизация для Meta MMS_FA (1130 языков).
+    Работает со смешанными строками (RU + EN + DE + FR + ES + PL + UK + ...)
+    независимо от параметра language.
+    """
     out = []
     for ch in word.lower():
-        if language == "ru" and ch in _RU_ROMAN:
+        if ch in _RU_ROMAN:
             out.append(_RU_ROMAN[ch])
+        elif ch in _LATIN_EXTRA:
+            out.append(_LATIN_EXTRA[ch])
         elif ch in valid_chars:
             out.append(ch)
+        else:
+            decomposed = unicodedata.normalize("NFKD", ch)
+            for base in decomposed:
+                if base in valid_chars:
+                    out.append(base)
     res = "".join(c for c in "".join(out) if c in valid_chars)
     return res or "a"
 
@@ -236,16 +257,23 @@ def ensure_vocals_demucs(audio_path: Path, vocals_out: Path, force: bool = False
     return vocals_out
 
 
-_RU_VOWELS = set("аеёиоуыэюяАЕЁИОУЫЭЮЯ")
-_EN_VOWELS = set("aeiouyAEIOUY")
+_BASE_VOWELS = set("аеёиоуыэюяіїєaeiouy")
+
+
+def _is_vowel(ch: str) -> bool:
+    low = ch.lower()
+    if low in _BASE_VOWELS or low in ("æ", "œ", "ø", "ı"):
+        return True
+    base = unicodedata.normalize("NFKD", low)
+    return bool(base and base[0] in _BASE_VOWELS)
 
 
 def split_word_to_syllables(word: str) -> list[str]:
     """
-    Делит слово на слоги по гласным (поддерживает русский и английский, сохраняет пунктуацию).
-    Пример: 'Высота:' -> ['Вы', 'со', 'та:'], 'вселенную' -> ['все', 'лен', 'ну', 'ю'].
+    Делит слово на слоги по гласным (поддерживает кириллицу, английский и европейские языки с диакритикой).
+    Пример: 'Высота:' -> ['Вы', 'со', 'та:'], 'über' -> ['ü', 'ber'], 'mañana' -> ['ma', 'ña', 'na'].
     """
-    vowels = [i for i, ch in enumerate(word) if ch in _RU_VOWELS or ch in _EN_VOWELS]
+    vowels = [i for i, ch in enumerate(word) if _is_vowel(ch)]
     if len(vowels) <= 1:
         return [word]
     cuts = [0]

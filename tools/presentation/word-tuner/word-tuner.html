@@ -730,14 +730,21 @@
 (() => {
   'use strict';
 
-  // === РУССКОЕ/АНГЛИЙСКОЕ АВТО-СЛОГОДЕЛЕНИЕ ===
-  const VOWELS = new Set('аеёиоуыэюяАЕЁИОУЫЭЮЯaeiouyAEIOUY'.split(''));
+  // === МУЛЬТИЯЗЫЧНОЕ АВТО-СЛОГОДЕЛЕНИЕ (RU/UK/EN/DE/FR/ES/PL/...) ===
+  const VOWELS = new Set('аеёиоуыэюяіїєaeiouyæœøı'.split(''));
   const SONOR = new Set('ьъйрлмнЬЪЙРЛМН'.split(''));
+
+  function isVowelChar(ch) {
+    const low = ch.toLowerCase();
+    if (VOWELS.has(low)) return true;
+    const base = low.normalize ? low.normalize('NFKD')[0] : low;
+    return VOWELS.has(base);
+  }
 
   function splitWordToSyllables(word) {
     const str = String(word || '');
     const vIdx = [];
-    for (let i = 0; i < str.length; i++) if (VOWELS.has(str[i])) vIdx.push(i);
+    for (let i = 0; i < str.length; i++) if (isVowelChar(str[i])) vIdx.push(i);
     if (vIdx.length <= 1) return [str];
     const cuts = [0];
     for (let k = 0; k < vIdx.length - 1; k++) {
