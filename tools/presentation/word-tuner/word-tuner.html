@@ -311,21 +311,10 @@
   }
 
   .wave-scroll-bar {
+    height: 36px;
     background: var(--panel);
     border-top: 1px solid var(--border);
-    padding: 5px 10px 6px;
-    display: flex;
-    flex-direction: column;
-    gap: 5px;
-  }
-
-  .minimap-row {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-  }
-
-  .scroll-row {
+    padding: 4px 10px;
     display: flex;
     align-items: center;
     gap: 8px;
@@ -348,35 +337,6 @@
     cursor: grab;
   }
   #minimapCanvas:active { cursor: grabbing; }
-
-  #rngScroll {
-    flex: 1;
-    min-width: 0;
-    height: 14px;
-    appearance: none;
-    -webkit-appearance: none;
-    background: var(--surface);
-    border: 1px solid var(--border);
-    cursor: pointer;
-  }
-  #rngScroll::-webkit-slider-thumb {
-    -webkit-appearance: none;
-    width: 34px;
-    height: 12px;
-    background: var(--accent);
-    border: 1px solid var(--accent-contrast);
-    cursor: grab;
-  }
-  #rngScroll::-webkit-slider-thumb:active { cursor: grabbing; }
-  #rngScroll::-moz-range-thumb {
-    width: 34px;
-    height: 12px;
-    background: var(--accent);
-    border: 1px solid var(--accent-contrast);
-    border-radius: 0;
-    cursor: grab;
-  }
-  #rngScroll:disabled { opacity: 0.35; cursor: default; }
 
   .drop-overlay {
     position: absolute;
@@ -584,7 +544,7 @@
 
   .toast {
     position: fixed;
-    bottom: 96px;
+    bottom: 72px;
     left: 50%;
     transform: translateX(-50%);
     background: var(--accent);
@@ -671,15 +631,9 @@
     <div class="wave-wrap" id="waveWrap">
       <canvas id="waveCanvas"></canvas>
       <div class="wave-scroll-bar">
-        <div class="minimap-row">
-          <span class="nav-time-lbl">0:00</span>
-          <canvas id="minimapCanvas" title="Миникарта всей песни — кликни или потяни жёлтую рамку"></canvas>
-          <span class="nav-time-lbl" id="lblTotalDur">0:12</span>
-        </div>
-        <div class="scroll-row">
-          <span class="nav-time-lbl" style="min-width:118px" id="lblViewRange">0:00 – 0:04 / 0:12</span>
-          <input type="range" id="rngScroll" min="0" max="1000" value="0" title="Прокрутка по песне от начала до конца" />
-        </div>
+        <span class="nav-time-lbl" style="min-width:118px" id="lblViewRange">0:00 – 0:04 / 0:12</span>
+        <canvas id="minimapCanvas" title="Миникарта всей песни — кликни или потяни жёлтую рамку"></canvas>
+        <span class="nav-time-lbl" id="lblTotalDur">0:12</span>
       </div>
       <div class="drop-overlay" id="dropOverlay">ОТПУСТИ ФАЙЛЫ: VOCALS.WAV / MP3 / WORDS.JSON / SRT / BEATS.JSON</div>
     </div>
@@ -1181,14 +1135,6 @@
     state.viewStart = Math.max(0, Math.min(maxStart, t));
     const viewEnd = Math.min(state.duration, state.viewStart + viewDur);
     $('lblViewRange').textContent = `${fmtShortTime(state.viewStart)} – ${fmtShortTime(viewEnd)} / ${fmtShortTime(state.duration)}`;
-    const scr = $('rngScroll');
-    if (maxStart <= 0.02) {
-      scr.value = 0;
-      scr.disabled = true;
-    } else {
-      scr.disabled = false;
-      scr.value = Math.round((state.viewStart / maxStart) * 1000);
-    }
   }
 
   function pulseEditField() {
@@ -2219,11 +2165,6 @@
     setViewStart(mid - ((canvas.clientWidth || 800) / state.pxPerSec) * 0.5);
   };
   $('btnFitAll').onclick = fitEntireTrack;
-  $('rngScroll').oninput = (e) => {
-    const viewDur = (canvas.clientWidth || 800) / state.pxPerSec;
-    const maxStart = Math.max(0, state.duration - viewDur);
-    setViewStart((Number(e.target.value) / 1000) * maxStart);
-  };
 
   // Unified Inspector: applies edit to LINE, WORD, or SYLLABLE depending on what is selected
   function applyActiveTextEdit() {
