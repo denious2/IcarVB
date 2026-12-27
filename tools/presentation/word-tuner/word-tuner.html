@@ -518,6 +518,12 @@
   .line-time { color: var(--status-ok); font-size: 10px; }
   .line-text { color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
   .line-dirty { color: var(--status-warn); margin-left: 3px; }
+  .line-item.low-conf { background: rgba(250, 204, 21, 0.07); }
+  .line-item.low-conf.very-low { background: rgba(248, 113, 113, 0.09); }
+  .line-item.low-conf .line-time { color: var(--status-warn); }
+  .line-item.low-conf.very-low .line-time { color: var(--status-err); }
+  .line-warn-badge { color: var(--status-warn); font-weight: 700; margin-right: 4px; }
+  .line-warn-badge.very-low { color: var(--status-err); }
 
   .line-actions {
     display: flex;
@@ -716,6 +722,7 @@
       <div class="lines-header">
         <span style="font-size:10px;color:var(--muted)" id="lblLinesCount">0 СТРОК</span>
         <input type="text" id="edSearch" placeholder="Поиск строки..." />
+        <button class="mini-btn" id="btnFilterLowConf" title="Фильтр: показать только сомнительные строки (уверенность модели p < 0.25)">⚠ 0</button>
       </div>
       <div class="lines-list" id="linesList"></div>
     </div>
@@ -835,6 +842,7 @@
     segments: [],
     beats: [],
     dirtyLines: new Set(),
+    filterLowConf: false,
 
     // Selection: level = 'line' | 'word' | 'syll'
     selLineIdx: 0,
@@ -1354,20 +1362,62 @@
     });
   }
 
+  const LOW_PROB_THR = 0.25;
+  const VERY_LOW_PROB_THR = 0.10;
+
+  function getSegmentConfidence(seg) {
+    let minProb = Infinity;
+    let worstWord = null;
+    for (const w of (seg.words || [])) {
+      if (typeof w.prob === 'number' && Number.isFinite(w.prob)) {
+        if (w.prob < minProb) { minProb = w.prob; worstWord = w.word; }
+      }
+    }
+    return minProb < Infinity ? { minProb, worstWord } : null;
+  }
+
   function renderLinesList() {
     const q = $('edSearch').value.trim().toLowerCase();
     const list = $('linesList');
     $('lblLinesCount').textContent = `${state.segments.length} СТРОК`;
+
+    let lowConfCount = 0;
+    const confList = state.segments.map((seg, idx) => {
+      const c = getSegmentConfidence(seg);
+      const isLow = Boolean(c && c.minProb < LOW_PROB_THR && !state.dirtyLines.has(idx));
+      if (isLow) lowConfCount++;
+      return { c, isLow, isVeryLow: Boolean(isLow && c.minProb < VERY_LOW_PROB_THR) };
+    });
+
+    const fBtn = $('btnFilterLowConf');
+    if (fBtn) {
+      fBtn.textContent = `⚠ ${lowConfCount}`;
+      fBtn.classList.toggle('warn-active', state.filterLowConf || lowConfCount > 0);
+      fBtn.style.background = state.filterLowConf ? 'rgba(250, 204, 21, 0.2)' : '';
+    }
+
     list.innerHTML = '';
     state.segments.forEach((seg, idx) => {
       if (q && !seg.text.toLowerCase().includes(q)) return;
+      const { c, isLow, isVeryLow } = confList[idx];
+      if (state.filterLowConf && !isLow) return;
+
       const div = document.createElement('div');
-      div.className = 'line-item' + (idx === state.selLineIdx ? ' active' : '');
+      div.className = 'line-item'
+        + (idx === state.selLineIdx ? ' active' : '')
+        + (isLow ? ' low-conf' : '')
+        + (isVeryLow ? ' very-low' : '');
       const dirtyMark = state.dirtyLines.has(idx) ? '<span class="line-dirty">*</span>' : '';
+      const warnMark = isLow
+        ? `<span class="line-warn-badge${isVeryLow ? ' very-low' : ''}" title="Низкая уверенность модели: «${escapeHtml(c.worstWord)}» (p=${c.minProb.toFixed(2)}) — проверь на слух">⚠</span>`
+        : '';
+      const titleTip = isLow
+        ? `Сомнительное попадание в слове «${c.worstWord}» (p=${c.minProb.toFixed(2)}). Клик — выбрать, двойной клик — править`
+        : 'Клик — выбрать, двойной клик — править текст';
       div.innerHTML = `
         <span class="line-num">${seg.id}</span>
         <span class="line-time">${seg.start.toFixed(2)}s</span>
-        <span class="line-text" title="Клик — выбрать, двойной клик — править текст">${escapeHtml(seg.text)}${dirtyMark}</span>
+        <span class="line-text" title="${escapeHtml(titleTip)}">${warnMark}${escapeHtml(seg.text)}${dirtyMark}</span>
         <span class="line-actions">
           <button class="line-act-btn dup" title="Дублировать строку">⧉</button>
           <button class="line-act-btn del" title="Удалить строку">✕</button>
@@ -1399,23 +1449,34 @@
     if (!sel) return;
     const badge = $('lblModeBadge');
     const hint = $('lblEditHint');
+    const metaEl = $('lblWordMeta');
     const durMs = Math.round((sel.unit.end - sel.unit.start) * 1000);
     badge.className = 'mode-badge ' + sel.level;
+    metaEl.style.color = 'var(--text)';
 
     if (sel.level === 'line') {
       badge.textContent = `СТРОКА L${sel.seg.id}`;
-      $('lblWordMeta').textContent = `${sel.seg.words.length} сл. · ${durMs}ms`;
+      const conf = getSegmentConfidence(sel.seg);
+      const lowTxt = (conf && conf.minProb < LOW_PROB_THR && !state.dirtyLines.has(state.selLineIdx))
+        ? ` · ⚠ p=${conf.minProb.toFixed(2)}`
+        : '';
+      metaEl.textContent = `${sel.seg.words.length} сл. · ${durMs}ms${lowTxt}`;
+      if (lowTxt) metaEl.style.color = conf.minProb < VERY_LOW_PROB_THR ? 'var(--status-err)' : 'var(--status-warn)';
       hint.textContent = 'Текст всей строки (Enter — применить)';
       $('edActiveText').value = sel.seg.text;
     } else if (sel.level === 'syll') {
       badge.textContent = `СЛОГ S${state.selSyllIdx + 1}/${sel.w.syllables.length}`;
-      $('lblWordMeta').textContent = `L${sel.seg.id} W${state.selWordIdx + 1} · ${durMs}ms`;
+      metaEl.textContent = `L${sel.seg.id} W${state.selWordIdx + 1} · ${durMs}ms`;
       hint.textContent = 'Текст слога (нижняя дорожка волны)';
       $('edActiveText').value = sel.unit.text;
     } else {
       badge.textContent = `СЛОВО W${state.selWordIdx + 1}/${sel.seg.words.length}`;
-      const probTxt = sel.w.prob !== undefined ? ` · p=${Number(sel.w.prob).toFixed(2)}` : '';
-      $('lblWordMeta').textContent = `L${sel.seg.id} · ${durMs}ms${probTxt}`;
+      const hasP = typeof sel.w.prob === 'number' && Number.isFinite(sel.w.prob);
+      const probTxt = hasP ? ` · ${sel.w.prob < LOW_PROB_THR ? '⚠ ' : ''}p=${sel.w.prob.toFixed(2)}` : '';
+      metaEl.textContent = `L${sel.seg.id} · ${durMs}ms${probTxt}`;
+      if (hasP && sel.w.prob < LOW_PROB_THR) {
+        metaEl.style.color = sel.w.prob < VERY_LOW_PROB_THR ? 'var(--status-err)' : 'var(--status-warn)';
+      }
       hint.textContent = 'Текст слова (верхняя дорожка волны)';
       $('edActiveText').value = sel.w.word;
     }
@@ -1584,6 +1645,12 @@
         ctx.lineWidth = isSelW ? 2 : 1;
         ctx.strokeRect(x0 + 0.5, wordTop + 0.5, bw - 1, wordH - 1);
 
+        const isLowP = (typeof w.prob === 'number' && w.prob < LOW_PROB_THR && !state.dirtyLines.has(li));
+        if (isLowP) {
+          ctx.fillStyle = w.prob < VERY_LOW_PROB_THR ? cssVar('--status-err') : cssVar('--status-warn');
+          ctx.fillRect(x0 + 1, wordTop + 1, Math.max(2, bw - 2), 3);
+        }
+
         if (isSelW) {
           ctx.fillStyle = colSelBd;
           ctx.fillRect(x0 - 2, wordTop + wordH * 0.3, 5, wordH * 0.4);
@@ -1597,9 +1664,12 @@
           ctx.font = 'bold 12px ' + cssVar('--font');
           ctx.fillText(w.word, x0 + 5, wordTop + 18);
           if (bw >= 44) {
-            ctx.fillStyle = cssVar('--muted');
+            ctx.fillStyle = isLowP ? (w.prob < VERY_LOW_PROB_THR ? cssVar('--status-err') : cssVar('--status-warn')) : cssVar('--muted');
             ctx.font = '9px ' + cssVar('--font');
-            ctx.fillText(`${Math.round((w.end - w.start) * 1000)}ms`, x0 + 5, wordTop + wordH - 6);
+            const foot = isLowP && bw >= 76
+              ? `${Math.round((w.end - w.start) * 1000)}ms · ⚠${w.prob.toFixed(2)}`
+              : `${Math.round((w.end - w.start) * 1000)}ms`;
+            ctx.fillText(foot, x0 + 5, wordTop + wordH - 6);
           }
           ctx.restore();
         }
@@ -2355,6 +2425,11 @@
   $('btnSetEndAtHead').onclick = () => setUnitBoundaryToHead('end');
   $('btnPlayUnit').onclick = playSelectedUnit;
   $('edSearch').oninput = renderLinesList;
+  $('btnFilterLowConf').onclick = () => {
+    state.filterLowConf = !state.filterLowConf;
+    renderLinesList();
+    toast(state.filterLowConf ? 'Фильтр: только сомнительные строки (p < 0.25)' : 'Показаны все строки');
+  };
 
   $('btnExportWords').onclick = () => { downloadText(JSON.stringify(buildExportWordsObj(), null, 2), 'words.json', 'application/json'); toast('Сохранено: words.json'); };
   $('btnExportSrt').onclick = () => { downloadText(buildExportSrt(), 'subtitles.srt', 'text/plain'); toast('Сохранено: subtitles.srt'); };
