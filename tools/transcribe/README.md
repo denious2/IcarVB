@@ -55,6 +55,7 @@ npm run transcribe -- --project My-Clip --anchors media/subtitles_draft.json
 `core/build/subs.js` **автоматически** находит `data/words.json` и использует точные миллисекунды каждого слова для `wordHighlight`.
 - Отключить в конкретном клипе: `"useWordTimings": false` в `director.subtitlesConfig`.
 - Другой путь: `"wordsFile": "data/words.json"`.
+- **Ручная доводка до 1 кадра (опционально):** открой [tools/presentation/word-tuner/word-tuner.html](../presentation/word-tuner/word-tuner.html), перетащи туда `data/vocals.wav` и `data/words.json`, подвигай границы нужных слов на волне (с замедлением `0.5×` и `LOOP LINE`) и экспортируй обратно `words.json` + `subtitles.srt`.
 
 ---
 

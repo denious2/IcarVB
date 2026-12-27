@@ -236,6 +236,57 @@ def ensure_vocals_demucs(audio_path: Path, vocals_out: Path, force: bool = False
     return vocals_out
 
 
+_RU_VOWELS = set("аеёиоуыэюяАЕЁИОУЫЭЮЯ")
+_EN_VOWELS = set("aeiouyAEIOUY")
+
+
+def split_word_to_syllables(word: str) -> list[str]:
+    """
+    Делит слово на слоги по гласным (поддерживает русский и английский, сохраняет пунктуацию).
+    Пример: 'Высота:' -> ['Вы', 'со', 'та:'], 'вселенную' -> ['все', 'лен', 'ну', 'ю'].
+    """
+    vowels = [i for i, ch in enumerate(word) if ch in _RU_VOWELS or ch in _EN_VOWELS]
+    if len(vowels) <= 1:
+        return [word]
+    cuts = [0]
+    for k in range(len(vowels) - 1):
+        v1, v2 = vowels[k], vowels[k + 1]
+        between = v2 - v1 - 1
+        if between <= 1:
+            cut = v1 + 1
+        else:
+            # Оставляем 1 согласную (или ь/ъ/й) у левого слога, остальное — к правому
+            mid = v1 + 1
+            if word[mid].lower() in ("ь", "ъ", "й", "р", "л", "м", "н") and mid + 1 < v2:
+                cut = mid + 1
+            else:
+                cut = v1 + 1 + (between // 2)
+        cuts.append(cut)
+    cuts.append(len(word))
+    sylls = [word[cuts[i] : cuts[i + 1]] for i in range(len(cuts) - 1)]
+    return [s for s in sylls if s]
+
+
+def attach_proportional_syllables(word_obj: dict) -> dict:
+    """Fallback: если нет фонемных границ слогов, раскладывает их по длине внутри слова."""
+    if word_obj.get("syllables"):
+        return word_obj
+    sylls = split_word_to_syllables(word_obj["word"])
+    s0, e0 = word_obj["start"], word_obj["end"]
+    dur = max(0.04, e0 - s0)
+    tot = sum(max(1, len(s)) for s in sylls)
+    cur = s0
+    out = []
+    for s in sylls:
+        span = dur * (max(1, len(s)) / tot)
+        out.append({"text": s, "start": round(cur, 3), "end": round(cur + span, 3)})
+        cur += span
+    if out:
+        out[-1]["end"] = round(e0, 3)
+    word_obj["syllables"] = out
+    return word_obj
+
+
 def collapse_aligned_words(aligned_words: list[dict], display_tokens: list[str], span_counts: list[int], fallback_start: float, fallback_end: float) -> list[dict]:
     if not aligned_words:
         n = max(1, len(display_tokens))
@@ -258,12 +309,36 @@ def collapse_aligned_words(aligned_words: list[dict], display_tokens: list[str],
             grp = aligned_words[cursor : cursor + count]
             cursor += count
             avg_prob = sum(w["prob"] for w in grp) / max(1, len(grp))
-            result.append({
+            # Собираем реальные фонемные слоги, если они пришли от CTC
+            sylls_out = []
+            if len(grp) == 1 and grp[0].get("syllables"):
+                # Подставляем авторскую пунктуацию на первый/последний слог
+                raw_s = [dict(x) for x in grp[0]["syllables"]]
+                disp_s = split_word_to_syllables(tok)
+                if len(disp_s) == len(raw_s):
+                    for ds, rs in zip(disp_s, raw_s):
+                        rs["text"] = ds
+                    sylls_out = raw_s
+                else:
+                    sylls_out = raw_s
+            elif len(grp) > 1:
+                # Например число '0,01.' развёрнуто в ['ноль', 'целых', 'ноль', 'одна'] — сохраняем пропетые слоги!
+                for g in grp:
+                    if g.get("syllables"):
+                        sylls_out.extend(g["syllables"])
+                    else:
+                        sylls_out.append({"text": g["word"], "start": round(g["start"], 3), "end": round(g["end"], 3)})
+            item = {
                 "word": tok,
                 "start": round(grp[0]["start"], 3),
                 "end": round(grp[-1]["end"], 3),
                 "prob": round(avg_prob, 3),
-            })
+            }
+            if sylls_out:
+                item["syllables"] = sylls_out
+            else:
+                attach_proportional_syllables(item)
+            result.append(item)
         return result
 
     s0, e0 = aligned_words[0]["start"], aligned_words[-1]["end"]
@@ -367,13 +442,20 @@ def _ctc_align_slice(model, D: dict, valid_chars: set, audio_16k, t_offset: floa
     disp_toks, al_words, span_counts = prepare_alignment_mapping(line_text, language)
     tokens = [star_id]
     word_spans = []
+    word_syll_spans = []
     for w in al_words:
-        rw = romanize_word(w, valid_chars, language)
-        c0 = len(tokens)
-        for ch in rw:
-            if ch in D:
-                tokens.append(D[ch])
-        word_spans.append((c0, len(tokens)))
+        sylls = split_word_to_syllables(w)
+        c0_word = len(tokens)
+        s_spans = []
+        for sy in sylls:
+            rw = romanize_word(sy, valid_chars, language)
+            sc0 = len(tokens)
+            for ch in rw:
+                if ch in D:
+                    tokens.append(D[ch])
+            s_spans.append((sy, sc0, len(tokens)))
+        word_spans.append((c0_word, len(tokens)))
+        word_syll_spans.append(s_spans)
         tokens.append(star_id)
 
     seg = torch.from_numpy(audio_16k.astype(np.float32)).unsqueeze(0)
@@ -389,12 +471,20 @@ def _ctc_align_slice(model, D: dict, valid_chars: set, audio_16k, t_offset: floa
     merged = torchaudio.functional.merge_tokens(aligned[0], scores[0].exp())
 
     flat_words = []
-    for (c0, c1), w_raw in zip(word_spans, al_words):
+    for (c0, c1), s_spans, w_raw in zip(word_spans, word_syll_spans, al_words):
         if c1 > c0 and c1 <= len(merged):
             s_t = t_offset + merged[c0].start * frame_dur
             e_t = t_offset + merged[c1 - 1].end * frame_dur
             prob = float(np.mean([sp.score for sp in merged[c0:c1]]))
-            flat_words.append({"word": w_raw, "start": s_t, "end": e_t, "prob": prob})
+            sylls_timed = []
+            for sy_txt, sc0, sc1 in s_spans:
+                if sc1 > sc0 and sc1 <= len(merged):
+                    sylls_timed.append({
+                        "text": sy_txt,
+                        "start": round(t_offset + merged[sc0].start * frame_dur, 3),
+                        "end": round(t_offset + merged[sc1 - 1].end * frame_dur, 3),
+                    })
+            flat_words.append({"word": w_raw, "start": s_t, "end": e_t, "prob": prob, "syllables": sylls_timed})
     return collapse_aligned_words(flat_words, disp_toks, span_counts, t_offset, t_offset + len(audio_16k) / 16000.0)
 
 
@@ -509,18 +599,25 @@ def run_engine_ctc(vocals_path: Path, anchors: list[dict] | None, lyrics_lines: 
 
         tokens = [star_id]
         word_spans = []
+        word_syll_spans = []
         all_al_words = []
         line_meta = []
         for li, line in enumerate(lyrics_lines, 1):
             disp_toks, al_words, span_counts = prepare_alignment_mapping(line, language)
             w_off = len(word_spans)
             for w in al_words:
-                rw = romanize_word(w, valid_chars, language)
-                c0 = len(tokens)
-                for ch in rw:
-                    if ch in D:
-                        tokens.append(D[ch])
-                word_spans.append((c0, len(tokens)))
+                sylls = split_word_to_syllables(w)
+                c0_word = len(tokens)
+                s_spans = []
+                for sy in sylls:
+                    rw = romanize_word(sy, valid_chars, language)
+                    sc0 = len(tokens)
+                    for ch in rw:
+                        if ch in D:
+                            tokens.append(D[ch])
+                    s_spans.append((sy, sc0, len(tokens)))
+                word_spans.append((c0_word, len(tokens)))
+                word_syll_spans.append(s_spans)
                 all_al_words.append(w)
                 tokens.append(star_id)
             line_meta.append((li, line, disp_toks, span_counts, w_off, len(al_words)))
@@ -536,7 +633,15 @@ def run_engine_ctc(vocals_path: Path, anchors: list[dict] | None, lyrics_lines: 
                 s_t = _map_comp_to_orig(merged[c0].start * frame_dur, smap)
                 e_t = _map_comp_to_orig(merged[c1 - 1].end * frame_dur, smap)
                 prob = float(np.mean([sp.score for sp in merged[c0:c1]]))
-                flat_words.append({"word": all_al_words[k], "start": s_t, "end": e_t, "prob": prob})
+                sylls_timed = []
+                for sy_txt, sc0, sc1 in word_syll_spans[k]:
+                    if sc1 > sc0 and sc1 <= len(merged):
+                        sylls_timed.append({
+                            "text": sy_txt,
+                            "start": round(_map_comp_to_orig(merged[sc0].start * frame_dur, smap), 3),
+                            "end": round(_map_comp_to_orig(merged[sc1 - 1].end * frame_dur, smap), 3),
+                        })
+                flat_words.append({"word": all_al_words[k], "start": s_t, "end": e_t, "prob": prob, "syllables": sylls_timed})
             words = collapse_aligned_words(flat_words, disp_toks, span_counts, flat_words[0]["start"], flat_words[-1]["end"])
             segments.append({
                 "id": li,

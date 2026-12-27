@@ -38,3 +38,5 @@ projects/*/configs/configs/
 **/.DS_Store
 **/Thumbs.db
 **/*.rar
+**/__pycache__/
+**/*.pyc

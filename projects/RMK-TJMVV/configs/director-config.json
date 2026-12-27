@@ -1,5 +1,5 @@
 {
-  "_README": "Режиссёрский конфиг проекта RMK-TJMVV (Tequilajazzz — Мы во вселенную, Ч/Б аудиореактивный ремастер).",
+  "_README": "Режиссёрский конфиг проекта RMK-TJMVV (v0.4: гулкий барабан kick, встряски по kick_accents, дышащий ghost_echo + глитч на расхождении, грязная шумная виньетка, выразительная Ч/Б лампа и засветки).",
   "layers": {
     "audio": {
       "title": "Основной звуковой трек",
@@ -14,13 +14,13 @@
       "layerIndex": 10000
     },
     "beats": {
-      "title": "Вспышки по битам (из-под виньетки)",
+      "title": "Вспышки из-под виньетки (по гулкому барабану)",
       "class": "accent",
       "document": "visuals",
       "layerIndex": 5000
     },
     "accents": {
-      "title": "Резкая встряска на акцентах",
+      "title": "Резкая встряска на ударах гулкого барабана",
       "class": "transition",
       "document": "visuals",
       "layerIndex": 6000
@@ -32,7 +32,7 @@
       "layerIndex": 10080
     },
     "vignette": {
-      "title": "Дышащая тёмная виньетка",
+      "title": "Грязная шумная дышащая виньетка",
       "class": "grade",
       "document": "visuals",
       "layerIndex": 10110
@@ -44,7 +44,7 @@
       "layerIndex": 10120
     },
     "lamp": {
-      "title": "Подсветка (блуждающий Ч/Б свет)",
+      "title": "Подсветка (блуждающий Ч/Б луч)",
       "class": "grade",
       "document": "visuals",
       "layerIndex": 10130
@@ -75,7 +75,7 @@
       "layerIndex": 20
     },
     "ghost_echo": {
-      "title": "Призрачный эхо-слой (+0.28с, масштаб/дрейф)",
+      "title": "Призрачный эхо-слой (+0.28с, дыхание 0..max + глитч)",
       "class": "atmosphere",
       "pool": true,
       "document": "visuals",
@@ -117,7 +117,7 @@
   },
   "overlays": {
     "vignette": {
-      "style": "vignette_noir",
+      "style": "vignette_dirty_bw",
       "target": "[data-overlay=\"vignette\"]",
       "z": 10110,
       "scope": "all",
@@ -128,7 +128,7 @@
       "style": "grain_svg_analog",
       "target": "#grain-layer",
       "z": 10120,
-      "opacity": 0.08,
+      "opacity": 0.09,
       "blend": "overlay",
       "motion": {
         "keyframes": "grain_drift",
@@ -143,7 +143,7 @@
       "target": "[data-overlay=\"lamp\"]",
       "z": 10130,
       "scope": "all",
-      "opacity": 0.14,
+      "opacity": 0.35,
       "enabled": true
     },
     "shadowCrush": {
@@ -160,7 +160,7 @@
     },
     "cutTransition": {
       "enabled": true,
-      "duration": 1.1,
+      "duration": 1.4,
       "z": 10170,
       "style": "glow_bw_soft",
       "animation": "flash_simple_decay",
@@ -168,12 +168,12 @@
         "enabled": false
       },
       "cuts": [
-        { "at": 17.0,   "style": "glow_bw_soft", "animation": "flash_simple_decay", "leadIn": 0.15, "leadOut": 0.95, "opacity": 0.50 },
-        { "at": 113.0,  "style": "flash_core",   "animation": "flash_simple_decay", "leadIn": 0.12, "leadOut": 1.10, "opacity": 0.72 },
-        { "at": 209.0,  "style": "flash_core",   "animation": "flash_simple_decay", "leadIn": 0.12, "leadOut": 1.15, "opacity": 0.78 },
-        { "at": 239.84, "style": "flash_core",   "animation": "flash_simple_decay", "leadIn": 0.15, "leadOut": 1.35, "opacity": 0.82 },
-        { "at": 255.89, "style": "flash_core",   "animation": "flash_simple_decay", "leadIn": 0.15, "leadOut": 1.45, "opacity": 0.88 },
-        { "at": 305.0,  "style": "glow_bw_soft", "animation": "cut_cooldown_tail",  "leadIn": 0.40, "leadOut": 1.60, "opacity": 0.45 }
+        { "at": 17.0,   "style": "flash_core",   "animation": "flash_simple_decay", "leadIn": 0.15, "leadOut": 1.15, "opacity": 0.72 },
+        { "at": 113.0,  "style": "flash_core",   "animation": "flash_simple_decay", "leadIn": 0.15, "leadOut": 1.35, "opacity": 0.90 },
+        { "at": 209.0,  "style": "flash_core",   "animation": "flash_simple_decay", "leadIn": 0.15, "leadOut": 1.40, "opacity": 0.92 },
+        { "at": 239.84, "style": "flash_core",   "animation": "flash_simple_decay", "leadIn": 0.15, "leadOut": 1.50, "opacity": 0.94 },
+        { "at": 255.89, "style": "flash_core",   "animation": "flash_simple_decay", "leadIn": 0.15, "leadOut": 1.60, "opacity": 0.96 },
+        { "at": 305.0,  "style": "glow_bw_soft", "animation": "cut_cooldown_tail",  "leadIn": 0.45, "leadOut": 1.85, "opacity": 0.68 }
       ]
     },
     "globalFilter": {
@@ -219,14 +219,18 @@
     }
   },
   "signals": {
-    "bass":      { "enabled": true,  "sourceFile": "bass.json",    "decay": 0.35 },
-    "melody":    { "enabled": true,  "sourceFile": "melody.json",  "decay": 0.35 },
-    "vocal":     { "enabled": true,  "sourceFile": "vocal.json",   "decay": 0.22 },
-    "drums":     { "enabled": true,  "sourceFile": "drums.json",   "decay": 0.20 },
-    "beat":      { "enabled": true,  "sourceFile": "beats.json",   "decay": 0.15 },
-    "accent":    { "enabled": false, "sourceFile": "accents.json", "decay": 0.85 },
-    "sine-slow": { "enabled": true,  "type": "sine", "period": 12 },
-    "sine-med":  { "enabled": true,  "type": "sine", "period": 4.5 }
+    "bass":         { "enabled": true,  "sourceFile": "bass.json",         "decay": 0.35 },
+    "kick":         { "enabled": true,  "sourceFile": "kick.json",         "decay": 0.25 },
+    "melody":       { "enabled": true,  "sourceFile": "melody.json",       "decay": 0.35 },
+    "vocal":        { "enabled": true,  "sourceFile": "vocal.json",        "decay": 0.22 },
+    "drums":        { "enabled": true,  "sourceFile": "drums.json",        "decay": 0.20 },
+    "beat":         { "enabled": true,  "sourceFile": "beats.json",        "decay": 0.15 },
+    "accent":       { "enabled": false, "sourceFile": "kick_accents.json", "decay": 0.85 },
+    "ghost-breath": { "enabled": true,  "type": "sine", "period": 14.5 },
+    "ghost-glitch": { "enabled": true,  "type": "events", "sourceFile": "ghost_glitch.json", "decay": 0.92 },
+    "sine-slow":    { "enabled": true,  "type": "sine", "period": 12 },
+    "sine-med":     { "enabled": true,  "type": "sine", "period": 4.5 },
+    "sine-fast":    { "enabled": true,  "type": "sine", "period": 0.26 }
   },
   "cameraRig": {
     "enabled": false,
@@ -235,29 +239,35 @@
   },
   "beatsConfig": {
     "enabled": true,
-    "multiplier": 0.5,
+    "sourceFile": "kick_accents.json",
+    "multiplier": 1,
     "type": "solid",
     "dynamics": "sharp",
     "color": "#ffffff",
-    "intensity": 0.18,
-    "duration": 0.11,
+    "intensity": 0.28,
+    "duration": 0.22,
     "blendMode": "screen",
     "scopes": [
-      { "scope": "section", "value": "intro_groove", "intensity": 0.10, "duration": 0.10 },
-      { "scope": "section", "value": "chorus_1",     "intensity": 0.18, "duration": 0.11 },
-      { "scope": "section", "value": "chorus_2",     "intensity": 0.22, "duration": 0.12 },
-      { "scope": "section", "value": "climax",       "intensity": 0.28, "duration": 0.13 },
-      { "scope": "section", "value": "post_climax",  "intensity": 0.14, "duration": 0.10 }
+      { "scope": "section", "value": "intro_groove", "intensity": 0.24, "duration": 0.22 },
+      { "scope": "section", "value": "verse_1",      "intensity": 0.16, "duration": 0.20 },
+      { "scope": "section", "value": "chorus_1",     "intensity": 0.34, "duration": 0.22 },
+      { "scope": "section", "value": "verse_2",      "intensity": 0.18, "duration": 0.20 },
+      { "scope": "section", "value": "chorus_2",     "intensity": 0.40, "duration": 0.24 },
+      { "scope": "section", "value": "climax",       "intensity": 0.48, "duration": 0.25 },
+      { "scope": "section", "value": "post_climax",  "intensity": 0.26, "duration": 0.22 },
+      { "scope": "section", "value": "wind_down",    "intensity": 0.16, "duration": 0.20 }
     ]
   },
   "accents": {
     "enabled": true,
     "shakes": {
       "enabled": true,
-      "duration": 0.20,
+      "eventsFile": "kick_accents.json",
+      "duration": 0.28,
       "pool": [
-        "micro_seismic",
-        "capcut_shake_v1"
+        "capcut_shake_v1",
+        "lateral_hit",
+        "capcut_shake_heavy"
       ]
     },
     "videoGlitches": {
@@ -268,11 +278,11 @@
     "enabled": true,
     "nodes": [
       {
-        "name": "Дрожание кадра (Jitter по барабанам с секционной динамикой)",
+        "name": "Дрожание кадра (Jitter по барабанам + запас масштаба для резких встрясок)",
         "target": ".fx-shake",
         "cssProperty": "transform",
         "formulaParts": [
-          { "code": "scale(calc(1.032 + var(--drums) * var(--env, 1) * 0.014)) ", "note": "Запас от чёрных краёв + микро-пульс" },
+          { "code": "scale(calc(1.055 + var(--drums) * var(--env, 1) * 0.015)) ", "note": "Запас от чёрных краёв при heavy/lateral встрясках" },
           { "code": "translate(calc(var(--drums) * var(--env, 1) * (var(--sine-med) - 0.5) * 18px), calc(var(--drums) * var(--env, 1) * (var(--sine-slow) - 0.5) * 12px)) ", "note": "Вязкий органический джиттер" },
           { "code": "rotate(calc(var(--drums) * var(--env, 1) * (var(--sine-med) - 0.5) * 0.85deg))", "note": "Лёгкое покачивание оси" }
         ],
@@ -315,8 +325,8 @@
         "activeFrom": 239,
         "activeDuration": 26,
         "formulaParts": [
-          { "code": "scale(calc(1 + var(--gate, 0) * var(--drums) * 0.032)) ", "note": "Ударный вдох на кульминации" },
-          { "code": "rotate(calc(var(--gate, 0) * (var(--sine-med) - 0.5) * 1.1deg))", "note": "Дополнительный наклон вихря" }
+          { "code": "scale(calc(1 + var(--gate, 0) * var(--drums) * 0.035)) ", "note": "Ударный вдох на кульминации" },
+          { "code": "rotate(calc(var(--gate, 0) * (var(--sine-med) - 0.5) * 1.2deg))", "note": "Дополнительный наклон вихря" }
         ],
         "transition": "transform 0.08s ease-out"
       },
@@ -332,109 +342,131 @@
         "transition": "filter 0.12s ease-out"
       },
       {
-        "name": "Призрачный эхо-слой — прозрачность по секциям, мелодии и вокалу",
+        "name": "Призрачный слой — дыхание прозрачности 0..max + вспышка глитча",
         "target": ".pool-ghost_echo",
         "cssProperty": "opacity",
         "formulaParts": [
-          { "code": "calc(var(--env, 1) * (0.08 + var(--melody) * 0.28 + max(0, var(--vocal) - 0.58) * 0.35)) !important", "note": "Перебивает inline opacity обёртки" }
+          { "code": "calc(min(0.88, var(--env, 1) * (var(--ghost-breath) * (0.28 + var(--melody) * 0.24) + var(--ghost-glitch) * 0.55))) !important", "note": "Сходится к 0, расходится на пиках дыхания и вспыхивает на глитче" }
         ],
-        "transition": "opacity 0.18s ease-out",
+        "transition": "opacity 0.12s ease-out",
         "envelope": {
           "points": [
-            { "t": 0,     "y": 0.22 },
-            { "t": 16.5,  "y": 0.25 },
-            { "t": 17.5,  "y": 0.38 },
-            { "t": 48.5,  "y": 0.40 },
-            { "t": 49.5,  "y": 0.48 },
-            { "t": 107.4, "y": 0.52 },
-            { "t": 108.2, "y": 0.92 },
-            { "t": 112.8, "y": 0.92 },
-            { "t": 113.5, "y": 0.78 },
-            { "t": 144.5, "y": 0.75 },
-            { "t": 145.5, "y": 0.52 },
-            { "t": 203.4, "y": 0.55 },
-            { "t": 204.2, "y": 0.96 },
-            { "t": 208.8, "y": 0.96 },
-            { "t": 209.5, "y": 0.85 },
-            { "t": 238.5, "y": 0.90 },
-            { "t": 239.3, "y": 1.05 },
-            { "t": 264.5, "y": 1.05 },
-            { "t": 266.0, "y": 0.72 },
-            { "t": 285.5, "y": 0.50 },
-            { "t": 304.5, "y": 0.48 },
-            { "t": 305.5, "y": 0.85 },
-            { "t": 336.5, "y": 0.80 },
+            { "t": 0,     "y": 0.35 },
+            { "t": 16.5,  "y": 0.40 },
+            { "t": 17.5,  "y": 0.65 },
+            { "t": 48.5,  "y": 0.65 },
+            { "t": 49.5,  "y": 0.72 },
+            { "t": 107.4, "y": 0.75 },
+            { "t": 108.2, "y": 1.00 },
+            { "t": 112.8, "y": 1.00 },
+            { "t": 113.5, "y": 0.90 },
+            { "t": 144.5, "y": 0.85 },
+            { "t": 145.5, "y": 0.75 },
+            { "t": 203.4, "y": 0.75 },
+            { "t": 204.2, "y": 1.00 },
+            { "t": 208.8, "y": 1.00 },
+            { "t": 209.5, "y": 0.95 },
+            { "t": 238.5, "y": 1.00 },
+            { "t": 239.3, "y": 1.15 },
+            { "t": 264.5, "y": 1.15 },
+            { "t": 266.0, "y": 0.85 },
+            { "t": 285.5, "y": 0.65 },
+            { "t": 304.5, "y": 0.60 },
+            { "t": 305.5, "y": 0.95 },
+            { "t": 336.5, "y": 0.85 },
             { "t": 347.5, "y": 0.00 },
             { "t": 357.39,"y": 0.00 }
           ]
         }
       },
       {
-        "name": "Призрачный эхо-слой — микро-сдвиг масштаба и плавающий дрейф",
+        "name": "Призрачный слой — схождение в 0 ↔ расхождение + глитч-срыв с затуханием",
         "target": ".pool-ghost_echo",
         "cssProperty": "transform",
         "formulaParts": [
-          { "code": "scale(calc(1.045 + var(--melody) * 0.04)) ", "note": "Микро-масштаб ореола" },
-          { "code": "translate(calc((var(--sine-slow) - 0.5) * 32px), calc((var(--sine-med) - 0.5) * 18px))", "note": "Тягучий дрейф призрака" }
+          { "code": "scale(calc(1 + var(--ghost-breath) * (0.065 + var(--melody) * 0.045) + var(--ghost-glitch) * 0.055)) ", "note": "От 1.00 (схождение) до ~1.11 (расхождение) + рывок глитча" },
+          { "code": "translate(calc(var(--ghost-breath) * (var(--sine-med) - 0.5) * 48px + var(--ghost-glitch) * (var(--sine-fast) - 0.5) * 95px), calc(var(--ghost-breath) * (var(--sine-slow) - 0.5) * 24px + var(--ghost-glitch) * (var(--sine-med) - 0.5) * 24px)) ", "note": "Дрейф расхождения + горизонтальный срыв глитча" },
+          { "code": "skewX(calc(var(--ghost-glitch) * (var(--sine-fast) - 0.5) * 28deg))", "note": "Перекос искажения при глитче с затуханием" }
         ],
-        "transition": "transform 0.14s ease-out"
+        "transition": "transform 0.08s ease-out"
       },
       {
-        "name": "Дыхание тёмной виньетки по басу и секциям",
+        "name": "Призрачный слой — Ч/Б глитч-расщепление и контраст с затуханием",
+        "target": ".pool-ghost_echo",
+        "cssProperty": "filter",
+        "formulaParts": [
+          { "code": "contrast(calc(1 + var(--ghost-glitch) * 2.4)) ", "note": "Жёсткий контраст на срыве без серой пелены" },
+          { "code": "brightness(calc(1 + var(--ghost-glitch) * 0.45)) ", "note": "Подсветка светлых контуров на глитче" },
+          { "code": "drop-shadow(calc(var(--ghost-glitch) * 18px) 0 0 rgba(255,255,255,0.55)) ", "note": "Правое Ч/Б расщепление силуэта (blur=0)" },
+          { "code": "drop-shadow(calc(var(--ghost-glitch) * -14px) 0 0 rgba(255,255,255,0.40))", "note": "Левое Ч/Б расщепление силуэта (blur=0)" }
+        ],
+        "transition": "filter 0.08s ease-out"
+      },
+      {
+        "name": "Грязная виньетка — заметное дыхание плотности по гулкому барабану и басу",
         "target": "[data-overlay=\"vignette\"]",
         "cssProperty": "opacity",
         "formulaParts": [
-          { "code": "calc(min(0.96, var(--env, 0.45) + var(--bass) * 0.72)) !important", "note": "Перебивает inline opacity виньетки" }
+          { "code": "calc(min(1, var(--env, 0.42) + var(--kick) * 0.48 + var(--bass) * 0.35)) !important", "note": "От 0.35 в покое до 0.98 на ударах гулкого барабана" }
         ],
-        "transition": "opacity 0.22s ease-out",
+        "transition": "opacity 0.15s ease-out",
         "envelope": {
           "points": [
-            { "t": 0,     "y": 0.62 },
-            { "t": 16.5,  "y": 0.55 },
-            { "t": 17.5,  "y": 0.42 },
-            { "t": 48.5,  "y": 0.44 },
-            { "t": 49.5,  "y": 0.48 },
-            { "t": 107.4, "y": 0.50 },
-            { "t": 108.2, "y": 0.78 },
-            { "t": 112.7, "y": 0.82 },
-            { "t": 113.2, "y": 0.46 },
-            { "t": 144.5, "y": 0.46 },
-            { "t": 145.5, "y": 0.50 },
-            { "t": 203.4, "y": 0.52 },
-            { "t": 204.2, "y": 0.82 },
-            { "t": 208.7, "y": 0.86 },
-            { "t": 209.2, "y": 0.48 },
-            { "t": 238.5, "y": 0.50 },
-            { "t": 239.3, "y": 0.54 },
-            { "t": 265.0, "y": 0.54 },
-            { "t": 286.0, "y": 0.52 },
+            { "t": 0,     "y": 0.58 },
+            { "t": 16.5,  "y": 0.48 },
+            { "t": 17.5,  "y": 0.34 },
+            { "t": 48.5,  "y": 0.36 },
+            { "t": 49.5,  "y": 0.40 },
+            { "t": 107.4, "y": 0.42 },
+            { "t": 108.2, "y": 0.85 },
+            { "t": 112.7, "y": 0.90 },
+            { "t": 113.2, "y": 0.38 },
+            { "t": 144.5, "y": 0.38 },
+            { "t": 145.5, "y": 0.42 },
+            { "t": 203.4, "y": 0.44 },
+            { "t": 204.2, "y": 0.88 },
+            { "t": 208.7, "y": 0.92 },
+            { "t": 209.2, "y": 0.40 },
+            { "t": 238.5, "y": 0.42 },
+            { "t": 239.3, "y": 0.46 },
+            { "t": 265.0, "y": 0.46 },
+            { "t": 286.0, "y": 0.44 },
             { "t": 305.5, "y": 0.46 },
-            { "t": 337.0, "y": 0.52 },
-            { "t": 348.5, "y": 0.86 },
-            { "t": 357.39,"y": 0.88 }
+            { "t": 337.0, "y": 0.58 },
+            { "t": 348.5, "y": 0.90 },
+            { "t": 357.39,"y": 0.92 }
           ]
         }
       },
       {
-        "name": "Подсветка Ч/Б лампой по мелодии",
+        "name": "Грязная виньетка — физическое сжатие и разжатие кадра по удару",
+        "target": "[data-overlay=\"vignette\"]",
+        "cssProperty": "transform",
+        "formulaParts": [
+          { "code": "scale(calc(1.24 - var(--kick) * 0.16 - var(--bass) * 0.08))", "note": "От 1.24 в покое до 1.00 на ударе — сжимает грязный край без оголения углов" }
+        ],
+        "transition": "transform 0.14s ease-out"
+      },
+      {
+        "name": "Подсветка Ч/Б лампой (выразительный проекторный луч)",
         "target": "[data-overlay=\"lamp\"]",
         "cssProperty": "opacity",
         "formulaParts": [
-          { "code": "calc(var(--env, 1) * (0.05 + var(--melody) * 0.22)) !important", "note": "Блуждающий серебристо-белый свет" }
+          { "code": "calc(var(--env, 1) * (0.14 + var(--melody) * 0.38)) !important", "note": "Заметное блуждающее Ч/Б световое пятно" }
         ],
-        "transition": "opacity 0.25s ease-out",
+        "transition": "opacity 0.22s ease-out",
         "envelope": {
           "points": [
-            { "t": 0,     "y": 0.55 },
-            { "t": 49.0,  "y": 0.75 },
-            { "t": 108.0, "y": 0.90 },
-            { "t": 113.0, "y": 0.80 },
-            { "t": 145.0, "y": 0.75 },
-            { "t": 204.0, "y": 0.95 },
+            { "t": 0,     "y": 0.70 },
+            { "t": 49.0,  "y": 0.85 },
+            { "t": 108.0, "y": 1.00 },
+            { "t": 113.0, "y": 0.85 },
+            { "t": 145.0, "y": 0.85 },
+            { "t": 204.0, "y": 1.00 },
             { "t": 239.0, "y": 1.00 },
-            { "t": 265.0, "y": 0.85 },
-            { "t": 305.0, "y": 0.95 },
-            { "t": 337.0, "y": 0.60 },
+            { "t": 265.0, "y": 0.90 },
+            { "t": 305.0, "y": 1.00 },
+            { "t": 337.0, "y": 0.65 },
             { "t": 348.0, "y": 0.00 },
             { "t": 357.39,"y": 0.00 }
           ]
@@ -447,7 +479,7 @@
         "sectionTypes": ["intro_groove", "chorus_1", "chorus_2", "climax", "post_climax"],
         "sectionRamp": 0.4,
         "formulaParts": [
-          { "code": "calc(var(--bass) * 0.34)", "note": "Вязкая тяжесть низов" }
+          { "code": "calc(var(--bass) * 0.36)", "note": "Вязкая тяжесть низов" }
         ],
         "transition": "opacity 0.16s ease-out"
       },
@@ -458,7 +490,7 @@
         "sectionTypes": ["break_1", "break_2", "climax", "outro_dreamy"],
         "sectionRamp": 0.4,
         "formulaParts": [
-          { "code": "calc(max(0, var(--melody) - 0.45) * 0.60)", "note": "Плёночное свечение на пиках мелодии" }
+          { "code": "calc(max(0, var(--melody) - 0.42) * 0.75)", "note": "Плёночное свечение на пиках мелодии" }
         ],
         "transition": "opacity 0.22s ease-out"
       }

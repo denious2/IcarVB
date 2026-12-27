@@ -1,0 +1,2048 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="dark">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>ICAR Tools // WORD_TUNER v1.0</title>
+<style>
+  /* === ФИРМЕННАЯ ПАЛИТРА NEWSPRINT / ICAR STUDIO (DARK & LIGHT) === */
+  :root,
+  [data-theme="dark"] {
+    --font: 'JetBrains Mono', 'Fira Code', 'Consolas', monospace;
+    --bg: #050505;
+    --panel: #0c0c0c;
+    --panel-elev: #121212;
+    --surface: #070707;
+    --border: #242424;
+    --border-bright: #525252;
+    --text: #f0f0f0;
+    --muted: #7a7a7a;
+    --accent: #ffffff;
+    --accent-contrast: #050505;
+    --accent-hover: #cccccc;
+    --grid-dot: #1a1a1a;
+    --hud-bg: rgba(5, 5, 5, 0.92);
+    --badge-bg: #1c1c1c;
+    --status-ok: #a3e635;
+    --status-warn: #facc15;
+    --status-err: #f87171;
+    --wave-fill: #3d4450;
+    --wave-peak: #6b7688;
+    --word-bg: rgba(163, 230, 53, 0.16);
+    --word-border: rgba(163, 230, 53, 0.72);
+    --word-active-bg: rgba(250, 204, 21, 0.26);
+    --word-active-border: #facc15;
+    --word-sel-bg: rgba(56, 189, 248, 0.28);
+    --word-sel-border: #38bdf8;
+    --beat-line: rgba(248, 113, 113, 0.35);
+    --playhead: #ff3b30;
+  }
+
+  [data-theme="light"] {
+    --bg: #f0ede6;
+    --panel: #faf8f4;
+    --panel-elev: #f3f0e9;
+    --surface: #ebe7de;
+    --border: #d5d0c5;
+    --border-bright: #8c877c;
+    --text: #161616;
+    --muted: #66625a;
+    --accent: #161616;
+    --accent-contrast: #faf8f4;
+    --accent-hover: #383838;
+    --grid-dot: #d0cabd;
+    --hud-bg: rgba(250, 248, 244, 0.94);
+    --badge-bg: #e6e2d8;
+    --status-ok: #2e7d32;
+    --status-warn: #b45309;
+    --status-err: #c62828;
+    --wave-fill: #9b9589;
+    --wave-peak: #5f5a50;
+    --word-bg: rgba(46, 125, 50, 0.16);
+    --word-border: rgba(46, 125, 50, 0.8);
+    --word-active-bg: rgba(180, 83, 9, 0.22);
+    --word-active-border: #b45309;
+    --word-sel-bg: rgba(2, 132, 199, 0.22);
+    --word-sel-border: #0284c7;
+    --beat-line: rgba(198, 40, 40, 0.32);
+    --playhead: #d32f2f;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font);
+    font-size: 12px;
+    height: 100vh;
+    display: grid;
+    grid-template-rows: 44px 1fr;
+    overflow: hidden;
+    user-select: none;
+  }
+
+  /* === HEADER === */
+  header {
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 14px;
+    background: var(--panel);
+    gap: 10px;
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    letter-spacing: 0.12em;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+
+  .brand::before {
+    content: "";
+    width: 8px;
+    height: 8px;
+    background: var(--accent);
+    display: inline-block;
+  }
+
+  .header-files {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+
+  .header-right {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  button, .file-btn {
+    background: var(--panel-elev);
+    color: var(--text);
+    border: 1px solid var(--border);
+    font-family: var(--font);
+    font-size: 11px;
+    padding: 5px 9px;
+    cursor: pointer;
+    letter-spacing: 0.05em;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    transition: border-color 0.12s, background 0.12s;
+  }
+
+  button:hover, .file-btn:hover {
+    border-color: var(--border-bright);
+    background: var(--badge-bg);
+  }
+
+  button.primary {
+    background: var(--accent);
+    color: var(--accent-contrast);
+    border-color: var(--accent);
+    font-weight: 700;
+  }
+
+  button.primary:hover {
+    background: var(--accent-hover);
+    border-color: var(--accent-hover);
+  }
+
+  button.active {
+    border-color: var(--status-ok);
+    color: var(--status-ok);
+  }
+
+  button.warn-active {
+    border-color: var(--status-warn);
+    color: var(--status-warn);
+  }
+
+  button:disabled {
+    opacity: 0.38;
+    cursor: not-allowed;
+  }
+
+  .file-btn input[type="file"] { display: none; }
+
+  .dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--muted);
+    display: inline-block;
+  }
+  .dot.ok { background: var(--status-ok); }
+
+  /* === MAIN LAYOUT === */
+  main {
+    display: grid;
+    grid-template-columns: 1fr 390px;
+    height: calc(100vh - 44px);
+    min-height: 0;
+  }
+
+  /* === LEFT WORKSPACE === */
+  .workspace {
+    display: grid;
+    grid-template-rows: 170px 42px 1fr 34px;
+    min-width: 0;
+    min-height: 0;
+    border-right: 1px solid var(--border);
+  }
+
+  /* Preview Stage */
+  .stage {
+    position: relative;
+    background: var(--surface);
+    background-image: radial-gradient(var(--grid-dot) 1px, transparent 1px);
+    background-size: 18px 18px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 16px 28px;
+    overflow: hidden;
+  }
+
+  .stage-hud-top {
+    position: absolute;
+    top: 8px;
+    left: 12px;
+    right: 12px;
+    display: flex;
+    justify-content: space-between;
+    font-size: 11px;
+    color: var(--muted);
+    pointer-events: none;
+  }
+
+  .stage-time {
+    color: var(--text);
+    font-weight: 700;
+    font-size: 13px;
+    letter-spacing: 0.08em;
+  }
+
+  .stage-sub-line {
+    font-size: 28px;
+    font-weight: 700;
+    text-align: center;
+    line-height: 1.35;
+    max-width: 94%;
+    letter-spacing: 0.02em;
+  }
+
+  .stage-word {
+    display: inline-block;
+    padding: 2px 5px;
+    margin: 0 2px;
+    border-radius: 2px;
+    opacity: 0.4;
+    transition: transform 0.05s ease-out, opacity 0.05s linear;
+    cursor: pointer;
+  }
+
+  .stage-word.past { opacity: 0.78; }
+  .stage-word.active {
+    opacity: 1;
+    color: var(--status-warn);
+    transform: translateY(-4px) scale(1.1);
+    text-shadow: 0 0 14px rgba(250, 204, 21, 0.35);
+  }
+  .stage-word.selected {
+    outline: 1px solid var(--word-sel-border);
+    background: var(--word-sel-bg);
+  }
+
+  /* Transport bar */
+  .transport {
+    background: var(--panel);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 12px;
+    gap: 8px;
+    overflow-x: auto;
+  }
+
+  .transport-group {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    white-space: nowrap;
+  }
+
+  .transport label {
+    color: var(--muted);
+    font-size: 11px;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  select, input[type="number"], input[type="text"] {
+    background: var(--surface);
+    color: var(--text);
+    border: 1px solid var(--border);
+    font-family: var(--font);
+    font-size: 11px;
+    padding: 4px 6px;
+    outline: none;
+  }
+
+  select:focus, input:focus {
+    border-color: var(--border-bright);
+  }
+
+  input[type="range"] {
+    accent-color: var(--accent);
+    cursor: pointer;
+  }
+
+  /* Waveform Container */
+  .wave-wrap {
+    position: relative;
+    background: var(--surface);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+  }
+
+  #waveCanvas {
+    width: 100%;
+    flex: 1;
+    display: block;
+    cursor: crosshair;
+  }
+
+  .wave-scroll-bar {
+    height: 36px;
+    background: var(--panel);
+    border-top: 1px solid var(--border);
+    padding: 4px 8px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  #minimapCanvas {
+    flex: 1;
+    height: 26px;
+    display: block;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    cursor: pointer;
+  }
+
+  .drop-overlay {
+    position: absolute;
+    inset: 0;
+    background: rgba(5, 5, 5, 0.86);
+    border: 2px dashed var(--status-ok);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    font-size: 15px;
+    letter-spacing: 0.1em;
+    color: var(--status-ok);
+    z-index: 20;
+    pointer-events: none;
+  }
+  .drop-overlay.show { display: flex; }
+
+  /* Hotkeys Footer */
+  .hotkeys-bar {
+    background: var(--panel);
+    border-top: 1px solid var(--border);
+    padding: 0 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 10px;
+    color: var(--muted);
+    overflow-x: auto;
+    gap: 12px;
+    white-space: nowrap;
+  }
+
+  kbd {
+    background: var(--badge-bg);
+    border: 1px solid var(--border-bright);
+    padding: 1px 4px;
+    color: var(--text);
+    font-family: var(--font);
+    font-size: 10px;
+  }
+
+  /* === RIGHT SIDEBAR === */
+  .sidebar {
+    background: var(--panel);
+    display: grid;
+    grid-template-rows: auto 1fr auto;
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  .panel-section {
+    border-bottom: 1px solid var(--border);
+    padding: 10px 12px;
+  }
+
+  .section-title {
+    font-size: 10px;
+    letter-spacing: 0.12em;
+    color: var(--muted);
+    text-transform: uppercase;
+    margin-bottom: 8px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  /* Word Inspector */
+  .inspector-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+    margin-bottom: 6px;
+  }
+
+  .field {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+
+  .field span {
+    font-size: 10px;
+    color: var(--muted);
+  }
+
+  .field-row {
+    display: flex;
+    gap: 4px;
+    align-items: center;
+  }
+
+  .field-row input {
+    flex: 1;
+    min-width: 0;
+    user-select: text;
+  }
+
+  .mini-btn {
+    padding: 4px 6px;
+    font-size: 10px;
+  }
+
+  /* Lines List */
+  .lines-wrap {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  .lines-header {
+    padding: 8px 12px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    gap: 6px;
+    align-items: center;
+  }
+
+  .lines-header input {
+    flex: 1;
+    user-select: text;
+  }
+
+  .lines-list {
+    flex: 1;
+    overflow-y: auto;
+    padding: 4px 0;
+  }
+
+  .line-item {
+    padding: 7px 12px;
+    border-bottom: 1px solid var(--border);
+    cursor: pointer;
+    display: grid;
+    grid-template-columns: 28px 62px 1fr;
+    gap: 6px;
+    align-items: baseline;
+    font-size: 11px;
+  }
+
+  .line-item:hover { background: var(--panel-elev); }
+  .line-item.active {
+    background: var(--badge-bg);
+    border-left: 3px solid var(--accent);
+    padding-left: 9px;
+  }
+
+  .line-num { color: var(--muted); font-size: 10px; }
+  .line-time { color: var(--status-ok); font-size: 10px; }
+  .line-text { color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .line-dirty { color: var(--status-warn); margin-left: 4px; }
+
+  /* Export Footer */
+  .export-bar {
+    padding: 10px 12px;
+    border-top: 1px solid var(--border);
+    background: var(--panel-elev);
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+  }
+
+  .export-bar .full {
+    grid-column: 1 / -1;
+  }
+
+  .toast {
+    position: fixed;
+    bottom: 44px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: var(--accent);
+    color: var(--accent-contrast);
+    padding: 6px 14px;
+    font-weight: 700;
+    font-size: 11px;
+    letter-spacing: 0.06em;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.18s;
+    z-index: 50;
+  }
+  .toast.show { opacity: 1; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">ICAR TOOLS // WORD_TUNER v1.0</div>
+  <div class="header-files">
+    <label class="file-btn" title="Загрузи data/vocals.wav или основной .mp3 трек">
+      <span class="dot" id="dotAudio"></span> AUDIO (.wav/.mp3)
+      <input type="file" id="inAudio" accept="audio/*" />
+    </label>
+    <label class="file-btn" title="Опционально: второй трек (полный микс) для переключения VOCALS / MIX">
+      <span class="dot" id="dotMix"></span> MIX (опц.)
+      <input type="file" id="inMix" accept="audio/*" />
+    </label>
+    <label class="file-btn" title="Загрузи data/words.json или media/subtitles.srt">
+      <span class="dot" id="dotWords"></span> WORDS.JSON / .SRT
+      <input type="file" id="inWords" accept=".json,.srt" />
+    </label>
+    <label class="file-btn" title="Опционально: data/beats.json для сетки битов и Beat Snap">
+      <span class="dot" id="dotBeats"></span> BEATS.JSON
+      <input type="file" id="inBeats" accept=".json" />
+    </label>
+  </div>
+  <div class="header-right">
+    <button id="btnDemo" title="Загрузить синтетическое демо для проверки интерфейса">DEMO</button>
+    <button id="btnTheme" title="Переключить тему Dark / Light">THEME</button>
+  </div>
+</header>
+
+<main>
+  <!-- ЛЕВАЯ ЧАСТЬ: ПРЕВЬЮ + ТРАНСПОРТ + ВОЛНА -->
+  <section class="workspace">
+    <div class="stage" id="stage">
+      <div class="stage-hud-top">
+        <span id="hudFile">DEMO MODE — перетащи vocals.wav и words.json в окно</span>
+        <span class="stage-time" id="hudTime">00:00.000 · f0</span>
+      </div>
+      <div class="stage-sub-line" id="stageSubLine">—</div>
+    </div>
+
+    <div class="transport">
+      <div class="transport-group">
+        <button id="btnPlay" class="primary">▶ PLAY</button>
+        <button id="btnLoopLine" title="Зациклить текущую строку (L)">↻ LOOP LINE</button>
+        <button id="btnAudioSource" disabled title="Переключить дорожку VOCALS / MIX">SRC: MAIN</button>
+        <label>SPD
+          <select id="selSpeed">
+            <option value="1">1.0×</option>
+            <option value="0.75">0.75×</option>
+            <option value="0.5">0.5×</option>
+            <option value="0.35">0.35×</option>
+          </select>
+        </label>
+        <label>FPS
+          <select id="selFps">
+            <option value="24">24</option>
+            <option value="25" selected>25</option>
+            <option value="30">30</option>
+          </select>
+        </label>
+      </div>
+      <div class="transport-group">
+        <button id="btnFrameSnap" title="Магнитить края слов к сетке кадров FPS">FRAME SNAP</button>
+        <button id="btnBeatSnap" title="Магнитить края слов к битам (±35 мс)" disabled>BEAT SNAP</button>
+        <button id="btnUndo" title="Отменить (Ctrl+Z)" disabled>↶</button>
+        <button id="btnRedo" title="Повторить (Ctrl+Y)" disabled>↷</button>
+        <label>ZOOM
+          <input type="range" id="rngZoom" min="40" max="1200" value="260" style="width:95px" />
+        </label>
+      </div>
+    </div>
+
+    <div class="wave-wrap" id="waveWrap">
+      <canvas id="waveCanvas"></canvas>
+      <div class="wave-scroll-bar">
+        <span style="font-size:10px;color:var(--muted);min-width:105px" id="lblViewRange">0.0s – 5.0s</span>
+        <canvas id="minimapCanvas" title="Обзор всего трека — кликни или потяни, чтобы перейти к словам"></canvas>
+      </div>
+      <div class="drop-overlay" id="dropOverlay">ОТПУСТИ ФАЙЛЫ: AUDIO / WORDS.JSON / SRT / BEATS.JSON</div>
+    </div>
+
+    <div class="hotkeys-bar">
+      <span><kbd>Space</kbd> Play/Pause</span>
+      <span><kbd>L</kbd> Loop строки</span>
+      <span><kbd>[</kbd> / <kbd>]</kbd> Start/End слова в playhead</span>
+      <span><kbd>←</kbd> <kbd>→</kbd> ±1 кадр</span>
+      <span><kbd>Shift</kbd>+drag стык соседей</span>
+      <span><kbd>DblClick</kbd> слово = прослушать</span>
+      <span><kbd>Wheel</kbd> зум волны</span>
+      <span><kbd>Ctrl+Z</kbd> отмена</span>
+    </div>
+  </section>
+
+  <!-- ПРАВАЯ ЧАСТЬ: ИНСПЕКТОР + СПИСОК СТРОК + ЭКСПОРТ -->
+  <aside class="sidebar">
+    <div class="panel-section">
+      <div class="section-title">
+        <span>ИНСПЕКТОР СЛОВА</span>
+        <span id="lblWordMeta" style="color:var(--text)">—</span>
+      </div>
+      <div class="field" style="margin-bottom:6px">
+        <span>Текст слова (Enter — применить)</span>
+        <div class="field-row">
+          <input type="text" id="edWordText" placeholder="Выбери слово..." />
+          <button class="mini-btn" id="btnSplitWord" title="Разбить слово пополам (например, на слоги)">÷2</button>
+          <button class="mini-btn" id="btnAddWord" title="Добавить слово после текущего">+W</button>
+          <button class="mini-btn" id="btnDelWord" title="Удалить слово">✕</button>
+        </div>
+      </div>
+      <div class="inspector-grid">
+        <div class="field">
+          <span>START (сек)</span>
+          <div class="field-row">
+            <button class="mini-btn" id="btnStartMinus" title="-1 кадр">-1f</button>
+            <input type="number" id="edStart" step="0.01" />
+            <button class="mini-btn" id="btnStartPlus" title="+1 кадр">+1f</button>
+          </div>
+        </div>
+        <div class="field">
+          <span>END (сек)</span>
+          <div class="field-row">
+            <button class="mini-btn" id="btnEndMinus" title="-1 кадр">-1f</button>
+            <input type="number" id="edEnd" step="0.01" />
+            <button class="mini-btn" id="btnEndPlus" title="+1 кадр">+1f</button>
+          </div>
+        </div>
+      </div>
+      <div style="display:flex;gap:5px;flex-wrap:wrap">
+        <button class="mini-btn" id="btnSetStartAtHead" title="Поставить Start в playhead ([)">[ IN = HEAD</button>
+        <button class="mini-btn" id="btnSetEndAtHead" title="Поставить End в playhead (])">OUT = HEAD ]</button>
+        <button class="mini-btn" id="btnLineShiftMinus" title="Сдвинуть всю строку на -1 кадр">LINE -1f</button>
+        <button class="mini-btn" id="btnLineShiftPlus" title="Сдвинуть всю строку на +1 кадр">LINE +1f</button>
+        <button class="mini-btn" id="btnPlayWord" title="Прослушать выбранное слово">▶ WORD</button>
+      </div>
+    </div>
+
+    <div class="lines-wrap">
+      <div class="lines-header">
+        <span style="font-size:10px;color:var(--muted)" id="lblLinesCount">0 СТРОК</span>
+        <input type="text" id="edSearch" placeholder="Поиск строки..." />
+      </div>
+      <div class="lines-list" id="linesList"></div>
+    </div>
+
+    <div class="export-bar">
+      <button id="btnExportWords" class="primary">↓ WORDS.JSON</button>
+      <button id="btnExportSrt">↓ SUBTITLES.SRT</button>
+      <button id="btnCopyJson" class="full">КОПИРОВАТЬ WORDS.JSON В БУФЕР</button>
+    </div>
+  </aside>
+</main>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(() => {
+  'use strict';
+
+  // === STATE ===
+  const state = {
+    audioCtx: null,
+    isDemoAudio: true,
+    isDemoWords: true,
+    mainBuffer: null,
+    mixBuffer: null,
+    useMix: false,
+    audioName: '',
+    mixName: '',
+    duration: 12.0,
+    peaksMain: null,
+    peaksMix: null,
+    peaksPerSec: 400,
+
+    // Playback
+    playing: false,
+    sourceNode: null,
+    playStartCtxTime: 0,
+    playStartOffset: 0,
+    playStopAt: null,
+    playhead: 0,
+    loopLine: false,
+    speed: 1.0,
+    fps: 25,
+
+    // View
+    pxPerSec: 260,
+    viewStart: 0,
+    frameSnap: false,
+    beatSnap: false,
+
+    // Data
+    wordsMeta: { version: 1, sourceAudio: '', engine: 'word_tuner', language: 'ru' },
+    segments: [],
+    beats: [],
+    dirtyLines: new Set(),
+
+    // Selection
+    selLineIdx: 0,
+    selWordIdx: 0,
+
+    // Drag
+    drag: null,
+
+    // Undo/Redo
+    undoStack: [],
+    redoStack: [],
+  };
+
+  // === DOM ===
+  const $ = (id) => document.getElementById(id);
+  const canvas = $('waveCanvas');
+  const ctx = canvas.getContext('2d');
+  const miniCanvas = $('minimapCanvas');
+  const miniCtx = miniCanvas.getContext('2d');
+
+  // === UTILS ===
+  function toast(msg) {
+    const el = $('toast');
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(toast._t);
+    toast._t = setTimeout(() => el.classList.remove('show'), 1800);
+  }
+
+  function fmtTime(sec) {
+    const s = Math.max(0, Number(sec) || 0);
+    const mm = Math.floor(s / 60);
+    const rem = s - mm * 60;
+    return `${String(mm).padStart(2, '0')}:${rem.toFixed(3).padStart(6, '0')}`;
+  }
+
+  function fmtSrtTime(sec) {
+    const msTotal = Math.round(Math.max(0, sec) * 1000);
+    const hh = Math.floor(msTotal / 3600000);
+    const mm = Math.floor((msTotal % 3600000) / 60000);
+    const ss = Math.floor((msTotal % 60000) / 1000);
+    const ms = msTotal % 1000;
+    return `${String(hh).padStart(2,'0')}:${String(mm).padStart(2,'0')}:${String(ss).padStart(2,'0')},${String(ms).padStart(3,'0')}`;
+  }
+
+  function parseSrtTime(t) {
+    const p = t.trim().replace(',', '.').split(':');
+    return parseFloat(p[0]) * 3600 + parseFloat(p[1]) * 60 + parseFloat(p[2]);
+  }
+
+  function round3(v) { return Math.round(v * 1000) / 1000; }
+
+  function snapTime(t) {
+    let v = Math.max(0, Math.min(state.duration, t));
+    if (state.beatSnap && state.beats.length) {
+      let best = null, bestD = 0.035;
+      for (const b of state.beats) {
+        const d = Math.abs(b - v);
+        if (d < bestD) { bestD = d; best = b; }
+      }
+      if (best !== null) return round3(best);
+    }
+    if (state.frameSnap) {
+      return round3(Math.round(v * state.fps) / state.fps);
+    }
+    return round3(v);
+  }
+
+  function pushUndo() {
+    state.undoStack.push(JSON.stringify(state.segments));
+    if (state.undoStack.length > 100) state.undoStack.shift();
+    state.redoStack.length = 0;
+    updateUndoBtns();
+  }
+
+  function updateUndoBtns() {
+    $('btnUndo').disabled = state.undoStack.length === 0;
+    $('btnRedo').disabled = state.redoStack.length === 0;
+  }
+
+  function doUndo() {
+    if (!state.undoStack.length) return;
+    state.redoStack.push(JSON.stringify(state.segments));
+    state.segments = JSON.parse(state.undoStack.pop());
+    updateUndoBtns();
+    refreshAll();
+    toast('UNDO');
+  }
+
+  function doRedo() {
+    if (!state.redoStack.length) return;
+    state.undoStack.push(JSON.stringify(state.segments));
+    state.segments = JSON.parse(state.redoStack.pop());
+    updateUndoBtns();
+    refreshAll();
+    toast('REDO');
+  }
+
+  function ensureAudioCtx() {
+    if (!state.audioCtx) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      state.audioCtx = new AC();
+    }
+    if (state.audioCtx.state === 'suspended') state.audioCtx.resume();
+    return state.audioCtx;
+  }
+
+  function computePeaks(buffer, pps = 400) {
+    const ch0 = buffer.getChannelData(0);
+    const ch1 = buffer.numberOfChannels > 1 ? buffer.getChannelData(1) : null;
+    const totalCols = Math.max(1, Math.ceil(buffer.duration * pps));
+    const step = buffer.length / totalCols;
+    const peaks = new Float32Array(totalCols);
+    for (let i = 0; i < totalCols; i++) {
+      const a = Math.floor(i * step);
+      const b = Math.min(buffer.length, Math.floor((i + 1) * step));
+      let m = 0;
+      for (let j = a; j < b; j++) {
+        const s = ch1 ? Math.abs(ch0[j] + ch1[j]) * 0.5 : Math.abs(ch0[j]);
+        if (s > m) m = s;
+      }
+      peaks[i] = m;
+    }
+    return peaks;
+  }
+
+  function activeBuffer() {
+    return (state.useMix && state.mixBuffer) ? state.mixBuffer : state.mainBuffer;
+  }
+
+  function activePeaks() {
+    return (state.useMix && state.peaksMix) ? state.peaksMix : state.peaksMain;
+  }
+
+  // === PLAYBACK ===
+  function stopPlayback() {
+    if (state.sourceNode) {
+      try { state.sourceNode.onended = null; state.sourceNode.stop(); } catch (_) {}
+      state.sourceNode = null;
+    }
+    state.playing = false;
+    state.playStopAt = null;
+    $('btnPlay').textContent = '▶ PLAY';
+  }
+
+  function startPlayback(fromSec = state.playhead, stopAtSec = null) {
+    const buf = activeBuffer();
+    if (!buf) { toast('Сначала загрузи AUDIO или нажми DEMO'); return; }
+    stopPlayback();
+    const ac = ensureAudioCtx();
+    const src = ac.createBufferSource();
+    src.buffer = buf;
+    src.playbackRate.value = state.speed;
+    src.connect(ac.destination);
+
+    const startOff = Math.max(0, Math.min(buf.duration - 0.01, fromSec));
+    state.playStartCtxTime = ac.currentTime;
+    state.playStartOffset = startOff;
+    state.playStopAt = stopAtSec;
+    state.playing = true;
+    state.sourceNode = src;
+    $('btnPlay').textContent = '⏸ PAUSE';
+
+    if (stopAtSec !== null && stopAtSec > startOff) {
+      src.start(0, startOff, (stopAtSec - startOff));
+    } else {
+      src.start(0, startOff);
+    }
+    src.onended = () => {
+      if (!state.playing) return;
+      if (state.loopLine && state.segments[state.selLineIdx]) {
+        const seg = state.segments[state.selLineIdx];
+        const l0 = Math.max(0, seg.start - 0.3);
+        const l1 = Math.min(state.duration, seg.end + 0.35);
+        startPlayback(l0, l1);
+      } else {
+        stopPlayback();
+      }
+    };
+  }
+
+  function togglePlay() {
+    if (state.playing) {
+      state.playhead = getCurrentPlayhead();
+      stopPlayback();
+    } else {
+      if (state.loopLine && state.segments[state.selLineIdx]) {
+        const seg = state.segments[state.selLineIdx];
+        const l0 = Math.max(0, seg.start - 0.3);
+        const l1 = Math.min(state.duration, seg.end + 0.35);
+        const start = (state.playhead >= l0 && state.playhead < l1 - 0.05) ? state.playhead : l0;
+        startPlayback(start, l1);
+      } else {
+        startPlayback(state.playhead, null);
+      }
+    }
+  }
+
+  function getCurrentPlayhead() {
+    if (!state.playing || !state.audioCtx) return state.playhead;
+    const elapsed = (state.audioCtx.currentTime - state.playStartCtxTime) * state.speed;
+    return Math.min(state.duration, state.playStartOffset + elapsed);
+  }
+
+  function playSelectedWord() {
+    const seg = state.segments[state.selLineIdx];
+    const w = seg?.words?.[state.selWordIdx];
+    if (!w) return;
+    startPlayback(Math.max(0, w.start - 0.04), Math.min(state.duration, w.end + 0.06));
+  }
+
+  // === SEGMENT HELPERS ===
+  function syncSegmentBounds(seg) {
+    if (!seg.words.length) return;
+    seg.start = round3(seg.words[0].start);
+    seg.end = round3(seg.words[seg.words.length - 1].end);
+    seg.text = seg.words.map(w => w.word).join(' ');
+  }
+
+  function markDirty(lineIdx) {
+    state.dirtyLines.add(lineIdx);
+  }
+
+  function selectLine(lineIdx, wordIdx = 0, centerView = true) {
+    if (!state.segments.length) return;
+    state.selLineIdx = Math.max(0, Math.min(state.segments.length - 1, lineIdx));
+    const seg = state.segments[state.selLineIdx];
+    state.selWordIdx = Math.max(0, Math.min((seg.words.length || 1) - 1, wordIdx));
+    if (centerView) {
+      const viewDur = canvas.clientWidth / state.pxPerSec;
+      const mid = (seg.start + seg.end) * 0.5;
+      setViewStart(mid - viewDur * 0.45);
+      if (!state.playing) state.playhead = Math.max(0, seg.start - 0.15);
+    }
+    renderLinesList();
+    updateInspector();
+    renderStage(getCurrentPlayhead());
+  }
+
+  function updateHudBanner() {
+    const aTxt = state.isDemoAudio ? 'DEMO AUDIO' : `${state.audioName} (${state.mainBuffer ? state.mainBuffer.duration.toFixed(1) + 's' : ''})`;
+    const wTxt = state.isDemoWords ? 'DEMO WORDS' : `${state.segments.length} строк`;
+    $('hudFile').textContent = `AUDIO: ${aTxt}  |  WORDS: ${wTxt}`;
+  }
+
+  function recomputeDuration() {
+    const bufDur = (!state.isDemoAudio && state.mainBuffer) ? state.mainBuffer.duration : 0;
+    const segDur = state.segments.length ? Math.max(...state.segments.map(s => s.end)) + 2.0 : 0;
+    if (!state.isDemoAudio || !state.isDemoWords) {
+      state.duration = Math.max(10, bufDur, segDur);
+    } else {
+      state.duration = Math.max(12, bufDur, segDur);
+    }
+  }
+
+  function setViewStart(t) {
+    const viewDur = (canvas.clientWidth || 800) / state.pxPerSec;
+    const maxStart = Math.max(0, state.duration - viewDur);
+    state.viewStart = Math.max(0, Math.min(maxStart, t));
+    $('lblViewRange').textContent = `${state.viewStart.toFixed(1)}s – ${Math.min(state.duration, state.viewStart + viewDur).toFixed(1)}s`;
+  }
+
+  function findActiveLineAt(t) {
+    for (let i = 0; i < state.segments.length; i++) {
+      const s = state.segments[i];
+      if (t >= s.start - 0.15 && t <= s.end + 0.25) return i;
+    }
+    return state.selLineIdx;
+  }
+
+  // === UI RENDERERS ===
+  function renderStage(t) {
+    const frame = Math.round(t * state.fps);
+    $('hudTime').textContent = `${fmtTime(t)} · f${frame} (${state.fps}fps)`;
+
+    const activeIdx = state.playing ? findActiveLineAt(t) : state.selLineIdx;
+    const seg = state.segments[activeIdx];
+    const container = $('stageSubLine');
+    if (!seg) { container.textContent = '—'; return; }
+
+    // Rebuild only if line changed or word count changed
+    const key = `${activeIdx}:${seg.words.map(w => w.word).join('|')}`;
+    if (container.dataset.key !== key) {
+      container.dataset.key = key;
+      container.innerHTML = '';
+      seg.words.forEach((w, wi) => {
+        const sp = document.createElement('span');
+        sp.className = 'stage-word';
+        sp.textContent = w.word;
+        sp.onclick = () => {
+          selectLine(activeIdx, wi, false);
+          playSelectedWord();
+        };
+        container.appendChild(sp);
+      });
+    }
+
+    const spans = container.children;
+    for (let wi = 0; wi < seg.words.length; wi++) {
+      const w = seg.words[wi];
+      const sp = spans[wi];
+      if (!sp) continue;
+      sp.classList.toggle('active', t >= w.start && t <= w.end);
+      sp.classList.toggle('past', t > w.end);
+      sp.classList.toggle('selected', activeIdx === state.selLineIdx && wi === state.selWordIdx);
+    }
+  }
+
+  function renderLinesList() {
+    const q = $('edSearch').value.trim().toLowerCase();
+    const list = $('linesList');
+    $('lblLinesCount').textContent = `${state.segments.length} СТРОК`;
+    list.innerHTML = '';
+    state.segments.forEach((seg, idx) => {
+      if (q && !seg.text.toLowerCase().includes(q)) return;
+      const div = document.createElement('div');
+      div.className = 'line-item' + (idx === state.selLineIdx ? ' active' : '');
+      const dirtyMark = state.dirtyLines.has(idx) ? '<span class="line-dirty">*</span>' : '';
+      div.innerHTML = `<span class="line-num">${seg.id}</span><span class="line-time">${seg.start.toFixed(2)}s</span><span class="line-text">${escapeHtml(seg.text)}${dirtyMark}</span>`;
+      div.onclick = () => {
+        selectLine(idx, 0, true);
+        if (state.playing && state.loopLine) {
+          startPlayback(Math.max(0, seg.start - 0.3), Math.min(state.duration, seg.end + 0.35));
+        }
+      };
+      list.appendChild(div);
+    });
+    const act = list.querySelector('.line-item.active');
+    if (act) act.scrollIntoView({ block: 'nearest' });
+  }
+
+  function escapeHtml(s) {
+    return String(s).replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+  }
+
+  function updateInspector() {
+    const seg = state.segments[state.selLineIdx];
+    const w = seg?.words?.[state.selWordIdx];
+    if (!w) {
+      $('lblWordMeta').textContent = '—';
+      $('edWordText').value = '';
+      $('edStart').value = '';
+      $('edEnd').value = '';
+      return;
+    }
+    const durMs = Math.round((w.end - w.start) * 1000);
+    const probTxt = w.prob !== undefined ? ` · p=${Number(w.prob).toFixed(2)}` : '';
+    $('lblWordMeta').textContent = `L${seg.id} W${state.selWordIdx + 1}/${seg.words.length} · ${durMs}ms${probTxt}`;
+    $('edWordText').value = w.word;
+    $('edStart').value = w.start.toFixed(3);
+    $('edEnd').value = w.end.toFixed(3);
+  }
+
+  function refreshAll() {
+    renderLinesList();
+    updateInspector();
+    renderStage(getCurrentPlayhead());
+  }
+
+  // === WAVEFORM CANVAS DRAWING ===
+  function cssVar(name) {
+    return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+  }
+
+  function resizeCanvas() {
+    const dpr = window.devicePixelRatio || 1;
+    const rect = canvas.getBoundingClientRect();
+    const w = Math.max(100, Math.floor(rect.width * dpr));
+    const h = Math.max(100, Math.floor(rect.height * dpr));
+    if (canvas.width !== w || canvas.height !== h) {
+      canvas.width = w;
+      canvas.height = h;
+    }
+  }
+
+  function timeToX(t) { return (t - state.viewStart) * state.pxPerSec; }
+  function xToTime(x) { return state.viewStart + x / state.pxPerSec; }
+
+  function drawWaveform() {
+    resizeCanvas();
+    const dpr = window.devicePixelRatio || 1;
+    const W = canvas.width / dpr;
+    const H = canvas.height / dpr;
+    const rulerH = 26;
+    const waveTop = rulerH;
+    const waveH = H - rulerH;
+    const midY = waveTop + waveH * 0.54;
+
+    ctx.save();
+    ctx.scale(dpr, dpr);
+
+    // Background
+    ctx.fillStyle = cssVar('--surface');
+    ctx.fillRect(0, 0, W, H);
+
+    // Ruler bg
+    ctx.fillStyle = cssVar('--panel');
+    ctx.fillRect(0, 0, W, rulerH);
+    ctx.strokeStyle = cssVar('--border');
+    ctx.beginPath();
+    ctx.moveTo(0, rulerH + 0.5);
+    ctx.lineTo(W, rulerH + 0.5);
+    ctx.stroke();
+
+    const viewEnd = state.viewStart + W / state.pxPerSec;
+
+    // Frame ticks at high zoom (>= 350 px/sec)
+    if (state.pxPerSec >= 350) {
+      const fStep = 1 / state.fps;
+      const firstF = Math.ceil(state.viewStart / fStep) * fStep;
+      ctx.strokeStyle = cssVar('--grid-dot');
+      ctx.lineWidth = 1;
+      for (let t = firstF; t <= viewEnd; t += fStep) {
+        const x = Math.round(timeToX(t)) + 0.5;
+        ctx.beginPath();
+        ctx.moveTo(x, rulerH);
+        ctx.lineTo(x, H);
+        ctx.stroke();
+      }
+    }
+
+    // Time ticks on ruler
+    const secStep = state.pxPerSec >= 400 ? 0.25 : (state.pxPerSec >= 140 ? 0.5 : (state.pxPerSec >= 70 ? 1 : 2));
+    const firstTick = Math.floor(state.viewStart / secStep) * secStep;
+    ctx.fillStyle = cssVar('--muted');
+    ctx.font = '10px ' + cssVar('--font');
+    for (let t = firstTick; t <= viewEnd; t += secStep) {
+      if (t < 0) continue;
+      const x = Math.round(timeToX(t)) + 0.5;
+      const isWhole = Math.abs(t - Math.round(t)) < 1e-4;
+      ctx.strokeStyle = isWhole ? cssVar('--border-bright') : cssVar('--border');
+      ctx.beginPath();
+      ctx.moveTo(x, isWhole ? 6 : 14);
+      ctx.lineTo(x, rulerH);
+      ctx.stroke();
+      if (isWhole || secStep <= 0.5) {
+        ctx.fillText(t.toFixed(secStep < 1 ? 2 : 0) + 's', x + 3, 14);
+      }
+    }
+
+    // Beats overlay
+    if (state.beats.length) {
+      ctx.strokeStyle = cssVar('--beat-line');
+      ctx.lineWidth = 1;
+      for (const b of state.beats) {
+        if (b < state.viewStart || b > viewEnd) continue;
+        const x = Math.round(timeToX(b)) + 0.5;
+        ctx.beginPath();
+        ctx.moveTo(x, rulerH);
+        ctx.lineTo(x, H);
+        ctx.stroke();
+      }
+    }
+
+    // Waveform peaks
+    const peaks = activePeaks();
+    if (peaks) {
+      const pps = state.peaksPerSec;
+      const amp = waveH * 0.40;
+      ctx.fillStyle = cssVar('--wave-fill');
+      for (let x = 0; x < W; x++) {
+        const t0 = xToTime(x);
+        const t1 = xToTime(x + 1);
+        const i0 = Math.max(0, Math.floor(t0 * pps));
+        const i1 = Math.min(peaks.length - 1, Math.ceil(t1 * pps));
+        let p = 0;
+        for (let i = i0; i <= i1; i++) if (peaks[i] > p) p = peaks[i];
+        const barH = Math.max(1, p * amp);
+        ctx.fillRect(x, midY - barH, 1, barH * 2);
+      }
+    }
+
+    // Center zero line
+    ctx.strokeStyle = cssVar('--border');
+    ctx.beginPath();
+    ctx.moveTo(0, Math.round(midY) + 0.5);
+    ctx.lineTo(W, Math.round(midY) + 0.5);
+    ctx.stroke();
+
+    // Loop region highlight
+    if (state.loopLine && state.segments[state.selLineIdx]) {
+      const seg = state.segments[state.selLineIdx];
+      const lx0 = timeToX(Math.max(0, seg.start - 0.3));
+      const lx1 = timeToX(Math.min(state.duration, seg.end + 0.35));
+      ctx.fillStyle = 'rgba(250, 204, 21, 0.06)';
+      ctx.fillRect(lx0, rulerH, lx1 - lx0, waveH);
+    }
+
+    // Word blocks
+    const curT = getCurrentPlayhead();
+    const boxTop = rulerH + 14;
+    const boxH = waveH - 28;
+    const colBg = cssVar('--word-bg');
+    const colBd = cssVar('--word-border');
+    const colActBg = cssVar('--word-active-bg');
+    const colActBd = cssVar('--word-active-border');
+    const colSelBg = cssVar('--word-sel-bg');
+    const colSelBd = cssVar('--word-sel-border');
+    const colText = cssVar('--text');
+
+    ctx.font = 'bold 11px ' + cssVar('--font');
+    for (let li = 0; li < state.segments.length; li++) {
+      const seg = state.segments[li];
+      if (seg.end < state.viewStart - 0.2 || seg.start > viewEnd + 0.2) continue;
+
+      // Line bracket at top
+      const sx0 = timeToX(seg.start);
+      const sx1 = timeToX(seg.end);
+      ctx.fillStyle = li === state.selLineIdx ? colSelBd : cssVar('--muted');
+      ctx.fillRect(sx0, rulerH + 3, Math.max(2, sx1 - sx0), 3);
+
+      for (let wi = 0; wi < seg.words.length; wi++) {
+        const w = seg.words[wi];
+        const x0 = timeToX(w.start);
+        const x1 = timeToX(w.end);
+        const bw = Math.max(3, x1 - x0);
+        const isSel = (li === state.selLineIdx && wi === state.selWordIdx);
+        const isAct = (curT >= w.start && curT <= w.end);
+
+        ctx.fillStyle = isSel ? colSelBg : (isAct ? colActBg : colBg);
+        ctx.fillRect(x0, boxTop, bw, boxH);
+
+        ctx.strokeStyle = isSel ? colSelBd : (isAct ? colActBd : colBd);
+        ctx.lineWidth = isSel ? 2 : 1;
+        ctx.strokeRect(x0 + 0.5, boxTop + 0.5, bw - 1, boxH - 1);
+
+        // Edge handles on selected word
+        if (isSel) {
+          ctx.fillStyle = colSelBd;
+          ctx.fillRect(x0 - 2, boxTop + boxH * 0.35, 5, boxH * 0.3);
+          ctx.fillRect(x1 - 3, boxTop + boxH * 0.35, 5, boxH * 0.3);
+        }
+
+        // Word label inside block
+        if (bw >= 18) {
+          ctx.save();
+          ctx.beginPath();
+          ctx.rect(x0 + 3, boxTop + 2, bw - 6, boxH - 4);
+          ctx.clip();
+          ctx.fillStyle = colText;
+          ctx.fillText(w.word, x0 + 5, boxTop + 16);
+          if (bw >= 48) {
+            ctx.fillStyle = cssVar('--muted');
+            ctx.font = '9px ' + cssVar('--font');
+            ctx.fillText(`${Math.round((w.end - w.start) * 1000)}ms`, x0 + 5, boxTop + boxH - 6);
+            ctx.font = 'bold 11px ' + cssVar('--font');
+          }
+          ctx.restore();
+        }
+      }
+    }
+
+    // Playhead
+    const px = timeToX(curT);
+    if (px >= 0 && px <= W) {
+      ctx.strokeStyle = cssVar('--playhead');
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(px, 0);
+      ctx.lineTo(px, H);
+      ctx.stroke();
+
+      ctx.fillStyle = cssVar('--playhead');
+      ctx.beginPath();
+      ctx.moveTo(px - 5, 0);
+      ctx.lineTo(px + 5, 0);
+      ctx.lineTo(px, 8);
+      ctx.closePath();
+      ctx.fill();
+    }
+
+    ctx.restore();
+    drawMinimap();
+  }
+
+  function drawMinimap() {
+    const dpr = window.devicePixelRatio || 1;
+    const rect = miniCanvas.getBoundingClientRect();
+    const cw = Math.max(100, Math.floor(rect.width * dpr));
+    const ch = Math.max(16, Math.floor(rect.height * dpr));
+    if (miniCanvas.width !== cw || miniCanvas.height !== ch) {
+      miniCanvas.width = cw;
+      miniCanvas.height = ch;
+    }
+    const W = cw / dpr;
+    const H = ch / dpr;
+    miniCtx.save();
+    miniCtx.scale(dpr, dpr);
+    miniCtx.fillStyle = cssVar('--surface');
+    miniCtx.fillRect(0, 0, W, H);
+
+    const dur = Math.max(1, state.duration);
+    // Miniature waveform
+    const peaks = activePeaks();
+    if (peaks && !state.isDemoAudio) {
+      miniCtx.fillStyle = cssVar('--wave-fill');
+      const total = peaks.length;
+      for (let x = 0; x < W; x++) {
+        const i0 = Math.floor((x / W) * total);
+        const i1 = Math.min(total - 1, Math.floor(((x + 1) / W) * total));
+        let p = 0;
+        for (let i = i0; i <= i1; i++) if (peaks[i] > p) p = peaks[i];
+        const bh = Math.max(1, p * (H * 0.44));
+        miniCtx.fillRect(x, H * 0.5 - bh, 1, bh * 2);
+      }
+    }
+
+    // Highlight every subtitle line location in green so user immediately sees where lyrics are!
+    miniCtx.fillStyle = cssVar('--word-border');
+    for (let i = 0; i < state.segments.length; i++) {
+      const s = state.segments[i];
+      const x0 = (s.start / dur) * W;
+      const x1 = Math.max(x0 + 2, (s.end / dur) * W);
+      miniCtx.fillRect(x0, 2, x1 - x0, H - 4);
+    }
+
+    // Current viewport box
+    const viewDur = (canvas.clientWidth || 800) / state.pxPerSec;
+    const vx0 = (state.viewStart / dur) * W;
+    const vw = Math.max(8, (viewDur / dur) * W);
+    miniCtx.fillStyle = 'rgba(255, 255, 255, 0.14)';
+    miniCtx.fillRect(vx0, 0, vw, H);
+    miniCtx.strokeStyle = cssVar('--accent');
+    miniCtx.lineWidth = 1.5;
+    miniCtx.strokeRect(vx0 + 0.5, 0.5, vw - 1, H - 1);
+
+    // Playhead
+    const px = (getCurrentPlayhead() / dur) * W;
+    miniCtx.strokeStyle = cssVar('--playhead');
+    miniCtx.lineWidth = 1.5;
+    miniCtx.beginPath();
+    miniCtx.moveTo(px, 0);
+    miniCtx.lineTo(px, H);
+    miniCtx.stroke();
+
+    miniCtx.restore();
+  }
+
+  // === HIT TESTING & DRAGGING ON CANVAS ===
+  function hitTestWord(mx, my) {
+    const rulerH = 26;
+    if (my < rulerH + 8) return null;
+    const edgeTol = 7;
+    for (let li = 0; li < state.segments.length; li++) {
+      const seg = state.segments[li];
+      for (let wi = 0; wi < seg.words.length; wi++) {
+        const w = seg.words[wi];
+        const x0 = timeToX(w.start);
+        const x1 = timeToX(w.end);
+        if (Math.abs(mx - x0) <= edgeTol) return { li, wi, mode: 'start' };
+        if (Math.abs(mx - x1) <= edgeTol) return { li, wi, mode: 'end' };
+        if (mx > x0 && mx < x1) return { li, wi, mode: 'move' };
+      }
+    }
+    return null;
+  }
+
+  canvas.addEventListener('mousedown', (e) => {
+    const rect = canvas.getBoundingClientRect();
+    const mx = e.clientX - rect.left;
+    const my = e.clientY - rect.top;
+    const hit = hitTestWord(mx, my);
+    if (hit) {
+      pushUndo();
+      selectLine(hit.li, hit.wi, false);
+      const seg = state.segments[hit.li];
+      const w = seg.words[hit.wi];
+      state.drag = {
+        li: hit.li,
+        wi: hit.wi,
+        mode: hit.mode,
+        shiftJoint: e.shiftKey,
+        origStart: w.start,
+        origEnd: w.end,
+        mouseStartX: mx,
+      };
+    } else {
+      const t = Math.max(0, Math.min(state.duration, xToTime(mx)));
+      state.playhead = t;
+      if (state.playing) startPlayback(t, state.playStopAt);
+      renderStage(t);
+    }
+  });
+
+  window.addEventListener('mousemove', (e) => {
+    const rect = canvas.getBoundingClientRect();
+    const mx = e.clientX - rect.left;
+    const my = e.clientY - rect.top;
+
+    if (!state.drag) {
+      if (e.target === canvas) {
+        const hit = hitTestWord(mx, my);
+        canvas.style.cursor = !hit ? 'crosshair' : (hit.mode === 'move' ? 'grab' : 'ew-resize');
+      }
+      return;
+    }
+
+    const d = state.drag;
+    const seg = state.segments[d.li];
+    const w = seg.words[d.wi];
+    const dt = (mx - d.mouseStartX) / state.pxPerSec;
+    const minDur = 0.04;
+
+    if (d.mode === 'start') {
+      let ns = snapTime(d.origStart + dt);
+      ns = Math.min(w.end - minDur, Math.max(0, ns));
+      const prevW = seg.words[d.wi - 1];
+      if (prevW) {
+        if (d.shiftJoint) {
+          ns = Math.max(prevW.start + minDur, ns);
+          prevW.end = round3(ns);
+        } else {
+          ns = Math.max(prevW.end, ns);
+        }
+      }
+      w.start = round3(ns);
+    } else if (d.mode === 'end') {
+      let ne = snapTime(d.origEnd + dt);
+      ne = Math.max(w.start + minDur, Math.min(state.duration, ne));
+      const nextW = seg.words[d.wi + 1];
+      if (nextW) {
+        if (d.shiftJoint) {
+          ne = Math.min(nextW.end - minDur, ne);
+          nextW.start = round3(ne);
+        } else {
+          ne = Math.min(nextW.start, ne);
+        }
+      }
+      w.end = round3(ne);
+    } else if (d.mode === 'move') {
+      const dur = d.origEnd - d.origStart;
+      let ns = snapTime(d.origStart + dt);
+      const prevW = seg.words[d.wi - 1];
+      const nextW = seg.words[d.wi + 1];
+      if (prevW) ns = Math.max(prevW.end, ns);
+      if (nextW) ns = Math.min(nextW.start - dur, ns);
+      ns = Math.max(0, Math.min(state.duration - dur, ns));
+      w.start = round3(ns);
+      w.end = round3(ns + dur);
+    }
+
+    syncSegmentBounds(seg);
+    markDirty(d.li);
+    updateInspector();
+  });
+
+  window.addEventListener('mouseup', () => {
+    if (state.drag) {
+      state.drag = null;
+      renderLinesList();
+    }
+  });
+
+  canvas.addEventListener('dblclick', (e) => {
+    const rect = canvas.getBoundingClientRect();
+    const hit = hitTestWord(e.clientX - rect.left, e.clientY - rect.top);
+    if (hit) {
+      selectLine(hit.li, hit.wi, false);
+      playSelectedWord();
+    }
+  });
+
+  canvas.addEventListener('wheel', (e) => {
+    e.preventDefault();
+    const rect = canvas.getBoundingClientRect();
+    const mx = e.clientX - rect.left;
+    const anchorTime = xToTime(mx);
+    if (e.shiftKey || Math.abs(e.deltaX) > Math.abs(e.deltaY)) {
+      const delta = (e.deltaX || e.deltaY) / state.pxPerSec;
+      setViewStart(state.viewStart + delta * 1.4);
+    } else {
+      const factor = e.deltaY < 0 ? 1.22 : 0.82;
+      state.pxPerSec = Math.max(40, Math.min(1200, state.pxPerSec * factor));
+      $('rngZoom').value = Math.round(state.pxPerSec);
+      setViewStart(anchorTime - mx / state.pxPerSec);
+    }
+  }, { passive: false });
+
+  // === FILE LOADERS ===
+  async function loadAudioFile(file, isMix = false) {
+    try {
+      stopPlayback();
+      toast(`Декодирую ${file.name}...`);
+      const ac = ensureAudioCtx();
+      const arr = await file.arrayBuffer();
+      const buf = await ac.decodeAudioData(arr);
+      const peaks = computePeaks(buf, state.peaksPerSec);
+      if (isMix) {
+        state.mixBuffer = buf;
+        state.peaksMix = peaks;
+        state.mixName = file.name;
+        $('dotMix').classList.add('ok');
+        $('btnAudioSource').disabled = false;
+        toast(`MIX загружен: ${file.name}`);
+      } else {
+        state.mainBuffer = buf;
+        state.peaksMain = peaks;
+        state.audioName = file.name;
+        state.isDemoAudio = false;
+        state.useMix = false;
+        $('btnAudioSource').textContent = 'SRC: MAIN';
+        $('btnAudioSource').classList.remove('active');
+        state.wordsMeta.sourceAudio = file.name;
+        $('dotAudio').classList.add('ok');
+        recomputeDuration();
+        updateHudBanner();
+        // Если слова уже загружены (реальные) — сразу центрируемся на 1-й строке!
+        if (!state.isDemoWords && state.segments.length) {
+          selectLine(state.selLineIdx, 0, true);
+        } else {
+          setViewStart(0);
+        }
+        toast(`AUDIO загружен: ${file.name} (${buf.duration.toFixed(1)}s)`);
+      }
+    } catch (err) {
+      console.error(err);
+      toast(`Ошибка чтения аудио: ${err.message}`);
+    }
+  }
+
+  function parseSrtToSegments(srtText) {
+    const blocks = srtText.replace(/\r/g, '').trim().split(/\n\s*\n/);
+    const segs = [];
+    for (const blk of blocks) {
+      const lines = blk.split('\n').map(l => l.trim()).filter(Boolean);
+      const tIdx = lines.findIndex(l => l.includes('-->'));
+      if (tIdx === -1) continue;
+      const [t0, t1] = lines[tIdx].split('-->').map(parseSrtTime);
+      const text = lines.slice(tIdx + 1).join(' ').trim();
+      const rawWords = text.split(/\s+/).filter(Boolean);
+      if (!rawWords.length) continue;
+      const weights = rawWords.map(w => Math.max(2, w.length));
+      const totW = weights.reduce((a, b) => a + b, 0);
+      let cur = t0;
+      const words = rawWords.map((w, i) => {
+        const span = ((weights[i] / totW) * Math.max(0.1, t1 - t0));
+        const obj = { word: w, start: round3(cur), end: round3(cur + span) };
+        cur += span;
+        return obj;
+      });
+      segs.push({ id: segs.length + 1, start: round3(t0), end: round3(t1), text, words });
+    }
+    return segs;
+  }
+
+  async function loadWordsFile(file) {
+    try {
+      const txt = await file.text();
+      let segs = [];
+      if (file.name.toLowerCase().endsWith('.srt')) {
+        segs = parseSrtToSegments(txt);
+      } else {
+        const parsed = JSON.parse(txt);
+        if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
+          state.wordsMeta = { ...state.wordsMeta, ...parsed };
+          delete state.wordsMeta.segments;
+          segs = parsed.segments || [];
+        } else if (Array.isArray(parsed)) {
+          segs = parsed;
+        }
+      }
+      if (!segs.length) {
+        toast('Файл пустой или не содержит segments!');
+        return;
+      }
+      state.segments = segs.map((s, i) => {
+        const rawWords = Array.isArray(s.words) && s.words.length
+          ? s.words
+          : [{ word: String(s.text || ''), start: Number(s.start) || 0, end: Number(s.end) || 0.5 }];
+        return {
+          id: s.id ?? (i + 1),
+          start: round3(Number(s.start) || rawWords[0].start || 0),
+          end: round3(Number(s.end) || rawWords[rawWords.length - 1].end || 0),
+          text: String(s.text || rawWords.map(w => w.word).join(' ')),
+          words: rawWords.map(w => ({
+            word: String(w.word || ''),
+            start: round3(Number(w.start) || 0),
+            end: round3(Number(w.end) || 0),
+            ...(w.prob !== undefined ? { prob: Number(w.prob) } : {}),
+          })),
+        };
+      });
+      state.isDemoWords = false;
+      recomputeDuration();
+      state.dirtyLines.clear();
+      state.undoStack.length = 0;
+      state.redoStack.length = 0;
+      updateUndoBtns();
+      $('dotWords').classList.add('ok');
+      updateHudBanner();
+      selectLine(0, 0, true);
+      toast(`WORDS загружено: ${state.segments.length} строк (старт @ ${state.segments[0].start.toFixed(1)}s)`);
+    } catch (err) {
+      console.error(err);
+      toast(`Ошибка чтения words.json/srt: ${err.message}`);
+    }
+  }
+
+  async function loadBeatsFile(file) {
+    const data = JSON.parse(await file.text());
+    const arr = Array.isArray(data) ? data : (data.beats || data.accents || []);
+    state.beats = arr.map(Number).filter(Number.isFinite);
+    $('dotBeats').classList.add('ok');
+    $('btnBeatSnap').disabled = false;
+    toast(`BEATS загружено: ${state.beats.length}`);
+  }
+
+  // === SYNTHETIC DEMO GENERATOR ===
+  function loadDemo() {
+    stopPlayback();
+    const ac = ensureAudioCtx();
+    const sr = 22050;
+    const dur = 12.0;
+    const buf = ac.createBuffer(1, sr * dur, sr);
+    const ch = buf.getChannelData(0);
+
+    const demoSegs = [
+      { id: 1, text: 'Высота: ноль.', words: [
+        { word: 'Высота:', start: 0.80, end: 1.48, prob: 0.94 },
+        { word: 'ноль.', start: 1.62, end: 2.25, prob: 0.91 },
+      ]},
+      { id: 2, text: 'Гравитация: 0,01.', words: [
+        { word: 'Гравитация:', start: 3.10, end: 4.18, prob: 0.89 },
+        { word: '0,01.', start: 4.30, end: 5.95, prob: 0.86 },
+      ]},
+      { id: 3, text: 'Спектр: железо, никель, оливин.', words: [
+        { word: 'Спектр:', start: 6.70, end: 7.32, prob: 0.96 },
+        { word: 'железо,', start: 8.15, end: 8.82, prob: 0.93 },
+        { word: 'никель,', start: 9.10, end: 9.65, prob: 0.95 },
+        { word: 'оливин.', start: 9.95, end: 10.75, prob: 0.92 },
+      ]},
+    ];
+
+    // Synthesize clear syllable bursts matching word timings
+    const freqs = [165, 196, 146, 220, 174, 207, 185, 246];
+    let fi = 0;
+    for (const seg of demoSegs) {
+      seg.start = seg.words[0].start;
+      seg.end = seg.words[seg.words.length - 1].end;
+      for (const w of seg.words) {
+        const f0 = freqs[fi++ % freqs.length];
+        const i0 = Math.floor(w.start * sr);
+        const i1 = Math.floor(w.end * sr);
+        const len = Math.max(1, i1 - i0);
+        for (let i = i0; i < i1 && i < ch.length; i++) {
+          const t = (i - i0) / sr;
+          const u = (i - i0) / len;
+          const env = Math.sin(Math.PI * Math.min(1, u / 0.08) * 0.5) * Math.min(1, (1 - u) / 0.12);
+          const syll = 0.65 + 0.35 * Math.sin(2 * Math.PI * 5.2 * t);
+          ch[i] += env * syll * (0.45 * Math.sin(2 * Math.PI * f0 * t) + 0.22 * Math.sin(2 * Math.PI * f0 * 2.01 * t));
+        }
+      }
+    }
+
+    state.mainBuffer = buf;
+    state.peaksMain = computePeaks(buf, state.peaksPerSec);
+    state.audioName = 'DEMO_SYNTH_VOCALS.wav';
+    state.isDemoAudio = true;
+    state.isDemoWords = true;
+    state.duration = dur;
+    state.segments = demoSegs;
+    state.beats = Array.from({ length: 24 }, (_, i) => round3(i * 0.5));
+    state.dirtyLines.clear();
+    $('dotAudio').classList.remove('ok');
+    $('dotWords').classList.remove('ok');
+    $('dotBeats').classList.remove('ok');
+    $('btnBeatSnap').disabled = false;
+    updateHudBanner();
+    selectLine(0, 0, true);
+    toast('DEMO загружено');
+  }
+
+  // === EXPORTS ===
+  function buildExportWordsObj() {
+    return {
+      ...state.wordsMeta,
+      version: 1,
+      sourceAudio: state.audioName || state.wordsMeta.sourceAudio || '',
+      tunedAt: new Date().toISOString().slice(0, 19),
+      segments: state.segments.map((s, i) => ({
+        id: i + 1,
+        start: round3(s.start),
+        end: round3(s.end),
+        text: s.text,
+        words: s.words.map(w => ({
+          word: w.word,
+          start: round3(w.start),
+          end: round3(w.end),
+          ...(w.prob !== undefined ? { prob: w.prob } : {}),
+        })),
+      })),
+    };
+  }
+
+  function buildExportSrt() {
+    return state.segments.map((s, i) =>
+      `${i + 1}\n${fmtSrtTime(s.start)} --> ${fmtSrtTime(s.end)}\n${s.text.trim()}\n`
+    ).join('\n');
+  }
+
+  function downloadText(content, filename, mime = 'application/json') {
+    const blob = new Blob([content], { type: mime + ';charset=utf-8' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = filename;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  }
+
+  // === CONTROLS BINDINGS ===
+  $('inAudio').addEventListener('change', (e) => { if (e.target.files[0]) loadAudioFile(e.target.files[0], false); });
+  $('inMix').addEventListener('change', (e) => { if (e.target.files[0]) loadAudioFile(e.target.files[0], true); });
+  $('inWords').addEventListener('change', (e) => { if (e.target.files[0]) loadWordsFile(e.target.files[0]); });
+  $('inBeats').addEventListener('change', (e) => { if (e.target.files[0]) loadBeatsFile(e.target.files[0]); });
+
+  $('btnDemo').onclick = loadDemo;
+  $('btnTheme').onclick = () => {
+    const cur = document.documentElement.getAttribute('data-theme');
+    document.documentElement.setAttribute('data-theme', cur === 'dark' ? 'light' : 'dark');
+  };
+
+  $('btnPlay').onclick = togglePlay;
+  $('btnLoopLine').onclick = () => {
+    state.loopLine = !state.loopLine;
+    $('btnLoopLine').classList.toggle('warn-active', state.loopLine);
+    toast(state.loopLine ? 'LOOP LINE: ON' : 'LOOP LINE: OFF');
+  };
+  $('btnAudioSource').onclick = () => {
+    if (!state.mixBuffer) return;
+    const wasPlaying = state.playing;
+    const t = getCurrentPlayhead();
+    stopPlayback();
+    state.useMix = !state.useMix;
+    $('btnAudioSource').textContent = state.useMix ? 'SRC: MIX' : 'SRC: MAIN';
+    $('btnAudioSource').classList.toggle('active', state.useMix);
+    if (wasPlaying) startPlayback(t, state.playStopAt);
+  };
+
+  $('selSpeed').onchange = (e) => {
+    state.speed = parseFloat(e.target.value) || 1;
+    if (state.playing) startPlayback(getCurrentPlayhead(), state.playStopAt);
+  };
+  $('selFps').onchange = (e) => {
+    state.fps = parseInt(e.target.value, 10) || 25;
+  };
+  $('btnFrameSnap').onclick = () => {
+    state.frameSnap = !state.frameSnap;
+    $('btnFrameSnap').classList.toggle('active', state.frameSnap);
+  };
+  $('btnBeatSnap').onclick = () => {
+    state.beatSnap = !state.beatSnap;
+    $('btnBeatSnap').classList.toggle('active', state.beatSnap);
+  };
+
+  $('btnUndo').onclick = doUndo;
+  $('btnRedo').onclick = doRedo;
+
+  $('rngZoom').oninput = (e) => {
+    const mid = state.viewStart + (canvas.clientWidth / state.pxPerSec) * 0.5;
+    state.pxPerSec = Number(e.target.value);
+    setViewStart(mid - (canvas.clientWidth / state.pxPerSec) * 0.5);
+  };
+
+  // Minimap scrub / click navigation
+  let miniDragging = false;
+  function seekFromMinimap(clientX) {
+    const rect = miniCanvas.getBoundingClientRect();
+    const frac = Math.max(0, Math.min(1, (clientX - rect.left) / Math.max(1, rect.width)));
+    const targetT = frac * state.duration;
+    const viewDur = (canvas.clientWidth || 800) / state.pxPerSec;
+    setViewStart(targetT - viewDur * 0.5);
+  }
+  miniCanvas.addEventListener('mousedown', (e) => { miniDragging = true; seekFromMinimap(e.clientX); });
+  window.addEventListener('mousemove', (e) => { if (miniDragging) seekFromMinimap(e.clientX); });
+  window.addEventListener('mouseup', () => { miniDragging = false; });
+
+  // Inspector edits
+  function nudgeSelectedWord(which, frames) {
+    const seg = state.segments[state.selLineIdx];
+    const w = seg?.words?.[state.selWordIdx];
+    if (!w) return;
+    pushUndo();
+    const dt = frames / state.fps;
+    if (which === 'start') {
+      w.start = round3(Math.max(0, Math.min(w.end - 0.04, w.start + dt)));
+    } else {
+      w.end = round3(Math.min(state.duration, Math.max(w.start + 0.04, w.end + dt)));
+    }
+    syncSegmentBounds(seg);
+    markDirty(state.selLineIdx);
+    refreshAll();
+  }
+
+  $('btnStartMinus').onclick = () => nudgeSelectedWord('start', -1);
+  $('btnStartPlus').onclick = () => nudgeSelectedWord('start', 1);
+  $('btnEndMinus').onclick = () => nudgeSelectedWord('end', -1);
+  $('btnEndPlus').onclick = () => nudgeSelectedWord('end', 1);
+
+  $('edStart').onchange = (e) => {
+    const seg = state.segments[state.selLineIdx];
+    const w = seg?.words?.[state.selWordIdx];
+    if (!w) return;
+    pushUndo();
+    w.start = round3(Math.max(0, Math.min(w.end - 0.04, parseFloat(e.target.value) || 0)));
+    syncSegmentBounds(seg);
+    markDirty(state.selLineIdx);
+    refreshAll();
+  };
+
+  $('edEnd').onchange = (e) => {
+    const seg = state.segments[state.selLineIdx];
+    const w = seg?.words?.[state.selWordIdx];
+    if (!w) return;
+    pushUndo();
+    w.end = round3(Math.min(state.duration, Math.max(w.start + 0.04, parseFloat(e.target.value) || 0)));
+    syncSegmentBounds(seg);
+    markDirty(state.selLineIdx);
+    refreshAll();
+  };
+
+  $('edWordText').addEventListener('change', (e) => {
+    const seg = state.segments[state.selLineIdx];
+    const w = seg?.words?.[state.selWordIdx];
+    if (!w) return;
+    const val = e.target.value.trim();
+    if (!val) return;
+    pushUndo();
+    w.word = val;
+    syncSegmentBounds(seg);
+    markDirty(state.selLineIdx);
+    refreshAll();
+  });
+
+  $('btnSplitWord').onclick = () => {
+    const seg = state.segments[state.selLineIdx];
+    const w = seg?.words?.[state.selWordIdx];
+    if (!w) return;
+    pushUndo();
+    const midT = round3((w.start + w.end) * 0.5);
+    const txt = w.word;
+    const cut = Math.max(1, Math.floor(txt.length / 2));
+    const leftTxt = txt.length > 1 ? txt.slice(0, cut) : txt;
+    const rightTxt = txt.length > 1 ? txt.slice(cut) : txt;
+    const rightW = { word: rightTxt, start: midT, end: w.end };
+    w.word = leftTxt;
+    w.end = midT;
+    seg.words.splice(state.selWordIdx + 1, 0, rightW);
+    syncSegmentBounds(seg);
+    markDirty(state.selLineIdx);
+    selectLine(state.selLineIdx, state.selWordIdx, false);
+    toast(`Разбито: "${leftTxt}" | "${rightTxt}"`);
+  };
+
+  $('btnAddWord').onclick = () => {
+    const seg = state.segments[state.selLineIdx];
+    if (!seg) return;
+    pushUndo();
+    const curW = seg.words[state.selWordIdx];
+    const ns = curW ? curW.end : seg.start;
+    const ne = round3(Math.min(state.duration, ns + 0.35));
+    seg.words.splice(state.selWordIdx + 1, 0, { word: 'слово', start: round3(ns), end: ne });
+    syncSegmentBounds(seg);
+    markDirty(state.selLineIdx);
+    selectLine(state.selLineIdx, state.selWordIdx + 1, false);
+  };
+
+  $('btnDelWord').onclick = () => {
+    const seg = state.segments[state.selLineIdx];
+    if (!seg || seg.words.length <= 1) { toast('Нельзя удалить последнее слово строки'); return; }
+    pushUndo();
+    seg.words.splice(state.selWordIdx, 1);
+    syncSegmentBounds(seg);
+    markDirty(state.selLineIdx);
+    selectLine(state.selLineIdx, Math.max(0, state.selWordIdx - 1), false);
+  };
+
+  function setWordBoundaryToHead(which) {
+    const seg = state.segments[state.selLineIdx];
+    const w = seg?.words?.[state.selWordIdx];
+    if (!w) return;
+    const t = snapTime(getCurrentPlayhead());
+    pushUndo();
+    if (which === 'start') {
+      if (t >= w.end - 0.04) { toast('Playhead правее End!'); return; }
+      w.start = t;
+    } else {
+      if (t <= w.start + 0.04) { toast('Playhead левее Start!'); return; }
+      w.end = t;
+    }
+    syncSegmentBounds(seg);
+    markDirty(state.selLineIdx);
+    refreshAll();
+  }
+
+  $('btnSetStartAtHead').onclick = () => setWordBoundaryToHead('start');
+  $('btnSetEndAtHead').onclick = () => setWordBoundaryToHead('end');
+
+  function shiftLine(frames) {
+    const seg = state.segments[state.selLineIdx];
+    if (!seg) return;
+    pushUndo();
+    const dt = frames / state.fps;
+    for (const w of seg.words) {
+      w.start = round3(Math.max(0, w.start + dt));
+      w.end = round3(Math.min(state.duration, Math.max(w.start + 0.04, w.end + dt)));
+    }
+    syncSegmentBounds(seg);
+    markDirty(state.selLineIdx);
+    refreshAll();
+  }
+  $('btnLineShiftMinus').onclick = () => shiftLine(-1);
+  $('btnLineShiftPlus').onclick = () => shiftLine(1);
+  $('btnPlayWord').onclick = playSelectedWord;
+  $('edSearch').oninput = renderLinesList;
+
+  $('btnExportWords').onclick = () => {
+    downloadText(JSON.stringify(buildExportWordsObj(), null, 2), 'words.json', 'application/json');
+    toast('Сохранено: words.json');
+  };
+  $('btnExportSrt').onclick = () => {
+    downloadText(buildExportSrt(), 'subtitles.srt', 'text/plain');
+    toast('Сохранено: subtitles.srt');
+  };
+  $('btnCopyJson').onclick = async () => {
+    try {
+      await navigator.clipboard.writeText(JSON.stringify(buildExportWordsObj(), null, 2));
+      toast('WORDS.JSON скопирован в буфер');
+    } catch (_) {
+      toast('Буфер недоступен — используй кнопку ↓ WORDS.JSON');
+    }
+  };
+
+  // === DRAG & DROP FILES ===
+  const waveWrap = $('waveWrap');
+  window.addEventListener('dragover', (e) => { e.preventDefault(); $('dropOverlay').classList.add('show'); });
+  window.addEventListener('dragleave', (e) => { if (e.relatedTarget === null) $('dropOverlay').classList.remove('show'); });
+  window.addEventListener('drop', async (e) => {
+    e.preventDefault();
+    $('dropOverlay').classList.remove('show');
+    for (const file of e.dataTransfer.files) {
+      const low = file.name.toLowerCase();
+      if (low.endsWith('.srt') || low.includes('word')) {
+        await loadWordsFile(file);
+      } else if (low.includes('beat') || low.includes('accent')) {
+        await loadBeatsFile(file);
+      } else if (low.endsWith('.json')) {
+        const txt = await file.text();
+        const obj = JSON.parse(txt);
+        if (obj.segments || (Array.isArray(obj) && obj[0]?.words)) await loadWordsFile(file);
+        else await loadBeatsFile(file);
+      } else if (file.type.startsWith('audio/') || /\.(wav|mp3|ogg|m4a|flac)$/i.test(low)) {
+        // Первое реальное аудио ВСЕГДА заменяет DEMO (в mainBuffer); второе идёт в MIX
+        const loadAsMix = !state.isDemoAudio && Boolean(state.mainBuffer);
+        await loadAudioFile(file, loadAsMix);
+      }
+    }
+  });
+
+  // === KEYBOARD SHORTCUTS ===
+  window.addEventListener('keydown', (e) => {
+    const tag = document.activeElement?.tagName;
+    if (tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA') {
+      if (e.key === 'Escape') document.activeElement.blur();
+      return;
+    }
+    if (e.code === 'Space') { e.preventDefault(); togglePlay(); }
+    else if (e.key === 'l' || e.key === 'L' || e.key === 'д' || e.key === 'Д') { $('btnLoopLine').click(); }
+    else if (e.key === '[' || e.key === 'х' || e.key === 'Х') { setWordBoundaryToHead('start'); }
+    else if (e.key === ']' || e.key === 'ъ' || e.key === 'Ъ') { setWordBoundaryToHead('end'); }
+    else if (e.key === 'ArrowLeft') {
+      e.preventDefault();
+      state.playhead = Math.max(0, round3(getCurrentPlayhead() - 1 / state.fps));
+      if (state.playing) startPlayback(state.playhead, state.playStopAt);
+      renderStage(state.playhead);
+    } else if (e.key === 'ArrowRight') {
+      e.preventDefault();
+      state.playhead = Math.min(state.duration, round3(getCurrentPlayhead() + 1 / state.fps));
+      if (state.playing) startPlayback(state.playhead, state.playStopAt);
+      renderStage(state.playhead);
+    } else if (e.key === 'ArrowUp') {
+      e.preventDefault();
+      selectLine(state.selLineIdx - 1, 0, true);
+    } else if (e.key === 'ArrowDown') {
+      e.preventDefault();
+      selectLine(state.selLineIdx + 1, 0, true);
+    } else if (e.key === 'Tab') {
+      e.preventDefault();
+      const seg = state.segments[state.selLineIdx];
+      if (!seg) return;
+      const nextW = (state.selWordIdx + (e.shiftKey ? -1 : 1) + seg.words.length) % seg.words.length;
+      selectLine(state.selLineIdx, nextW, false);
+    } else if ((e.ctrlKey || e.metaKey) && (e.key === 'z' || e.key === 'Z' || e.key === 'я' || e.key === 'Я')) {
+      e.preventDefault();
+      doUndo();
+    } else if ((e.ctrlKey || e.metaKey) && (e.key === 'y' || e.key === 'Y' || e.key === 'н' || e.key === 'Н')) {
+      e.preventDefault();
+      doRedo();
+    }
+  });
+
+  // === RENDER LOOP ===
+  function tick() {
+    const t = getCurrentPlayhead();
+    if (state.playing) {
+      state.playhead = t;
+      renderStage(t);
+      // Auto-follow playhead if it exits viewport (when not looping one line)
+      const viewDur = (canvas.clientWidth || 800) / state.pxPerSec;
+      if (!state.loopLine && (t > state.viewStart + viewDur * 0.9 || t < state.viewStart)) {
+        setViewStart(t - viewDur * 0.15);
+      }
+    }
+    drawWaveform();
+    requestAnimationFrame(tick);
+  }
+
+  // Init with demo so canvas is immediately alive
+  loadDemo();
+  requestAnimationFrame(tick);
+})();
+</script>
+</body>
+</html>

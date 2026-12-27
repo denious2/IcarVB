@@ -28,8 +28,19 @@
       "width": 1280,
       "height": 720
     },
-    "fps": 10,
-    "hud": true
+    "fps": 15,
+    "hud": true,
+    "hudGraph": {
+      "enabled": true,
+      "sources": ["bass", "kick"],
+      "markers": ["accents"],
+      "height": 74,
+      "colors": {
+        "bass": "#e9bc5b",
+        "kick": "#5ec8ff",
+        "accents": "#ff5a5f"
+      }
+    }
   },
   "debugMode": {
     "enabled": false,

@@ -23,3 +23,29 @@
 - `tools/transcribe/align_vocals.py`
 - `tools/transcribe/index.js`
 
+## v0.4_kick-hud-dirty-vignette-ghost-glitch — 2026-12-27 01:14
+
+**Что сделано:**
+- Выделен стем гулкого барабана kick и 92 удара
+- добавлены bass+kick+accents в HUD
+- встряски и вспышки привязаны к kick
+- добавлено дыхание призрака 0..max и глитч с затуханием
+- грязная шумная виньетка и усиленная Ч/Б лампа
+- тест 720p 15fps
+
+Файлов изменено: 14
+- `.gitignore`
+- `ROADMAP.md`
+- `configs/library-config.json`
+- `projects/RMK-TJMVV/CHECKLIST.md`
+- `projects/RMK-TJMVV/VERSION.txt`
+- `projects/RMK-TJMVV/configs/config.json`
+- `projects/RMK-TJMVV/configs/director-config.json`
+- `tools/README.md`
+- `tools/presentation/README.md`
+- `tools/presentation/word-tuner/README.md`
+- `tools/presentation/word-tuner/word-tuner.html`
+- `tools/transcribe/README.md`
+- `tools/transcribe/__pycache__/align_vocals.cpython-310.pyc`
+- `tools/transcribe/align_vocals.py`
+
