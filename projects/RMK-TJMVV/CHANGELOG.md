@@ -97,3 +97,14 @@
 - `projects/RMK-TJMVV/VERSION.txt`
 - `projects/RMK-TJMVV/configs/director-config.json`
 
+## v1.3_no-lamp-master-1080p — 2026-12-27 11:50
+
+**Что сделано:**
+- Отключена накладка Ч/Б лампы и удалён её реактор
+- финальный мастер-рендер 1920x1080 25fps
+
+Файлов изменено: 3
+- `projects/RMK-TJMVV/CHECKLIST.md`
+- `projects/RMK-TJMVV/VERSION.txt`
+- `projects/RMK-TJMVV/configs/director-config.json`
+
