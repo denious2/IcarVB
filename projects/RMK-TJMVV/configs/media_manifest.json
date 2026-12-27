@@ -1,0 +1,24 @@
+{
+  "_README": "Версия: 2.4.2. Глобальный манифест медиа-файлов проекта. Генерируется автоматически скриптом media_scanner.js. Содержит структуру пулов и умные режимы наложения SFX.",
+  "scannedAt": "2026-12-26T21:11:40.538Z",
+  "audioTracks": [
+    {
+      "fileName": "Tequilajazzz_My_vo_vselennuyu.mp3",
+      "path": "media/Tequilajazzz_My_vo_vselennuyu.mp3",
+      "sizeBytes": 11442197,
+      "isMainCandidate": true,
+      "durationSeconds": 357.538
+    }
+  ],
+  "scenes": [
+    {
+      "name": "Tequilajazzz — Мы во вселенную (Lyric Video)_1080p",
+      "file": "Tequilajazzz — Мы во вселенную (Lyric Video)_1080p.mp4",
+      "path": "media/scenes/Tequilajazzz — Мы во вселенную (Lyric Video)_1080p.mp4",
+      "folder": "scenes",
+      "layers": [],
+      "durationSeconds": 357.495
+    }
+  ],
+  "sfx": []
+}

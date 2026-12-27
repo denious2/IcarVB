@@ -1,0 +1,38 @@
+{
+  "project": {
+    "name": "RMK-TJMVV",
+    "resolution": {
+      "width": 1920,
+      "height": 1080
+    },
+    "fps": 25,
+    "totalDuration": 357.39,
+    "audioFile": "media/Tequilajazzz_My_vo_vselennuyu.mp3"
+  },
+  "media": {
+    "subtitlesFile": ""
+  },
+  "limits": {
+    "MAX_IMG_DURATION": 6,
+    "MAX_VIDEO_DURATION": 360,
+    "MIN_IMG_DURATION": 2
+  },
+  "render": {
+    "fps": 25
+  },
+  "testMode": {
+    "enabled": true,
+    "start": 0,
+    "duration": 357.39,
+    "resolution": {
+      "width": 1280,
+      "height": 720
+    },
+    "fps": 10,
+    "hud": true
+  },
+  "debugMode": {
+    "enabled": false,
+    "logPasses": false
+  }
+}

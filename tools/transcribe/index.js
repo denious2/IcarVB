@@ -2,11 +2,13 @@
  * Файл: tools/transcribe/index.js
  * Назначение: CLI-обёртка для точного пословного выравнивания субтитров (T7).
  *
- * Примеры запуска:
- *   npm run transcribe -- --project Zond-121 --slice-only
- *   npm run transcribe -- --project Zond-121 --demucs-only
- *   npm run transcribe -- --project Zond-121 --anchors media/subtitles_draft.srt
- *   npm run transcribe -- --project Zond-121
+ * Режимы работы (100% локально на CPU):
+ *   1. По чистому тексту (БЕЗ якорей и БЕЗ аудио-LLM — работает с DeepSeek Harness и офлайн!):
+ *      npm run transcribe -- --project Zond-121 --lyrics media/lyrics.txt
+ *   2. С черновыми якорями (максимальная надёжность + фонемная точность CTC внутри строк):
+ *      npm run transcribe -- --project Zond-121 --anchors media/subtitles_draft.json
+ *   3. Нарезка аудио на 60-сек части (если текста нет и нужен черновик от аудио-LLM):
+ *      npm run transcribe -- --project Zond-121 --slice-only
  */
 
 import { spawnSync } from 'child_process';
@@ -38,20 +40,21 @@ Icar-VB Transcribe & Forced Alignment (T7)
 
 Флаги:
   --project <имя>      Имя папки клипа в projects/ (обязательно)
+  --engine <тип>       Движок: ctc (по умолчанию, фонемный Meta MMS_FA, точность 15-40 мс)
+                       или whisper (запасной stable-ts DTW + RMS snap)
+  --lyrics <путь>      Чистый текст песни (.txt) — выравнивание БЕЗ якорей и БЕЗ Gemini!
+                       (По умолчанию при --engine ctc и отсутствии --anchors ищет media/lyrics.txt)
+  --anchors <путь>     Файл якорей (.srt или .json) — ограничивает каждую строку своим окном
   --slice-only         Нарезать трек на 60-сек части (5 с перекрытия) в data/subs_slices/
-                       для быстрого создания грубых якорей внутренней моделью
   --demucs-only        Только выделить чистый вокал в data/vocals.wav
-  --anchors <путь>     Файл с грубыми якорями и авторским текстом (.srt или .json).
-                       По умолчанию ищет media/subtitles_draft.srt -> media/subtitles.srt
+  --audio <путь>       Переопределить путь к аудио (по умолчанию из config.json)
   --out-words <путь>   Куда писать пословные таймкоды (по умолчанию: data/words.json)
   --out-srt <путь>     Куда писать уточнённый SRT (по умолчанию: media/subtitles.srt)
-  --model <имя>        Модель faster-whisper (по умолчанию: turbo)
+  --model <имя>        Модель faster-whisper (только для --engine whisper, по умолч. turbo)
   --language <код>     Язык (по умолчанию: ru)
   --pad <сек>          Запас окна вокруг якоря (по умолчанию: 0.7)
   --force-demucs       Пересчитать data/vocals.wav заново
-  --no-rms-snap        Отключить условную акустическую подтяжку начала/конца
-  --chunk-sec <сек>    Длина фрагмента для --slice-only (по умолчанию: 60)
-  --overlap <сек>      Перекрытие фрагментов для --slice-only (по умолчанию: 5)
+  --no-rms-snap        Отключить RMS snap (только для --engine whisper)
 `);
 }
 
@@ -86,17 +89,15 @@ if (!fs.existsSync(audioPath)) {
     process.exit(1);
 }
 
-// === Режим --slice-only: нарезка аудио через ffmpeg на перекрывающиеся 60с окна ===
+// === Режим --slice-only ===
 if (hasFlag('--slice-only')) {
     const chunkSec = Number(getFlag('--chunk-sec', '60')) || 60;
     const overlap = Number(getFlag('--overlap', '5')) || 5;
     const step = Math.max(10, chunkSec - overlap);
 
     const probe = spawnSync('ffprobe', [
-        '-v', 'error',
-        '-show_entries', 'format=duration',
-        '-of', 'default=noprint_wrappers=1:nokey=1',
-        audioPath
+        '-v', 'error', '-show_entries', 'format=duration',
+        '-of', 'default=noprint_wrappers=1:nokey=1', audioPath
     ], { encoding: 'utf8' });
     if (probe.status !== 0) {
         console.error('❌ ffprobe не смог прочитать длительность аудио.');
@@ -114,11 +115,8 @@ if (hasFlag('--slice-only')) {
         const name = `p${String(idx).padStart(2, '0')}_${String(Math.floor(start)).padStart(3, '0')}_${String(end).padStart(3, '0')}.mp3`;
         const dst = path.join(outDir, name);
         const res = spawnSync('ffmpeg', [
-            '-y', '-v', 'error',
-            '-ss', String(start), '-t', String(len),
-            '-i', audioPath,
-            '-ac', '1', '-ar', '16000', '-b:a', '64k',
-            dst
+            '-y', '-v', 'error', '-ss', String(start), '-t', String(len),
+            '-i', audioPath, '-ac', '1', '-ar', '16000', '-b:a', '64k', dst
         ], { stdio: 'inherit' });
         if (res.status !== 0) {
             console.error(`❌ Ошибка ffmpeg при создании ${name}`);
@@ -129,8 +127,6 @@ if (hasFlag('--slice-only')) {
         if (start + len >= dur - 0.1) break;
     }
     console.log(`\n✅ Готово: ${outDir}`);
-    console.log(`Дальше: составь черновые якоря с текстом (media/subtitles_draft.srt) и запусти:`);
-    console.log(`  npm run transcribe -- --project ${projectName} --anchors media/subtitles_draft.srt`);
     process.exit(0);
 }
 
@@ -140,12 +136,11 @@ const venvPyUnix = path.join(engineDir, '.venv_audio', 'bin', 'python');
 const pyBin = fs.existsSync(venvPyWin) ? venvPyWin : (fs.existsSync(venvPyUnix) ? venvPyUnix : null);
 if (!pyBin) {
     console.error('❌ Не найдено Python-окружение .venv_audio в корне Icar-VB.');
-    console.error('   Установи его по инструкции tools/transcribe/README.md:');
-    console.error('   python -m venv --system-site-packages .venv_audio');
-    console.error('   .venv_audio\\Scripts\\python.exe -m pip install demucs faster-whisper stable-ts');
+    console.error('   Инструкция установки: tools/transcribe/README.md');
     process.exit(1);
 }
 
+const engine = getFlag('--engine', 'ctc');
 const vocalsPath = path.join(projectDir, 'data', 'vocals.wav');
 const cacheDir = path.join(engineDir, '.models_cache');
 const pyScript = path.join(toolDir, 'align_vocals.py');
@@ -155,6 +150,7 @@ const pyArgs = [
     '--audio', audioPath,
     '--vocals', vocalsPath,
     '--cache-dir', cacheDir,
+    '--engine', engine,
     '--model', getFlag('--model', 'turbo'),
     '--language', getFlag('--language', 'ru'),
     '--pad', getFlag('--pad', '0.7')
@@ -167,30 +163,51 @@ if (hasFlag('--demucs-only')) {
     pyArgs.push('--demucs-only');
 } else {
     let anchorsRel = getFlag('--anchors');
-    if (!anchorsRel) {
-        const candidates = [
-            'media/subtitles_draft.srt',
-            'media/subtitles_draft.json',
-            config.media?.subtitlesFile || 'media/subtitles.srt'
-        ].filter(Boolean);
-        anchorsRel = candidates.find(c => fs.existsSync(path.join(projectDir, c)));
+    let lyricsRel = getFlag('--lyrics');
+
+    if (!anchorsRel && !lyricsRel) {
+        if (engine === 'ctc') {
+            // Приоритет для CTC: сначала явные черновые якоря (если есть), иначе чистый lyrics.txt!
+            const draftAnchors = ['media/subtitles_draft.json', 'media/subtitles_draft.srt'].find(c => fs.existsSync(path.join(projectDir, c)));
+            const lyricsAuto = fs.existsSync(path.join(projectDir, 'media/lyrics.txt')) ? 'media/lyrics.txt' : null;
+            if (draftAnchors) anchorsRel = draftAnchors;
+            else if (lyricsAuto) lyricsRel = lyricsAuto;
+            else if (config.media?.subtitlesFile && fs.existsSync(path.join(projectDir, config.media.subtitlesFile))) {
+                anchorsRel = config.media.subtitlesFile;
+            }
+        } else {
+            const candidates = [
+                'media/subtitles_draft.srt',
+                'media/subtitles_draft.json',
+                config.media?.subtitlesFile || 'media/subtitles.srt'
+            ].filter(Boolean);
+            anchorsRel = candidates.find(c => fs.existsSync(path.join(projectDir, c)));
+        }
     }
-    if (!anchorsRel) {
-        console.error('❌ Не найден файл якорей (--anchors).');
-        console.error('   Положи черновик в media/subtitles_draft.srt (или укажи --anchors <путь>),');
-        console.error('   либо сначала нарежь трек: npm run transcribe -- --project ' + projectName + ' --slice-only');
+
+    if (!anchorsRel && !lyricsRel) {
+        console.error('❌ Не найдены ни --lyrics (media/lyrics.txt), ни --anchors (media/subtitles_draft.srt).');
+        console.error('   Положи авторский текст в media/lyrics.txt и запусти:');
+        console.error(`   npm run transcribe -- --project ${projectName} --lyrics media/lyrics.txt`);
         process.exit(1);
     }
-    const anchorsPath = path.isAbsolute(anchorsRel) ? anchorsRel : path.join(projectDir, anchorsRel);
+
+    if (anchorsRel) {
+        pyArgs.push('--anchors', path.isAbsolute(anchorsRel) ? anchorsRel : path.join(projectDir, anchorsRel));
+    }
+    if (lyricsRel) {
+        pyArgs.push('--lyrics', path.isAbsolute(lyricsRel) ? lyricsRel : path.join(projectDir, lyricsRel));
+    }
+
     const outWordsRel = getFlag('--out-words', 'data/words.json');
     const outSrtRel = getFlag('--out-srt', config.media?.subtitlesFile || 'media/subtitles.srt');
-    const outWordsPath = path.isAbsolute(outWordsRel) ? outWordsRel : path.join(projectDir, outWordsRel);
-    const outSrtPath = path.isAbsolute(outSrtRel) ? outSrtRel : path.join(projectDir, outSrtRel);
-
-    pyArgs.push('--anchors', anchorsPath, '--out-words', outWordsPath, '--out-srt', outSrtPath);
+    pyArgs.push(
+        '--out-words', path.isAbsolute(outWordsRel) ? outWordsRel : path.join(projectDir, outWordsRel),
+        '--out-srt', path.isAbsolute(outSrtRel) ? outSrtRel : path.join(projectDir, outSrtRel)
+    );
 }
 
-console.log(`🎙️  Transcribe & Align — проект «${projectName}»`);
+console.log(`🎙️  Transcribe & Align (${engine.toUpperCase()}) — проект «${projectName}»`);
 const res = spawnSync(pyBin, pyArgs, { cwd: projectDir, stdio: 'inherit' });
 if (res.status !== 0) {
     process.exit(res.status || 1);

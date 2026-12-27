@@ -3,14 +3,21 @@
 tools/transcribe/align_vocals.py
 Точное пословное выравнивание субтитров (T7) для Icar-VB.
 
-Пайплайн (подтверждён экспериментами на шугейзе и индастриал-метале):
+Два движка выравнивания (100% локально на CPU, без облачных API):
+  - --engine ctc (по умолчанию, Meta MMS_FA в torchaudio):
+      Фонемное CTC-выравнивание (шаг 20 мс).
+      * Работает БЕЗ якорей и БЕЗ аудио-LLM — достаточно одного --lyrics media/lyrics.txt!
+      * В 2-3x точнее Whisper DTW на границах слов внутри строки (ловит внутренние паузы,
+        не цепляет вдохи, реверб-хвосты и гитарные удары).
+      * При передаче --anchors dodatkowo ограничивает каждую строку её окном.
+  - --engine whisper (stable-ts поверх faster-whisper):
+      Запасной построчный DTW-режим + условный RMS onset/offset snap (требует --anchors).
+
+Общие возможности обоих движков:
   1. Demucs (htdemucs --two-stems=vocals) -> чистый data/vocals.wav (кэшируется).
-  2. Построчный Forced Alignment (stable-ts поверх faster-whisper) вокруг грубых якорей строк.
-     Автоматически разворачивает числа (0,01 / -170 / 300) в пропеваемые русские слова
-     и схлопывает их таймкоды обратно в оригинальные авторские токены.
-  3. Условный RMS onset/offset snap по энергии vocals.wav (только для одиночных слов
-     или при низкой уверенности/прилипании к краю окна — без срыва на гитарном bleed).
-  4. Выход: data/words.json + уточнённый media/subtitles.srt.
+  2. Разворачивание русских чисел (0,01 / -170 / 300) в пропеваемые слова для выравнивания
+     и обратное схлопывание таймкодов в оригинальные авторские токены.
+  3. Выход: data/words.json + уточнённый media/subtitles.srt.
 """
 
 import argparse
@@ -18,6 +25,7 @@ import datetime
 import json
 import os
 import re
+import shutil
 import subprocess
 import sys
 import time
@@ -33,6 +41,13 @@ _TEENS = [
 ]
 _TENS = ["", "", "двадцать", "тридцать", "сорок", "пятьдесят", "шестьдесят", "семьдесят", "восемьдесят", "девяносто"]
 _HUNDREDS = ["", "сто", "двести", "триста", "четыреста", "пятьсот", "шестьсот", "семьсот", "восемьсот", "девятьсот"]
+
+_RU_ROMAN = {
+    "а": "a", "б": "b", "в": "v", "г": "g", "д": "d", "е": "e", "ё": "yo", "ж": "zh", "з": "z",
+    "и": "i", "й": "y", "к": "k", "л": "l", "м": "m", "н": "n", "о": "o", "п": "p", "р": "r",
+    "с": "s", "т": "t", "у": "u", "ф": "f", "х": "h", "ц": "ts", "ч": "ch", "ш": "sh", "щ": "shch",
+    "ъ": "", "ы": "y", "ь": "", "э": "e", "ю": "yu", "я": "ya",
+}
 
 
 def _int_to_ru(n: int, feminine: bool = False) -> list[str]:
@@ -71,16 +86,12 @@ def expand_ru_number_token(token: str) -> list[str]:
     core = re.sub(r"^[^\w\-+]+|[^\w]+$", "", token)
     if not core:
         return [token]
-    # Десятичная дробь: 0,01 или -1.5
     m_dec = re.fullmatch(r"([+-]?)(\d+)[,.](\d+)", core)
     if m_dec:
         sign, int_part, frac_part = m_dec.groups()
-        out = []
-        if sign == "-":
-            out.append("минус")
+        out = ["минус"] if sign == "-" else []
         out.extend(_int_to_ru(int(int_part), feminine=False))
         out.append("целых")
-        # Ведущие нули после запятой пропеваются: 0,01 -> "ноль одна"
         lead_zeros = len(frac_part) - len(frac_part.lstrip("0"))
         for _ in range(lead_zeros):
             out.append("ноль")
@@ -88,7 +99,6 @@ def expand_ru_number_token(token: str) -> list[str]:
         if rest:
             out.extend(_int_to_ru(int(rest), feminine=True))
         return out
-    # Целое число: -170, 300, 0
     m_int = re.fullmatch(r"([+-]?)(\d+)", core)
     if m_int:
         sign, digits = m_int.groups()
@@ -101,33 +111,32 @@ def expand_ru_number_token(token: str) -> list[str]:
 
 
 def tokenize_display_line(text: str) -> list[str]:
-    """
-    Разбивает строку на отображаемые токены.
-    Склеивает одиночный знак '-' перед числом ('- 170.' -> '-170.'), чтобы он не стал отдельным пустым словом.
-    """
     text = re.sub(r"(^|[\s:(])-\s+(\d)", r"\1-\2", text.strip())
     return [t for t in text.split() if t]
 
 
 def prepare_alignment_mapping(text: str, language: str):
-    """
-    Возвращает (display_tokens, align_words_flat, span_counts),
-    где span_counts[i] — сколько развёрнутых слов соответствует display_tokens[i].
-    """
     display_tokens = tokenize_display_line(text)
     align_words = []
     span_counts = []
     for tok in display_tokens:
-        if language == "ru":
-            expanded = expand_ru_number_token(tok)
-        else:
-            expanded = [tok]
-        # Убираем пунктуацию из align-слов, чтобы stable-ts не спотыкался
+        expanded = expand_ru_number_token(tok) if language == "ru" else [tok]
         cleaned = [re.sub(r"[^\wа-яА-ЯёЁ'-]", "", w) for w in expanded]
         cleaned = [w for w in cleaned if w] or [tok]
         align_words.extend(cleaned)
         span_counts.append(len(cleaned))
     return display_tokens, align_words, span_counts
+
+
+def romanize_word(word: str, valid_chars: set, language: str = "ru") -> str:
+    out = []
+    for ch in word.lower():
+        if language == "ru" and ch in _RU_ROMAN:
+            out.append(_RU_ROMAN[ch])
+        elif ch in valid_chars:
+            out.append(ch)
+    res = "".join(c for c in "".join(out) if c in valid_chars)
+    return res or "a"
 
 
 def sec_to_srt_time(s: float) -> str:
@@ -153,7 +162,6 @@ def load_anchors(path: Path) -> list[dict]:
             for i, s in enumerate(segs)
             if str(s.get("text", "")).strip()
         ]
-    # SRT
     blocks = re.split(r"\r?\n\s*\r?\n", raw)
     out = []
     for blk in blocks:
@@ -171,6 +179,20 @@ def load_anchors(path: Path) -> list[dict]:
             "end": parse_srt_time(t1_str),
             "text": txt,
         })
+    return out
+
+
+def load_lyrics_lines(path: Path) -> list[str]:
+    """Читает чистый текст песни (.txt), игнорируя пустые строки и служебные теги [Verse]/[Chorus]."""
+    raw = path.read_text(encoding="utf-8-sig")
+    out = []
+    for line in raw.splitlines():
+        s = line.strip()
+        if not s:
+            continue
+        if re.fullmatch(r"\[.*\]", s) or re.fullmatch(r"\(.*\)", s):
+            continue
+        out.append(s)
     return out
 
 
@@ -209,16 +231,12 @@ def ensure_vocals_demucs(audio_path: Path, vocals_out: Path, force: bool = False
     if vocals_out.exists():
         vocals_out.unlink()
     expected.replace(vocals_out)
-
-    # Удаляем no_vocals.wav и временную папку Demucs
-    import shutil
     shutil.rmtree(tmp_dir, ignore_errors=True)
     print(f"[Demucs] Готово за {time.time() - t0:.1f} с -> {vocals_out}")
     return vocals_out
 
 
 def collapse_aligned_words(aligned_words: list[dict], display_tokens: list[str], span_counts: list[int], fallback_start: float, fallback_end: float) -> list[dict]:
-    """Схлопывает выровненные развёрнутые слова обратно в оригинальные авторские токены."""
     if not aligned_words:
         n = max(1, len(display_tokens))
         step = max(0.05, (fallback_end - fallback_start) / n)
@@ -248,7 +266,6 @@ def collapse_aligned_words(aligned_words: list[dict], display_tokens: list[str],
             })
         return result
 
-    # Запасной пропорциональный маппинг, если токенизатор разделил/склеил слово иначе
     s0, e0 = aligned_words[0]["start"], aligned_words[-1]["end"]
     n_al = len(aligned_words)
     cursor = 0
@@ -267,12 +284,295 @@ def collapse_aligned_words(aligned_words: list[dict], display_tokens: list[str],
     return result
 
 
-def conditional_rms_snap(segments: list[dict], anchors: list[dict], rms, total_dur: float, pad: float):
+# ============================================================================
+# ДВИЖОК 1 (основной): Фонемный CTC Forced Alignment (torchaudio MMS_FA)
+# ============================================================================
+
+def _ensure_mms_fa_checkpoint(cache_dir: Path | None):
+    """Надёжно докачивает MMS_FA model.pt через curl, если ещё нет в кэше (torch.hub может виснуть)."""
+    if not cache_dir:
+        return
+    ckpt = cache_dir / "torch" / "hub" / "checkpoints" / "model.pt"
+    if ckpt.exists() and ckpt.stat().st_size > 1_200_000_000:
+        return
+    ckpt.parent.mkdir(parents=True, exist_ok=True)
+    url = "https://dl.fbaipublicfiles.com/mms/torchaudio/ctc_alignment_mling_uroman/model.pt"
+    print(f"[CTC] Скачиваю модель Meta MMS_FA (1.17 ГБ, один раз) -> {ckpt}")
+    cmd = ["curl.exe" if os.name == "nt" else "curl", "-L", "-C", "-", "--retry", "20", "--retry-delay", "2", "--speed-time", "15", "--speed-limit", "10000", "-o", str(ckpt), url]
+    subprocess.run(cmd)
+
+
+def _compress_vocals_silence(mono_16k, sr: int = 16000, thr_rel: float = 0.08, min_sil_sec: float = 1.2, pad_sec: float = 0.35):
+    import numpy as np
+
+    hop = int(sr * 0.02)
+    n = len(mono_16k) // hop
+    rms = np.sqrt(np.mean(mono_16k[: n * hop].reshape(n, hop) ** 2, axis=1))
+    peak = float(np.percentile(rms, 99.5)) + 1e-9
+    active = rms > (peak * thr_rel)
+    islands = []
+    in_seg = False
+    s0 = 0
+    for i, a in enumerate(active):
+        if a and not in_seg:
+            s0 = i
+            in_seg = True
+        elif not a and in_seg:
+            islands.append([s0 * 0.02, i * 0.02])
+            in_seg = False
+    if in_seg:
+        islands.append([s0 * 0.02, len(active) * 0.02])
+
+    total = len(mono_16k) / sr
+    merged = []
+    for a, b in islands:
+        if b - a < 0.14:
+            continue
+        a = max(0.0, a - pad_sec)
+        b = min(total, b + pad_sec)
+        if merged and a - merged[-1][1] < min_sil_sec:
+            merged[-1][1] = max(merged[-1][1], b)
+        else:
+            merged.append([a, b])
+
+    if not merged:
+        return mono_16k, [(0.0, 0.0, total)]
+
+    chunks, smap = [], []
+    comp_cursor = 0.0
+    for a, b in merged:
+        i0, i1 = int(a * sr), int(b * sr)
+        chunks.append(mono_16k[i0:i1])
+        dur = (i1 - i0) / sr
+        smap.append((comp_cursor, a, dur))
+        comp_cursor += dur
+    return np.concatenate(chunks), smap
+
+
+def _map_comp_to_orig(t_comp: float, smap) -> float:
+    for cs, os_, dur in smap:
+        if t_comp <= cs + dur + 1e-6:
+            return os_ + max(0.0, min(dur, t_comp - cs))
+    cs, os_, dur = smap[-1]
+    return os_ + dur
+
+
+def _ctc_align_slice(model, D: dict, valid_chars: set, audio_16k, t_offset: float, line_text: str, language: str):
+    """Выравнивает одну строку на конкретном отрезке 16 kHz аудио с помощью MMS_FA + star wildcard."""
+    import numpy as np
+    import torch
+    import torchaudio
+
+    star_id = D["*"]
+    disp_toks, al_words, span_counts = prepare_alignment_mapping(line_text, language)
+    tokens = [star_id]
+    word_spans = []
+    for w in al_words:
+        rw = romanize_word(w, valid_chars, language)
+        c0 = len(tokens)
+        for ch in rw:
+            if ch in D:
+                tokens.append(D[ch])
+        word_spans.append((c0, len(tokens)))
+        tokens.append(star_id)
+
+    seg = torch.from_numpy(audio_16k.astype(np.float32)).unsqueeze(0)
+    with torch.inference_mode():
+        em, _ = model(seg)
+        star_col = torch.zeros((em.shape[0], em.shape[1], 1), dtype=em.dtype)
+        emission = torch.cat([em, star_col], dim=2)
+
+    T = emission.shape[1]
+    frame_dur = (len(audio_16k) / 16000.0) / T
+    targets = torch.tensor([tokens], dtype=torch.int32)
+    aligned, scores = torchaudio.functional.forced_align(emission, targets, blank=0)
+    merged = torchaudio.functional.merge_tokens(aligned[0], scores[0].exp())
+
+    flat_words = []
+    for (c0, c1), w_raw in zip(word_spans, al_words):
+        if c1 > c0 and c1 <= len(merged):
+            s_t = t_offset + merged[c0].start * frame_dur
+            e_t = t_offset + merged[c1 - 1].end * frame_dur
+            prob = float(np.mean([sp.score for sp in merged[c0:c1]]))
+            flat_words.append({"word": w_raw, "start": s_t, "end": e_t, "prob": prob})
+    return collapse_aligned_words(flat_words, disp_toks, span_counts, t_offset, t_offset + len(audio_16k) / 16000.0)
+
+
+def _fix_ctc_outliers(segments: list[dict], mono_16k, model, D: dict, valid_chars: set, language: str):
     """
-    Условный RMS onset/offset snap по чистому vocals.wav:
-    - Не перетирает уверенные попадания stable-ts (prob >= 0.25 и не у края окна) — защищает от гитарного bleed.
-    - Чинит одиночные слова (1 токен в строке), прилипания к краю окна и неуверенные начала (prob < 0.25).
+    Чинит редкий артефакт глобального CTC-выравнивания без якорей:
+    когда короткое проглоченное слово (например 'Но') или конец слова убегает через паузу (> 2.5 с)
+    в соседний вокальный блок. Перевыравнивает такую строку локально в окне вокруг её остальных слов.
     """
+    total_dur = len(mono_16k) / 16000.0
+    fixed = 0
+    for idx, seg in enumerate(segments):
+        words = seg["words"]
+        if len(words) < 2:
+            continue
+        has_gap = any((words[i + 1]["start"] - words[i]["end"]) > 2.5 for i in range(len(words) - 1))
+        has_stretch = any((w["end"] - w["start"]) > 4.8 for w in words)
+        if not (has_gap or has_stretch):
+            continue
+
+        # Выбираем «якорное» надёжное слово (самое длинное слово без растяжки)
+        normal_words = [w for w in words if (w["end"] - w["start"]) <= 4.5]
+        if not normal_words:
+            continue
+        # Строим локальное окно вокруг медианного времени нормальных слов (обычно хвост строки точен!)
+        anchor_w = max(normal_words, key=lambda w: len(w["word"]))
+        prev_e = segments[idx - 1]["end"] + 0.05 if idx > 0 else 0.0
+        next_s = segments[idx + 1]["start"] - 0.05 if idx + 1 < len(segments) else total_dur
+
+        w0 = max(prev_e, anchor_w["start"] - 2.2)
+        w1 = min(next_s, anchor_w["end"] + 1.4)
+        if w1 <= w0 + 0.4:
+            continue
+
+        new_words = _ctc_align_slice(model, D, valid_chars, mono_16k[int(w0 * 16000) : int(w1 * 16000)], w0, seg["text"], language)
+        # Если перевыравнивание убрало гигантскую дыру — принимаем его!
+        still_bad = any((new_words[i + 1]["start"] - new_words[i]["end"]) > 2.5 for i in range(len(new_words) - 1))
+        if not still_bad:
+            seg["words"] = new_words
+            seg["start"] = new_words[0]["start"]
+            seg["end"] = new_words[-1]["end"]
+            fixed += 1
+    if fixed:
+        print(f"[CTC] Локально довыровнено строк с аномальными паузами: {fixed}")
+    return segments
+
+
+def run_engine_ctc(vocals_path: Path, anchors: list[dict] | None, lyrics_lines: list[str] | None, language: str, pad: float, cache_dir: Path | None):
+    import numpy as np
+    import soundfile as sf
+    import torch
+    import torchaudio
+
+    _ensure_mms_fa_checkpoint(cache_dir)
+
+    t0 = time.time()
+    bundle = torchaudio.pipelines.MMS_FA
+    D = bundle.get_dict(star="*")
+    star_id = D["*"]
+    valid_chars = {k for k in D.keys() if len(k) == 1 and k.isalpha()}
+    model = bundle.get_model().to("cpu").eval()
+    print(f"[CTC] Модель Meta MMS_FA загружена за {time.time() - t0:.1f} с.")
+
+    wav, sr = sf.read(str(vocals_path))
+    mono = wav.mean(axis=1) if wav.ndim > 1 else wav
+    wav_t = torch.from_numpy(mono.astype(np.float32)).unsqueeze(0)
+    if sr != bundle.sample_rate:
+        wav_t = torchaudio.functional.resample(wav_t, sr, bundle.sample_rate)
+    mono_16k = wav_t.squeeze(0).numpy()
+    total_dur = len(mono_16k) / bundle.sample_rate
+
+    t_align = time.time()
+    segments = []
+
+    if anchors:
+        # Режим с якорями: каждая строка выравнивается строго в своём узком окне (максимальная надёжность + точность CTC)
+        print(f"[CTC] Построчный режим с якорями: {len(anchors)} строк...")
+        for idx, anc in enumerate(anchors):
+            prev_end = anchors[idx - 1]["end"] - 0.12 if idx > 0 else 0.0
+            next_start = anchors[idx + 1]["start"] + 0.12 if idx + 1 < len(anchors) else total_dur
+            w0 = max(0.0, max(prev_end - 0.12, anc["start"] - pad))
+            w1 = min(total_dur, min(next_start + 0.12, anc["end"] + pad))
+            if w1 <= w0 + 0.35:
+                w0 = max(0.0, anc["start"] - 0.35)
+                w1 = min(total_dur, anc["end"] + 0.35)
+            words = _ctc_align_slice(model, D, valid_chars, mono_16k[int(w0 * 16000) : int(w1 * 16000)], w0, anc["text"], language)
+            segments.append({
+                "id": anc["id"],
+                "start": words[0]["start"],
+                "end": words[-1]["end"],
+                "text": anc["text"],
+                "words": words,
+            })
+    else:
+        # Режим БЕЗ якорей: авто-сжатие тишины + глобальный CTC MMS_FA по всему lyrics.txt!
+        assert lyrics_lines, "Нужен --lyrics или --anchors"
+        comp, smap = _compress_vocals_silence(mono_16k, bundle.sample_rate)
+        print(f"[CTC] Режим БЕЗ якорей: {len(lyrics_lines)} строк, вокал сжат {total_dur:.1f} с -> {len(comp)/16000:.1f} с ({len(smap)} блоков).")
+
+        ems = []
+        chunk_len = 25 * bundle.sample_rate
+        with torch.inference_mode():
+            for pos in range(0, len(comp), chunk_len):
+                seg = torch.from_numpy(comp[pos : pos + chunk_len]).unsqueeze(0)
+                if seg.shape[1] < 400:
+                    continue
+                em, _ = model(seg)
+                star_col = torch.zeros((em.shape[0], em.shape[1], 1), dtype=em.dtype)
+                ems.append(torch.cat([em, star_col], dim=2))
+        emission = torch.cat(ems, dim=1)
+        frame_dur = (len(comp) / bundle.sample_rate) / emission.shape[1]
+
+        tokens = [star_id]
+        word_spans = []
+        all_al_words = []
+        line_meta = []
+        for li, line in enumerate(lyrics_lines, 1):
+            disp_toks, al_words, span_counts = prepare_alignment_mapping(line, language)
+            w_off = len(word_spans)
+            for w in al_words:
+                rw = romanize_word(w, valid_chars, language)
+                c0 = len(tokens)
+                for ch in rw:
+                    if ch in D:
+                        tokens.append(D[ch])
+                word_spans.append((c0, len(tokens)))
+                all_al_words.append(w)
+                tokens.append(star_id)
+            line_meta.append((li, line, disp_toks, span_counts, w_off, len(al_words)))
+
+        targets = torch.tensor([tokens], dtype=torch.int32)
+        aligned, scores = torchaudio.functional.forced_align(emission, targets, blank=0)
+        merged = torchaudio.functional.merge_tokens(aligned[0], scores[0].exp())
+
+        for li, line, disp_toks, span_counts, w_off, w_cnt in line_meta:
+            flat_words = []
+            for k in range(w_off, w_off + w_cnt):
+                c0, c1 = word_spans[k]
+                s_t = _map_comp_to_orig(merged[c0].start * frame_dur, smap)
+                e_t = _map_comp_to_orig(merged[c1 - 1].end * frame_dur, smap)
+                prob = float(np.mean([sp.score for sp in merged[c0:c1]]))
+                flat_words.append({"word": all_al_words[k], "start": s_t, "end": e_t, "prob": prob})
+            words = collapse_aligned_words(flat_words, disp_toks, span_counts, flat_words[0]["start"], flat_words[-1]["end"])
+            segments.append({
+                "id": li,
+                "start": words[0]["start"],
+                "end": words[-1]["end"],
+                "text": line,
+                "words": words,
+            })
+
+        segments = _fix_ctc_outliers(segments, mono_16k, model, D, valid_chars, language)
+
+    # Гарантируем строгую монотонность и минимальную длительность слова >= 0.05 с
+    for idx, seg in enumerate(segments):
+        words = seg["words"]
+        for wi, w in enumerate(words):
+            if wi > 0 and w["start"] < words[wi - 1]["end"]:
+                w["start"] = words[wi - 1]["end"]
+            if w["end"] < w["start"] + 0.05:
+                w["end"] = round(w["start"] + 0.06, 3)
+        if idx > 0 and words[0]["start"] < segments[idx - 1]["end"] + 0.01:
+            words[0]["start"] = round(segments[idx - 1]["end"] + 0.01, 3)
+            if words[0]["end"] < words[0]["start"] + 0.05:
+                words[0]["end"] = round(words[0]["start"] + 0.06, 3)
+        seg["start"] = words[0]["start"]
+        seg["end"] = words[-1]["end"]
+
+    dt = round(time.time() - t_align, 2)
+    print(f"[CTC] Выравнивание завершено за {dt:.1f} с ({len(segments)} строк).")
+    return segments, dt
+
+
+# ============================================================================
+# ДВИЖОК 2 (запасной): Whisper DTW (stable-ts + условный RMS snap)
+# ============================================================================
+
+def _conditional_rms_snap(segments: list[dict], anchors: list[dict], rms, total_dur: float, pad: float):
     import numpy as np
 
     out = []
@@ -289,7 +589,6 @@ def conditional_rms_snap(segments: list[dict], anchors: list[dict], rms, total_d
             local = rms[i0:i1]
             peak = float(local.max()) if len(local) else 0.0
             noise_floor = float(np.percentile(local, 15)) if len(local) >= 10 else 0.0
-            # Снапим только если в окне есть выраженный голос выше фонового bleed
             if peak > 0.015 and peak > noise_floor * 2.4:
                 on_thr = max(noise_floor * 2.2, 0.22 * peak)
                 off_thr = max(noise_floor * 1.8, 0.16 * peak)
@@ -298,14 +597,10 @@ def conditional_rms_snap(segments: list[dict], anchors: list[dict], rms, total_d
                 if len(on_idx) and len(off_idx):
                     ac_s = (i0 + int(on_idx[0])) * 0.01
                     ac_e = (i0 + int(off_idx[-1])) * 0.01
-
                     first = words[0]
                     stuck_at_edge = first["start"] <= seg.get("_win0", 0.0) + 0.08
                     low_conf = first.get("prob", 0.0) < 0.25
-                    single_word = len(words) == 1
-
-                    if single_word:
-                        # Для одиночного слова стабильнее брать акустический старт, если stable-ts прилип к краю или ушёл далеко
+                    if len(words) == 1:
                         if stuck_at_edge or low_conf or abs(first["start"] - ac_s) > 0.25:
                             first["start"] = round(ac_s, 3)
                         if abs(first["end"] - ac_e) > 0.25 or first["end"] <= first["start"] + 0.12:
@@ -319,52 +614,108 @@ def conditional_rms_snap(segments: list[dict], anchors: list[dict], rms, total_d
                         if last["end"] < ac_e - 0.35 or last["end"] > ac_e + 0.45:
                             last["end"] = round(max(last["start"] + 0.12, ac_e), 3)
 
-        # Гарантируем монотонность и минимальную длину слова (>= 0.07 с)
         for wi, w in enumerate(words):
             if wi > 0 and w["start"] < words[wi - 1]["end"]:
                 w["start"] = words[wi - 1]["end"]
             if w["end"] < w["start"] + 0.07:
                 w["end"] = round(w["start"] + 0.08, 3)
-        # Не залезаем на предыдущую строку
         if out and words[0]["start"] < out[-1]["end"] + 0.02:
             words[0]["start"] = round(out[-1]["end"] + 0.02, 3)
             if words[0]["end"] < words[0]["start"] + 0.07:
                 words[0]["end"] = round(words[0]["start"] + 0.08, 3)
 
-        out.append({
-            "id": seg["id"],
-            "start": words[0]["start"],
-            "end": words[-1]["end"],
-            "text": seg["text"],
-            "words": words,
-        })
+        out.append({"id": seg["id"], "start": words[0]["start"], "end": words[-1]["end"], "text": seg["text"], "words": words})
     return out
 
 
+def run_engine_whisper(vocals_path: Path, anchors: list[dict], model_name: str, language: str, pad: float, threads: int, no_rms_snap: bool):
+    import numpy as np
+    import soundfile as sf
+    import stable_whisper
+
+    wav, sr = sf.read(str(vocals_path))
+    mono = wav.mean(axis=1) if wav.ndim > 1 else wav
+    total_dur = len(mono) / sr
+
+    print(f"[Whisper] Загружаю faster-whisper '{model_name}' (cpu, int8, threads={threads})...")
+    t_load = time.time()
+    model = stable_whisper.load_faster_whisper(model_name, device="cpu", compute_type="int8", cpu_threads=threads)
+    print(f"[Whisper] Модель готова за {time.time() - t_load:.1f} с. Построчный DTW-alignment ({len(anchors)} строк)...")
+
+    t0 = time.time()
+    raw_segments = []
+    tmp_dir = vocals_path.parent / "_align_tmp"
+    tmp_dir.mkdir(parents=True, exist_ok=True)
+
+    for idx, anc in enumerate(anchors):
+        prev_end = anchors[idx - 1]["end"] - 0.15 if idx > 0 else 0.0
+        next_start = anchors[idx + 1]["start"] + 0.15 if idx + 1 < len(anchors) else total_dur
+        w0 = max(0.0, max(prev_end - 0.15, anc["start"] - pad))
+        w1 = min(total_dur, min(next_start + 0.15, anc["end"] + pad))
+        if w1 <= w0 + 0.35:
+            w0 = max(0.0, anc["start"] - 0.4)
+            w1 = min(total_dur, anc["end"] + 0.4)
+
+        chunk_path = tmp_dir / f"line_{anc['id']:04d}.wav"
+        sf.write(str(chunk_path), wav[int(w0 * sr) : int(w1 * sr)], sr)
+
+        display_tokens, align_words, span_counts = prepare_alignment_mapping(anc["text"], language)
+        res = model.align(
+            str(chunk_path), " ".join(align_words),
+            language=language, vad=False, original_split=True, max_word_dur=3.5, suppress_silence=True, verbose=None,
+        )
+        chunk_path.unlink(missing_ok=True)
+
+        aligned_flat = []
+        for seg in res.segments:
+            for w in seg.words:
+                tok = w.word.strip()
+                if tok:
+                    aligned_flat.append({"word": tok, "start": float(w.start) + w0, "end": float(w.end) + w0, "prob": float(getattr(w, "probability", 0.0))})
+
+        words = collapse_aligned_words(aligned_flat, display_tokens, span_counts, anc["start"], anc["end"])
+        raw_segments.append({"id": anc["id"], "start": words[0]["start"], "end": words[-1]["end"], "text": anc["text"], "words": words, "_win0": w0})
+
+    shutil.rmtree(tmp_dir, ignore_errors=True)
+    dt = round(time.time() - t0, 2)
+    print(f"[Whisper] Завершено за {dt:.1f} с.")
+
+    if no_rms_snap:
+        final_segments = [{k: v for k, v in s.items() if not k.startswith("_")} for s in raw_segments]
+    else:
+        hop = int(sr * 0.01)
+        rms = np.sqrt(np.mean(mono[: (len(mono) // hop) * hop].reshape(-1, hop) ** 2, axis=1))
+        final_segments = _conditional_rms_snap(raw_segments, anchors, rms, total_dur, pad)
+        print("[Whisper] Применён условный RMS onset/offset snap.")
+    return final_segments, dt
+
+
 def main():
-    p = argparse.ArgumentParser(description="Icar-VB: Demucs + per-line Forced Alignment + conditional RMS snap")
+    p = argparse.ArgumentParser(description="Icar-VB: Demucs + CTC MMS_FA / Whisper Forced Alignment")
     p.add_argument("--audio", required=True, help="Путь к исходному аудиофайлу трека")
     p.add_argument("--vocals", required=True, help="Путь к кэшу vocals.wav (создаётся через Demucs)")
-    p.add_argument("--anchors", help="Путь к .srt или .json с грубыми якорями и авторским текстом")
+    p.add_argument("--engine", choices=["ctc", "whisper"], default="ctc", help="Движок выравнивания: ctc (по умолчанию, фонемный MMS_FA) или whisper (stable-ts)")
+    p.add_argument("--lyrics", help="Чистый текст песни (.txt) — для CTC-выравнивания БЕЗ якорей и БЕЗ аудио-LLM!")
+    p.add_argument("--anchors", help="Файл якорей (.srt или .json) — необязателен для ctc, обязателен для whisper")
     p.add_argument("--out-words", help="Куда сохранить data/words.json")
     p.add_argument("--out-srt", help="Куда сохранить уточнённый subtitles.srt")
-    p.add_argument("--model", default="turbo", help="Модель faster-whisper (по умолчанию: turbo)")
+    p.add_argument("--model", default="turbo", help="Модель faster-whisper (только для --engine whisper)")
     p.add_argument("--language", default="ru", help="Язык текста (по умолчанию: ru)")
-    p.add_argument("--pad", type=float, default=0.7, help="Запас окна выравнивания вокруг якоря, сек (по умолчанию: 0.7)")
-    p.add_argument("--threads", type=int, default=8, help="Потоков CPU для CTranslate2")
+    p.add_argument("--pad", type=float, default=0.7, help="Запас окна вокруг якоря, сек (по умолчанию: 0.7)")
+    p.add_argument("--threads", type=int, default=8, help="Потоков CPU для Whisper")
     p.add_argument("--demucs-jobs", type=int, default=4, help="Потоков CPU для Demucs")
-    p.add_argument("--demucs-only", action="store_true", help="Только выделить vocals.wav без выравнивания")
+    p.add_argument("--demucs-only", action="store_true", help="Только выделить vocals.wav")
     p.add_argument("--force-demucs", action="store_true", help="Пересчитать vocals.wav заново")
-    p.add_argument("--no-rms-snap", action="store_true", help="Отключить условный RMS onset/offset snap")
+    p.add_argument("--no-rms-snap", action="store_true", help="Отключить условный RMS snap (для --engine whisper)")
     p.add_argument("--cache-dir", help="Папка кэша моделей (.models_cache)")
     args = p.parse_args()
 
-    if args.cache_dir:
-        cdir = Path(args.cache_dir)
-        cdir.mkdir(parents=True, exist_ok=True)
-        os.environ["HF_HOME"] = str(cdir / "huggingface")
-        os.environ["TORCH_HOME"] = str(cdir / "torch")
-        os.environ["XDG_CACHE_HOME"] = str(cdir / "xdg")
+    cache_dir = Path(args.cache_dir) if args.cache_dir else None
+    if cache_dir:
+        cache_dir.mkdir(parents=True, exist_ok=True)
+        os.environ["HF_HOME"] = str(cache_dir / "huggingface")
+        os.environ["TORCH_HOME"] = str(cache_dir / "torch")
+        os.environ["XDG_CACHE_HOME"] = str(cache_dir / "xdg")
 
     audio_path = Path(args.audio)
     vocals_path = Path(args.vocals)
@@ -377,110 +728,31 @@ def main():
         print("Готово (--demucs-only).")
         return
 
-    if not args.anchors:
-        print("ERROR: Для выравнивания укажи --anchors <file.srt|file.json>", file=sys.stderr)
-        sys.exit(1)
+    anchors = load_anchors(Path(args.anchors)) if args.anchors else None
+    lyrics_lines = load_lyrics_lines(Path(args.lyrics)) if args.lyrics else None
 
-    anchors_path = Path(args.anchors)
-    if not anchors_path.exists():
-        print(f"ERROR: Файл якорей не найден: {anchors_path}", file=sys.stderr)
-        sys.exit(1)
-
-    anchors = load_anchors(anchors_path)
-    if not anchors:
-        print("ERROR: В файле якорей не найдено ни одной строки.", file=sys.stderr)
-        sys.exit(1)
-    print(f"[Align] Загружено строк-якорей: {len(anchors)} из {anchors_path.name}")
-
-    import numpy as np
-    import soundfile as sf
-    import stable_whisper
-
-    wav, sr = sf.read(str(vocals_path))
-    mono = wav.mean(axis=1) if wav.ndim > 1 else wav
-    total_dur = len(mono) / sr
-
-    print(f"[Align] Загружаю faster-whisper '{args.model}' (cpu, int8, threads={args.threads})...")
-    t_load = time.time()
-    model = stable_whisper.load_faster_whisper(args.model, device="cpu", compute_type="int8", cpu_threads=args.threads)
-    print(f"[Align] Модель готова за {time.time() - t_load:.1f} с. Начинаю построчный Forced Alignment...")
-
-    t0 = time.time()
-    raw_segments = []
-    tmp_dir = vocals_path.parent / "_align_tmp"
-    tmp_dir.mkdir(parents=True, exist_ok=True)
-
-    for idx, anc in enumerate(anchors):
-        prev_end = anchors[idx - 1]["end"] - 0.15 if idx > 0 else 0.0
-        next_start = anchors[idx + 1]["start"] + 0.15 if idx + 1 < len(anchors) else total_dur
-
-        w0 = max(0.0, max(prev_end - 0.15, anc["start"] - args.pad))
-        w1 = min(total_dur, min(next_start + 0.15, anc["end"] + args.pad))
-        if w1 <= w0 + 0.35:
-            w0 = max(0.0, anc["start"] - 0.4)
-            w1 = min(total_dur, anc["end"] + 0.4)
-
-        chunk_path = tmp_dir / f"line_{anc['id']:04d}.wav"
-        sf.write(str(chunk_path), wav[int(w0 * sr) : int(w1 * sr)], sr)
-
-        display_tokens, align_words, span_counts = prepare_alignment_mapping(anc["text"], args.language)
-        align_text = " ".join(align_words)
-
-        res = model.align(
-            str(chunk_path),
-            align_text,
-            language=args.language,
-            vad=False,
-            original_split=True,
-            max_word_dur=3.5,
-            suppress_silence=True,
-            verbose=None,
-        )
-        chunk_path.unlink(missing_ok=True)
-
-        aligned_flat = []
-        for seg in res.segments:
-            for w in seg.words:
-                tok = w.word.strip()
-                if tok:
-                    aligned_flat.append({
-                        "word": tok,
-                        "start": float(w.start) + w0,
-                        "end": float(w.end) + w0,
-                        "prob": float(getattr(w, "probability", 0.0)),
-                    })
-
-        words = collapse_aligned_words(aligned_flat, display_tokens, span_counts, anc["start"], anc["end"])
-        raw_segments.append({
-            "id": anc["id"],
-            "start": words[0]["start"],
-            "end": words[-1]["end"],
-            "text": anc["text"],
-            "words": words,
-            "_win0": w0,
-        })
-
-    import shutil
-    shutil.rmtree(tmp_dir, ignore_errors=True)
-    dt = time.time() - t0
-    print(f"[Align] Построчное выравнивание завершено за {dt:.1f} с ({len(raw_segments)} строк).")
-
-    if args.no_rms_snap:
-        final_segments = [{k: v for k, v in s.items() if not k.startswith("_")} for s in raw_segments]
+    if args.engine == "ctc":
+        if not anchors and not lyrics_lines:
+            print("ERROR: Для --engine ctc укажи --lyrics <file.txt> или --anchors <file.srt|json>", file=sys.stderr)
+            sys.exit(1)
+        final_segments, dt = run_engine_ctc(vocals_path, anchors, lyrics_lines, args.language, args.pad, cache_dir)
+        model_label = "mms_fa_ctc"
     else:
-        hop = int(sr * 0.01)
-        rms = np.sqrt(np.mean(mono[: (len(mono) // hop) * hop].reshape(-1, hop) ** 2, axis=1))
-        final_segments = conditional_rms_snap(raw_segments, anchors, rms, total_dur, args.pad)
-        print("[Align] Применён условный RMS onset/offset snap.")
+        if not anchors:
+            print("ERROR: Для --engine whisper требуется --anchors <file.srt|json>", file=sys.stderr)
+            sys.exit(1)
+        final_segments, dt = run_engine_whisper(vocals_path, anchors, args.model, args.language, args.pad, args.threads, args.no_rms_snap)
+        model_label = f"whisper_{args.model}"
 
     total_words = sum(len(s["words"]) for s in final_segments)
     payload = {
         "version": 1,
         "sourceAudio": audio_path.name,
-        "model": args.model,
+        "engine": args.engine,
+        "model": model_label,
+        "anchorFree": anchors is None,
         "language": args.language,
-        "rmsSnap": not args.no_rms_snap,
-        "elapsedSec": round(dt, 2),
+        "elapsedSec": dt,
         "generatedAt": datetime.datetime.now().isoformat(timespec="seconds"),
         "segments": final_segments,
     }

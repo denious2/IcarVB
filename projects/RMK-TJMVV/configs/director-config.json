@@ -1,0 +1,510 @@
+{
+  "_README": "Режиссёрский конфиг проекта RMK-TJMVV (Tequilajazzz — Мы во вселенную, Ч/Б аудиореактивный ремастер).",
+  "layers": {
+    "audio": {
+      "title": "Основной звуковой трек",
+      "class": "audio",
+      "document": "audio",
+      "layerIndex": -1
+    },
+    "subs": {
+      "title": "Субтитры (отключены — текст встроен в видео)",
+      "class": "text",
+      "document": "subs",
+      "layerIndex": 10000
+    },
+    "beats": {
+      "title": "Вспышки по битам (из-под виньетки)",
+      "class": "accent",
+      "document": "visuals",
+      "layerIndex": 5000
+    },
+    "accents": {
+      "title": "Резкая встряска на акцентах",
+      "class": "transition",
+      "document": "visuals",
+      "layerIndex": 6000
+    },
+    "color": {
+      "title": "Цветокоррекция",
+      "class": "grade",
+      "document": "visuals",
+      "layerIndex": 10080
+    },
+    "vignette": {
+      "title": "Дышащая тёмная виньетка",
+      "class": "grade",
+      "document": "visuals",
+      "layerIndex": 10110
+    },
+    "grain_layer": {
+      "title": "Плёночное Ч/Б зерно",
+      "class": "grade",
+      "document": "visuals",
+      "layerIndex": 10120
+    },
+    "lamp": {
+      "title": "Подсветка (блуждающий Ч/Б свет)",
+      "class": "grade",
+      "document": "visuals",
+      "layerIndex": 10130
+    },
+    "shadow_crush": {
+      "title": "Затемнение теней на басу",
+      "class": "grade",
+      "document": "visuals",
+      "layerIndex": 10140
+    },
+    "screen_flash": {
+      "title": "Засветка-акцент (Ч/Б)",
+      "class": "grade",
+      "document": "visuals",
+      "layerIndex": 10150
+    },
+    "flash_cut": {
+      "title": "Световые переходы на стыках",
+      "class": "transition",
+      "document": "visuals",
+      "layerIndex": 10160
+    },
+    "scene_main": {
+      "title": "Основной видеоряд (непрерывный)",
+      "class": "narrative",
+      "pool": true,
+      "document": "visuals",
+      "layerIndex": 20
+    },
+    "ghost_echo": {
+      "title": "Призрачный эхо-слой (+0.28с, масштаб/дрейф)",
+      "class": "atmosphere",
+      "pool": true,
+      "document": "visuals",
+      "layerIndex": 30
+    }
+  },
+  "songStructure": [
+    { "time": 0,     "name": "01_Intro",        "type": "intro" },
+    { "time": 17,    "name": "02_Intro_Groove", "type": "intro_groove" },
+    { "time": 49,    "name": "03_Verse_1",      "type": "verse_1" },
+    { "time": 108,   "name": "04_Break_1",      "type": "break_1" },
+    { "time": 113,   "name": "05_Chorus_1",     "type": "chorus_1" },
+    { "time": 145,   "name": "06_Verse_2",      "type": "verse_2" },
+    { "time": 204,   "name": "07_Break_2",      "type": "break_2" },
+    { "time": 209,   "name": "08_Chorus_2",     "type": "chorus_2" },
+    { "time": 239,   "name": "09_Climax",       "type": "climax" },
+    { "time": 265,   "name": "10_Post_Climax",  "type": "post_climax" },
+    { "time": 285.5, "name": "11_Wind_Down",    "type": "wind_down" },
+    { "time": 305,   "name": "12_Outro_Dreamy", "type": "outro_dreamy" },
+    { "time": 337,   "name": "13_Fade_Out",     "type": "fade_out" },
+    { "time": 348.5, "name": "14_Tail_Silence", "type": "tail_silence" }
+  ],
+  "colorFilters": [],
+  "sectionTypeRules": {
+    "intro":        { "allowedLayers": [20, 30], "blackout": false, "globalFilter": "none" },
+    "intro_groove": { "allowedLayers": [20, 30], "blackout": false, "globalFilter": "none" },
+    "verse_1":      { "allowedLayers": [20, 30], "blackout": false, "globalFilter": "none" },
+    "break_1":      { "allowedLayers": [20, 30], "blackout": false, "globalFilter": "none" },
+    "chorus_1":     { "allowedLayers": [20, 30], "blackout": false, "globalFilter": "none" },
+    "verse_2":      { "allowedLayers": [20, 30], "blackout": false, "globalFilter": "none" },
+    "break_2":      { "allowedLayers": [20, 30], "blackout": false, "globalFilter": "none" },
+    "chorus_2":     { "allowedLayers": [20, 30], "blackout": false, "globalFilter": "none" },
+    "climax":       { "allowedLayers": [20, 30], "blackout": false, "globalFilter": "none" },
+    "post_climax":  { "allowedLayers": [20, 30], "blackout": false, "globalFilter": "none" },
+    "wind_down":    { "allowedLayers": [20, 30], "blackout": false, "globalFilter": "none" },
+    "outro_dreamy": { "allowedLayers": [20, 30], "blackout": false, "globalFilter": "none" },
+    "fade_out":     { "allowedLayers": [20, 30], "blackout": false, "globalFilter": "none" },
+    "tail_silence": { "allowedLayers": [20],     "blackout": false, "globalFilter": "none" }
+  },
+  "overlays": {
+    "vignette": {
+      "style": "vignette_noir",
+      "target": "[data-overlay=\"vignette\"]",
+      "z": 10110,
+      "scope": "all",
+      "base": 0.45,
+      "enabled": true
+    },
+    "grain_overlay": {
+      "style": "grain_svg_analog",
+      "target": "#grain-layer",
+      "z": 10120,
+      "opacity": 0.08,
+      "blend": "overlay",
+      "motion": {
+        "keyframes": "grain_drift",
+        "duration": 6,
+        "timing": "steps(24)",
+        "iterations": 60
+      },
+      "enabled": true
+    },
+    "lamp": {
+      "style": "lamp_bw_drift",
+      "target": "[data-overlay=\"lamp\"]",
+      "z": 10130,
+      "scope": "all",
+      "opacity": 0.14,
+      "enabled": true
+    },
+    "shadowCrush": {
+      "style": "shadow_crush_default",
+      "target": "#shadow-crush-overlay",
+      "z": 10140,
+      "enabled": true
+    },
+    "accentGlow": {
+      "style": "glow_bw_soft",
+      "target": "#accent-glow",
+      "z": 10150,
+      "enabled": true
+    },
+    "cutTransition": {
+      "enabled": true,
+      "duration": 1.1,
+      "z": 10170,
+      "style": "glow_bw_soft",
+      "animation": "flash_simple_decay",
+      "auto": {
+        "enabled": false
+      },
+      "cuts": [
+        { "at": 17.0,   "style": "glow_bw_soft", "animation": "flash_simple_decay", "leadIn": 0.15, "leadOut": 0.95, "opacity": 0.50 },
+        { "at": 113.0,  "style": "flash_core",   "animation": "flash_simple_decay", "leadIn": 0.12, "leadOut": 1.10, "opacity": 0.72 },
+        { "at": 209.0,  "style": "flash_core",   "animation": "flash_simple_decay", "leadIn": 0.12, "leadOut": 1.15, "opacity": 0.78 },
+        { "at": 239.84, "style": "flash_core",   "animation": "flash_simple_decay", "leadIn": 0.15, "leadOut": 1.35, "opacity": 0.82 },
+        { "at": 255.89, "style": "flash_core",   "animation": "flash_simple_decay", "leadIn": 0.15, "leadOut": 1.45, "opacity": 0.88 },
+        { "at": 305.0,  "style": "glow_bw_soft", "animation": "cut_cooldown_tail",  "leadIn": 0.40, "leadOut": 1.60, "opacity": 0.45 }
+      ]
+    },
+    "globalFilter": {
+      "style": "per_section",
+      "target": "#global-filter",
+      "z": 10080,
+      "enabled": true
+    }
+  },
+  "subtitlesConfig": {
+    "enabled": false,
+    "defaultStyle": "sub_gold",
+    "defaultAnimIn": "drift_in",
+    "defaultAnimOut": "drift_out",
+    "defaultMotion": "none",
+    "defaultDurIn": 0.25,
+    "defaultDurOut": 0.2,
+    "kinetic": false,
+    "camDepth": 1.25,
+    "handDrawn": {
+      "enabled": false,
+      "svgFilter": "",
+      "maxRotate": 0,
+      "maxOffsetY": 0
+    },
+    "accentWords": [],
+    "accentMotion": "none",
+    "overrideBySectionType": {
+      "intro": {},
+      "intro_groove": {},
+      "verse_1": {},
+      "break_1": {},
+      "chorus_1": {},
+      "verse_2": {},
+      "break_2": {},
+      "chorus_2": {},
+      "climax": {},
+      "post_climax": {},
+      "wind_down": {},
+      "outro_dreamy": {},
+      "fade_out": {},
+      "tail_silence": {}
+    }
+  },
+  "signals": {
+    "bass":      { "enabled": true,  "sourceFile": "bass.json",    "decay": 0.35 },
+    "melody":    { "enabled": true,  "sourceFile": "melody.json",  "decay": 0.35 },
+    "vocal":     { "enabled": true,  "sourceFile": "vocal.json",   "decay": 0.22 },
+    "drums":     { "enabled": true,  "sourceFile": "drums.json",   "decay": 0.20 },
+    "beat":      { "enabled": true,  "sourceFile": "beats.json",   "decay": 0.15 },
+    "accent":    { "enabled": false, "sourceFile": "accents.json", "decay": 0.85 },
+    "sine-slow": { "enabled": true,  "type": "sine", "period": 12 },
+    "sine-med":  { "enabled": true,  "type": "sine", "period": 4.5 }
+  },
+  "cameraRig": {
+    "enabled": false,
+    "preset": "handheld",
+    "overscan": 1.08
+  },
+  "beatsConfig": {
+    "enabled": true,
+    "multiplier": 0.5,
+    "type": "solid",
+    "dynamics": "sharp",
+    "color": "#ffffff",
+    "intensity": 0.18,
+    "duration": 0.11,
+    "blendMode": "screen",
+    "scopes": [
+      { "scope": "section", "value": "intro_groove", "intensity": 0.10, "duration": 0.10 },
+      { "scope": "section", "value": "chorus_1",     "intensity": 0.18, "duration": 0.11 },
+      { "scope": "section", "value": "chorus_2",     "intensity": 0.22, "duration": 0.12 },
+      { "scope": "section", "value": "climax",       "intensity": 0.28, "duration": 0.13 },
+      { "scope": "section", "value": "post_climax",  "intensity": 0.14, "duration": 0.10 }
+    ]
+  },
+  "accents": {
+    "enabled": true,
+    "shakes": {
+      "enabled": true,
+      "duration": 0.20,
+      "pool": [
+        "micro_seismic",
+        "capcut_shake_v1"
+      ]
+    },
+    "videoGlitches": {
+      "enabled": false
+    }
+  },
+  "audioReactors": {
+    "enabled": true,
+    "nodes": [
+      {
+        "name": "Дрожание кадра (Jitter по барабанам с секционной динамикой)",
+        "target": ".fx-shake",
+        "cssProperty": "transform",
+        "formulaParts": [
+          { "code": "scale(calc(1.032 + var(--drums) * var(--env, 1) * 0.014)) ", "note": "Запас от чёрных краёв + микро-пульс" },
+          { "code": "translate(calc(var(--drums) * var(--env, 1) * (var(--sine-med) - 0.5) * 18px), calc(var(--drums) * var(--env, 1) * (var(--sine-slow) - 0.5) * 12px)) ", "note": "Вязкий органический джиттер" },
+          { "code": "rotate(calc(var(--drums) * var(--env, 1) * (var(--sine-med) - 0.5) * 0.85deg))", "note": "Лёгкое покачивание оси" }
+        ],
+        "transition": "transform 0.06s ease-out",
+        "envelope": {
+          "points": [
+            { "t": 0,     "y": 0.08 },
+            { "t": 16.5,  "y": 0.08 },
+            { "t": 17.2,  "y": 0.45 },
+            { "t": 48.5,  "y": 0.45 },
+            { "t": 49.2,  "y": 0.30 },
+            { "t": 107.4, "y": 0.30 },
+            { "t": 108.1, "y": 0.02 },
+            { "t": 112.7, "y": 0.02 },
+            { "t": 113.2, "y": 0.80 },
+            { "t": 144.5, "y": 0.80 },
+            { "t": 145.2, "y": 0.34 },
+            { "t": 203.4, "y": 0.34 },
+            { "t": 204.1, "y": 0.02 },
+            { "t": 208.7, "y": 0.02 },
+            { "t": 209.2, "y": 0.88 },
+            { "t": 238.5, "y": 0.90 },
+            { "t": 239.2, "y": 1.00 },
+            { "t": 264.5, "y": 1.00 },
+            { "t": 265.5, "y": 0.62 },
+            { "t": 285.0, "y": 0.50 },
+            { "t": 286.0, "y": 0.28 },
+            { "t": 304.5, "y": 0.22 },
+            { "t": 305.5, "y": 0.08 },
+            { "t": 336.5, "y": 0.06 },
+            { "t": 338.0, "y": 0.00 },
+            { "t": 357.39,"y": 0.00 }
+          ]
+        }
+      },
+      {
+        "name": "Катарсис кульминации Летаем (#universe)",
+        "target": "#universe",
+        "cssProperty": "transform",
+        "activeFrom": 239,
+        "activeDuration": 26,
+        "formulaParts": [
+          { "code": "scale(calc(1 + var(--gate, 0) * var(--drums) * 0.032)) ", "note": "Ударный вдох на кульминации" },
+          { "code": "rotate(calc(var(--gate, 0) * (var(--sine-med) - 0.5) * 1.1deg))", "note": "Дополнительный наклон вихря" }
+        ],
+        "transition": "transform 0.08s ease-out"
+      },
+      {
+        "name": "Ч/Б база + дыхание контраста и подсветка вокала",
+        "target": ".video-layer",
+        "cssProperty": "filter",
+        "formulaParts": [
+          { "code": "grayscale(1) ", "note": "Единый строгий Ч/Б" },
+          { "code": "contrast(calc(1.05 + var(--drums) * 0.16)) ", "note": "Уплотнение контраста в ритм" },
+          { "code": "brightness(calc(0.97 + max(0, var(--vocal) - 0.56) * 0.30))", "note": "Мягкая подсветка на пиках голоса" }
+        ],
+        "transition": "filter 0.12s ease-out"
+      },
+      {
+        "name": "Призрачный эхо-слой — прозрачность по секциям, мелодии и вокалу",
+        "target": ".pool-ghost_echo",
+        "cssProperty": "opacity",
+        "formulaParts": [
+          { "code": "calc(var(--env, 1) * (0.08 + var(--melody) * 0.28 + max(0, var(--vocal) - 0.58) * 0.35)) !important", "note": "Перебивает inline opacity обёртки" }
+        ],
+        "transition": "opacity 0.18s ease-out",
+        "envelope": {
+          "points": [
+            { "t": 0,     "y": 0.22 },
+            { "t": 16.5,  "y": 0.25 },
+            { "t": 17.5,  "y": 0.38 },
+            { "t": 48.5,  "y": 0.40 },
+            { "t": 49.5,  "y": 0.48 },
+            { "t": 107.4, "y": 0.52 },
+            { "t": 108.2, "y": 0.92 },
+            { "t": 112.8, "y": 0.92 },
+            { "t": 113.5, "y": 0.78 },
+            { "t": 144.5, "y": 0.75 },
+            { "t": 145.5, "y": 0.52 },
+            { "t": 203.4, "y": 0.55 },
+            { "t": 204.2, "y": 0.96 },
+            { "t": 208.8, "y": 0.96 },
+            { "t": 209.5, "y": 0.85 },
+            { "t": 238.5, "y": 0.90 },
+            { "t": 239.3, "y": 1.05 },
+            { "t": 264.5, "y": 1.05 },
+            { "t": 266.0, "y": 0.72 },
+            { "t": 285.5, "y": 0.50 },
+            { "t": 304.5, "y": 0.48 },
+            { "t": 305.5, "y": 0.85 },
+            { "t": 336.5, "y": 0.80 },
+            { "t": 347.5, "y": 0.00 },
+            { "t": 357.39,"y": 0.00 }
+          ]
+        }
+      },
+      {
+        "name": "Призрачный эхо-слой — микро-сдвиг масштаба и плавающий дрейф",
+        "target": ".pool-ghost_echo",
+        "cssProperty": "transform",
+        "formulaParts": [
+          { "code": "scale(calc(1.045 + var(--melody) * 0.04)) ", "note": "Микро-масштаб ореола" },
+          { "code": "translate(calc((var(--sine-slow) - 0.5) * 32px), calc((var(--sine-med) - 0.5) * 18px))", "note": "Тягучий дрейф призрака" }
+        ],
+        "transition": "transform 0.14s ease-out"
+      },
+      {
+        "name": "Дыхание тёмной виньетки по басу и секциям",
+        "target": "[data-overlay=\"vignette\"]",
+        "cssProperty": "opacity",
+        "formulaParts": [
+          { "code": "calc(min(0.96, var(--env, 0.45) + var(--bass) * 0.72)) !important", "note": "Перебивает inline opacity виньетки" }
+        ],
+        "transition": "opacity 0.22s ease-out",
+        "envelope": {
+          "points": [
+            { "t": 0,     "y": 0.62 },
+            { "t": 16.5,  "y": 0.55 },
+            { "t": 17.5,  "y": 0.42 },
+            { "t": 48.5,  "y": 0.44 },
+            { "t": 49.5,  "y": 0.48 },
+            { "t": 107.4, "y": 0.50 },
+            { "t": 108.2, "y": 0.78 },
+            { "t": 112.7, "y": 0.82 },
+            { "t": 113.2, "y": 0.46 },
+            { "t": 144.5, "y": 0.46 },
+            { "t": 145.5, "y": 0.50 },
+            { "t": 203.4, "y": 0.52 },
+            { "t": 204.2, "y": 0.82 },
+            { "t": 208.7, "y": 0.86 },
+            { "t": 209.2, "y": 0.48 },
+            { "t": 238.5, "y": 0.50 },
+            { "t": 239.3, "y": 0.54 },
+            { "t": 265.0, "y": 0.54 },
+            { "t": 286.0, "y": 0.52 },
+            { "t": 305.5, "y": 0.46 },
+            { "t": 337.0, "y": 0.52 },
+            { "t": 348.5, "y": 0.86 },
+            { "t": 357.39,"y": 0.88 }
+          ]
+        }
+      },
+      {
+        "name": "Подсветка Ч/Б лампой по мелодии",
+        "target": "[data-overlay=\"lamp\"]",
+        "cssProperty": "opacity",
+        "formulaParts": [
+          { "code": "calc(var(--env, 1) * (0.05 + var(--melody) * 0.22)) !important", "note": "Блуждающий серебристо-белый свет" }
+        ],
+        "transition": "opacity 0.25s ease-out",
+        "envelope": {
+          "points": [
+            { "t": 0,     "y": 0.55 },
+            { "t": 49.0,  "y": 0.75 },
+            { "t": 108.0, "y": 0.90 },
+            { "t": 113.0, "y": 0.80 },
+            { "t": 145.0, "y": 0.75 },
+            { "t": 204.0, "y": 0.95 },
+            { "t": 239.0, "y": 1.00 },
+            { "t": 265.0, "y": 0.85 },
+            { "t": 305.0, "y": 0.95 },
+            { "t": 337.0, "y": 0.60 },
+            { "t": 348.0, "y": 0.00 },
+            { "t": 357.39,"y": 0.00 }
+          ]
+        }
+      },
+      {
+        "name": "Придавливание теней на басу в ударных секциях",
+        "target": "#shadow-crush-overlay",
+        "cssProperty": "opacity",
+        "sectionTypes": ["intro_groove", "chorus_1", "chorus_2", "climax", "post_climax"],
+        "sectionRamp": 0.4,
+        "formulaParts": [
+          { "code": "calc(var(--bass) * 0.34)", "note": "Вязкая тяжесть низов" }
+        ],
+        "transition": "opacity 0.16s ease-out"
+      },
+      {
+        "name": "Мягкая Ч/Б засветка в ямах, кульминации и коде",
+        "target": "#accent-glow",
+        "cssProperty": "opacity",
+        "sectionTypes": ["break_1", "break_2", "climax", "outro_dreamy"],
+        "sectionRamp": 0.4,
+        "formulaParts": [
+          { "code": "calc(max(0, var(--melody) - 0.45) * 0.60)", "note": "Плёночное свечение на пиках мелодии" }
+        ],
+        "transition": "opacity 0.22s ease-out"
+      }
+    ]
+  },
+  "assetPools": {
+    "scene_main": {
+      "enabled": true,
+      "class": "narrative",
+      "path": "media/scenes",
+      "continuous": true,
+      "blend": "normal",
+      "baseOpacity": 1,
+      "parallax": false,
+      "motion": [
+        "none"
+      ],
+      "defaultAppearance": "hard_cut"
+    },
+    "ghost_echo": {
+      "enabled": true,
+      "class": "atmosphere",
+      "path": "media/sfx/ghost",
+      "persistent": true,
+      "loop": false,
+      "blend": "screen",
+      "opacity": 0.3,
+      "motion": [
+        "none"
+      ],
+      "animIn": "hard_cut",
+      "animOut": ""
+    }
+  },
+  "frontOverlays": [],
+  "layerStackExclude": [],
+  "lint": {
+    "strict": false
+  },
+  "directorOverrides": {
+    "sections": {},
+    "freeOverlays": [],
+    "files": {}
+  },
+  "debugMode": {
+    "enabled": true,
+    "logPasses": true
+  }
+}
