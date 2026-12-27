@@ -485,11 +485,11 @@ def _regroup_words_by_preset(segments: list[dict], preset: str) -> list[dict]:
             gap = (w["start"] - prev["end"]) if prev else 0.0
             is_prep = _is_hanging_prep(w["word"])
             prev_is_prep = bool(prev and _is_hanging_prep(prev["word"]))
-            prev_ends_sent = bool(prev and re.search(r"[.!?…]+$", prev["word"].strip()))
+            prev_ends_sent = bool(prev and re.search(r"[,;.!?…]+$", prev["word"].strip()))
 
             if cur and not prev_is_prep:
                 cur_chars = sum(len(x["word"]) + 1 for x in cur)
-                if gap >= 0.35 or prev_ends_sent:
+                if gap >= 0.35 or (prev_ends_sent and sig_count >= 1):
                     groups.append(cur)
                     cur = []
                     sig_count = 0

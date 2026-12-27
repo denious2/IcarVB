@@ -172,7 +172,7 @@
   /* === LEFT WORKSPACE === */
   .workspace {
     display: grid;
-    grid-template-rows: 165px 42px 1fr 32px;
+    grid-template-rows: 165px 42px minmax(0, 1fr) 32px;
     min-width: 0;
     min-height: 0;
     overflow: hidden;
@@ -298,20 +298,24 @@
     position: relative;
     background: var(--surface);
     overflow: hidden;
-    display: flex;
-    flex-direction: column;
+    display: grid;
+    grid-template-rows: minmax(0, 1fr) 36px;
+    min-width: 0;
     min-height: 0;
   }
 
   #waveCanvas {
     width: 100%;
-    flex: 1;
+    height: 100%;
+    min-width: 0;
+    min-height: 0;
     display: block;
     cursor: crosshair;
   }
 
   .wave-scroll-bar {
     height: 36px;
+    min-width: 0;
     background: var(--panel);
     border-top: 1px solid var(--border);
     padding: 4px 10px;
@@ -328,7 +332,8 @@
   }
 
   #minimapCanvas {
-    flex: 1;
+    flex: 1 1 0;
+    width: 0;
     min-width: 0;
     height: 26px;
     display: block;
