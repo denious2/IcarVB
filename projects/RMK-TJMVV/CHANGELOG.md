@@ -65,3 +65,22 @@
 - `tools/presentation/word-tuner/README.md`
 - `tools/presentation/word-tuner/word-tuner.html`
 
+## v1.1_static-fine-vignette-1080p-25fps — 2026-12-27 02:17
+
+**Что сделано:**
+- Удалено масштабирование виньетки (дышит только opacity, неподвижна)
+- зерно виньетки vignette_dirty_bw переведено на 1920x1080 и уменьшено в ~13 раз (baseFrequency 0.24)
+- чистовой мастер-рендер 1920x1080 25fps без HUD
+
+Файлов изменено: 10
+- `.dsh/skills/ikar-director/SKILL.md`
+- `AGENTS.md`
+- `configs/library-config.json`
+- `projects/RMK-TJMVV/CHECKLIST.md`
+- `projects/RMK-TJMVV/VERSION.txt`
+- `projects/RMK-TJMVV/configs/director-config.json`
+- `tools/presentation/word-tuner/word-tuner.html`
+- `tools/transcribe/README.md`
+- `tools/transcribe/align_vocals.py`
+- `tools/transcribe/index.js`
+

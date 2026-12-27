@@ -439,15 +439,6 @@
         }
       },
       {
-        "name": "Грязная виньетка — физическое сжатие и разжатие кадра по удару",
-        "target": "[data-overlay=\"vignette\"]",
-        "cssProperty": "transform",
-        "formulaParts": [
-          { "code": "scale(calc(1.24 - var(--kick) * 0.16 - var(--bass) * 0.08))", "note": "От 1.24 в покое до 1.00 на ударе — сжимает грязный край без оголения углов" }
-        ],
-        "transition": "transform 0.14s ease-out"
-      },
-      {
         "name": "Подсветка Ч/Б лампой (выразительный проекторный луч)",
         "target": "[data-overlay=\"lamp\"]",
         "cssProperty": "opacity",

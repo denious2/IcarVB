@@ -3,12 +3,17 @@
  * Назначение: CLI-обёртка для точного пословного выравнивания субтитров (T7).
  *
  * Режимы работы (100% локально на CPU):
- *   1. По чистому тексту (БЕЗ якорей и БЕЗ аудио-LLM — работает с DeepSeek Harness и офлайн!):
- *      npm run transcribe -- --project Zond-121 --lyrics media/lyrics.txt
- *   2. С черновыми якорями (максимальная надёжность + фонемная точность CTC внутри строк):
- *      npm run transcribe -- --project Zond-121 --anchors media/subtitles_draft.json
- *   3. Нарезка аудио на 60-сек части (если текста нет и нужен черновик от аудио-LLM):
+ *   1. По готовому тексту (БЕЗ агента и БЕЗ якорей — самый быстрый и точный путь):
+ *      npm run transcribe -- --project Zond-121
+ *      (подхватит media/lyrics.txt → vocals.wav + subtitles.srt + words.json со слогами)
+ *   2. Текста нет, БЕЗ мультимодального агента (черновик через локальный Demucs + Whisper):
+ *      npm run transcribe -- --project Zond-121 --draft
+ *      (создаст черновые media/lyrics.txt + subtitles.srt + words.json; после правок lyrics.txt запусти шаг 1)
+ *   3. Текста нет, С мультимодальным агентом (Antigravity / Gemini):
  *      npm run transcribe -- --project Zond-121 --slice-only
+ *      (нарежет 60-сек части → агент снимет текст в media/lyrics.txt или якоря → шаг 1)
+ *   4. С черновыми якорями (если нужны жёсткие окна строк):
+ *      npm run transcribe -- --project Zond-121 --anchors media/subtitles_draft.json
  */
 
 import { spawnSync } from 'child_process';
@@ -45,6 +50,8 @@ Icar-VB Transcribe & Forced Alignment (T7)
   --lyrics <путь>      Чистый текст песни (.txt) — выравнивание БЕЗ якорей и БЕЗ Gemini!
                        (По умолчанию при --engine ctc и отсутствии --anchors ищет media/lyrics.txt)
   --anchors <путь>     Файл якорей (.srt или .json) — ограничивает каждую строку своим окном
+  --draft              Текста нет и без мультимодального агента: создать черновой media/lyrics.txt
+                       + subtitles.srt + words.json локальным Whisper по очищенному вокалу
   --slice-only         Нарезать трек на 60-сек части (5 с перекрытия) в data/subs_slices/
   --demucs-only        Только выделить чистый вокал в data/vocals.wav
   --audio <путь>       Переопределить путь к аудио (по умолчанию из config.json)
@@ -161,6 +168,16 @@ if (hasFlag('--no-rms-snap')) pyArgs.push('--no-rms-snap');
 
 if (hasFlag('--demucs-only')) {
     pyArgs.push('--demucs-only');
+} else if (hasFlag('--draft')) {
+    const outLyricsRel = getFlag('--out-lyrics', 'media/lyrics.txt');
+    const outWordsRel = getFlag('--out-words', 'data/words.json');
+    const outSrtRel = getFlag('--out-srt', config.media?.subtitlesFile || 'media/subtitles.srt');
+    pyArgs.push(
+        '--draft',
+        '--out-lyrics', path.isAbsolute(outLyricsRel) ? outLyricsRel : path.join(projectDir, outLyricsRel),
+        '--out-words', path.isAbsolute(outWordsRel) ? outWordsRel : path.join(projectDir, outWordsRel),
+        '--out-srt', path.isAbsolute(outSrtRel) ? outSrtRel : path.join(projectDir, outSrtRel)
+    );
 } else {
     let anchorsRel = getFlag('--anchors');
     let lyricsRel = getFlag('--lyrics');
@@ -187,8 +204,10 @@ if (hasFlag('--demucs-only')) {
 
     if (!anchorsRel && !lyricsRel) {
         console.error('❌ Не найдены ни --lyrics (media/lyrics.txt), ни --anchors (media/subtitles_draft.srt).');
-        console.error('   Положи авторский текст в media/lyrics.txt и запусти:');
-        console.error(`   npm run transcribe -- --project ${projectName} --lyrics media/lyrics.txt`);
+        console.error('   Выбери один из вариантов:');
+        console.error(`   1) Есть текст песни -> положи в media/lyrics.txt и запусти: npm run transcribe -- --project ${projectName}`);
+        console.error(`   2) Нет текста (без агента, офлайн) -> сделай черновик: npm run transcribe -- --project ${projectName} --draft`);
+        console.error(`   3) Нет текста (с мультимодальным агентом) -> нарежь куски: npm run transcribe -- --project ${projectName} --slice-only`);
         process.exit(1);
     }
 

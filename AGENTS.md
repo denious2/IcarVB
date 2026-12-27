@@ -194,6 +194,7 @@ Dense-BQ/                        ← корень репозитория = ЯД�
 
 ```
 npm run new-clip -- My-Clip                                              # создать папку нового клипа
+npm run transcribe -- --project <клип>                                   # опционально: субтитры + data/words.json (см. tools/transcribe/README.md)
 npm run build -- --project <клип>                                        # пасы без рендера
 npm run snap  -- --project <клип> --build --at 20                        # быстрый кадр (1 fps, авто-окно; --full для всего клипа)
 npm start -- --project <клип> --start 20 --duration 12 --fps 10          # быстрый тест фрагмента без правки config.json

@@ -795,6 +795,82 @@ def run_engine_whisper(vocals_path: Path, anchors: list[dict], model_name: str, 
     return final_segments, dt
 
 
+def run_draft_whisper(vocals_path: Path, model_name: str, language: str, threads: int):
+    """
+    Автономный черновик БЕЗ текста и БЕЗ мультимодальной LLM:
+    сжимает тишину/проигрыши на vocals.wav и распознаёт вокал через faster-whisper (vad_filter=False).
+    Результат — черновые сегменты (для media/lyrics.txt + subtitles.srt + words.json),
+    которые режиссёр может подправить и прогнать через точный CTC MMS_FA.
+    """
+    import numpy as np
+    import soundfile as sf
+    from faster_whisper import WhisperModel
+
+    wav, sr = sf.read(str(vocals_path))
+    mono = wav.mean(axis=1) if wav.ndim > 1 else wav
+    if sr != 16000:
+        import torch
+        import torchaudio
+        mono_16k = torchaudio.functional.resample(
+            torch.from_numpy(mono.astype(np.float32)).unsqueeze(0), sr, 16000
+        ).squeeze(0).numpy()
+    else:
+        mono_16k = mono.astype(np.float32)
+
+    comp, smap = _compress_vocals_silence(mono_16k, 16000)
+    tmp_wav = vocals_path.parent / "_draft_comp_16k.wav"
+    sf.write(str(tmp_wav), comp, 16000)
+
+    print(f"[Draft Whisper] Загружаю faster-whisper '{model_name}' (cpu, int8, threads={threads})...")
+    t0 = time.time()
+    model = WhisperModel(model_name, device="cpu", compute_type="int8", cpu_threads=threads)
+    segs_iter, _ = model.transcribe(
+        str(tmp_wav),
+        language=language,
+        vad_filter=False,
+        word_timestamps=True,
+        condition_on_previous_text=False,
+        no_speech_threshold=0.75,
+    )
+
+    out = []
+    for s in segs_iter:
+        txt = (s.text or "").strip()
+        if not txt:
+            continue
+        words = []
+        for w in (s.words or []):
+            wt = (w.word or "").strip()
+            if not wt:
+                continue
+            ws = round(_map_comp_to_orig(float(w.start), smap), 3)
+            we = round(_map_comp_to_orig(float(w.end), smap), 3)
+            if we <= ws + 0.04:
+                we = round(ws + 0.06, 3)
+            words.append({
+                "word": wt,
+                "start": ws,
+                "end": we,
+                "prob": round(float(getattr(w, "probability", 0.0)), 3),
+            })
+        if not words:
+            ws = round(_map_comp_to_orig(float(s.start), smap), 3)
+            we = round(max(ws + 0.1, _map_comp_to_orig(float(s.end), smap)), 3)
+            words = [{"word": txt, "start": ws, "end": we, "prob": 0.0}]
+        out.append({
+            "id": len(out) + 1,
+            "start": words[0]["start"],
+            "end": words[-1]["end"],
+            "text": " ".join(w["word"] for w in words),
+            "words": words,
+        })
+
+    tmp_wav.unlink(missing_ok=True)
+    dt = round(time.time() - t0, 2)
+    print(f"[Draft Whisper] Черновик готов за {dt:.1f} с ({len(out)} строк).")
+    return out, dt
+
+
 def main():
     p = argparse.ArgumentParser(description="Icar-VB: Demucs + CTC MMS_FA / Whisper Forced Alignment")
     p.add_argument("--audio", required=True, help="Путь к исходному аудиофайлу трека")
@@ -802,9 +878,11 @@ def main():
     p.add_argument("--engine", choices=["ctc", "whisper"], default="ctc", help="Движок выравнивания: ctc (по умолчанию, фонемный MMS_FA) или whisper (stable-ts)")
     p.add_argument("--lyrics", help="Чистый текст песни (.txt) — для CTC-выравнивания БЕЗ якорей и БЕЗ аудио-LLM!")
     p.add_argument("--anchors", help="Файл якорей (.srt или .json) — необязателен для ctc, обязателен для whisper")
+    p.add_argument("--draft", action="store_true", help="Автономный черновик с нуля (Demucs + Whisper) — создаёт media/lyrics.txt, subtitles.srt и words.json")
+    p.add_argument("--out-lyrics", help="Куда сохранить черновик lyrics.txt (используется с --draft)")
     p.add_argument("--out-words", help="Куда сохранить data/words.json")
     p.add_argument("--out-srt", help="Куда сохранить уточнённый subtitles.srt")
-    p.add_argument("--model", default="turbo", help="Модель faster-whisper (только для --engine whisper)")
+    p.add_argument("--model", default="turbo", help="Модель faster-whisper (для --engine whisper или --draft)")
     p.add_argument("--language", default="ru", help="Язык текста (по умолчанию: ru)")
     p.add_argument("--pad", type=float, default=0.7, help="Запас окна вокруг якоря, сек (по умолчанию: 0.7)")
     p.add_argument("--threads", type=int, default=8, help="Потоков CPU для Whisper")
@@ -833,27 +911,40 @@ def main():
         print("Готово (--demucs-only).")
         return
 
-    anchors = load_anchors(Path(args.anchors)) if args.anchors else None
-    lyrics_lines = load_lyrics_lines(Path(args.lyrics)) if args.lyrics else None
-
-    if args.engine == "ctc":
-        if not anchors and not lyrics_lines:
-            print("ERROR: Для --engine ctc укажи --lyrics <file.txt> или --anchors <file.srt|json>", file=sys.stderr)
-            sys.exit(1)
-        final_segments, dt = run_engine_ctc(vocals_path, anchors, lyrics_lines, args.language, args.pad, cache_dir)
-        model_label = "mms_fa_ctc"
+    if args.draft:
+        final_segments, dt = run_draft_whisper(vocals_path, args.model, args.language, args.threads)
+        model_label = f"draft_whisper_{args.model}"
+        engine_used = "draft_whisper"
+        anchors = None
+        if args.out_lyrics:
+            out_l = Path(args.out_lyrics)
+            out_l.parent.mkdir(parents=True, exist_ok=True)
+            out_l.write_text("\n".join(s["text"] for s in final_segments) + "\n", encoding="utf-8")
+            print(f"[OK] Черновик текста -> {out_l} ({len(final_segments)} строк)")
+            print("     Проверь/подправь опечатки в lyrics.txt и запусти обычный npm run transcribe -- --project <Клип> для точного CTC-выравнивания!")
     else:
-        if not anchors:
-            print("ERROR: Для --engine whisper требуется --anchors <file.srt|json>", file=sys.stderr)
-            sys.exit(1)
-        final_segments, dt = run_engine_whisper(vocals_path, anchors, args.model, args.language, args.pad, args.threads, args.no_rms_snap)
-        model_label = f"whisper_{args.model}"
+        anchors = load_anchors(Path(args.anchors)) if args.anchors else None
+        lyrics_lines = load_lyrics_lines(Path(args.lyrics)) if args.lyrics else None
+        engine_used = args.engine
+
+        if args.engine == "ctc":
+            if not anchors and not lyrics_lines:
+                print("ERROR: Для --engine ctc укажи --lyrics <file.txt> или --anchors <file.srt|json> (или --draft для черновика с нуля)", file=sys.stderr)
+                sys.exit(1)
+            final_segments, dt = run_engine_ctc(vocals_path, anchors, lyrics_lines, args.language, args.pad, cache_dir)
+            model_label = "mms_fa_ctc"
+        else:
+            if not anchors:
+                print("ERROR: Для --engine whisper требуется --anchors <file.srt|json>", file=sys.stderr)
+                sys.exit(1)
+            final_segments, dt = run_engine_whisper(vocals_path, anchors, args.model, args.language, args.pad, args.threads, args.no_rms_snap)
+            model_label = f"whisper_{args.model}"
 
     total_words = sum(len(s["words"]) for s in final_segments)
     payload = {
         "version": 1,
         "sourceAudio": audio_path.name,
-        "engine": args.engine,
+        "engine": engine_used,
         "model": model_label,
         "anchorFree": anchors is None,
         "language": args.language,

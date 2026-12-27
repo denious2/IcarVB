@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>ICAR Tools // WORD_TUNER v1.2</title>
+<title>ICAR Tools // WORD_TUNER v1.3</title>
 <style>
   /* === ФИРМЕННАЯ ПАЛИТРА NEWSPRINT / ICAR STUDIO (DARK & LIGHT) === */
   :root,
@@ -163,9 +163,10 @@
   /* === MAIN === */
   main {
     display: grid;
-    grid-template-columns: 1fr 420px;
+    grid-template-columns: minmax(0, 1fr) 420px;
     height: calc(100vh - 44px);
     min-height: 0;
+    overflow: hidden;
   }
 
   /* === LEFT WORKSPACE === */
@@ -174,6 +175,7 @@
     grid-template-rows: 165px 42px 1fr 32px;
     min-width: 0;
     min-height: 0;
+    overflow: hidden;
     border-right: 1px solid var(--border);
   }
 
@@ -287,6 +289,9 @@
     outline: none;
   }
   select:focus, input:focus { border-color: var(--border-bright); }
+  input[type="number"]::-webkit-inner-spin-button,
+  input[type="number"]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+  input[type="number"] { -moz-appearance: textfield; appearance: textfield; }
   input[type="range"] { accent-color: var(--accent); cursor: pointer; }
 
   .wave-wrap {
@@ -306,23 +311,72 @@
   }
 
   .wave-scroll-bar {
-    height: 36px;
     background: var(--panel);
     border-top: 1px solid var(--border);
-    padding: 4px 8px;
+    padding: 5px 10px 6px;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+
+  .minimap-row {
     display: flex;
     align-items: center;
     gap: 8px;
   }
 
+  .scroll-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .nav-time-lbl {
+    font-size: 10px;
+    color: var(--muted);
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
   #minimapCanvas {
     flex: 1;
+    min-width: 0;
     height: 26px;
     display: block;
     background: var(--surface);
     border: 1px solid var(--border);
+    cursor: grab;
+  }
+  #minimapCanvas:active { cursor: grabbing; }
+
+  #rngScroll {
+    flex: 1;
+    min-width: 0;
+    height: 14px;
+    appearance: none;
+    -webkit-appearance: none;
+    background: var(--surface);
+    border: 1px solid var(--border);
     cursor: pointer;
   }
+  #rngScroll::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 34px;
+    height: 12px;
+    background: var(--accent);
+    border: 1px solid var(--accent-contrast);
+    cursor: grab;
+  }
+  #rngScroll::-webkit-slider-thumb:active { cursor: grabbing; }
+  #rngScroll::-moz-range-thumb {
+    width: 34px;
+    height: 12px;
+    background: var(--accent);
+    border: 1px solid var(--accent-contrast);
+    border-radius: 0;
+    cursor: grab;
+  }
+  #rngScroll:disabled { opacity: 0.35; cursor: default; }
 
   .drop-overlay {
     position: absolute;
@@ -367,14 +421,18 @@
   .sidebar {
     background: var(--panel);
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     grid-template-rows: auto 1fr auto;
+    min-width: 0;
     min-height: 0;
     overflow: hidden;
   }
 
   .panel-section {
     border-bottom: 1px solid var(--border);
-    padding: 12px 15px;
+    padding: 12px 16px;
+    min-width: 0;
+    max-width: 100%;
   }
 
   .section-title {
@@ -386,6 +444,8 @@
     display: flex;
     justify-content: space-between;
     align-items: center;
+    gap: 8px;
+    min-width: 0;
   }
 
   .mode-badge {
@@ -399,6 +459,7 @@
     border: 1px solid var(--border-bright);
     color: var(--text);
     background: var(--badge-bg);
+    flex-shrink: 0;
   }
   .mode-badge.line { border-color: var(--accent); color: var(--accent); }
   .mode-badge.word { border-color: var(--word-sel-bd); color: var(--word-sel-bd); }
@@ -406,10 +467,13 @@
 
   .edit-box-wrap {
     margin: 8px 0;
+    min-width: 0;
   }
 
   .edit-box-wrap input[type="text"] {
-    width: 100%;
+    width: 0;
+    min-width: 0;
+    flex: 1 1 0;
     padding: 7px 9px;
     font-size: 13px;
     font-weight: 700;
@@ -424,61 +488,70 @@
 
   .inspector-grid {
     display: grid;
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     gap: 8px;
     margin-bottom: 8px;
+    min-width: 0;
   }
 
-  .field { display: flex; flex-direction: column; gap: 4px; }
+  .field { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
   .field span { font-size: 10px; color: var(--muted); padding-left: 2px; }
-  .field-row { display: flex; gap: 4px; align-items: center; }
-  .field-row input { flex: 1; min-width: 0; user-select: text; }
+  .field-row { display: flex; gap: 4px; align-items: center; min-width: 0; }
+  .field-row input { width: 0; flex: 1 1 0; min-width: 0; user-select: text; text-align: center; }
+  .field-row button { flex-shrink: 0; }
+  .edit-box-wrap .field-row input { text-align: left; }
   .mini-btn { padding: 4px 6px; font-size: 10px; }
 
   /* Lines List */
   .lines-wrap {
     display: flex;
     flex-direction: column;
+    min-width: 0;
     min-height: 0;
     overflow: hidden;
   }
 
   .lines-header {
-    padding: 10px 15px;
+    padding: 10px 16px;
     border-bottom: 1px solid var(--border);
     display: flex;
     gap: 8px;
     align-items: center;
+    min-width: 0;
   }
 
-  .lines-header input { flex: 1; min-width: 110px; user-select: text; }
+  .lines-header span { flex-shrink: 0; }
+  .lines-header input { width: 0; flex: 1 1 0; min-width: 0; user-select: text; }
 
   .lines-list {
     flex: 1;
     overflow-y: auto;
+    overflow-x: hidden;
+    min-width: 0;
   }
 
   .line-item {
-    padding: 7px 15px;
+    padding: 7px 16px;
     border-bottom: 1px solid var(--border);
     cursor: pointer;
     display: grid;
-    grid-template-columns: 24px 52px 1fr auto;
+    grid-template-columns: 24px 52px minmax(0, 1fr) auto;
     gap: 6px;
     align-items: center;
     font-size: 11px;
+    min-width: 0;
   }
 
   .line-item:hover { background: var(--panel-elev); }
   .line-item.active {
     background: var(--badge-bg);
     border-left: 3px solid var(--accent);
-    padding-left: 12px;
+    padding-left: 13px;
   }
 
   .line-num { color: var(--muted); font-size: 10px; }
   .line-time { color: var(--status-ok); font-size: 10px; }
-  .line-text { color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .line-text { color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
   .line-dirty { color: var(--status-warn); margin-left: 3px; }
 
   .line-actions {
@@ -498,18 +571,20 @@
   .line-act-btn.del:hover { border-color: var(--status-err); color: var(--status-err); }
 
   .export-bar {
-    padding: 10px 15px;
+    padding: 10px 16px;
     border-top: 1px solid var(--border);
     background: var(--panel-elev);
     display: grid;
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     gap: 6px;
+    min-width: 0;
   }
+  .export-bar button { justify-content: center; min-width: 0; }
   .export-bar .full { grid-column: 1 / -1; }
 
   .toast {
     position: fixed;
-    bottom: 42px;
+    bottom: 96px;
     left: 50%;
     transform: translateX(-50%);
     background: var(--accent);
@@ -529,7 +604,7 @@
 <body>
 
 <header>
-  <div class="brand">ICAR TOOLS // WORD_TUNER v1.2</div>
+  <div class="brand">ICAR TOOLS // WORD_TUNER v1.3</div>
   <div class="header-files">
     <label class="file-btn" title="Загрузи data/vocals.wav или основной .mp3 трек">
       <span class="dot" id="dotAudio"></span> AUDIO (.wav/.mp3)
@@ -587,28 +662,37 @@
         <button id="btnUndo" title="Ctrl+Z" disabled>↶</button>
         <button id="btnRedo" title="Ctrl+Y" disabled>↷</button>
         <label>ZOOM
-          <input type="range" id="rngZoom" min="40" max="1200" value="320" style="width:105px" />
+          <input type="range" id="rngZoom" min="0" max="1000" value="700" style="width:95px" title="Масштаб волны (от всей песни до слогов)" />
         </label>
+        <button class="mini-btn" id="btnFitAll" title="Показать всю песню целиком (F)">FIT</button>
       </div>
     </div>
 
     <div class="wave-wrap" id="waveWrap">
       <canvas id="waveCanvas"></canvas>
       <div class="wave-scroll-bar">
-        <span style="font-size:10px;color:var(--muted);min-width:100px" id="lblViewRange">0.0s – 4.0s</span>
-        <canvas id="minimapCanvas" title="Обзор трека — кликни или потяни к нужным словам"></canvas>
+        <div class="minimap-row">
+          <span class="nav-time-lbl">0:00</span>
+          <canvas id="minimapCanvas" title="Миникарта всей песни — кликни или потяни жёлтую рамку"></canvas>
+          <span class="nav-time-lbl" id="lblTotalDur">0:12</span>
+        </div>
+        <div class="scroll-row">
+          <span class="nav-time-lbl" style="min-width:118px" id="lblViewRange">0:00 – 0:04 / 0:12</span>
+          <input type="range" id="rngScroll" min="0" max="1000" value="0" title="Прокрутка по песне от начала до конца" />
+        </div>
       </div>
       <div class="drop-overlay" id="dropOverlay">ОТПУСТИ ФАЙЛЫ: VOCALS.WAV / MP3 / WORDS.JSON / SRT / BEATS.JSON</div>
     </div>
 
     <div class="hotkeys-bar">
-      <span><kbd>Верх волны</kbd> = СЛОВА · <kbd>Низ волны</kbd> = СЛОГИ</span>
+      <span><kbd>Колесо</kbd>/<kbd>Ctrl+Колесо</kbd> Зум</span>
+      <span><kbd>Shift+Колесо</kbd>/<kbd>Alt+Drag</kbd> Скролл</span>
+      <span><kbd>F</kbd> Вся песня</span>
       <span><kbd>Space</kbd> Play</span>
       <span><kbd>L</kbd> Loop</span>
       <span><kbd>[</kbd><kbd>]</kbd> In/Out</span>
       <span><kbd>←</kbd><kbd>→</kbd> ±20ms</span>
-      <span><kbd>Shift</kbd>+drag стык</span>
-      <span><kbd>DblClick</kbd> прослушать</span>
+      <span><kbd>Shift+Drag</kbd> Стык</span>
       <span><kbd>Ctrl+Z</kbd> Undo</span>
     </div>
   </section>
@@ -1042,17 +1126,69 @@
     $('hudFile').textContent = `AUDIO: ${aTxt}  |  WORDS: ${wTxt}`;
   }
 
+  function fmtShortTime(sec) {
+    const s = Math.max(0, Number(sec) || 0);
+    const mm = Math.floor(s / 60);
+    const ss = Math.floor(s % 60);
+    return `${mm}:${String(ss).padStart(2, '0')}`;
+  }
+
+  const MAX_ZOOM = 1200;
+  function getMinZoom() {
+    const w = canvas.clientWidth || 800;
+    return Math.max(0.5, (w - 4) / Math.max(1, state.duration));
+  }
+
+  function zoomToSlider(px) {
+    const minZ = getMinZoom();
+    if (MAX_ZOOM <= minZ * 1.01) return 0;
+    const clamped = Math.max(minZ, Math.min(MAX_ZOOM, px));
+    return Math.round(1000 * Math.log(clamped / minZ) / Math.log(MAX_ZOOM / minZ));
+  }
+
+  function sliderToZoom(val) {
+    const minZ = getMinZoom();
+    const frac = Math.max(0, Math.min(1, Number(val) / 1000));
+    return minZ * Math.pow(MAX_ZOOM / minZ, frac);
+  }
+
+  function syncZoomAndScrollUi() {
+    const minZ = getMinZoom();
+    if (state.pxPerSec < minZ) state.pxPerSec = minZ;
+    if (state.pxPerSec > MAX_ZOOM) state.pxPerSec = MAX_ZOOM;
+    $('rngZoom').value = zoomToSlider(state.pxPerSec);
+    $('lblTotalDur').textContent = fmtShortTime(state.duration);
+    setViewStart(state.viewStart);
+  }
+
+  function fitEntireTrack() {
+    state.pxPerSec = getMinZoom();
+    $('rngZoom').value = 0;
+    setViewStart(0);
+    toast(`Вся песня целиком (${fmtShortTime(state.duration)})`);
+  }
+
   function recomputeDuration() {
     const bufDur = (!state.isDemoAudio && state.mainBuffer) ? state.mainBuffer.duration : 0;
     const segDur = state.segments.length ? Math.max(...state.segments.map(s => s.end)) + 2.0 : 0;
     state.duration = Math.max(state.isDemoAudio && state.isDemoWords ? 12 : 10, bufDur, segDur);
+    syncZoomAndScrollUi();
   }
 
   function setViewStart(t) {
     const viewDur = (canvas.clientWidth || 800) / state.pxPerSec;
     const maxStart = Math.max(0, state.duration - viewDur);
     state.viewStart = Math.max(0, Math.min(maxStart, t));
-    $('lblViewRange').textContent = `${state.viewStart.toFixed(1)}s – ${Math.min(state.duration, state.viewStart + viewDur).toFixed(1)}s`;
+    const viewEnd = Math.min(state.duration, state.viewStart + viewDur);
+    $('lblViewRange').textContent = `${fmtShortTime(state.viewStart)} – ${fmtShortTime(viewEnd)} / ${fmtShortTime(state.duration)}`;
+    const scr = $('rngScroll');
+    if (maxStart <= 0.02) {
+      scr.value = 0;
+      scr.disabled = true;
+    } else {
+      scr.disabled = false;
+      scr.value = Math.round((state.viewStart / maxStart) * 1000);
+    }
   }
 
   function pulseEditField() {
@@ -1390,8 +1526,14 @@
       }
     }
 
-    // Time ticks
-    const secStep = state.pxPerSec >= 400 ? 0.25 : (state.pxPerSec >= 140 ? 0.5 : (state.pxPerSec >= 70 ? 1 : 2));
+    // Time ticks (adaptive down to full-song view)
+    const secStep = state.pxPerSec >= 400 ? 0.25
+      : (state.pxPerSec >= 140 ? 0.5
+      : (state.pxPerSec >= 70 ? 1
+      : (state.pxPerSec >= 35 ? 2
+      : (state.pxPerSec >= 15 ? 5
+      : (state.pxPerSec >= 7 ? 10
+      : (state.pxPerSec >= 3 ? 15 : 30))))));
     const firstTick = Math.floor(state.viewStart / secStep) * secStep;
     ctx.fillStyle = cssVar('--muted');
     ctx.font = '10px ' + cssVar('--font');
@@ -1401,7 +1543,10 @@
       const isWhole = Math.abs(t - Math.round(t)) < 1e-4;
       ctx.strokeStyle = isWhole ? cssVar('--border-bright') : cssVar('--border');
       ctx.beginPath(); ctx.moveTo(x, isWhole ? 5 : 14); ctx.lineTo(x, rulerH); ctx.stroke();
-      if (isWhole || secStep <= 0.5) ctx.fillText(t.toFixed(secStep < 1 ? 2 : 0) + 's', x + 3, 14);
+      if (isWhole || secStep <= 0.5) {
+        const lbl = secStep >= 5 ? fmtShortTime(t) : (t.toFixed(secStep < 1 ? 2 : 0) + 's');
+        ctx.fillText(lbl, x + 3, 14);
+      }
     }
 
     // Beats
@@ -1587,16 +1732,19 @@
     }
 
     const viewDur = (canvas.clientWidth || 800) / state.pxPerSec;
-    const vx0 = (state.viewStart / dur) * W;
-    const vw = Math.max(8, (viewDur / dur) * W);
-    miniCtx.fillStyle = 'rgba(255,255,255,0.14)';
+    const rawVx0 = (state.viewStart / dur) * W;
+    const rawVw = (viewDur / dur) * W;
+    const vw = Math.min(W, Math.max(18, rawVw));
+    const vx0 = Math.max(0, Math.min(W - vw, rawVx0 + (rawVw - vw) * 0.5));
+    miniCtx.fillStyle = 'rgba(250, 204, 21, 0.22)';
     miniCtx.fillRect(vx0, 0, vw, H);
-    miniCtx.strokeStyle = cssVar('--accent');
-    miniCtx.lineWidth = 1.5;
-    miniCtx.strokeRect(vx0 + 0.5, 0.5, vw - 1, H - 1);
+    miniCtx.strokeStyle = cssVar('--status-warn');
+    miniCtx.lineWidth = 2;
+    miniCtx.strokeRect(vx0 + 1, 1, vw - 2, H - 2);
 
     const px = (getCurrentPlayhead() / dur) * W;
     miniCtx.strokeStyle = cssVar('--playhead');
+    miniCtx.lineWidth = 1.5;
     miniCtx.beginPath(); miniCtx.moveTo(px, 0); miniCtx.lineTo(px, H); miniCtx.stroke();
     miniCtx.restore();
   }
@@ -1640,9 +1788,17 @@
     return null;
   }
 
+  let panDrag = null;
+
   canvas.addEventListener('mousedown', (e) => {
     const rect = canvas.getBoundingClientRect();
     const mx = e.clientX - rect.left, my = e.clientY - rect.top;
+    if (e.button === 1 || e.altKey) {
+      e.preventDefault();
+      panDrag = { startX: e.clientX, origViewStart: state.viewStart };
+      canvas.style.cursor = 'grabbing';
+      return;
+    }
     const hit = hitTestCanvas(mx, my);
     if (hit) {
       pushUndo();
@@ -1666,6 +1822,11 @@
   });
 
   window.addEventListener('mousemove', (e) => {
+    if (panDrag) {
+      const dx = e.clientX - panDrag.startX;
+      setViewStart(panDrag.origViewStart - dx / state.pxPerSec);
+      return;
+    }
     const rect = canvas.getBoundingClientRect();
     const mx = e.clientX - rect.left, my = e.clientY - rect.top;
 
@@ -1762,6 +1923,7 @@
   });
 
   window.addEventListener('mouseup', () => {
+    if (panDrag) { panDrag = null; canvas.style.cursor = 'crosshair'; }
     if (state.drag) { state.drag = null; renderLinesList(); }
   });
 
@@ -1771,19 +1933,25 @@
     if (hit) { selectTarget(hit.li, hit.wi, hit.si, hit.level, false); playSelectedUnit(); }
   });
 
-  canvas.addEventListener('wheel', (e) => {
+  $('waveWrap').addEventListener('wheel', (e) => {
     e.preventDefault();
     const rect = canvas.getBoundingClientRect();
-    const mx = e.clientX - rect.left;
+    const mx = Math.max(0, Math.min(rect.width, e.clientX - rect.left));
     const anchorTime = xToTime(mx);
-    if (e.shiftKey || Math.abs(e.deltaX) > Math.abs(e.deltaY)) {
-      setViewStart(state.viewStart + ((e.deltaX || e.deltaY) / state.pxPerSec) * 1.4);
+    const viewDur = (canvas.clientWidth || 800) / state.pxPerSec;
+    if (!e.ctrlKey && (e.shiftKey || Math.abs(e.deltaX) > Math.abs(e.deltaY))) {
+      const delta = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
+      setViewStart(state.viewStart + Math.sign(delta) * Math.max(0.15, viewDur * 0.16));
     } else {
-      state.pxPerSec = Math.max(40, Math.min(1200, state.pxPerSec * (e.deltaY < 0 ? 1.22 : 0.82)));
-      $('rngZoom').value = Math.round(state.pxPerSec);
+      const minZ = getMinZoom();
+      const factor = e.deltaY < 0 ? 1.25 : 0.80;
+      state.pxPerSec = Math.max(minZ, Math.min(MAX_ZOOM, state.pxPerSec * factor));
+      $('rngZoom').value = zoomToSlider(state.pxPerSec);
       setViewStart(anchorTime - mx / state.pxPerSec);
     }
   }, { passive: false });
+
+  window.addEventListener('resize', () => { syncZoomAndScrollUi(); });
 
   // Minimap scrub
   let miniDragging = false;
@@ -1969,6 +2137,7 @@
     state.dirtyLines.clear();
     $('dotAudio').classList.remove('ok'); $('dotWords').classList.remove('ok'); $('dotBeats').classList.remove('ok');
     $('btnBeatSnap').disabled = false;
+    syncZoomAndScrollUi();
     updateHudBanner();
     selectTarget(0, 0, 0, 'line', true);
     toast('DEMO загружено');
@@ -2046,8 +2215,14 @@
   $('btnRedo').onclick = doRedo;
   $('rngZoom').oninput = (e) => {
     const mid = state.viewStart + ((canvas.clientWidth || 800) / state.pxPerSec) * 0.5;
-    state.pxPerSec = Number(e.target.value);
+    state.pxPerSec = sliderToZoom(e.target.value);
     setViewStart(mid - ((canvas.clientWidth || 800) / state.pxPerSec) * 0.5);
+  };
+  $('btnFitAll').onclick = fitEntireTrack;
+  $('rngScroll').oninput = (e) => {
+    const viewDur = (canvas.clientWidth || 800) / state.pxPerSec;
+    const maxStart = Math.max(0, state.duration - viewDur);
+    setViewStart((Number(e.target.value) / 1000) * maxStart);
   };
 
   // Unified Inspector: applies edit to LINE, WORD, or SYLLABLE depending on what is selected
@@ -2264,6 +2439,7 @@
       return;
     }
     if (e.code === 'Space') { e.preventDefault(); togglePlay(); }
+    else if (e.key === 'f' || e.key === 'F' || e.key === 'а' || e.key === 'А' || e.key === '0') fitEntireTrack();
     else if (e.key === 'l' || e.key === 'L' || e.key === 'д' || e.key === 'Д') $('btnLoopLine').click();
     else if (e.key === '[' || e.key === 'х' || e.key === 'Х') setUnitBoundaryToHead('start');
     else if (e.key === ']' || e.key === 'ъ' || e.key === 'Ъ') setUnitBoundaryToHead('end');
