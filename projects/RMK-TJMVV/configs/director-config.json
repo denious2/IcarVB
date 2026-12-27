@@ -331,11 +331,10 @@
         "transition": "transform 0.08s ease-out"
       },
       {
-        "name": "Ч/Б база + дыхание контраста и подсветка вокала",
+        "name": "Дыхание контраста и подсветка вокала (с сохранением цвета оригинала)",
         "target": ".video-layer",
         "cssProperty": "filter",
         "formulaParts": [
-          { "code": "grayscale(1) ", "note": "Единый строгий Ч/Б" },
           { "code": "contrast(calc(1.05 + var(--drums) * 0.16)) ", "note": "Уплотнение контраста в ритм" },
           { "code": "brightness(calc(0.97 + max(0, var(--vocal) - 0.56) * 0.30))", "note": "Мягкая подсветка на пиках голоса" }
         ],

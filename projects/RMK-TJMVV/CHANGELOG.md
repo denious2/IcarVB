@@ -84,3 +84,16 @@
 - `tools/transcribe/align_vocals.py`
 - `tools/transcribe/index.js`
 
+## v1.2_keep-color-ultrafine-vignette — 2026-12-27 10:48
+
+**Что сделано:**
+- Уменьшено зерно виньетки ещё в 10 раз (baseFrequency 2.4)
+- возвращён цвет основного видео (Ч/Б остался только у ghost-слоя и эффектов)
+- финальный рендер 1920x1080 25fps
+
+Файлов изменено: 4
+- `configs/library-config.json`
+- `projects/RMK-TJMVV/CHECKLIST.md`
+- `projects/RMK-TJMVV/VERSION.txt`
+- `projects/RMK-TJMVV/configs/director-config.json`
+
