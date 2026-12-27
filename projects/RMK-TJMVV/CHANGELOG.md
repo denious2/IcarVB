@@ -49,3 +49,19 @@
 - `tools/transcribe/__pycache__/align_vocals.cpython-310.pyc`
 - `tools/transcribe/align_vocals.py`
 
+## v1.0_master-1080p-25fps — 2026-12-27 01:43
+
+**Что сделано:**
+- Прорежены встряски через 1 пик в секциях 05-08 (до кульминации 09_Climax)
+- лампа смещена с чередованием левого и правого углов
+- финальный чистовой мастер-рендер 1920x1080 25fps без HUD
+
+Файлов изменено: 7
+- `configs/library-config.json`
+- `projects/RMK-TJMVV/CHECKLIST.md`
+- `projects/RMK-TJMVV/VERSION.txt`
+- `projects/RMK-TJMVV/configs/config.json`
+- `projects/RMK-TJMVV/configs/director-config.json`
+- `tools/presentation/word-tuner/README.md`
+- `tools/presentation/word-tuner/word-tuner.html`
+

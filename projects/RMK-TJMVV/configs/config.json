@@ -21,7 +21,7 @@
     "fps": 25
   },
   "testMode": {
-    "enabled": true,
+    "enabled": false,
     "start": 0,
     "duration": 357.39,
     "resolution": {

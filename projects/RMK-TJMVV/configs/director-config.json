@@ -225,7 +225,7 @@
     "vocal":        { "enabled": true,  "sourceFile": "vocal.json",        "decay": 0.22 },
     "drums":        { "enabled": true,  "sourceFile": "drums.json",        "decay": 0.20 },
     "beat":         { "enabled": true,  "sourceFile": "beats.json",        "decay": 0.15 },
-    "accent":       { "enabled": false, "sourceFile": "kick_accents.json", "decay": 0.85 },
+    "accent":       { "enabled": false, "sourceFile": "shake_accents.json","decay": 0.85 },
     "ghost-breath": { "enabled": true,  "type": "sine", "period": 14.5 },
     "ghost-glitch": { "enabled": true,  "type": "events", "sourceFile": "ghost_glitch.json", "decay": 0.92 },
     "sine-slow":    { "enabled": true,  "type": "sine", "period": 12 },
@@ -262,7 +262,7 @@
     "enabled": true,
     "shakes": {
       "enabled": true,
-      "eventsFile": "kick_accents.json",
+      "eventsFile": "shake_accents.json",
       "duration": 0.28,
       "pool": [
         "capcut_shake_v1",
